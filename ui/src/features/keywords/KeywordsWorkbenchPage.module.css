@@ -70,7 +70,6 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .tableScroll td:first-child input,
 .tableScroll th:first-child input { accent-color: var(--primary); }
 .tableScroll tbody tr { cursor: pointer; }
-.tableScroll tbody tr:hover { background: var(--primary-wash); }
 .tableScroll td > small { display: block; max-width: 260px; overflow: hidden; color: var(--muted); font: 10px var(--font-mono); text-overflow: ellipsis; }
 .tableScroll a { color: var(--primary-dark); font-family: var(--font-mono); text-decoration: none; }
 .keywordButton,

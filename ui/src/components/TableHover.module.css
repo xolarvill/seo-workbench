@@ -1,0 +1,10 @@
+.host { position: relative; }
+
+.host :is(thead th, tbody th, tbody td) { transition: border-color 160ms var(--ease-out); }
+
+/* The active row and the rule above it step aside, so the wash reads as one pill. */
+.host tbody tr[data-hover-active] > *,
+.host tbody tr:has(+ tr[data-hover-active]) > * { border-bottom-color: transparent; }
+
+/* The header rule above the first body row behaves the same way. */
+.host:has(tbody tr:first-child[data-hover-active]) thead > tr > * { border-bottom-color: transparent; }

@@ -5,6 +5,8 @@ import { fetchStatistics } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonCard } from "../../components/ProgressiveLoading";
 import { StatusPill, statusTone, type StatusTone } from "../../components/StatusPill";
+import { TableHover } from "../../components/TableHover";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
 import type { StatisticsResponse } from "../../api/types";
 import styles from "./StatisticsPage.module.css";
 
@@ -83,10 +85,12 @@ function TransitionsTable({ transitions }: { transitions: unknown }) {
     const cell = asRecord(value);
     return { from: stringify(from), to: stringify(to), count: cell?.cell_count, impressions: cell?.current_impressions };
   }).sort((a, b) => ((b.impressions as number) || 0) - ((a.impressions as number) || 0)).slice(0, 10);
-  return <table className={styles.table} aria-label="Ranking position transitions">
-    <thead><tr><th>Direction</th><th>Pages</th><th>Impressions</th></tr></thead>
-    <tbody>{rows.map((row, index) => <tr key={index}><th>{transitionLabel(row.from)} → {transitionLabel(row.to)}</th><td>{numberLabel(row.count, 0)}</td><td>{numberLabel(row.impressions, 0)}</td></tr>)}</tbody>
-  </table>;
+  return <TableHover>
+    <Table className={styles.table} aria-label="Ranking position transitions">
+      <TableHeader><TableRow className="border-b-0 hover:bg-transparent"><TableHead className="h-auto">Direction</TableHead><TableHead className="h-auto">Pages</TableHead><TableHead className="h-auto">Impressions</TableHead></TableRow></TableHeader>
+      <TableBody>{rows.map((row, index) => <TableRow key={index} className="border-b-0 hover:bg-transparent"><TableHead scope="row" className="h-auto font-sans text-[12px]">{transitionLabel(row.from)} → {transitionLabel(row.to)}</TableHead><TableCell>{numberLabel(row.count, 0)}</TableCell><TableCell>{numberLabel(row.impressions, 0)}</TableCell></TableRow>)}</TableBody>
+    </Table>
+  </TableHover>;
 }
 
 type DetailRowEntry = [string, unknown, ReactNode?, StatusTone?];
