@@ -31,4 +31,30 @@ describe("HelpTooltip", () => {
     render(<HelpTooltip label="Click change decomposition" align="center">Explains the change.</HelpTooltip>);
     expect(screen.getByLabelText("Help: Click change decomposition").getAttribute("class")).toContain("helpTooltipCenter");
   });
+
+  it("follows the pointer with a 12px offset while open", async () => {
+    render(<HelpTooltip label="Pointer follow">Stays near the cursor.</HelpTooltip>);
+    const trigger = screen.getByLabelText("Help: Pointer follow");
+    fireEvent.mouseEnter(trigger, { clientX: 200, clientY: 160 });
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip.style.left).toBe("212px");
+    expect(tooltip.style.top).toBe("172px");
+    fireEvent.mouseMove(trigger, { clientX: 90, clientY: 70 });
+    expect(tooltip.style.left).toBe("102px");
+    expect(tooltip.style.top).toBe("82px");
+  });
+
+  it("closes on pointer leave and on Escape", async () => {
+    render(<HelpTooltip label="Dismiss">Closes cleanly.</HelpTooltip>);
+    const trigger = screen.getByLabelText("Help: Dismiss");
+    fireEvent.mouseEnter(trigger, { clientX: 120, clientY: 120 });
+    await screen.findByRole("tooltip");
+    fireEvent.mouseLeave(trigger);
+    expect(trigger.getAttribute("aria-describedby")).toBeNull();
+
+    fireEvent.focus(trigger);
+    await screen.findByRole("tooltip");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger.getAttribute("aria-describedby")).toBeNull();
+  });
 });
