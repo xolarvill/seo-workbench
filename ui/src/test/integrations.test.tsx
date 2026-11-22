@@ -136,6 +136,18 @@ describe("SEO integrations page", () => {
     rerender(<IntegrationsPage projectId="store" refreshKey={1} onRunAction={vi.fn()} />);
     expect((screen.getByLabelText("Clarity question") as HTMLInputElement).value).toBe("Mobile sessions");
   });
+  it("reserves a planned Bing Webmaster Tools card in core sources", async () => {
+    render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
+
+    const card = await screen.findByRole("button", { name: "Bing Webmaster Tools. Planned" });
+    expect(within(card).getByText("Coming soon")).toBeTruthy();
+    fireEvent.click(card);
+
+    expect(await screen.findByRole("heading", { name: "Bing Webmaster Tools" })).toBeTruthy();
+    expect(screen.getByText(/Planned source\./)).toBeTruthy();
+    expect(screen.queryByLabelText(/Bing API key/i)).toBeNull();
+  });
+
   it("verifies and stores a write-only Shopify Admin API token", async () => {
     vi.mocked(saveShopifyCredentials).mockResolvedValue(readyShopify);
     render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);

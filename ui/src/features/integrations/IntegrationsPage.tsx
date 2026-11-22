@@ -16,6 +16,7 @@ import {
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import adsLogo from "../../assets/brands/ads.svg";
+import bingLogo from "../../assets/brands/bing.png";
 import chromeLogo from "../../assets/brands/chrome.svg";
 import clarityLogo from "../../assets/brands/clarity.png";
 import dataForSeoLogo from "../../assets/brands/dataforseo.png";
@@ -64,7 +65,7 @@ function messageFrom(error: unknown): string {
   return "The integration request could not be completed.";
 }
 
-type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "ga4" | "dataforseo" | "clarity";
+type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "bing" | "ga4" | "dataforseo" | "clarity";
 
 type ProviderEntry = {
   id: ProviderId;
@@ -73,6 +74,7 @@ type ProviderEntry = {
   meta: string;
   status?: string | null;
   logo: string;
+  planned?: boolean;
 };
 
 function BrandMark({ src, size }: { src: string; size: number }) {
@@ -93,13 +95,18 @@ function sourceStatus(value?: string | null): { label: string; tone: StatusTone 
 
 function SourceCard({ provider, index, onOpen }: { provider: ProviderEntry; index: number; onOpen: () => void }) {
   const summary = sourceStatus(provider.status);
+  const badge = summary
+    ? <StatusPill value={summary.label} tone={summary.tone} />
+    : provider.planned
+      ? <StatusPill value="Planned" tone="neutral" />
+      : null;
   return (
     <button
       type="button"
       className={styles.card}
       style={{ animationDelay: `${index * 40}ms` }}
       aria-haspopup="dialog"
-      aria-label={`Configure ${provider.label}${summary ? `. ${summary.label}` : ""}`}
+      aria-label={provider.planned ? `${provider.label}. Planned` : `Configure ${provider.label}${summary ? `. ${summary.label}` : ""}`}
       aria-describedby={`source-meta-${provider.id}`}
       onClick={onOpen}
       onPointerMove={(event) => {
@@ -110,7 +117,7 @@ function SourceCard({ provider, index, onOpen }: { provider: ProviderEntry; inde
     >
       <span className={styles.cardTop}>
         <span className={styles.cardIcon}><BrandMark src={provider.logo} size={20} /></span>
-        {summary ? <StatusPill value={summary.label} tone={summary.tone} /> : null}
+        {badge}
       </span>
       <span className={styles.cardText}>
         <strong className={styles.cardTitle}>{provider.label}</strong>
@@ -118,7 +125,7 @@ function SourceCard({ provider, index, onOpen }: { provider: ProviderEntry; inde
         <span id={`source-meta-${provider.id}`} className={styles.cardMeta}>{provider.meta}</span>
       </span>
       <span className={styles.cardFoot}>
-        <span className={styles.cardAction}><span>Configure</span><ArrowUpRight aria-hidden="true" size={14} /></span>
+        <span className={styles.cardAction}><span>{provider.planned ? "Coming soon" : "Configure"}</span><ArrowUpRight aria-hidden="true" size={14} /></span>
         <span className={styles.cardIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
       </span>
     </button>
@@ -538,6 +545,14 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
       logo: gscLogo,
     },
     {
+      id: "bing",
+      label: "Bing Webmaster Tools",
+      subtitle: "Webmaster API",
+      meta: "Not connected · planned",
+      planned: true,
+      logo: bingLogo,
+    },
+    {
       id: "ga4",
       label: "GA4",
       subtitle: "Channel analytics",
@@ -639,6 +654,18 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
           <div className={styles.sheetBody}>
 
       {section === "core" ? <>
+      {activeProvider?.id === "bing" ? <article className={styles.integration}>
+        <header className={styles.integrationHeader}>
+          <BrandMark src={bingLogo} size={22} />
+          <div><span>SEARCH EVIDENCE</span><h2>Bing Webmaster Tools</h2><p>Index, crawl, and query evidence from Microsoft's webmaster surface.</p></div>
+          <StatusPill value="Planned" tone="neutral" />
+        </header>
+        <div className={styles.unavailable}>
+          <p><strong>Planned source.</strong> This card reserves the core source slot. Credential storage, API verification, and evidence collection are not implemented yet.</p>
+          <p>No Bing API key is requested until that path exists; exported Bing Webmaster reports remain the current evidence route.</p>
+        </div>
+      </article> : null}
+
       {!shopify?.applicable && activeProvider?.id === "shopify" ? <article className={styles.integration}>
         <header className={styles.integrationHeader}>
           <BrandMark src={shopifyLogo} size={22} />

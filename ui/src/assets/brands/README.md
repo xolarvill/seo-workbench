@@ -11,5 +11,6 @@ identify the integration they configure.
 | `gsc.png` | Google Search Console | Google product icon — https://www.gstatic.com/images/branding/product/2x/search_console_48dp.png |
 | `ga4.svg` | Google Analytics 4 | Google Analytics suite icon — https://www.gstatic.com/analytics-suite/header/suite/v2/ic_analytics.svg |
 | `ads.svg` | Google Ads | Wikimedia Commons, Google Ads icon |
+| `bing.png` | Bing Webmaster Tools | Bing site favicon, 32 px — https://www.bing.com/favicon.ico |
 | `clarity.png` | Microsoft Clarity | Clarity site favicon, rasterised to 128 px — https://claritystatic.azureedge.net/images/logo.ico |
 | `dataforseo.png` | DataForSEO | DataForSEO favicon, 512 px — https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512.png |
