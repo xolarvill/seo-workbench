@@ -228,7 +228,6 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
           </div>
         </>}
         chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-        footer={selectedWeek ? <button type="button" className={styles.footerOpen} onClick={() => onOpenFile(selectedWeek.path)}><FileText aria-hidden="true" size={14} />Open Week {weekNumber(selectedWeek)}</button> : null}
       >
         <div className={styles.layout}>
           <aside className={styles.rail} aria-label="Weekly archive">

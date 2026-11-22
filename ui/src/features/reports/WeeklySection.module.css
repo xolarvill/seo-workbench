@@ -55,8 +55,8 @@
 .trackWeeks button { padding: 1px 5px; border: 1px solid var(--separator-strong); border-radius: 4px; color: var(--ink); background: var(--surface); font: 600 9px var(--font-mono); cursor: pointer; }
 .trackWeeks button:hover { border-color: var(--primary); color: var(--primary); }
 
-.dossier { padding-bottom: 4px; }
-.hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 0 12px; border-bottom: 1px solid var(--separator); }
+.dossier { padding-bottom: 0; }
+.hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 0 0; }
 .heroTitle { display: grid; gap: 3px; min-width: 0; }
 .kicker { color: var(--primary); font: 600 9px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
 .hero h2 { margin: 0; color: var(--ink); font: 600 26px/1.1 var(--font-serif); letter-spacing: -.015em; }
@@ -76,7 +76,7 @@
 .emptyMain strong { color: var(--ink); font-size: 13px; }
 .emptyMain span { font-size: 11px; }
 
-.records { padding-top: 18px; }
+.records { padding-top: 14px; }
 .recordsHead { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--separator); }
 .recordsHead > div { display: grid; gap: 2px; }
 .recordsHead h2 { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.2; }
@@ -100,8 +100,6 @@
 .newReport:hover { background: var(--primary-dark); }
 .newReport:disabled { cursor: not-allowed; opacity: .5; }
 .spinning { animation: weeklySpin .8s linear infinite; }
-.footerOpen { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; height: 24px; margin-left: auto; padding: 0 8px; border: 1px solid var(--separator); border-radius: 6px; color: var(--ink-muted); background: var(--surface); font-size: 11px; cursor: pointer; }
-.footerOpen:hover { border-color: var(--primary); color: var(--primary); }
 
 @keyframes weeklySpin { to { transform: rotate(360deg); } }
 
