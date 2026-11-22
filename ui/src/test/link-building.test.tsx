@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fetchBacklinkView } from "../api/client";
@@ -57,14 +57,16 @@ describe("link building workbench", () => {
     vi.mocked(fetchBacklinkView).mockImplementation(() => new Promise((resolve) => { resolveRequest = resolve; }));
     render(<LinkBuildingPage projectId="shop" refreshKey={0} />);
     expect(screen.getByRole("status").textContent).toContain("Loading backlink records");
-    expect(document.querySelectorAll('[class*="skeletonLine"]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[class*="skeletonCell"]').length).toBeGreaterThan(0);
 
     resolveRequest?.(response);
     await waitFor(() => expect(screen.getByRole("heading", { name: "Link building" })).toBeTruthy());
     expect(screen.getByText("publisher.example")).toBeTruthy();
-    expect(screen.getByText("Top anchors")).toBeTruthy();
-    expect(screen.getByText(/Complete snapshot/)).toBeTruthy();
+    expect(screen.getByText(/complete snapshot/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Top anchors" }));
+    expect(within(screen.getByRole("group", { name: "Top anchors" })).getByText("desk setup")).toBeTruthy();
 
+    fireEvent.click(screen.getByLabelText("Toggle filters"));
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "active" } });
     await waitFor(() => expect(fetchBacklinkView).toHaveBeenLastCalledWith("shop", expect.objectContaining({ status: "active" })));
   });

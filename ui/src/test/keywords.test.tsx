@@ -50,18 +50,21 @@ describe("keyword workbench", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Keywords" })).toBeTruthy());
     expect(screen.getByRole("tab", { name: /Opportunity Pool/ }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByLabelText("Help: Opportunity Pool")).toBeTruthy();
-    expect(screen.getByLabelText("Help: Topic Map")).toBeTruthy();
-    expect(screen.getByLabelText("Help: Research")).toBeTruthy();
-    expect(within(screen.getByLabelText("Keyword pipeline summary")).getAllByRole("button").map((button) => button.querySelector("span")?.textContent)).toEqual(["Decide", "Map", "Demand", "Research"]);
-    expect(within(screen.getByLabelText("Keyword pipeline summary")).getByText("In content").closest("a")?.getAttribute("href")).toBe("#/content");
-    expect(screen.getByRole("button", { name: /Decision queue/ }).getAttribute("aria-pressed")).toBeNull();
+    const pipeline = within(screen.getByLabelText("Keyword pipeline summary"));
+    expect(pipeline.getAllByRole("button").map((button) => button.querySelector("b")?.textContent)).toEqual(["162", "0", "6", "1"]);
+    expect(pipeline.getByText("Decide").textContent).toContain("162");
+    expect(pipeline.getByRole("link", { name: /In content/ }).getAttribute("href")).toBe("#/content");
+    expect(screen.getByRole("button", { name: /Decision queue/ }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: /All/ }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true));
     expect(screen.queryByLabelText("Select current page")).toBeNull();
     expect(screen.getByRole("button", { name: /Decision queue/ })).toBeTruthy();
-    expect(screen.getByText(/Evidence view/)).toBeTruthy();
+    fireEvent.focus(screen.getByLabelText("Help: Keyword scope"));
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Decision queue: only rows that need your judgment now.");
+    fireEvent.blur(screen.getByLabelText("Help: Keyword scope"));
+    fireEvent.click(screen.getByRole("button", { name: "Toggle filters" }));
+    expect(screen.getByLabelText("Decision")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Decision queue/ }));
-    expect(screen.getByText(/Only rows needing your judgment/)).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /^Volume/ })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /^CPC/ })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /^Comp/ })).toBeTruthy();
@@ -91,8 +94,8 @@ describe("keyword workbench", () => {
     await waitFor(() => expect(screen.getByText("desk shelf")).toBeTruthy());
 
     const buttons = within(screen.getByLabelText("Keyword workspace scope")).getAllByRole("button");
-    expect(buttons[0].querySelector("strong")?.textContent).toBe("—");
-    expect(buttons[1].querySelector("strong")?.textContent).toBe("—");
+    expect(buttons[0].querySelector("b")?.textContent).toBe("—");
+    expect(buttons[1].querySelector("b")?.textContent).toBe("—");
     expect(screen.queryByText("NaN")).toBeNull();
   });
 
@@ -128,6 +131,7 @@ describe("keyword workbench", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /Topic Map/ }));
     await waitFor(() => expect(screen.getByText("target conflict")).toBeTruthy());
+    expect(screen.getByLabelText("Help: Topic Map")).toBeTruthy();
     expect(screen.getByText("ownership conflict")).toBeTruthy();
     expect(screen.getByText("2 keywords · 2 observed queries")).toBeTruthy();
   });

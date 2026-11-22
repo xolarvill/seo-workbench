@@ -16,7 +16,6 @@ import {
   LayoutDashboard,
   Link2,
   ListChecks,
-  MoreVertical,
   PanelLeftClose,
   PanelLeftOpen,
   PanelsTopLeft,
@@ -242,7 +241,6 @@ export function AppShell({
   onConnectionSectionChange,
   children,
 }: AppShellProps) {
-  const mobileMore = useRef<HTMLDetailsElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const settingsTrigger = useRef<HTMLDivElement>(null);
   const [openViews, setOpenViews] = useState<Set<ViewName>>(() => new Set([activeView]));
@@ -250,17 +248,11 @@ export function AppShell({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const project = projects.find((item) => item.id === selectedProject);
-  const primaryMobile = navigation.filter((item) => ["overview", "keywords", "pages", "audits"].includes(item.id));
-  const mobileMoreItems = [...navigation.filter((item) => !primaryMobile.includes(item)), { id: "tutorials" as const, label: "Guides" }];
   const expandable: Partial<Record<ViewName, { activeSection: string; sections: ReadonlyArray<NavSection>; subnavLabel: string; onSectionChange: (section: string) => void }>> = {
     audits: { activeSection: activeAuditSection, sections: auditSections, subnavLabel: "Audit sections", onSectionChange: (section) => onAuditSectionChange?.(section as AuditSection) },
     content: { activeSection: activeContentSection, sections: contentSections, subnavLabel: "Content sections", onSectionChange: (section) => onContentSectionChange?.(section as ContentSection) },
     reports: { activeSection: activeReportSection, sections: reportSections, subnavLabel: "Report sections", onSectionChange: (section) => onReportSectionChange?.(section as ReportSection) },
     integrations: { activeSection: activeConnectionSection, sections: connectionSections, subnavLabel: "Connection sections", onSectionChange: (section) => onConnectionSectionChange?.(section as ConnectionSection) },
-  };
-  const navigateMobile = (view: ViewName) => {
-    mobileMore.current?.removeAttribute("open");
-    onNavigate(view);
   };
 
   useEffect(() => {
@@ -360,7 +352,18 @@ export function AppShell({
 
   return (    <div className={styles.shell} data-collapsed={collapsed ? "true" : undefined}>
       <aside aria-label="Workbench navigation" className={cn(styles.sidebar, "sticky top-3 mx-3 flex h-[calc(100vh-24px)] w-[var(--sidebar-width)] shrink-0 flex-col overflow-hidden rounded-2xl border border-separator bg-surface shadow-[var(--shadow-sidebar)] transition-[width] duration-200 ease-out")}>
-        <div className={cn("px-2 pb-2", collapsed ? "flex flex-col items-center gap-1 px-0 pt-2" : "flex items-center gap-1.5 pt-3")}>
+        <div className={cn("px-2 pt-3", collapsed && "px-0 pt-2")}>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={`Switch project: ${project?.name || "No project"}`}
+            className={cn("flex w-full items-center gap-2 rounded-lg text-left transition-colors hover:bg-surface-soft", collapsed ? "size-9 justify-center" : "px-2 py-1.5")}
+          >
+            <span className="grid size-6 shrink-0 place-items-center rounded-md bg-graphite font-mono text-[10px] font-medium text-white">{(project?.name || project?.id || "S").slice(0, 1).toUpperCase()}</span>
+            {collapsed ? null : <span className="grid min-w-0 gap-0.5"><strong className="truncate text-[12px] font-semibold text-ink">{project?.name || "No project"}</strong><small className="truncate text-[10px] font-normal text-muted-foreground">{project ? displayHost(project.url) : "Local workspace"}</small></span>}
+          </button>
+        </div>
+        <div className={cn("px-2 pb-2", collapsed ? "flex flex-col items-center gap-1 px-0 pt-2" : "flex items-center gap-1.5 pt-2")}>
           {collapsed ? (
             <>
               <Tooltip>
@@ -478,32 +481,9 @@ export function AppShell({
         </DialogContent>
       </Dialog>
 
-      <header className={styles.mobileHeader}>
-        <span className={styles.mobileWordmark}>SEO WORKBENCH</span>
-        <details ref={mobileMore} className={styles.mobileMore}>
-          <summary aria-label="More navigation"><MoreVertical aria-hidden="true" size={24} /></summary>
-          <div>{mobileMoreItems.map((item) => <button key={item.id} type="button" aria-current={activeView === item.id ? "page" : undefined} onClick={() => navigateMobile(item.id)}>{item.label}</button>)}</div>
-        </details>
-      </header>
-
       <div className={styles.workspace}>
-        <header className={styles.commandBar}>
-          <div className={styles.mobileProject}>
-            <strong>{project?.name || "SEO Workbench"}</strong>
-            <span>{project ? displayHost(project.url) : "Local workspace"}</span>
-          </div>
-        </header>
         <main id="main-content" className={styles.main}>{children}</main>
       </div>
-
-      <nav className={styles.mobileNav} aria-label="Mobile workbench navigation">
-        {primaryMobile.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" className={activeView === id ? styles.mobileActive : undefined} onClick={() => onNavigate(id)}>
-            <Icon aria-hidden="true" size={22} strokeWidth={1.5} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

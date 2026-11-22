@@ -294,8 +294,7 @@ beforeEach(() => {
 });
 
 describe("workbench frontend", () => {
-  it("renders project navigation and routes button clicks", () => {
-    const navigate = vi.fn();
+  it("renders project navigation and routes button clicks", () => {    const navigate = vi.fn();
     render(<AppShell projects={[project]} selectedProject="shop" activeView="overview" onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
     expect(screen.getAllByText("Example Shop").length).toBeGreaterThan(0);
     expect(screen.getAllByText("example.com").length).toBeGreaterThan(0);
@@ -338,17 +337,6 @@ describe("workbench frontend", () => {
     const dialog = screen.getByRole("dialog", { name: "Settings" });
     fireEvent.click(within(dialog).getByRole("radio", { name: /Other Shop/ }));
     expect(change).toHaveBeenCalledWith("other");
-  });
-
-  it("closes mobile navigation after choosing a destination", () => {
-    const navigate = vi.fn();
-    const { container } = render(<AppShell projects={[project]} selectedProject="shop" activeView="overview" onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
-    const menu = container.querySelector("details");
-    expect(menu).not.toBeNull();
-    menu!.open = true;
-    fireEvent.click(within(menu!).getByRole("button", { name: "Connections" }));
-    expect(menu!.open).toBe(false);
-    expect(navigate).toHaveBeenCalledWith("integrations");
   });
 
   it("renders expandable technical audit subnavigation", () => {
@@ -488,7 +476,9 @@ describe("workbench frontend", () => {
     expect(await screen.findByText("Refresh guide")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Help: Query conflicts" })).toBeTruthy();
     expect(fetchPageView).toHaveBeenCalledWith("shop", expect.objectContaining({ dataset: "actions", group: "now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Page evidence sources" }));
     expect(screen.getByText("not collected")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Page evidence sources" }));
     fireEvent.click(screen.getByText("Refresh guide"));
     expect(await screen.findByRole("dialog", { name: "Page workspace details" })).toBeTruthy();
     expect(within(screen.getByRole("table", { name: "Search and business performance comparison" })).getByText("120")).toBeTruthy();
@@ -512,15 +502,17 @@ describe("workbench frontend", () => {
     window.localStorage?.removeItem("pages-columns:shop:actions");
     const { container } = render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Pages" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Toggle filters" }));
     expect(screen.getByRole("combobox", { name: "Source" })).toBeTruthy();
     expect(screen.getByText("high").getAttribute("data-tone")).toBe("warning");
-    const columnMenu = container.querySelector("details") as HTMLDetailsElement;
+    const columnMenu = Array.from(container.querySelectorAll("details")).find((item) => item.querySelector("summary")?.textContent?.includes("Columns")) as HTMLDetailsElement;
     fireEvent.click(screen.getByText("Columns"));
     expect(columnMenu.open).toBe(true);
     fireEvent.pointerDown(document.body);
     expect(columnMenu.open).toBe(false);
+    await waitFor(() => expect(screen.queryByRole("combobox", { name: "Source" })).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Toggle filters" }));
-    expect(screen.queryByRole("combobox", { name: "Source" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Source" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Toggle filters" }));
     fireEvent.click(screen.getByText("Columns"));
     fireEvent.click(screen.getByLabelText("Action"));

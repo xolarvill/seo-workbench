@@ -1,11 +1,12 @@
-import { ArrowDown, ArrowUp, Filter, Search } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { Anchor, ArrowDown, ArrowUp, Filter, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { fetchBacklinkView, type BacklinkViewParams } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
-import { ProgressiveLoadingStatus, ProgressiveSkeletonCard, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
+import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
-import { Pagination, SearchField, pageLabel } from "../../components/WorkbenchControls";
+import { ExpandingSearch, FilterChips, GhostPopover, WorkbenchFrame, chrome, type FilterChip } from "../../components/WorkbenchChrome";
+import { Pagination, pageLabel } from "../../components/WorkbenchControls";
 import type { BacklinkViewRow } from "../../api/types";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
 import styles from "./LinkBuildingPage.module.css";
@@ -40,10 +41,6 @@ function followLabel(value: boolean | null) {
   return value === true ? "follow" : value === false ? "nofollow" : "unknown";
 }
 
-function Card({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
-  return <section className={styles.card}><header className={styles.cardHeader}><h2>{title}</h2>{subtitle ? <span>{subtitle}</span> : null}</header><div className={styles.cardBody}>{children}</div></section>;
-}
-
 function linkCell(row: BacklinkViewRow, id: string) {
   if (id === "source_url" || id === "target_url") {
     const value = row[id];
@@ -74,65 +71,89 @@ export function LinkBuildingPage({ projectId, refreshKey }: Props) {
   const columns = data?.columns.filter((column) => column.default) || skeletonColumns;
   const hasSnapshot = data?.collection_status !== "not_collected";
   const clearFilters = () => { setQuery(""); setStatus(""); setFollow(""); setReclaimOnly(false); setOffset(0); };
+  const activeFilters = [status, follow].filter(Boolean).length + (reclaimOnly ? 1 : 0);
+  const sortableColumns = new Set<string>(sortOptions.map(([id]) => id));
+  const sortBy = (key: string) => {
+    if (sort === key) setDirection((value) => value === "asc" ? "desc" : "asc");
+    else { setSort(key as BacklinkViewParams["sort"]); setDirection("asc"); }
+    setOffset(0);
+  };
+  const filterChips: FilterChip[] = [
+    status ? { key: "status", label: "Status", value: status, onRemove: () => { setStatus(""); setOffset(0); } } : null,
+    follow ? { key: "follow", label: "Follow", value: follow, onRemove: () => { setFollow(""); setOffset(0); } } : null,
+    reclaimOnly ? { key: "reclaim", label: "Link type", value: "reclaim candidates", onRemove: () => { setReclaimOnly(false); setOffset(0); } } : null,
+  ].filter((item): item is FilterChip => Boolean(item));
+  const newCount = Array.isArray(comparison.new_observed) ? comparison.new_observed.length : 0;
+  const lostCount = Array.isArray(comparison.lost) ? comparison.lost.length : 0;
+  const unconfirmedCount = Array.isArray(comparison.missing_unconfirmed) ? comparison.missing_unconfirmed.length : 0;
 
   return (
     <section className={styles.page} aria-labelledby="link-building-heading" aria-busy={loading}>
       <h1 id="link-building-heading" className="srOnly">Link building</h1>
-      <header className={styles.header}>
-        <HelpTooltip label="Backlink evidence" align="right">Read-only view of the latest local backlink snapshot. Import or recheck evidence with the existing backlinks CLI workflow.</HelpTooltip>
-      </header>
-
       <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="backlink records" total={data?.pagination.total} />
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      {!data && loading ? <div className={styles.loadingGrid} aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <ProgressiveSkeletonCard key={index} />)}</div> : null}
 
-      {data ? <>
-        <div className={styles.summaryGrid}>
-          <Card title="Collection status" subtitle={<StatusPill value={data.collection_status} context="evidence" />}>
-            <strong className={styles.metric}>{valueLabel(data.source?.name, "No provider")}</strong>
-            <span className={styles.meta}>{data.collection_status === "not_collected" ? "No snapshot" : data.complete_snapshot ? "Complete snapshot" : "Partial snapshot"} · {valueLabel(data.captured_at, "No capture time")}</span>
-          </Card>
-          <Card title="Active links" subtitle="latest snapshot">
-            <strong className={styles.metric}>{numberLabel(summary.active_links)}</strong>
-            <span className={styles.meta}>{numberLabel(summary.links)} total records · {numberLabel(summary.referring_domains)} referring domains</span>
-          </Card>
-          <Card title="Target coverage" subtitle="active links">
-            <strong className={styles.metric}>{numberLabel(summary.target_pages)}</strong>
-            <span className={styles.meta}>{numberLabel(summary.target_reclaim_candidates)} reclaim candidates from 404/410 evidence</span>
-          </Card>
-          <Card title="Snapshot comparison" subtitle={<StatusPill value={valueLabel(comparison.status, "no baseline")} context="evidence" />}>
-            <div className={styles.comparisonNumbers}><span><strong>{Array.isArray(comparison.new_observed) ? comparison.new_observed.length : 0}</strong> new</span><span><strong>{Array.isArray(comparison.lost) ? comparison.lost.length : 0}</strong> lost</span><span><strong>{Array.isArray(comparison.missing_unconfirmed) ? comparison.missing_unconfirmed.length : 0}</strong> unconfirmed</span></div>
-            <span className={styles.meta}>{comparison.comparable === true ? "Same-source complete snapshots are comparable." : "Missing links stay unconfirmed until both same-source snapshots are complete."}</span>
-          </Card>
-        </div>
-
-        <div className={styles.contextGrid}>
-          <Card title="Top anchors" subtitle="active links">
-            {data.top_anchors.length ? <div className={styles.anchorList}>{data.top_anchors.slice(0, 8).map((item) => <div key={item.anchor}><span title={item.anchor}>{item.anchor}</span><strong>{item.count.toLocaleString()}</strong></div>)}</div> : <p className={styles.empty}>No anchor text observed.</p>}
-          </Card>
-          <Card title="Evidence boundary" subtitle="read-only">
-            <p className={styles.note}>Authority and toxicity scores are not calculated. Reclaim candidates only describe active links pointing to known 404/410 targets; they do not publish redirects or outreach.</p>
-          </Card>
-        </div>
-
-        <section className={styles.viewer} aria-labelledby="backlink-records-heading">
-          <header className={styles.viewerHeader}><div><span>Provider snapshot</span><h2 id="backlink-records-heading">Backlink records</h2></div><span className={styles.resultCount}>{pageLabel(offset, pageSize, data.pagination.total)}</span></header>
-          <div className={styles.toolbar}>
-            <SearchField label="Search backlinks" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder="Search domain, URL or anchor" />
-            <label><span>Status</span><select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }}><option value="">All</option><option value="active">Active</option><option value="lost">Lost</option></select></label>
-            <label><span>Follow</span><select value={follow} onChange={(event) => { setFollow(event.target.value); setOffset(0); }}><option value="">All</option><option value="follow">Follow</option><option value="nofollow">Nofollow</option><option value="unknown">Unknown</option></select></label>
-            <label className={styles.check}><input type="checkbox" checked={reclaimOnly} onChange={(event) => { setReclaimOnly(event.target.checked); setOffset(0); }} /><span>Reclaim candidates</span></label>
-            <label><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{sortOptions.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
-            <button className={styles.directionButton} type="button" onClick={() => { setDirection((value) => value === "asc" ? "desc" : "asc"); setOffset(0); }}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />}{direction === "asc" ? "Asc" : "Desc"}</button>
-            {(query || status || follow || reclaimOnly) ? <button className={styles.clearButton} type="button" onClick={clearFilters}><Filter size={14} />Clear</button> : null}
+      <WorkbenchFrame
+        busy={loading}
+        chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
+        above={error ? <p className={styles.error} role="alert">{error}</p> : null}
+        bar={<>
+          <div className={chrome.left}>
+            <span className={chrome.barTitle}>Backlink records</span>
+            <span className={chrome.divider} />
+            <div className={chrome.summary} title={valueLabel(data?.captured_at, "No capture time")}>
+              <span><b>{numberLabel(summary.active_links)}</b> active</span>
+              <small>·</small>
+              <span><b>{numberLabel(summary.referring_domains)}</b> domains</span>
+              <small>·</small>
+              <span><b>{numberLabel(summary.target_pages)}</b> targets</span>
+              <small>·</small>
+              <span><b>{numberLabel(summary.target_reclaim_candidates)}</b> reclaim</span>
+            </div>
           </div>
-          <div className={styles.tableScroll} aria-busy={loading}>
-            <table><thead><tr>{columns.map((column) => <th key={column.id}>{column.label}</th>)}</tr></thead><tbody>{loading && !data?.rows.length ? <ProgressiveSkeletonRows columns={skeletonColumns} /> : data.rows.map((row) => <tr key={row.id}>{columns.map((column) => <td key={column.id} className={column.id.endsWith("url") ? styles.urlColumn : undefined}>{linkCell(row, column.id)}</td>)}</tr>)}</tbody></table>
-            {!loading && !data.rows.length ? <div className={styles.empty}><Search size={22} /><strong>{hasSnapshot ? "No backlinks match this view." : "No backlink snapshot collected."}</strong><span>{hasSnapshot ? "Broaden the filters or import a newer provider snapshot." : "Import a provider snapshot with the existing backlinks CLI workflow."}</span></div> : null}
+          <div className={chrome.right}>
+            <ExpandingSearch label="Search backlinks" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder="Domain, URL or anchor" />
+            <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
+              <div className={chrome.fields}>
+                <label className={chrome.field}><span>Status</span><select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }}><option value="">All</option><option value="active">Active</option><option value="lost">Lost</option></select></label>
+                <label className={chrome.field}><span>Follow</span><select value={follow} onChange={(event) => { setFollow(event.target.value); setOffset(0); }}><option value="">All</option><option value="follow">Follow</option><option value="nofollow">Nofollow</option><option value="unknown">Unknown</option></select></label>
+                <label className={chrome.checkField}><input type="checkbox" checked={reclaimOnly} onChange={(event) => { setReclaimOnly(event.target.checked); setOffset(0); }} />Reclaim candidates</label>
+              </div>
+              <div className={chrome.popoverActions}><span>{activeFilters ? `${activeFilters} applied` : "No filters"}</span>{query || status || follow || reclaimOnly ? <button type="button" className={chrome.textAction} onClick={clearFilters}>Clear all</button> : null}</div>
+            </GhostPopover>
+            <GhostPopover label="Top anchors" align="end" trigger={<Anchor aria-hidden="true" size={15} />} panelClassName={styles.anchorPanel}>
+              <div role="group" aria-label="Top anchors">
+                <p className={styles.anchorTitle}>Top anchors <span>active links</span></p>
+                {data?.top_anchors.length ? <div className={styles.anchorList}>{data.top_anchors.slice(0, 8).map((item) => <div key={item.anchor}><span title={item.anchor}>{item.anchor}</span><strong>{item.count.toLocaleString()}</strong></div>)}</div> : <p className={chrome.popoverNote}>No anchor text observed.</p>}
+              </div>
+            </GhostPopover>
+            <HelpTooltip label="Evidence boundary" align="right">Authority and toxicity scores are not calculated. Reclaim candidates only describe active links pointing to known 404/410 targets; they do not publish redirects or outreach.</HelpTooltip>
           </div>
-          <Pagination offset={offset} limit={pageSize} total={data.pagination.total} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
-        </section>
-      </> : null}
+        </>}
+        footer={<>
+          <div className={chrome.footerLeft}>
+            {data ? <StatusPill value={data.collection_status} context="evidence" /> : null}
+            <span className={chrome.metric}>{valueLabel(data?.source?.name, "No provider")}</span>
+            <span className={chrome.metricSeparator}>·</span>
+            <span className={chrome.metric}>{data ? data.collection_status === "not_collected" ? "no snapshot" : data.complete_snapshot ? "complete snapshot" : "partial snapshot" : "—"}</span>
+            <span className={chrome.metricSeparator}>·</span>
+            <span className={chrome.metric} title={comparison.comparable === true ? "Same-source complete snapshots are comparable." : "Missing links stay unconfirmed until both same-source snapshots are complete."}><b>{newCount}</b> new · <b>{lostCount}</b> lost · <b>{unconfirmedCount}</b> unconfirmed</span>
+            <span className={chrome.metricSeparator}>·</span>
+            <span className={chrome.metric}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>
+          </div>
+          <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+        </>}
+      >
+        <div className={styles.tableScroll} aria-busy={loading}>
+          <table><thead><tr>{columns.map((column) => {
+            const canSort = sortableColumns.has(column.id);
+            const active = sort === column.id;
+            return <th key={column.id} aria-sort={canSort ? active ? (direction === "asc" ? "ascending" : "descending") : "none" : undefined}>
+              {canSort ? <button type="button" className={chrome.sortButton} onClick={() => sortBy(column.id)}>{column.label}{active ? direction === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} /> : null}</button> : column.label}
+            </th>;
+          })}</tr></thead><tbody>{loading && !data?.rows.length ? <ProgressiveSkeletonRows columns={skeletonColumns} /> : (data?.rows || []).map((row) => <tr key={row.id}>{columns.map((column) => <td key={column.id} className={column.id.endsWith("url") ? styles.urlColumn : undefined}>{linkCell(row, column.id)}</td>)}</tr>)}</tbody></table>
+          {!loading && data && !data.rows.length ? <div className={styles.empty}><Search size={22} /><strong>{hasSnapshot ? "No backlinks match this view." : "No backlink snapshot collected."}</strong><span>{hasSnapshot ? "Broaden the filters or import a newer provider snapshot." : "Import a provider snapshot with the existing backlinks CLI workflow."}</span></div> : null}
+        </div>
+      </WorkbenchFrame>
     </section>
   );
 }

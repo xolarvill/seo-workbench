@@ -163,6 +163,20 @@ body h2:not([data-content-heading]) {
 .loading-screen span { font: 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
 .error-screen { color: var(--danger); }
 
+.viewport-gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow: hidden;
+  color: var(--muted);
+  background: var(--canvas);
+  font: 500 clamp(10px, 1vw, 12px)/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

@@ -1,0 +1,537 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Floating command bar: all-ghost controls, one slim row. */
+.dock {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-link);
+}
+
+/* One surface owns the viewport: chips, table, footer. */
+.card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-link);
+}
+
+.tableArea {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.tableArea :global(thead th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--separator);
+}
+
+.above { flex: 0 0 auto; }
+
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-top: 1px solid var(--separator);
+  background: var(--surface);
+}
+
+/* Bar layout helpers used by the pages. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.left,
+.right,
+.group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.left { flex: 1 1 auto; gap: 7px; overflow: hidden; }
+.right { flex: 0 0 auto; gap: 3px; }
+.group { gap: 2px; }
+
+.divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--separator);
+}
+
+.barTitle {
+  padding: 0 4px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font: 10px var(--font-mono);
+  white-space: nowrap;
+}
+
+.summary > span { display: inline-flex; align-items: baseline; gap: 4px; }
+.summary b { color: var(--ink); font-weight: 600; }
+.summary small { color: var(--separator-strong); }
+
+/* Animated tabs: a gliding pill behind the selected label. */
+.tabs {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab[aria-selected="true"] .tabText b { color: var(--primary-dark); }
+.tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.tabPill {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 6%);
+}
+
+.tabText {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tabText b {
+  color: var(--muted-soft);
+  font: 600 10px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ghost icon controls: 28px, no border until invoked. */
+.iconButton {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.iconButton:hover { color: var(--ink); background: var(--surface-soft); }
+.iconButton[data-active="true"] { color: var(--primary-dark); background: var(--primary-wash); }
+.iconButton:disabled { cursor: not-allowed; opacity: .45; }
+.iconButton:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.countBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  min-width: 13px;
+  height: 13px;
+  place-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--surface);
+  border-radius: 999px;
+  color: #fff;
+  background: var(--primary);
+  font: 650 9px var(--font-mono);
+}
+
+/* Segmented scope inside the bar. */
+.scope {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--surface-soft);
+}
+
+.scopeButton {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  font: 600 11px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scopeButton b { margin-left: 5px; color: var(--muted-soft); font: 600 10px var(--font-mono); }
+.scopeButton[data-active="true"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--separator); }
+.scopeButton[data-active="true"] b { color: var(--primary-dark); }
+
+/* Compact ghost select. */
+.selectLabel {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.selectLabel > span {
+  color: var(--muted-soft);
+  font: 600 9px var(--font-mono);
+  text-transform: uppercase;
+}
+
+.ghostSelect {
+  height: 26px;
+  max-width: 128px;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  font: 600 11px var(--font-ui);
+  cursor: pointer;
+}
+
+.ghostSelect:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Search: a ghost icon that becomes a field. */
+.search { display: flex; flex: 0 0 auto; align-items: center; }
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  overflow: hidden;
+  padding: 0 7px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.searchField:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }
+.searchField input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: 12px var(--font-ui); }
+.searchField button { display: grid; flex: 0 0 auto; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
+.searchField button:hover { color: var(--ink); background: var(--surface-soft); }
+
+/* Popovers attached to ghost controls. */
+.menu { position: relative; display: flex; flex: 0 0 auto; }
+
+.popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 7px);
+  width: max-content;
+  max-width: min(340px, calc(100vw - 48px));
+  padding: 10px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-floating);
+  transform-origin: top right;
+}
+
+.popover[data-align="start"] { left: 0; transform-origin: top left; }
+.popover[data-align="end"] { right: 0; }
+
+.fields { display: grid; gap: 8px; }
+
+.filtersPanel { width: 238px; }
+.evidencePanel { width: 286px; }
+
+.evidenceList { display: grid; }
+
+.evidenceList > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 1px;
+  border-bottom: 1px solid var(--separator);
+  font: 11px var(--font-mono);
+}
+
+.evidenceList > div:last-child { border-bottom: 0; }
+.evidenceList span { overflow: hidden; color: var(--muted); text-overflow: ellipsis; text-transform: capitalize; white-space: nowrap; }
+.evidenceList b { flex: 0 0 auto; color: var(--ink-muted); font-weight: 500; }
+
+.sourceName {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.popoverNote {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.checkField {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.checkField input { accent-color: var(--primary); }
+
+.field {
+  display: grid;
+  gap: 3px;
+}
+
+.field > span {
+  color: var(--muted);
+  font: 600 9px var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.field select,
+.field > input {
+  width: 100%;
+  height: 28px;
+  min-width: 0;
+  padding: 0 7px;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  outline: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font: 12px var(--font-ui);
+}
+
+.field select:focus,
+.field > input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }
+
+.popoverActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--separator);
+}
+
+.popoverActions > span { color: var(--muted); font: 10px var(--font-mono); }
+
+.textAction {
+  padding: 2px 0;
+  border: 0;
+  color: var(--primary-dark);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Filter chips appear only when a filter is applied. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.chipsLabel {
+  margin-right: 2px;
+  color: var(--muted-soft);
+  font: 600 9px var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 23px;
+  padding: 0 3px 0 8px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.chip b { color: var(--ink); font-weight: 600; }
+.chip button { display: grid; place-items: center; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
+.chip button:hover { color: var(--ink); background: var(--surface-soft); }
+
+.clearChips {
+  padding: 0 4px;
+  border: 0;
+  color: var(--primary-dark);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipRail {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--separator);
+  background: var(--canvas);
+}
+
+/* Footer readouts and pagination. */
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  color: var(--muted);
+  font: 10px var(--font-mono);
+  scrollbar-width: none;
+}
+
+.footerLeft::-webkit-scrollbar { display: none; }
+
+.metric {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  font: 600 9px var(--font-mono);
+  letter-spacing: .04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.metric b { color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: 0; }
+.metric:hover { background: var(--surface-soft); }
+.metric[data-active="true"] { color: var(--primary-dark); background: var(--primary-wash); }
+.metric[data-active="true"] b { color: var(--primary-dark); }
+
+.metricSeparator { color: var(--separator-strong); }
+
+/* Table header sort controls. */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover { color: var(--ink); }
+.sortButton svg { flex: 0 0 auto; color: var(--primary); }
+
+.emptyState {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  min-height: 190px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.emptyState strong { color: var(--ink); font-size: 13px; }
+.emptyState span { font-size: 12px; line-height: 1.5; }

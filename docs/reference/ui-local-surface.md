@@ -33,3 +33,16 @@ Editor writes are limited to `context/`, `strategy/`, `content/`, `audits/`, and
 - Page CSS Modules may coexist with Tailwind and override utilities by cascade order.
 - Section `h2` headings are visually hidden; Markdown content headings opt in with `data-content-heading`.
 - Commands: `npm run ui:dev`, `npm run ui:build`, `npm run ui:typecheck`, `npm run ui:test`.
+
+## Desktop-only viewport
+
+The local UI is a desktop workbench and intentionally drops small-viewport layouts. Below 1100 px width or 640 px height, `App` renders one line asking the operator to enlarge the window instead of the shell; do not restore page-level mobile navigation, bottom bars, or narrow breakpoints. Intentional responsive behavior is limited to the collapsed sidebar rail and the dock's fixed control sizes.
+
+## Data workbenches
+
+Keywords, Pages, and Link building share `WorkbenchChrome`:
+
+- One full-height frame: a slim dock of ghost controls, one table surface, and a fixed footer. The table owns the remaining viewport with a sticky header; do not stack metric cards or context cards above it.
+- The dock carries view tabs (animated indicator), scope, expanding search, and icon popovers for filters and evidence. Filters appear as chips only when applied; sort by clicking a column header rather than a separate sort control.
+- Summary counts and stage scopes live in the footer, where they remain visible without consuming table height.
+- Keep the compact control ladder: 28 px controls, 12 px labels, 10–11 px mono metadata. Do not add a second toolbar row.

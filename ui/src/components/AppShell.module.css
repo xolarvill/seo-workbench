@@ -84,36 +84,4 @@
 }
 
 .workspace { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 100vh; background: var(--canvas); }
-.commandBar { display: none; }
 .main { min-width: 0; }
-.mobileHeader,
-.mobileNav,
-.mobileProject { display: none; }
-
-.mobileNav button:active { transform: scale(0.96); }
-
-@media (hover: hover) {
-  .mobileMore button:hover { background: var(--surface-soft); }
-}
-
-@media (max-width: 760px) {
-  .shell { display: block; padding: 0 0 calc(68px + env(safe-area-inset-bottom)); background: var(--canvas); }
-  .sidebar { display: none; }
-  .workspace { display: block; min-height: auto; }
-  .mobileHeader { position: sticky; inset-block-start: 0; z-index: 30; min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; color: var(--ink); border-bottom: 1px solid var(--separator); background: var(--surface); }
-  .mobileWordmark { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-  .mobileMore { position: relative; }
-  .mobileMore summary { min-width: 44px; min-height: 44px; display: grid; place-items: center; list-style: none; cursor: pointer; }
-  .mobileMore summary::-webkit-details-marker { display: none; }
-  .mobileMore > div { position: absolute; inset-block-start: 46px; inset-inline-end: 0; width: 160px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--separator); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-menu); }
-  .mobileMore button { width: 100%; min-height: 42px; border: 0; border-radius: var(--radius-4); color: var(--ink-muted); background: transparent; text-align: left; font: 500 14px var(--font-ui); }
-  .mobileMore button[aria-current="page"] { color: var(--ink); background: var(--surface-soft); }
-  .commandBar { position: static; min-height: 78px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid var(--separator); background: var(--surface); }
-  .mobileProject { min-width: 0; display: grid; gap: 3px; }
-  .mobileProject strong { color: var(--ink); font-size: 18px; }
-  .mobileProject span { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-  .mobileNav { position: fixed; z-index: 40; inset-inline: 0; inset-block-end: 0; min-height: 68px; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--separator); background: var(--surface); }
-  .mobileNav button { position: relative; min-height: 64px; display: grid; place-items: center; align-content: center; gap: 4px; border: 0; color: var(--muted); background: transparent; font: 500 11px/1.2 var(--font-ui); transition: transform 120ms var(--ease-out), color 120ms var(--ease-out); }
-  .mobileNav .mobileActive { color: var(--ink); }
-  .mobileActive::before { content: ""; position: absolute; inset-inline: 24%; inset-block-start: 0; height: 3px; background: var(--primary); }
-}

@@ -14,9 +14,9 @@ Use it for: component anatomy, state variants, composition, and shadcn CLI conve
 
 https://ui.aceternity.com
 
-Source for interaction and motion patterns, especially the sidebar: toggle- or hover-driven expansion, a collapsed icon rail, animated panel width, and separate desktop and mobile navigation.
+Source for interaction and motion patterns, especially the sidebar: toggle- or hover-driven expansion, a collapsed icon rail, and animated panel width. Also the shared animated tab indicator and floating command bars used by the data workbenches.
 
-Use it for: behavior, transitions, and responsive navigation patterns. Do not copy its palettes, gradients, or marketing decoration.
+Use it for: behavior, transitions, and navigation patterns. Do not copy its palettes, gradients, or marketing decoration. The workbench is desktop-only, so do not add mobile navigation variants.
 
 ## Fluid Functionalism
 

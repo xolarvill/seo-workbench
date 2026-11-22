@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Bot, ExternalLink, RefreshCw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Bot, Database, ExternalLink, Filter, RefreshCw, Search } from "lucide-react";
 
 import { ApiError, collectKeywordDataForSeo, fetchKeywordHandoff, fetchKeywordView, openCodex, updateKeywords, type KeywordViewParams } from "../../api/client";
 import type { KeywordDataset, KeywordDecision, KeywordPatch, KeywordRow, KeywordViewResponse } from "../../api/types";
@@ -9,7 +9,8 @@ import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
 import { TableHover } from "../../components/TableHover";
-import { Pagination, SearchField, pageLabel } from "../../components/WorkbenchControls";
+import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip } from "../../components/WorkbenchChrome";
+import { Pagination, pageLabel } from "../../components/WorkbenchControls";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
 import styles from "./KeywordsWorkbenchPage.module.css";
@@ -84,8 +85,23 @@ const columnHelp: Record<string, { label: string; text: ReactNode }> = {
   action: { label: "Action", text: "Open existing research or trigger a new agent deep dive." },
 };
 
-function Th({ help, children }: { help?: { label: string; text: ReactNode }; children: ReactNode }) {
-  return <th className={help ? styles.tooltipHeader : undefined}><span className={styles.columnHeading}>{children}{help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}</span></th>;
+function Th({ activeSort, children, direction, help, onSort, sortKey }: {
+  activeSort?: string;
+  children: ReactNode;
+  direction?: "asc" | "desc";
+  help?: { label: string; text: ReactNode };
+  onSort?: (key: string) => void;
+  sortKey?: string;
+}) {
+  const active = Boolean(sortKey && activeSort === sortKey);
+  return (
+    <th className={help ? styles.tooltipHeader : undefined} aria-sort={sortKey ? active ? (direction === "asc" ? "ascending" : "descending") : "none" : undefined}>
+      <span className={styles.columnHeading}>
+        {sortKey ? <button type="button" className={chrome.sortButton} onClick={() => onSort?.(sortKey)}>{children}{active ? direction === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} /> : null}</button> : children}
+        {help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}
+      </span>
+    </th>
+  );
 }
 
 function number(value: number | undefined, digits = 0) {
@@ -325,34 +341,75 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
   const funnelClick = (stageValue: string) => {
     setDataset("keywords"); setScope("queue"); setDecision(""); setMapping(""); setStage(stageValue); setOffset(0);
   };
+  const activeFilters = [decision, stage, intent, source, mapping].filter(Boolean).length;
+  const clearFilters = () => { setDecision(""); setStage(""); setIntent(""); setSource(""); setMapping(""); setOffset(0); };
+  const sortBy = (key: string) => {
+    if (sort === key) setDirection((value) => value === "asc" ? "desc" : "asc");
+    else { setSort(key); setDirection(key === "keyword" ? "asc" : "desc"); }
+    setOffset(0);
+  };
+  const filterChips: FilterChip[] = [
+    decision ? { key: "decision", label: "Decision", value: decision, onRemove: () => { setDecision(""); setOffset(0); } } : null,
+    stage ? { key: "stage", label: "Stage", value: stageLabels[stage] || stage, onRemove: () => { setStage(""); setOffset(0); } } : null,
+    intent ? { key: "intent", label: "Intent", value: intent, onRemove: () => { setIntent(""); setOffset(0); } } : null,
+    source ? { key: "source", label: "Source", value: source, onRemove: () => { setSource(""); setOffset(0); } } : null,
+    mapping ? { key: "mapping", label: "Mapping", value: mapping, onRemove: () => { setMapping(""); setOffset(0); } } : null,
+  ].filter((item): item is FilterChip => Boolean(item));
   const inQueue = scope !== "map";
+  const sourceEntries = Object.entries(data?.sources || {});
   return <section className={styles.page} aria-labelledby="keywords-heading" aria-busy={loading}>
     <h1 id="keywords-heading" className="srOnly">Keywords</h1>
-    <header className={styles.header}><div className={styles.headerActions}><button type="button" disabled={refreshing} onClick={() => void refreshStatistics()}><RefreshCw size={15} className={refreshing ? styles.spinning : undefined} />{refreshing ? "Collecting" : "Refresh statistics"}</button><HelpTooltip label="Keyword evidence refresh" align="right"><><strong>Refresh keyword metrics from existing evidence paths.</strong><ul><li>Runs the existing Statistics collection; no new data source.</li><li>Missing evidence stays unknown — never treated as zero.</li></ul></></HelpTooltip></div></header>
     <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label={datasetLabels[dataset]} total={data?.pagination.total} notice={message || undefined} />
-    <div className={styles.funnel} aria-label="Keyword pipeline summary">
-      {funnel.map((item) => <button key={item.label} type="button" onClick={() => funnelClick(item.stage)}><span>{item.label}</span><strong>{item.count ?? "—"}</strong><small>{item.hint}</small></button>)}
-      <a className={styles.funnelLink} href="#/content"><span>In content</span><strong>{summary?.stages.handed_off ?? "—"}</strong><small>handed to content</small></a>
-    </div>
-    <div className={styles.viewer}>
-      <div className={styles.scopeBar}>
-        <div className={styles.scopeToggle} aria-label="Keyword workspace scope">
-          <button type="button" className={scope === "queue" ? styles.activeScope : undefined} onClick={() => changeScope("queue")}>Decision queue<strong>{queueTotal ?? "—"}</strong></button>
-          <button type="button" className={scope === "map" ? styles.activeScope : undefined} onClick={() => changeScope("map")}>All<strong>{mapTotal ?? "—"}</strong></button>
+    <WorkbenchFrame
+      busy={loading}
+      chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
+      above={<>{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
+      bar={<>
+        <div className={chrome.left}>
+          <WorkbenchTabs label="Keyword workspace views" value={dataset} items={tabs} onChange={changeDataset} />
+          <HelpTooltip label={tabHelp[dataset].label}>{tabHelp[dataset].text}</HelpTooltip>
+          {dataset === "keywords" ? <><span className={chrome.divider} /><div className={chrome.scope} aria-label="Keyword workspace scope">
+            <button type="button" className={chrome.scopeButton} data-active={scope === "queue" ? "true" : undefined} aria-pressed={scope === "queue"} onClick={() => changeScope("queue")}>Decision queue<b>{queueTotal ?? "—"}</b></button>
+            <button type="button" className={chrome.scopeButton} data-active={scope === "map" ? "true" : undefined} aria-pressed={scope === "map"} onClick={() => changeScope("map")}>All<b>{mapTotal ?? "—"}</b></button>
+          </div><HelpTooltip label="Keyword scope" align="right"><><strong>Two scopes over the same evidence.</strong><ul><li>Decision queue: only rows that need your judgment now.</li><li>All: every observed GSC query, read-only.</li></ul>{summary && (summary.decisions.hold || summary.decisions.drop) ? <p>Decided: <strong>{summary.decisions.hold || 0} held</strong> · <strong>{summary.decisions.drop || 0} dropped</strong> — find them in All.</p> : null}</></HelpTooltip></> : null}
         </div>
-        {scope === "map" ? <p className={styles.scopeHint}>Evidence view: all observed GSC queries, read-only. Decide a row from its drawer to move it into the decision queue.</p> : <p className={styles.scopeHint}>Only rows needing your judgment appear here. Decide or map them to clear the queue.{summary && (summary.decisions.hold || summary.decisions.drop) ? <> Decided: <strong>{summary.decisions.hold || 0} held</strong> · <strong>{summary.decisions.drop || 0} dropped</strong> — see them in the All.</> : null}</p>}
-      </div>
-      <div className={styles.tabs} role="tablist" aria-label="Keyword workspace views">{tabs.map((tab) => <button key={tab.id} type="button" role="tab" aria-selected={dataset === tab.id} className={dataset === tab.id ? styles.activeTab : undefined} onClick={() => changeDataset(tab.id)}>{tab.label}<HelpTooltip label={tabHelp[tab.id].label}>{tabHelp[tab.id].text}</HelpTooltip></button>)}</div>
-      <div className={styles.toolbar}><SearchField label="Search keywords" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder="Search keyword or note" /><label><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{dataset === "topics" ? <><option value="impressions">Impressions</option><option value="keyword_count">Keywords</option><option value="priority_score">Priority</option></> : dataset === "research" ? <><option value="research_updated_at">Updated</option><option value="priority_score">Priority</option><option value="keyword">Keyword</option></> : <><option value="priority_score">Score</option><option value="volume">Volume</option><option value="cpc">CPC</option><option value="competition">Competition</option><option value="impressions">GSC impressions</option><option value="clicks">GSC clicks</option><option value="position">Position</option><option value="keyword">Keyword</option></>}</select></label><button type="button" className={styles.direction} onClick={() => { setDirection((value) => value === "asc" ? "desc" : "asc"); setOffset(0); }}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />}{direction}</button></div>
-      <div className={styles.filters}>{dataset !== "topics" ? <><label><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.decision?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label><span>Stage</span><select value={stage} onChange={(event) => { setStage(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.stage?.map((item) => <option key={item} value={item}>{stageLabels[item] || item}</option>)}</select></label><label><span>Intent</span><select value={intent} onChange={(event) => { setIntent(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.intent?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.source?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label><span>Mapping</span><select value={mapping} onChange={(event) => { setMapping(event.target.value); setOffset(0); }}><option value="">All</option><option value="mapped">Mapped</option><option value="unmapped">Unmapped</option></select></label></> : null}<span>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span></div>
-      {inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+        <div className={chrome.right}>
+          <ExpandingSearch label="Search keywords" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder="Keyword or note" />
+          {dataset !== "topics" ? <GhostPopover label="Toggle filters" badge={activeFilters || undefined} align="end" trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
+            <div className={chrome.fields}>
+              <label className={chrome.field}><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.decision?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              <label className={chrome.field}><span>Stage</span><select value={stage} onChange={(event) => { setStage(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.stage?.map((item) => <option key={item} value={item}>{stageLabels[item] || item}</option>)}</select></label>
+              <label className={chrome.field}><span>Intent</span><select value={intent} onChange={(event) => { setIntent(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.intent?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{data?.facets.source?.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              <label className={chrome.field}><span>Mapping</span><select value={mapping} onChange={(event) => { setMapping(event.target.value); setOffset(0); }}><option value="">All</option><option value="mapped">Mapped</option><option value="unmapped">Unmapped</option></select></label>
+            </div>
+            <div className={chrome.popoverActions}><span>{activeFilters ? `${activeFilters} applied` : "No filters"}</span>{activeFilters ? <button type="button" className={chrome.textAction} onClick={clearFilters}>Clear all</button> : null}</div>
+          </GhostPopover> : null}
+          <GhostPopover label="Keyword evidence sources" align="end" trigger={<Database aria-hidden="true" size={15} />} panelClassName={chrome.evidencePanel}>
+            <div className={chrome.evidenceList}>
+              {sourceEntries.length ? sourceEntries.map(([name, item]) => <div key={name}><span>{name.replaceAll("_", " ")}</span><b>{item.generated_at ? new Date(item.generated_at).toLocaleDateString() : `${item.count} records`}</b></div>) : <div><span>No sources observed</span><b>—</b></div>}
+            </div>
+            <p className={chrome.popoverNote}>Refresh rebuilds metrics from existing evidence only; missing evidence stays unknown.</p>
+          </GhostPopover>
+          <GhostIconButton label={refreshing ? "Collecting keyword statistics" : "Refresh keyword statistics"} disabled={refreshing} onClick={() => void refreshStatistics()}><RefreshCw aria-hidden="true" size={15} className={refreshing ? styles.spinning : undefined} /></GhostIconButton>
+        </div>
+      </>}
+      footer={<>
+        <div className={chrome.footerLeft} role="group" aria-label="Keyword pipeline summary">
+          {funnel.map((item) => <button key={item.label} type="button" className={chrome.metric} data-active={stage === item.stage ? "true" : undefined} onClick={() => funnelClick(item.stage)}>{item.label}<b>{item.count ?? "—"}</b></button>)}
+          <span className={chrome.metricSeparator}>·</span>
+          <a className={chrome.metric} href="#/content">In content<b>{summary?.stages.handed_off ?? "—"}</b><ExternalLink aria-hidden="true" size={9} /></a>
+          {summary && (summary.decisions.hold || summary.decisions.drop) ? <><span className={chrome.metricSeparator}>·</span><span className={chrome.metric}>{summary.decisions.hold || 0} held · {summary.decisions.drop || 0} dropped</span></> : null}
+          <span className={chrome.metricSeparator}>·</span>
+          <span className={chrome.metric}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>
+        </div>
+        <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+      </>}
+    >
       <TableHover><div className={styles.tableScroll} aria-busy={loading}><table>
-        <thead><tr>{dataset === "keywords" ? <>{inQueue ? <th><input type="checkbox" aria-label="Select current page" checked={pageSelected} onChange={selectPage} /></th> : null}<Th>Keyword</Th><Th help={columnHelp.decision}>Decision</Th><Th help={columnHelp.stage}>Stage</Th><Th help={columnHelp.owner}>Owner</Th><Th help={columnHelp.volume}>Volume</Th><Th help={columnHelp.cpc}>CPC</Th><Th help={columnHelp.competition}>Comp.</Th><Th help={columnHelp.score}>Score</Th><Th help={columnHelp.intent}>Intent</Th><Th help={columnHelp.impressions}>GSC imp.</Th><Th help={columnHelp.position}>Position</Th><Th help={columnHelp.next}>Next step</Th></> : dataset === "topics" ? <><Th help={columnHelp.cluster}>Cluster</Th><Th>Keyword and queries</Th><Th help={columnHelp.targets}>Targets</Th><Th help={columnHelp.content}>Content</Th><Th help={columnHelp.impressions}>GSC imp.</Th><Th help={columnHelp.flags}>Flags</Th></> : <><Th>Keyword</Th><Th help={columnHelp.decision}>Decision</Th><Th help={columnHelp.research}>Research</Th><Th help={columnHelp.updated}>Updated</Th><Th help={columnHelp.priority}>Priority</Th><Th help={columnHelp.action}>Action</Th></>}</tr></thead>
+        <thead><tr>{dataset === "keywords" ? <>{inQueue ? <th><input type="checkbox" aria-label="Select current page" checked={pageSelected} onChange={selectPage} /></th> : null}<Th sortKey="keyword" activeSort={sort} direction={direction} onSort={sortBy}>Keyword</Th><Th help={columnHelp.decision}>Decision</Th><Th help={columnHelp.stage}>Stage</Th><Th help={columnHelp.owner}>Owner</Th><Th sortKey="volume" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.volume}>Volume</Th><Th sortKey="cpc" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.cpc}>CPC</Th><Th sortKey="competition" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.competition}>Comp.</Th><Th sortKey="priority_score" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.score}>Score</Th><Th help={columnHelp.intent}>Intent</Th><Th sortKey="impressions" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.impressions}>GSC imp.</Th><Th sortKey="position" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.position}>Position</Th><Th help={columnHelp.next}>Next step</Th></> : dataset === "topics" ? <><Th help={columnHelp.cluster}>Cluster</Th><Th>Keyword and queries</Th><Th help={columnHelp.targets}>Targets</Th><Th help={columnHelp.content}>Content</Th><Th sortKey="impressions" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.impressions}>GSC imp.</Th><Th help={columnHelp.flags}>Flags</Th></> : <><Th sortKey="keyword" activeSort={sort} direction={direction} onSort={sortBy}>Keyword</Th><Th help={columnHelp.decision}>Decision</Th><Th help={columnHelp.research}>Research</Th><Th sortKey="research_updated_at" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.updated}>Updated</Th><Th sortKey="priority_score" activeSort={sort} direction={direction} onSort={sortBy} help={columnHelp.priority}>Priority</Th><Th help={columnHelp.action}>Action</Th></>}</tr></thead>
         <tbody>{loading && !data ? <ProgressiveSkeletonRows columns={skeletonColumns[dataset]} /> : data?.rows.map((row) => dataset === "keywords" ? <tr key={row.row_key} onClick={() => setDetail(row)}>{inQueue ? <td onClick={(event) => event.stopPropagation()}><input type="checkbox" aria-label={`Select ${row.keyword}`} checked={selected.has(row.keyword || "")} onChange={() => row.keyword && toggle(row.keyword)} /></td> : null}<td><button className={styles.keywordButton} type="button">{row.keyword}</button>{row.managed === false ? <small>Query candidate{row.gsc?.query && row.gsc.query !== row.keyword ? ` · ${row.gsc.query}` : ""}</small> : row.market ? <small>DataForSEO · {new Date(row.market.collected_at).toLocaleDateString()}</small> : null}</td><td><StatusPill value={row.decision || "unreviewed"} context="status" /></td><td><StatusPill value={row.stage || "needs_decision"} context="status" /></td><td>{ownerCell(row)}</td><td className={styles.numeric}>{number(marketVolume(row))}</td><td className={styles.numeric}>{currency(marketCpc(row))}</td><td className={styles.numeric}>{number(row.market?.competition ?? undefined, 2)}</td><td className={styles.numeric}>{number(row.priority_score, 1)}</td><td>{marketIntent(row)}</td><td className={styles.numeric}>{number(row.gsc?.impressions)}</td><td className={styles.numeric}>{number(row.gsc?.position, 1)}</td><td>{nextStepCell(row, collectMarket, handoff)}</td></tr> : dataset === "topics" ? <tr key={row.row_key}><td>{row.cluster_ref || "Unassigned"}</td><td><strong>{row.representative_keyword || row.keywords?.[0] || "Unassigned"}</strong><small>{row.keyword_count || 0} keywords · {row.query_count || 0} observed queries</small><small>{row.keywords?.join(", ")}</small></td><td>{row.target_urls?.length ? row.target_urls.map((url) => <a key={url} href={targetPageHref(url)}>{url}</a>) : "No targets"}</td><td>{row.target_content_ids?.length ? row.target_content_ids.map((id) => <a key={id} href={appHref("content", { item: id })}>{id}</a>) : row.missing_content ? <StatusPill value="missing content" context="status" tone="danger" /> : "—"}</td><td className={styles.numeric}>{number(row.impressions)}</td><td><span className={styles.flags}>{row.unassigned ? <StatusPill value="unassigned" context="status" tone="warning" /> : null}{row.missing_content ? <StatusPill value="missing content" context="status" tone="warning" /> : null}{row.ownership_conflict ? <StatusPill value="ownership conflict" context="status" tone="danger" /> : null}{row.target_conflict ? <StatusPill value="target conflict" context="status" tone="danger" /> : null}{row.content_conflict ? <StatusPill value="content conflict" context="status" tone="danger" /> : null}</span></td></tr> : <tr key={row.row_key}><td>{row.keyword ? <a href={keywordHref(row.keyword)}>{row.keyword}</a> : "—"}</td><td><StatusPill value={row.decision || "unreviewed"} context="status" /></td><td>{row.research_path ? <button type="button" className={styles.textButton} onClick={() => void handoff(row)}>{row.research_path}</button> : "Not collected"}</td><td>{row.research_updated_at ? new Date(row.research_updated_at).toLocaleDateString() : "—"}</td><td className={styles.numeric}>{number(row.priority_score, 1)}</td><td><button type="button" className={styles.textButton} onClick={() => void handoff(row)}>{row.research_path ? "Open" : "Deep dive"}</button></td></tr>)}</tbody></table>{!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>No keywords match this view.</strong><span>{inQueue ? "The decision queue is clear — nothing needs your judgment now." : "Broaden the filters or collect the missing evidence."}</span></div> : null}</div></TableHover>
-      <Pagination offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
-    </div>
-    <footer className={styles.sourceFoot}>{Object.entries(data?.sources || {}).map(([name, item]) => <span key={name}><b>{name.replaceAll("_", " ")}</b>{item.generated_at ? new Date(item.generated_at).toLocaleString() : `${item.count} records`}</span>)}<a href="#/content">Content workbench <ExternalLink size={13} /></a></footer>
+    </WorkbenchFrame>
     {detail && data ? <KeywordDrawer row={detail} data={data} busy={busy} onClose={() => setDetail(null)} onSave={(patch) => save([detail.keyword || ""], patch)} onHandoff={handoff} onCollectMarket={collectMarket} /> : null}
   </section>;
 }

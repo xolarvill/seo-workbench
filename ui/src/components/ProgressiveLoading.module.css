@@ -1,4 +1,4 @@
-.status { position: fixed; z-index: 20; inset-block-start: 76px; inset-inline-end: 22px; max-width: min(360px, calc(100vw - 44px)); display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--separator-strong); border-radius: var(--radius-6); color: var(--muted); background: var(--surface); box-shadow: var(--shadow-floating); font: 11px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; pointer-events: none; }
+.status { position: fixed; z-index: 20; inset-block-end: 48px; inset-inline-end: 22px; max-width: min(360px, calc(100vw - 44px)); display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--separator-strong); border-radius: var(--radius-6); color: var(--muted); background: var(--surface); box-shadow: var(--shadow-floating); font: 11px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; pointer-events: none; }
 .status > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status[data-complete="true"] { color: var(--primary-dark); background: var(--primary-wash); }
 .statusIcon { display: inline-flex; flex: 0 0 auto; color: var(--primary); }
@@ -19,8 +19,4 @@
   .status:not([data-complete="true"]) .statusIcon,
   .skeletonCell,
   .skeletonLine { animation: none; }
-}
-
-@media (max-width: 760px) {
-  .status { inset-block-start: 146px; inset-inline-end: 14px; max-width: calc(100vw - 28px); }
 }

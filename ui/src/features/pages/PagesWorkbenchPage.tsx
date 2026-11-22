@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Filter, RefreshCw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Database, Filter, RefreshCw, Search } from "lucide-react";
 
 import { createSeoChange, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
-import { ColumnPicker, Pagination, SearchField, pageLabel, useStoredColumns } from "../../components/WorkbenchControls";
+import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip, type WorkbenchTab } from "../../components/WorkbenchChrome";
+import { ColumnPicker, Pagination, pageLabel, useStoredColumns } from "../../components/WorkbenchControls";
 import type { PageDataset, PageDetailResponse, PageViewColumn, PageViewRow, SeoChangeCreate } from "../../api/types";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
@@ -342,7 +343,6 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
   const [direction, setDirection] = useState<"asc" | "desc">("asc");
   const [pageSize, setPageSize] = useState(50);
   const [offset, setOffset] = useState(0);
-  const [filtersOpen, setFiltersOpen] = useState(true);
   const [detail, setDetail] = useState<PageDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [refreshPending, setRefreshPending] = useState(false);
@@ -406,54 +406,96 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
     }
   };
   const refreshBusy = refreshing || refreshPending;
+  const sourceEntries = Object.entries(data?.sources || {});
+  const sourcesNeedingRefresh = sourceEntries.filter(([, item]) => item.needs_refresh).length;
+  const collectedSources = sourceEntries.filter(([, item]) => item.status !== "not_collected").length;
+  const evidenceLabel = !sourceEntries.length ? "none" : sourcesNeedingRefresh ? `${sourcesNeedingRefresh} need refresh` : `${collectedSources}/${sourceEntries.length} observed`;
+  const activeFilters = [source, pageType, decision, status].filter(Boolean).length;
+  const sortOptions: Array<[string, string]> = dataset === "actions"
+    ? [["urgency", "Urgency"], ["title", "Action"], ["source", "Source"], ["status", "Status"], ["due_date", "Due date"]]
+    : dataset === "pages"
+      ? [["impressions", "Impressions"], ["clicks", "Clicks"], ["position", "Position"], ["opportunity_impressions", "Position 4–20"], ["recoverable_clicks", "CTR opportunity"], ["evidence_strength", "Evidence"], ["trend", "8-week trend"], ["cross_source_status", "GSC ↔ GA4"], ["commercial_quadrant", "Value × opportunity"], ["click_driver", "Click driver"], ["url", "URL"], ["decision", "Decision"], ["technical_issues", "Issues"]]
+      : [["total_impressions", "Impressions"], ["primary_owner_share", "Primary share"], ["ownership_hhi", "Owner HHI"], ["owner_count", "Owners"], ["query", "Query"]];
+  const sortableColumns = new Set(sortOptions.map(([id]) => id));
+  const sortBy = (key: string) => {
+    if (sort === key) setDirection((value) => value === "asc" ? "desc" : "asc");
+    else { setSort(key); setDirection(["title", "source", "status", "url", "decision", "query"].includes(key) ? "asc" : "desc"); }
+    setOffset(0);
+  };
+  const filterChips: FilterChip[] = [
+    source ? { key: "source", label: "Source", value: source.replaceAll("_", " "), onRemove: () => { setSource(""); setOffset(0); } } : null,
+    pageType ? { key: "type", label: "Type", value: pageType, onRemove: () => { setPageType(""); setOffset(0); } } : null,
+    decision ? { key: "decision", label: "Decision", value: decision.replaceAll("_", " "), onRemove: () => { setDecision(""); setOffset(0); } } : null,
+    status ? { key: "status", label: "Status", value: status, onRemove: () => { setStatus(""); setOffset(0); } } : null,
+  ].filter((item): item is FilterChip => Boolean(item));
+  const tabs: WorkbenchTab<PageDataset>[] = datasets.map((item) => ({
+    id: item.id,
+    label: item.label,
+    count: item.id === "pages" ? data?.summary.pages : item.id === "query_conflicts" ? data?.summary.query_conflicts : undefined,
+  }));
 
   return (
     <section className={styles.page} aria-labelledby="pages-heading">
       <h1 id="pages-heading" className="srOnly">Pages</h1>
-      <header className={styles.header}>
-        <div className={styles.headerActions}>
-          <button className={styles.refreshButton} type="button" disabled={refreshBusy} onClick={() => void runRefresh()}><RefreshCw size={16} className={refreshBusy ? styles.spinning : undefined} />{refreshBusy ? "Refreshing" : "Refresh analysis"}</button>
-          <HelpTooltip label="Refresh analysis" align="right">Rebuilds this Pages view from local evidence — no crawl, no GSC collection.</HelpTooltip>
-        </div>
-      </header>
+      <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="page records" total={data?.pagination.total} />
 
-      <div className={styles.stageGrid} aria-label="Action stages">
-        {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" aria-pressed={dataset === "actions" && group === stage} className={dataset === "actions" && group === stage ? styles.activeStage : styles.stage} onClick={() => { setDataset("actions"); setGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}><span>{stageMeta[stage].label}</span><strong>{data ? summaries[stage] || 0 : "—"}</strong><small>{stageMeta[stage].description}</small></button>)}
-      </div>
-
-      <div className={styles.sourceRail} aria-label="Evidence freshness">
-        {Object.entries(data?.sources || {}).map(([name, item]) => <div key={name} data-status={item.needs_refresh ? "needs_refresh" : item.status} title={item.refresh_reasons?.join(". ")}><span className={styles.sourceLabel}>{name}<HelpTooltip label={`${name} evidence`}>{sourceHelp[name] || "Evidence freshness for this Pages source."}</HelpTooltip></span><StatusPill value={item.needs_refresh ? "needs refresh" : item.status} context="evidence" /><small>{item.changed_since_refresh ? "Newer evidence available" : item.generated_at ? `${new Date(item.generated_at).toLocaleString()}${item.age_days === null || item.age_days === undefined ? "" : ` · ${Math.floor(item.age_days)}d old`}` : "No snapshot"}</small></div>)}
-      </div>
-
-      <div className={styles.viewer}>
-        <div className={styles.tabs} role="tablist" aria-label="Page workspace datasets">
-          {datasets.map((item) => <button key={item.id} type="button" role="tab" aria-selected={dataset === item.id} className={dataset === item.id ? styles.activeTab : styles.tab} onClick={() => changeDataset(item.id)}>{item.label}{item.id === "query_conflicts" ? <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip> : null}{item.id === "pages" ? <b>{data?.summary.pages || 0}</b> : item.id === "query_conflicts" ? <b>{data?.summary.query_conflicts || 0}</b> : null}</button>)}
-        </div>
-        <div className={styles.toolbar}>
-          <SearchField label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Search query or owner URL" : "Search page, reason or owner"} />
-          <label><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{(dataset === "actions" ? [["urgency", "Urgency"], ["title", "Action"], ["source", "Source"], ["status", "Status"], ["due_date", "Due date"]] : dataset === "pages" ? [["impressions", "Impressions"], ["clicks", "Clicks"], ["position", "Position"], ["opportunity_impressions", "Position 4–20"], ["recoverable_clicks", "CTR opportunity"], ["evidence_strength", "Evidence"], ["trend", "8-week trend"], ["cross_source_status", "GSC ↔ GA4"], ["commercial_quadrant", "Value × opportunity"], ["click_driver", "Click driver"], ["url", "URL"], ["decision", "Decision"], ["technical_issues", "Issues"]] : [["total_impressions", "Impressions"], ["primary_owner_share", "Primary share"], ["ownership_hhi", "Owner HHI"], ["owner_count", "Owners"], ["query", "Query"]]).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
-          <button className={styles.directionButton} type="button" onClick={() => { setDirection((value) => value === "asc" ? "desc" : "asc"); setOffset(0); }}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />}{direction === "asc" ? "Asc" : "Desc"}</button>
-          <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
-        </div>
-        <div className={styles.filters} id="pages-filter-bar">
-          <button className={styles.filterToggle} type="button" aria-label="Toggle filters" aria-expanded={filtersOpen} aria-controls="pages-filter-controls" onClick={() => setFiltersOpen((value) => !value)}><Filter size={14} aria-hidden="true" /></button>
-          {filtersOpen ? <div className={styles.filterControls} id="pages-filter-controls">
-            {dataset === "actions" ? <label><span>Stage</span><select value={group} onChange={(event) => { setGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
-            {dataset !== "query_conflicts" ? <label><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
-            {dataset === "pages" ? <><label><span>Type</span><select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}><option value="">All</option>{["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label></> : null}
-            {dataset !== "query_conflicts" ? <label><span>Status</span><input value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} placeholder="Any status" /></label> : null}
-            {(query || source || pageType || decision || status) ? <button type="button" onClick={clearFilters}>Clear</button> : null}
-          </div> : null}
-          <span className={styles.resultCount}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>
-        </div>
-        {error ? <p className={styles.error} role="alert">{error}</p> : null}
-        <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="page records" total={data?.pagination.total} />
+      <WorkbenchFrame
+        busy={loading}
+        chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
+        above={error ? <p className={styles.error} role="alert">{error}</p> : null}
+        bar={<>
+          <div className={chrome.left}>
+            <WorkbenchTabs label="Page workspace datasets" value={dataset} items={tabs} onChange={changeDataset} />
+            <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>
+          </div>
+          <div className={chrome.right}>
+            <ExpandingSearch label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Query or owner URL" : "Page, reason or owner"} />
+            <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
+            <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
+              <div className={chrome.fields}>
+                {dataset === "actions" ? <label className={chrome.field}><span>Stage</span><select value={group} onChange={(event) => { setGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
+                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
+                {dataset === "pages" ? <><label className={chrome.field}><span>Type</span><select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}><option value="">All</option>{["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label className={chrome.field}><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label></> : null}
+                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Status</span><input value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} placeholder="Any status" /></label> : null}
+              </div>
+              <div className={chrome.popoverActions}><span>{activeFilters ? `${activeFilters} applied` : "No filters"}</span>{query || source || pageType || decision || status ? <button type="button" className={chrome.textAction} onClick={clearFilters}>Clear all</button> : null}</div>
+            </GhostPopover>
+            <GhostPopover label="Page evidence sources" align="end" badge={sourcesNeedingRefresh || undefined} trigger={<Database aria-hidden="true" size={15} />} panelClassName={chrome.evidencePanel}>
+              <div className={chrome.evidenceList}>
+                {sourceEntries.length ? sourceEntries.map(([name, item]) => <div key={name} title={item.refresh_reasons?.join(". ")}><span className={chrome.sourceName}>{name}<HelpTooltip label={`${name} evidence`}>{sourceHelp[name] || "Evidence freshness for this Pages source."}</HelpTooltip></span><StatusPill value={item.needs_refresh ? "needs refresh" : item.status} context="evidence" /></div>) : <div><span>No source evidence observed yet.</span></div>}
+              </div>
+              <p className={chrome.popoverNote}>{evidenceLabel === "none" ? "No evidence sources observed." : evidenceLabel}. Refresh analysis rebuilds this view from local evidence only; no crawl or GSC collection.</p>
+            </GhostPopover>
+            <GhostIconButton label="Refresh analysis" disabled={refreshBusy} onClick={() => void runRefresh()}><RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} /></GhostIconButton>
+          </div>
+        </>}
+        footer={<>
+          <div className={chrome.footerLeft} role="group" aria-label="Page stage summary">
+            {dataset === "actions" ? <div className={chrome.scope} aria-label="Action stages">
+              {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" className={chrome.scopeButton} data-active={group === stage ? "true" : undefined} aria-pressed={group === stage} title={stageMeta[stage].label} onClick={() => { setDataset("actions"); setGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}<b>{data ? summaries[stage] || 0 : "—"}</b></button>)}
+            </div> : <span className={chrome.metric}>{dataset === "pages" ? "All pages" : "Query conflicts"}</span>}
+            <span className={chrome.metricSeparator}>·</span>
+            <span className={chrome.metric}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>
+            {sourcesNeedingRefresh ? <><span className={chrome.metricSeparator}>·</span><span className={chrome.metric}>{sourcesNeedingRefresh} sources need refresh</span></> : null}
+          </div>
+          <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+        </>}
+      >
         <div className={styles.tableScroll} aria-busy={loading}>
-          <table><thead><tr>{tableColumns.map((column) => { const help = columnHelp[column.id]; return <th className={help ? styles.tooltipHeader : undefined} key={column.id}><span className={styles.columnHeading}>{column.label || column.id}{help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}</span></th>; })}</tr></thead><tbody>{loading && !data ? <ProgressiveSkeletonRows columns={tableColumns} /> : data?.rows.map((row) => <tr key={row.row_key} tabIndex={0} onClick={() => openRow(row)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openRow(row); } }}>{columns.map((column) => <td className={column.id === "url" ? styles.urlColumn : undefined} key={column.id} title={stringify(row[column.id], 400)}>{cellValue(row, column)}</td>)}</tr>)}</tbody></table>
+          <table><thead><tr>{tableColumns.map((column) => {
+            const help = columnHelp[column.id];
+            const canSort = sortableColumns.has(column.id);
+            const active = sort === column.id;
+            return <th className={help ? styles.tooltipHeader : undefined} key={column.id} aria-sort={canSort ? active ? (direction === "asc" ? "ascending" : "descending") : "none" : undefined}>
+              <span className={styles.columnHeading}>
+                {canSort ? <button type="button" className={chrome.sortButton} onClick={() => sortBy(column.id)}>{column.label || column.id}{active ? direction === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} /> : null}</button> : column.label || column.id}
+                {help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}
+              </span>
+            </th>;
+          })}</tr></thead><tbody>{loading && !data ? <ProgressiveSkeletonRows columns={tableColumns} /> : data?.rows.map((row) => <tr key={row.row_key} tabIndex={0} onClick={() => openRow(row)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openRow(row); } }}>{columns.map((column) => <td className={column.id === "url" ? styles.urlColumn : undefined} key={column.id} title={stringify(row[column.id], 400)}>{cellValue(row, column)}</td>)}</tr>)}</tbody></table>
           {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>No work matches this view.</strong><span>{dataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span></div> : null}
         </div>
-        <Pagination offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
-      </div>
+      </WorkbenchFrame>
       {detailLoading ? <div className={styles.detailLoading} role="status">Loading details…</div> : null}
       {detail ? <DetailDrawer projectId={projectId} detail={detail} onClose={() => setDetail(null)} onUpdated={onUpdated} /> : null}
     </section>

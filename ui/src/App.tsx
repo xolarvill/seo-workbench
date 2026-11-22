@@ -23,6 +23,23 @@ const IntegrationsPage = lazy(() => import("./features/integrations/Integrations
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
 const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "files", "integrations", "tutorials"]);
 const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "url-inventory", "crawl-comparison", "redirects", "sitemaps", "logs"]);
+const WORKBENCH_MIN_WIDTH = 1100;
+const WORKBENCH_MIN_HEIGHT = 640;
+
+function viewportFitsWorkbench() {
+  return window.innerWidth >= WORKBENCH_MIN_WIDTH && window.innerHeight >= WORKBENCH_MIN_HEIGHT;
+}
+
+/** The desktop workbench deliberately drops small-viewport layouts. */
+function useViewportFitsWorkbench() {
+  const [fits, setFits] = useState(viewportFitsWorkbench);
+  useEffect(() => {
+    const update = () => setFits(viewportFitsWorkbench());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return fits;
+}
 
 function hashRoute() {
   const [path, query = ""] = window.location.hash.replace(/^#\/?/, "").split("?", 2);
@@ -80,6 +97,7 @@ export function App() {
   const activeReportSection = reportSectionFromRoute(route);
   const activeConnectionSection = connectionSectionFromRoute(route);
   const routeParams = route.params;
+  const fitsWorkbench = useViewportFitsWorkbench();
 
   useEffect(() => {
     if (!selectedProject && projects.length > 0) setSelectedProject(projects[0].id);
@@ -203,6 +221,7 @@ export function App() {
     setRefreshKey((value) => value + 1);
   }, [selectedProject]);
 
+  if (!fitsWorkbench) return <div className="viewport-gate" role="status">Enlarge the window for the full workbench.</div>;
   if (error && projects.length === 0) return <div className="error-screen" role="alert">{error}</div>;
   if (!selectedProject || (!workspace && loading)) return <div className="loading-screen"><span>Opening local workbench</span></div>;
 
