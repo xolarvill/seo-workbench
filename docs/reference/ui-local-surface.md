@@ -44,5 +44,6 @@ Keywords, Pages, and Link building share `WorkbenchChrome`:
 
 - One full-height frame: a slim dock of ghost controls, one table surface, and a fixed footer. The table owns the remaining viewport with a sticky header; do not stack metric cards or context cards above it.
 - The dock carries view tabs (animated indicator), scope, expanding search, and icon popovers for filters and evidence. Filters appear as chips only when applied; sort by clicking a column header rather than a separate sort control.
-- Summary counts and stage scopes live in the footer, where they remain visible without consuming table height.
+- Where a workbench needs summary counts or stage scopes, keep them in the footer, where they remain visible without consuming table height.
 - Keep the compact control ladder: 28 px controls, 12 px labels, 10–11 px mono metadata. Do not add a second toolbar row.
+- Reports → Weekly is the master-detail variant: an archive rail selects one week, the desk carries follow-up and carried-over context plus the selected dossier, and sub-reports stay in grouped record columns. Keep the rail and desk scrolling independently. The visual week title is an `aria-hidden` mirror of the hidden `h2`, because global `body h2` styling keeps section headings screen-reader-only. Do not restate week or record counts in the rail header, section headers, week stats, or footer; the dock summary is the only count line.

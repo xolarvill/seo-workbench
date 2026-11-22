@@ -709,9 +709,8 @@ describe("workbench frontend", () => {
     const run = vi.fn().mockResolvedValue(undefined);
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={run} />);
     expect(screen.getByRole("heading", { name: "Weekly" })).toBeTruthy();
-    expect(await screen.findByText("2026 Week 34")).toBeTruthy();
-    expect(screen.getByText("速览 2/3")).toBeTruthy();
-    expect(screen.getByText("遗留 1")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "2026 Week 34" })).toBeTruthy();
+    expect(screen.getByText("速览 2/3 · 遗留 1")).toBeTruthy();
     expect(screen.getByText("theme-fix-handoff")).toBeTruthy();
     expect(screen.queryByText("Scaffold the next week and carry over unfinished work")).toBeNull();
     expect(screen.getByRole("heading", { name: "Decision & outcome records" })).toBeTruthy();
@@ -727,31 +726,32 @@ describe("workbench frontend", () => {
     expect(star.getAttribute("aria-pressed")).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Show starred reports" }));
-    expect(screen.getByText("2026 Week 34")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "2026 Week 34" })).toBeTruthy();
     expect(screen.queryByText("theme-fix-handoff")).toBeNull();
   });
 
   it("renders weekly progress groups and carried-over tracks", async () => {
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={vi.fn()} />);
-    expect(await screen.findByText("Follow-ups")).toBeTruthy();
-    expect(screen.getByText("Overdue")).toBeTruthy();
+    expect((await screen.findAllByText("Follow-ups")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Overdue").length).toBeGreaterThan(0);
     expect(screen.getByText("旧遗留项")).toBeTruthy();
     expect(screen.getByText("Still open")).toBeTruthy();
     expect(screen.getByText("顺延 2 周")).toBeTruthy();
-    expect(screen.getByText("承接 1 项自 Week 33")).toBeTruthy();
   });
 
   it("filters reports by query through the archive endpoint", async () => {
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Weekly" })).toBeTruthy();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search reports" }), { target: { value: "handoff" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search reports" }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Search reports" }), { target: { value: "handoff" } });
     await waitFor(() => expect(fetchReportArchive).toHaveBeenCalledWith("shop", expect.objectContaining({ q: "handoff" })));
   });
 
   it("filters reports by month through the archive endpoint", async () => {
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Weekly" })).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Filter by month" }), { target: { value: "8" } });
+    fireEvent.click(screen.getByRole("button", { name: "Toggle filters" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Filter by month" }), { target: { value: "8" } });
     await waitFor(() => expect(fetchReportArchive).toHaveBeenCalledWith("shop", expect.objectContaining({ month: 8 })));
   });
 
