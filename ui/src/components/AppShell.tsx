@@ -8,7 +8,6 @@ import {
   CircleHelp,
   FileChartColumn,
   FileText,
-  FolderOpen,
   GitBranch,
   GitCommitVertical,
   House,
@@ -82,8 +81,6 @@ const navigation = [
   { id: "content" as const, label: "Content", icon: FileText },
   { id: "reports" as const, label: "Reports", icon: FileChartColumn },
   { id: "integrations" as const, label: "Connections", icon: KeyRound },
-  { id: "files" as const, label: "Files", icon: FolderOpen },
-  { id: "workflow" as const, label: "Methods", icon: GitBranch },
 ];
 
 const auditSections: NavSection[] = [
@@ -295,9 +292,10 @@ export function AppShell({
   const matches = (label: string) => label.toLowerCase().includes(normalizedQuery);
   const isVisible = (id: ViewName, label: string) =>
     !queryActive || matches(label) || (expandable[id]?.sections.some((section) => matches(section.label)) ?? false);
-  const primaryNavigation = navigation.filter(({ id, label }) => id !== "files" && id !== "integrations" && id !== "workflow" && isVisible(id, label));
-  const workspaceNavigation = navigation.filter(({ id, label }) => (id === "files" || id === "integrations") && isVisible(id, label));
-  const noMatches = queryActive && primaryNavigation.length === 0 && workspaceNavigation.length === 0;
+  const primaryNavigation = navigation.filter(({ id, label }) => id !== "integrations" && isVisible(id, label));
+  const connectionsItem = navigation.find(({ id }) => id === "integrations");
+  const connectionsMatches = matches("Connections") || (expandable.integrations?.sections.some((section) => matches(section.label)) ?? false);
+  const noMatches = queryActive && primaryNavigation.length === 0 && !connectionsMatches && !matches("Methods") && !matches("Guides");
 
   const navigateSection = (view: ViewName, section: string) => {
     setOpenViews((current) => new Set(current).add(view));
@@ -419,17 +417,12 @@ export function AppShell({
               {primaryNavigation.map(renderNavItem)}
             </nav>
           ) : null}
-          {workspaceNavigation.length > 0 ? (
-            <nav aria-label="Workspace" className={cn("mt-3 grid gap-0.5", collapsed && "justify-items-center")}>
-              {!collapsed ? <p className="px-2 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Workspace</p> : null}
-              {workspaceNavigation.map(renderNavItem)}
-            </nav>
-          ) : null}
           {noMatches ? <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matches</p> : null}
         </div>
 
         <div ref={settingsTrigger} className="grid gap-0.5 p-2">
           <NavButton active={settingsOpen} current={false} collapsed={collapsed} hasPopup="dialog" icon={Settings} label="Settings" onClick={() => setSettingsOpen(true)} />
+          {connectionsItem ? renderNavItem(connectionsItem) : null}
           <NavButton active={activeView === "workflow"} collapsed={collapsed} icon={GitBranch} label="Methods" onClick={() => onNavigate("workflow")} />
           <NavButton active={activeView === "tutorials"} collapsed={collapsed} icon={CircleHelp} label="Guides" onClick={() => onNavigate("tutorials")} />
         </div>

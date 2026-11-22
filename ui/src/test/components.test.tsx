@@ -298,7 +298,12 @@ describe("workbench frontend", () => {
     render(<AppShell projects={[project]} selectedProject="shop" activeView="overview" onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
     expect(screen.getAllByText("Example Shop").length).toBeGreaterThan(0);
     expect(screen.getAllByText("example.com").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getAllByRole("button", { name: /Methods/i })[0]);
+    expect(screen.queryByRole("button", { name: "Files" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Workspace" })).toBeNull();
+    const connections = screen.getAllByRole("button", { name: /Connections/i })[0];
+    const methods = screen.getAllByRole("button", { name: /Methods/i })[0];
+    expect(connections.compareDocumentPosition(methods) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(methods);
     expect(navigate).toHaveBeenCalledWith("workflow");
     fireEvent.click(screen.getAllByRole("button", { name: "Timeline" })[0]);
     expect(navigate).toHaveBeenCalledWith("timeline");
