@@ -83,7 +83,7 @@ export default function MarkdownWorkspace({ projectId, path, onBack, frame = fal
   return (
     <section className={frame ? styles.workspaceFrame : styles.workspace} style={{ "--md-font-size": `${fontSize}px` } as CSSProperties} aria-label={`Markdown editor for ${path}`}>
       <header className={styles.toolbar}>
-        <button type="button" className={styles.back} onClick={onBack}><ArrowLeft aria-hidden="true" size={17} /> {frame ? "Close" : "Files"}</button>
+        <button type="button" className={styles.back} onClick={onBack}><ArrowLeft aria-hidden="true" size={17} /> {frame ? "Close" : "Back"}</button>
         <div className={styles.identity}>
           <span>{file.path}</span>
           {typeof file.starred === "boolean" ? <button type="button" className={styles.reportStar} aria-label={file.starred ? "Remove report star" : "Star report"} aria-pressed={file.starred} title={file.starred ? "Remove report star" : "Star report"} onClick={() => void toggleStar()}><Star aria-hidden="true" size={17} fill={file.starred ? "currentColor" : "none"} /></button> : null}

@@ -1,11 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { fetchJobs, startAction, startContentAction, updateContentStatus } from "./api/client";
 import type { ContentJobAction, Job, WorkbenchEvent } from "./api/types";
 import { AppShell, type AuditSection, type ConnectionSection, type ContentSection, type ReportSection, type ViewName } from "./components/AppShell";
 import { ActionPanel } from "./features/actions/ActionPanel";
 import { ContentWorkbenchPage } from "./features/content/ContentWorkbenchPage";
-import { FilesPage } from "./features/files/FilesPage";
 import { OverviewPage } from "./features/overview/OverviewPage";
 import { OwnersPage } from "./features/owners/OwnersPage";
 import { PagesWorkbenchPage } from "./features/pages/PagesWorkbenchPage";
@@ -21,7 +20,7 @@ import { useProjects, useWorkbenchEvents, useWorkspace } from "./hooks/useWorkbe
 const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
-const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "files", "integrations", "tutorials"]);
+const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
 const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "url-inventory", "crawl-comparison", "redirects", "sitemaps", "logs"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
@@ -72,13 +71,13 @@ function connectionSectionFromRoute(route: HashRoute): ConnectionSection {
   return route.parts[1] === "optional" ? "optional" : "core";
 }
 
-function fileView(path: string): ViewName {
+function fileView(path: string): ViewName | null {
   if (path.startsWith("strategy/owners/")) return "owners";
   if (path.startsWith("reports/") || path.startsWith("content/reports/")) return "reports";
   if (path.startsWith("strategy/briefs/") || path.startsWith("strategy/keyword-dives/")) return "content";
   if (path.startsWith("content/")) return "content";
   if (path.startsWith("audits/")) return "audits";
-  return "files";
+  return null;
 }
 
 export function App() {
@@ -139,7 +138,7 @@ export function App() {
   const navigate = useCallback((view: ViewName, preserveFile = false) => {
     window.location.hash = `/${view}`;
     setRoute(hashRoute());
-    if (!preserveFile && view !== "files" && view !== "content" && view !== "audits") setSelectedFile(null);
+    if (!preserveFile && view !== "content" && view !== "audits") setSelectedFile(null);
   }, []);
 
   const navigateAuditSection = useCallback((section: AuditSection) => {
@@ -185,10 +184,10 @@ export function App() {
       setRoute(hashRoute());
       return;
     }
-    navigate(fileView(path), true);
+    const view = fileView(path);
+    if (view) navigate(view, true);
   }, [navigate, activeReportSection]);
 
-  const fileRoot = useMemo(() => activeView === "content" ? "content" : activeView === "audits" ? "audits" : undefined, [activeView]);
   const error = projectError || workspaceError;
 
   const runAuditAction = useCallback(async (action: string) => {
@@ -291,12 +290,10 @@ export function App() {
               viewerRuleId={routeParams.get("rule_id")}
               viewerTemplate={routeParams.get("template")}
             />
-          ) : activeView === "files" ? (
-            <FilesPage projectId={selectedProject} root={fileRoot} refreshKey={refreshKey} onOpenFile={openFile} />
           ) : null}
         </>
       ) : <div className="error-screen" role="alert">{error || "Project workspace is unavailable."}</div>}
-      {selectedFile && fileView(selectedFile) === activeView ? (
+      {selectedFile && (fileView(selectedFile) === null || fileView(selectedFile) === activeView) ? (
         <Suspense fallback={null}>
           <MarkdownOverlay projectId={selectedProject} path={selectedFile} onClose={() => setSelectedFile(null)} />
         </Suspense>

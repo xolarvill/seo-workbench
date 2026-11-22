@@ -4,34 +4,6 @@
   background: var(--canvas);
 }
 
-.pageHead {
-  max-width: 1180px;
-  margin: 0 auto 16px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 20px;
-  padding: 4px 2px 0;
-}
-
-.pageHeadSide { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
-.readiness { color: var(--muted); font: 11px/1 var(--font-mono); letter-spacing: .04em; white-space: nowrap; }
-
-.localChip {
-  flex: 0 0 auto;
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 1px solid var(--separator);
-  border-radius: 999px;
-  color: var(--ink-muted);
-  background: var(--surface);
-  font-size: 11px;
-}
-.localChip > svg { color: var(--primary); }
-
 .board {
   max-width: 1180px;
   margin: 0 auto;
@@ -118,7 +90,6 @@
   transition: color 180ms var(--ease-out);
 }
 .cardAction svg { transition: transform 220ms var(--ease-out); }
-.cardIndex { color: var(--muted-soft); font: 10px/1 var(--font-mono); letter-spacing: .08em; }
 .cardLink { text-decoration: none; }
 .cardExternal { color: var(--muted); }
 
@@ -396,10 +367,6 @@
 .collectRow strong { font-size: 13px; }
 .collectRow small { color: var(--muted); font-size: 11px; }
 
-.securityFooter { max-width: 1180px; margin: 18px auto 0; display: flex; align-items: flex-start; gap: 10px; color: var(--ink-muted); }
-.securityFooter svg { flex: 0 0 auto; margin-top: 2px; color: var(--primary); }
-.securityFooter p { max-width: 920px; margin: 0; font-size: 12px; line-height: 1.65; }
-
 @media (hover: hover) {
   .actions button:not(:disabled):hover,
   .panel > button:not(:disabled):hover,
@@ -427,7 +394,6 @@
 @media (max-width: 700px) {
   .board,
   .boardPair { grid-template-columns: 1fr; }
-  .pageHead { justify-content: flex-start; }
 }
 
 @media (max-width: 760px) {

@@ -189,7 +189,7 @@ describe("SEO integrations page", () => {
     expect(screen.queryByDisplayValue("sig1=:private:")).toBeNull();
   });
 
-  it("shows the local security boundary and stores a write-only CrUX key", async () => {
+  it("stores a write-only CrUX key", async () => {
     vi.mocked(saveCruxKey).mockResolvedValue(readyIntegration);
     render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
 
@@ -197,7 +197,6 @@ describe("SEO integrations page", () => {
     expect(fetchDataForSeoIntegration).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /^Configure CrUX/ }));
     expect(await screen.findByText("Needs key")).toBeTruthy();
-    expect(screen.getAllByText("Local only").length).toBeGreaterThan(0);
 
     fireEvent.change(screen.getByLabelText("API key"), { target: { value: "private-crux-key" } });
     fireEvent.click(screen.getByRole("button", { name: "Store key" }));

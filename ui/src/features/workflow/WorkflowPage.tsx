@@ -27,7 +27,7 @@ const phaseGuides: Record<string, PhaseGuide> = {
     purpose: "Define the project context, search boundaries, and page ownership before strategy work begins.",
     handoff: "A shared project brief and clear owners",
     tasks: [
-      { id: "config-brand-voice", label: "Define brand voice and audience", description: "Record positioning, editorial guardrails, and the evidence boundaries the project will use.", capability: "project-context", availability: "Workspace", href: "#/files" },
+      { id: "config-brand-voice", label: "Define brand voice and audience", description: "Record positioning, editorial guardrails, and the evidence boundaries the project will use.", capability: "project-context", availability: "Workspace" },
       { id: "config-target-keywords", label: "Set target search themes", description: "Capture the initial product, category, and information themes that guide discovery.", capability: "project-context", availability: "Workspace", href: "#/keywords", destination: "keywords" },
       { id: "create-owner-cards", label: "Create owner cards", description: "Give each durable search intent one target page and one accountable ownership record.", capability: "Owners workspace", availability: "Workspace", href: "#/owners" },
     ],
@@ -39,7 +39,7 @@ const phaseGuides: Record<string, PhaseGuide> = {
     tasks: [
       { id: "keyword-dive-product", label: "Deep-dive priority product queries", description: "Read the SERP, classify intent, and understand what a credible product page must answer.", capability: "keyword-deep-dive", availability: "Workspace", href: "#/keywords", destination: "keywords" },
       { id: "keyword-dive-info", label: "Deep-dive information queries", description: "Separate useful information demand from topics that do not deserve a new page.", capability: "keyword-deep-dive", availability: "Workspace", href: "#/keywords", destination: "keywords" },
-      { id: "cluster-plan", label: "Plan topic clusters and internal links", description: "Choose hubs, spokes, publishing order, and the internal links that pass context between them.", capability: "topic-cluster-planning", availability: "CLI / skill", href: "#/files" },
+      { id: "cluster-plan", label: "Plan topic clusters and internal links", description: "Choose hubs, spokes, publishing order, and the internal links that pass context between them.", capability: "topic-cluster-planning", availability: "CLI / skill" },
       { id: "content-briefs", label: "Prepare content briefs", description: "Convert confirmed opportunities into a structure, intent, evidence, and on-page handoff for production.", capability: "content-brief", availability: "Workspace", href: "#/content", destination: "content" },
     ],
   },
@@ -82,9 +82,9 @@ const phaseGuides: Record<string, PhaseGuide> = {
     purpose: "Understand the site's link profile and choose safe, phase-appropriate ways to earn or reclaim relevant external links.",
     handoff: "A provider-scoped backlink baseline and a defensible acquisition plan",
     tasks: [
-      { id: "linkbuilding-strategy", label: "Set the link acquisition strategy", description: "Assess the site's authority phase, choose appropriate tactics, and keep anchor text and claims conservative.", capability: "linkbuilding", availability: "CLI / skill", href: "#/files" },
-      { id: "backlinks-audit", label: "Audit the backlink profile", description: "Import a provider snapshot, inspect referring domains and anchors, and separate evidence from assumptions about toxicity.", capability: "backlinks", availability: "CLI / skill", href: "#/files" },
-      { id: "backlink-reclaim", label: "Review link gaps and reclaim candidates", description: "Use same-source comparisons and technical inventory to identify confirmed losses or links pointing to known 404/410 targets.", capability: "backlinks · technical inventory", availability: "CLI / skill", href: "#/files" },
+      { id: "linkbuilding-strategy", label: "Set the link acquisition strategy", description: "Assess the site's authority phase, choose appropriate tactics, and keep anchor text and claims conservative.", capability: "linkbuilding", availability: "CLI / skill" },
+      { id: "backlinks-audit", label: "Audit the backlink profile", description: "Import a provider snapshot, inspect referring domains and anchors, and separate evidence from assumptions about toxicity.", capability: "backlinks", availability: "CLI / skill" },
+      { id: "backlink-reclaim", label: "Review link gaps and reclaim candidates", description: "Use same-source comparisons and technical inventory to identify confirmed losses or links pointing to known 404/410 targets.", capability: "backlinks · technical inventory", availability: "CLI / skill" },
     ],
   },
   MONITORING: {
@@ -95,7 +95,7 @@ const phaseGuides: Record<string, PhaseGuide> = {
       { id: "technical-recheck", label: "Recheck implemented technical fixes", description: "Verify fixes with a later comparable audit. A partial or mismatched run cannot prove absence.", capability: "technical audit", availability: "Workspace", href: "#/audits/url-inventory" },
       { id: "drift-compare", label: "Compare compatible evidence", description: "Use audit diff, GSC, CrUX, GA4, and Statistics without merging incomparable windows or regimes.", capability: "GSC · GA4 · Shopify · Statistics", availability: "Workspace", href: "#/statistics" },
       { id: "seo-change-review", label: "Review recorded SEO changes", description: "Compare descriptive pre/post evidence for shipped changes and keep causal claims bounded by the available data.", capability: "Pages · Timeline", availability: "Workspace", href: "#/timeline" },
-      { id: "backlinks-recheck", label: "Recheck external link changes", description: "Only call links new or lost when complete same-source snapshots support that conclusion.", capability: "backlinks", availability: "CLI / skill", href: "#/files" },
+      { id: "backlinks-recheck", label: "Recheck external link changes", description: "Only call links new or lost when complete same-source snapshots support that conclusion.", capability: "backlinks", availability: "CLI / skill" },
     ],
   },
 };

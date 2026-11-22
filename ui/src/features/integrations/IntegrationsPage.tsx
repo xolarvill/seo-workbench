@@ -6,7 +6,6 @@ import {
   ExternalLink,
   KeyRound,
   Link2,
-  LockKeyhole,
   RefreshCw,
   SearchCheck,
   Trash2,
@@ -50,7 +49,6 @@ import {
 } from "../../api/client";
 import type { ClarityIntegration, DataForSeoIntegration, Ga4Property, GoogleIntegration, GscProperty, ShopifyIntegration } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
-import { HelpTooltip } from "../../components/HelpTooltip";
 import { StatusPill, statusLabel, statusTone, type StatusTone } from "../../components/StatusPill";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../components/ui/sheet";
 import type { ConnectionSection } from "../../components/AppShell";
@@ -126,7 +124,6 @@ function SourceCard({ provider, index, onOpen }: { provider: ProviderEntry; inde
       </span>
       <span className={styles.cardFoot}>
         <span className={styles.cardAction}><span>{provider.planned ? "Coming soon" : "Configure"}</span><ArrowUpRight aria-hidden="true" size={14} /></span>
-        <span className={styles.cardIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
       </span>
     </button>
   );
@@ -581,7 +578,6 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
   ];
   const providers = section === "core" ? coreProviders : optionalProviders;
   const activeProvider = providers.find((provider) => provider.id === selectedProvider) ?? null;
-  const readyCount = providers.filter((provider) => sourceStatus(provider.status)?.tone === "success").length;
 
   return (
     <section className={styles.page} aria-label="SEO integrations">
@@ -589,17 +585,6 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
 
       {error ? <div className={styles.error} role="alert"><CircleAlert aria-hidden="true" size={17} /><span>{error}</span></div> : null}
       {notice ? <div className={styles.notice} role="status"><Check aria-hidden="true" size={17} /><span>{notice}</span></div> : null}
-
-      <header className={styles.pageHead}>
-        <div className={styles.pageHeadSide}>
-          <span className={styles.readiness}>{readyCount} / {providers.length} ready</span>
-          <span className={styles.localChip}>
-            <LockKeyhole aria-hidden="true" size={14} />
-            Local only
-            <HelpTooltip label="Credential storage">Secrets use private runtime files with mode 0600 and are never returned to this page.</HelpTooltip>
-          </span>
-        </div>
-      </header>
 
       <div className={cn(styles.board, section === "optional" && styles.boardPair)}>
         {providers.map((provider, index) => (
@@ -630,16 +615,10 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
             </span>
             <span className={styles.cardFoot}>
               <span className={styles.cardAction}><span>Open</span><ArrowUpRight aria-hidden="true" size={14} /></span>
-              <span className={styles.cardIndex} aria-hidden="true">{String(providers.length + 1).padStart(2, "0")}</span>
             </span>
           </a>
         ) : null}
       </div>
-
-      <footer className={styles.securityFooter}>
-        <LockKeyhole aria-hidden="true" size={16} />
-        <p><strong>Security boundary:</strong> secret values are accepted only by fixed local endpoints, written to ignored runtime files, and never included in status responses. Remote Workbench hosts cannot access this page's credential APIs.</p>
-      </footer>
 
       <Sheet open={Boolean(activeProvider)} onOpenChange={(open) => { if (!open) setSelectedProvider(null); }}>
         <SheetContent side="right" className={cn(styles.sheet, "w-full gap-0 border-separator p-0 sm:max-w-[720px]")}>

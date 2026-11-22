@@ -13,7 +13,6 @@ import MarkdownOverlay from "../features/editor/MarkdownOverlay";
 import { EvidenceStatusCard } from "../features/overview/EvidenceRail";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { OwnersPage } from "../features/owners/OwnersPage";
-import { FilesPage } from "../features/files/FilesPage";
 import { PagesWorkbenchPage } from "../features/pages/PagesWorkbenchPage";
 import { ReportsPage } from "../features/reports/ReportsPage";
 import { TimelinePage } from "../features/timeline/TimelinePage";
@@ -646,22 +645,6 @@ describe("workbench frontend", () => {
     expect(run).toHaveBeenCalledWith({ action: "brief", item_id: "rec1" });
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
     expect(await screen.findByText("content/briefs/rec1.md")).toBeTruthy();
-  });
-
-  it("filters project files by folder and search text", async () => {
-    vi.mocked(fetchFiles).mockResolvedValueOnce([
-      { path: "context/state.md", name: "state.md", size: 120, modified_at: "2026-08-19T00:00:00Z" },
-      { path: "reports/weekly.md", name: "weekly.md", size: 240, modified_at: "2026-08-19T00:00:00Z" },
-      { path: "reports/decision.md", name: "decision.md", size: 360, modified_at: "2026-08-19T00:00:00Z" },
-    ]);
-    render(<FilesPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
-    expect(await screen.findByText("context/state.md")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Filter by folder" }), { target: { value: "reports" } });
-    expect(screen.queryByText("context/state.md")).toBeNull();
-    expect(screen.getByText("reports/weekly.md")).toBeTruthy();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search files" }), { target: { value: "decision" } });
-    expect(screen.queryByText("reports/weekly.md")).toBeNull();
-    expect(screen.getByText("reports/decision.md")).toBeTruthy();
   });
 
   it("lists owner cards and opens them in the Markdown reader", async () => {
