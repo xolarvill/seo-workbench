@@ -10,4 +10,11 @@ if (!("ResizeObserver" in globalThis)) {
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  try {
+    window.localStorage.clear();
+  } catch {
+    // Some runtimes expose no usable Local Storage; tests then start empty anyway.
+  }
+});
