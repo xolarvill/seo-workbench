@@ -16,8 +16,9 @@ const FONT_MAX = 20;
 
 function storedFontSize(frame: boolean): number {
   try {
-    const raw = Number(window.localStorage.getItem(FONT_KEY));
-    if (Number.isFinite(raw)) return Math.min(FONT_MAX, Math.max(FONT_MIN, raw));
+    const stored = window.localStorage.getItem(FONT_KEY);
+    const value = stored === null || stored.trim() === "" ? Number.NaN : Number(stored);
+    if (Number.isFinite(value)) return Math.min(FONT_MAX, Math.max(FONT_MIN, value));
   } catch {
     // localStorage unavailable; fall back to the default for the frame
   }

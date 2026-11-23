@@ -18,6 +18,18 @@ function localTarget(href: string): string | null {
 }
 
 
+function resolveFromDocument(target: string, documentSource: string | null | undefined): string {
+  if (!documentSource || target.startsWith("/")) return target;
+  const parts = documentSource.split("/").slice(0, -1);
+  target.split("/").forEach((part) => {
+    if (!part || part === ".") return;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  });
+  return parts.join("/");
+}
+
+
 export function TutorialsPage() {
   const [tutorials, setTutorials] = useState<TutorialSummary[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
@@ -53,7 +65,9 @@ export function TutorialsPage() {
   const openLocalLink = (href: string) => {
     const target = localTarget(href);
     if (!target) return false;
-    const tutorial = tutorials.find((item) => item.source === target);
+    const resolved = resolveFromDocument(target, document?.source);
+    const tutorial = tutorials.find((item) => item.source === resolved)
+      ?? tutorials.find((item) => item.source === target);
     if (!tutorial) return false;
     setSelectedSlug(tutorial.slug);
     return true;
