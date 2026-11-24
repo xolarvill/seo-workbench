@@ -6,13 +6,11 @@ belong to the selected project. There is no global authenticated Clarity connect
 
 ## Setup
 
-`./setup.sh` installs the locked Node dependencies. `npm run clarity:self-test`, using
-the project Node 24 runtime, checks actual stdio initialization, tool discovery, a
-missing-auth tool response and shutdown without accessing a Clarity account.
+`./setup.sh` installs the locked Node dependencies. At runtime `clarity_runtime.py` checks `SEO_WORKBENCH_NODE`, `.runtime/bin/node`, and `PATH` for a working Node `>= 24` executable. `npm run clarity:self-test` checks actual stdio initialization, tool discovery, a missing-auth tool response and shutdown without accessing a Clarity account.
 `./seo --project example-store doctor --json` reports missing optional support as a warning.
 
 Obtain a Data Export token from the target Clarity project's Settings → Data Export.
-Use **Connections → Optional → Microsoft Clarity** to enter the project ID, explicit
+Use **Connections → Core → Clarity** to enter the project ID (or paste the `clarity.microsoft.com/projects/view/<id>` project URL, which Workbench normalizes automatically), explicit
 IANA query timezone and token. Save verifies the candidate before replacement. The
 token field clears after success or failure and is never returned by the API.
 
