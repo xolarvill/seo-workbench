@@ -1367,8 +1367,10 @@ def build_parser() -> argparse.ArgumentParser:
     project_group.add_argument("--project-dir", type=Path, help="Explicit project directory")
     sub = parser.add_subparsers(dest="command", required=True)
     from seo_workbench.clarity_cli import register as register_clarity
+    from seo_workbench.bing_cli import register as register_bing
 
     register_clarity(sub)
+    register_bing(sub)
 
     projects = sub.add_parser("projects")
     projects.add_argument("--json", action="store_true", dest="json_output")

@@ -269,6 +269,25 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         )
     )
 
+    from seo_workbench import bing
+
+    bing_status = bing.integration_status(project_dir)
+    bing_detail = (
+        f"bound to {bing_status['site_url']} ({bing_status['source']})"
+        if bing_status["status"] == "ready"
+        else bing_status["status"]
+    )
+    checks.append(_check("bing_credentials", bing_status["status"] == "ready", bing_detail, "info"))
+    bing_latest = bing_status.get("latest_evidence")
+    checks.append(
+        _check(
+            "latest_bing_evidence",
+            bool(bing_latest and bing_latest.get("status") in {"ok", "partial"}),
+            f"{bing_latest['path']} ({bing_latest['status']})" if bing_latest else "no Bing evidence found",
+            "info",
+        )
+    )
+
     go_path = shutil.which("go")
     checks.append(_check("go_optional", bool(go_path), go_path or "not installed; technology detection is optional", "info"))
     if go_path:

@@ -518,6 +518,7 @@ ACTION_COMMANDS: dict[str, tuple[str, ...]] = {
     "crux": ("crux", "--json"),
     "gsc": ("gsc", "collect", "--json"),
     "ga4": ("ga4", "collect", "--json"),
+    "bing": ("bing", "collect", "--json"),
     "shopify-orders": ("shopify-orders", "collect", "--json"),
     "business-signals": ("business-signals", "collect", "--json"),
     "audit-diff": ("audit-diff", "--json"),
@@ -543,7 +544,7 @@ ITEM_CONTENT_ACTIONS = {
 CONFIRMED_CONTENT_ACTIONS = {"review-push", "publish", "index-status", "notify-report", "upload-assets"}
 CONTENT_PATH_ROOTS = {"content", "context", "strategy", "audits", "reports"}
 MAX_JOB_OUTPUT = 64 * 1024
-SENSITIVE_OUTPUT = re.compile(r'(?i)("?(?:token|api[_-]?key|authorization|client_secret)"?\s*[:=]\s*)[^\s,}]+')
+SENSITIVE_OUTPUT = re.compile(r'(?i)("?(?:token|api[_-]?key|authorization|client_secret|app[_-]?secret)"?\s*[:=]\s*)[^\s,}]+')
 
 
 def _safe_job_output(value: str) -> str:
@@ -2122,6 +2123,13 @@ def create_app(
                 return JSONResponse({"detail": "invalid Content-Length"}, status_code=400)
             if content_length > 8 * 1024:
                 return JSONResponse({"detail": "DataForSEO credential payload exceeds the 8 KB limit"}, status_code=413)
+        if "/integrations/bing" in path and request.method not in {"GET", "HEAD", "OPTIONS", "DELETE"}:
+            try:
+                content_length = int(request.headers.get("content-length", "0"))
+            except ValueError:
+                return JSONResponse({"detail": "invalid Content-Length"}, status_code=400)
+            if content_length > 8 * 1024:
+                return JSONResponse({"detail": "Bing credential payload exceeds the 8 KB limit"}, status_code=413)
 
         def extension_response(response):
             if origin:
@@ -3401,8 +3409,10 @@ def create_app(
             return "<main><h1>SEO Workbench UI</h1><p>Frontend assets are not built yet.</p></main>"
 
     from seo_workbench.clarity_ui import register as register_clarity_ui
+    from seo_workbench.bing_ui import register as register_bing_ui
 
     register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access, hub=hub)
+    register_bing_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
     return app
 
 
