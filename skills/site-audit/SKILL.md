@@ -23,6 +23,15 @@ Record observation dates, source coverage and collection status. Reuse applicabl
 
 Performance verdicts follow CrUX field evidence. Lighthouse and crawler timings support diagnosis. Statistical comparisons follow the project's comparable-window and measurement-regime rules.
 
+## Prioritize with four-tier triage
+
+Order findings into four actionable tiers rather than opening with a synthetic 0–100 health score, and keep uncollected coverage separate from observed defects:
+
+- **FATAL:** Blocks crawling, indexing, or rendering of a revenue/money page (for example, default-deny `robots.txt` rules blocking search/AI crawlers, accidental `noindex`, catch-all soft 404s, or broken canonicals on money pages). Clear or escalate this tier first before spending effort below it.
+- **REVENUE:** Page is indexable, but cannot rank or convert (for example, JS-only pricing or specs invisible in raw HTML, severe search-intent/page-type mismatch, orphan money pages lacking contextual internal links, or broken lead/checkout entry). Prioritize immediately behind `FATAL`.
+- **COMPOUNDING:** Authority, topic coverage, contextual internal-link equity, AI search visibility, and backlink gaps. Plan with an owner and a concrete first step.
+- **FLUFF:** Missing alt text on non-critical visuals, minor meta length tweaks, heading-order nits, or low-impact schema warnings. Record concisely at the bottom; do not spend work here while `FATAL` or `REVENUE` issues remain open.
+
 ## Workbench operations and deliverable
 
 For an evidence review or planning-only request, read existing artifacts. When collection is in scope, choose explicit project-scoped operations using `./seo --help` and command-specific help. This method does not install an upstream executor or assign a default crawl size.

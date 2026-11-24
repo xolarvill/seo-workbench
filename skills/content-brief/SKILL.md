@@ -51,6 +51,8 @@ If PAA questions appear, record them as current SERP observations. Use only the 
 
 Pick the content type from the SERP pattern. Content types: how-to, definition/explainer, comparison, listicle, product-review, case-study, pillar-page, faq-page, landing-page, service-page, category-page, buying-guide, alternatives-page, pricing-page, location-page.
 
+**Intent & page-type lock gate:** For competitive search briefs, lock the observed dominant intent and matching page type before outlining or drafting (reusing adequate current, comparable research when available). If live SERP evidence is unavailable, record that gap explicitly instead of guessing the page format from memory.
+
 Load `../write-content/references/content-types-overview.md` for content-type patterns. Treat its structures as options, not quotas. For rich-result eligibility, the `schema` skill and current Google documentation override older examples in content templates.
 
 ## Step 5: Produce the Brief
@@ -73,6 +75,8 @@ Specific subtopics covered by 2+ top competitors but missing from where most res
 ### Recommended Outline
 
 H1 and H2/H3 structure aligned to search intent and the gap analysis. Include:
+- **Two-layer H2 discipline:** Separate `[CONSENSUS]` (baseline subtopics covered by most top results—keep concise) from `[PROOF]` (differentiated first-party evidence drawn from `context/proof/` when available, product measurements, documented customer outcomes, or concrete workflows).
+- **Missing-proof marker:** When essential first-party proof is unavailable, ask 3–5 bounded questions and mark the exact outline slot `[NEEDS PROOF]` rather than inventing numbers or generic filler. Keep `[CONSENSUS]`, `[PROOF]`, and `[NEEDS PROOF]` strictly as brief/outline planning tags and strip them from final reader-facing prose (per `reader-experience-review`).
 - **Direct answer**: place the useful answer in the format the task and observed SERP support
 - **PAA integration**: include observed questions only where they serve the page's task
 - **Supporting questions** only when they reduce a real decision or comprehension gap

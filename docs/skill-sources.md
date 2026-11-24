@@ -84,7 +84,7 @@ JSON 覆盖 skills/ 和 third_party/skill-history/ 的受维护文件，不含�
 
 ## 引用关系与适配线索
 
-当前登记 976 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
+当前登记 981 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
 
 | 状态 | 解释 |
 |---|---|
@@ -696,7 +696,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 
 | 当前文件 | 固定版本中的上游路径／派生来源 | 内容比对 | 本地首次记录 |
 |---|---|---|---|
-| [skills/PLAYBOOKS.md](../skills/PLAYBOOKS.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/PLAYBOOKS.md](../skills/PLAYBOOKS.md) | Workbench 本地方法 | 本地方法 | `9f84396` |
 | [skills/README.md](../skills/README.md) | Workbench 本地方法 | 本地方法 | `05a9340` |
 | [third_party/skill-history/seomachine/README.md](../third_party/skill-history/seomachine/README.md) | Workbench 本地方法 | 本地方法 | `08d0679` |
 

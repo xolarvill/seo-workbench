@@ -63,6 +63,18 @@ Before creating competitor pages, understand:
 
 ---
 
+## Hard Quality Gates
+
+Apply these gates before recommending publication or handing off copy:
+
+1. **Verified switching triggers only:** Ground each claimed switching pain point in multiple independent recent buyer complaints/reviews (within ~12 months when available) and verify competitor pricing/features against their live page or docs on the research date (record the check date).
+2. **Lead with competitor strength:** In the opening TL;DR (first 2–3 sentences), state clearly when the competitor is the right choice first, then when your product is the better fit.
+3. **Concrete scenario pricing/value math:** Compare total cost or practical fit across concrete buyer tiers or realistic configurations/bundles rather than vague "better value" claims.
+4. **Mandatory "Where [Competitor] is the better choice" section:** Include at least 3 honest, concrete scenarios where the competitor wins.
+5. **Stop Rule:** If your product loses on every verified switching trigger for a competitor, do not ship a weak comparison page—record the product or positioning gap in project strategy instead.
+
+---
+
 ## Page Formats
 
 ### Format 1: [Competitor] Alternative (Singular)

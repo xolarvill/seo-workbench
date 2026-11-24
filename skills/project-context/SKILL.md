@@ -45,6 +45,16 @@ When an authorized task selects a keyword, add it to current targets in the same
 
 Base SEO recommendations about which keywords to select on applicable observed SERP evidence; reuse suitable research and collect fresh evidence when needed. Register an explicit user target choice immediately with its decision link, recording research gaps in the linked report rather than requiring research before registration. If Search Console, paid keyword volume, conversion, or margin data is unavailable, say so and avoid traffic or revenue forecasts.
 
+## Proof bank (optional)
+
+For brands running recurring content briefs, comparisons, or landing-page updates, maintain an optional project-scoped reusable evidence store under `context/proof/`:
+
+- `context/proof/brand-ssot.md`: verified product mechanics, current pricing/plan limits, and explicit non-capabilities (what the product does NOT do).
+- Category evidence notes (such as `benchmarks`, `customers`, `numbers`, or `workflows`): atomic verified facts with source URL/file and capture date so writers and audits do not re-verify or contradict numbers across pages.
+- `context/proof/pages-index.md`: maps which live pages cite which proof entries so pricing, spec, or benchmark updates propagate accurately.
+
+Keep verified first-party proof strictly separate from working assumptions or `[NEEDS PROOF]` placeholders. Never fabricate test results, benchmarks, or customer outcomes.
+
 ## Completion checks
 
 - Before a new brand-voice file is created, establish the user's requirements from their actual answers or an approved guide; do not substitute site-copy inference or unresolved questions for this prerequisite.

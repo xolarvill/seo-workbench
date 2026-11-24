@@ -22,6 +22,7 @@ When `audits/browser/latest.json` exists, read it as optional interactive-page e
 
 ### 1. Crawlability
 - robots.txt: exists, valid, not blocking important resources
+- Default-deny `robots.txt` traps: `Disallow: /` for `*` combined with `Allow: /` only for `Googlebot` silently blocks `Bingbot` and AI search crawlers that rely on Bing or open retrieval; prefer default-allow blocking only private/non-public routes, and distinguish AI search crawlers from training scrapers
 - XML sitemap: exists, referenced in robots.txt, valid format
 - Noindex tags: intentional vs accidental
 - Crawl depth: important pages within 3 clicks of homepage
@@ -35,6 +36,7 @@ Training, retrieval, assistant, archive, and search crawlers may use different t
 ### 2. Indexability
 - Canonical tags: self-referencing, no conflicts with noindex
 - Duplicate content: near-duplicates, parameter URLs, www vs non-www
+- Catch-all soft 404s: verify an unknown path returns HTTP 404/410 rather than HTTP 200 rendering a homepage or template shell; when de-indexing parameter/search bloat, confirm `noindex` is processed before applying `Disallow`
 - Low-value or duplicate pages: judge purpose, uniqueness, task completion, and index demand, not minimum word counts
 - Pagination: sequential pages remain reachable with crawlable links; do not rely on `rel=next/prev` as an indexing signal
 - Hreflang: correct for multi-language/multi-region sites
@@ -94,6 +96,9 @@ Google updated its JavaScript SEO documentation in December 2025 with critical c
 
 **Best practice:** Serve critical SEO elements (canonical, meta robots, structured data, title, meta description) in the initial server-rendered HTML rather than relying on JavaScript injection.
 
+- **Commercial & AI-crawler HTML visibility:** Verify pricing, plan limits, core product specs, and primary offer copy appear in the initial server-rendered HTML (not JS-only sliders/tabs or behind login), since many non-Google and AI retrieval crawlers do not execute JavaScript.
+- **Cross-surface count and fact consistency:** Check whether H1, FAQ, product tables, and `llms.txt` (if present) quote conflicting counts or prices; recommend deriving repeated figures from one source of truth.
+
 ### 9. IndexNow Protocol
 - Check if site supports IndexNow for Bing, Yandex, Naver
 - Supported by search engines other than Google
@@ -115,7 +120,7 @@ Google updated its JavaScript SEO documentation in December 2025 with critical c
 
 ### Technical Score: XX/100
 
-The score is an internal prioritization aid, not a Google score or ranking-factor total. Evidence, severity, affected templates, and business impact take precedence.
+The score is an internal prioritization aid, not a Google score or ranking-factor total. Evidence, severity, affected templates, and business impact take precedence. Order prioritized findings by the four-tier triage (`FATAL` → `REVENUE` → `COMPOUNDING` → `FLUFF`, as defined in `../site-audit/SKILL.md`) rather than treating minor warnings on par with crawl or revenue blockers.
 
 ### Category Breakdown
 | Category | Status | Score |
