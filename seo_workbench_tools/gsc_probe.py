@@ -124,14 +124,29 @@ def authenticate(
         client_payload = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"invalid OAuth client secret file: {source}") from exc
-    if "installed" not in client_payload:
+    if not isinstance(client_payload, dict):
+        raise ValueError("OAuth client secret must be an installed/desktop application credential")
+    if "web" in client_payload and "installed" not in client_payload:
+        raise ValueError(
+            "This is a Web application OAuth file; download a Desktop app OAuth JSON from Google Cloud Console instead"
+        )
+    if not isinstance(client_payload.get("installed"), dict):
         raise ValueError("OAuth client secret must be an installed/desktop application credential")
     destination = directory / "client-secret.json"
     _write_private_json(destination, client_payload)
-    flow = InstalledAppFlow.from_client_secrets_file(str(destination), SCOPES)
-    credentials = flow.run_local_server(port=0, open_browser=open_browser)
-    atomic_write_text(directory / "token.json", credentials.to_json() + "\n", mode=0o600)
-    (directory / "service-account.json").unlink(missing_ok=True)
+    try:
+        flow = InstalledAppFlow.from_client_secrets_file(str(destination), SCOPES)
+        credentials = flow.run_local_server(port=0, open_browser=open_browser)
+        atomic_write_text(directory / "token.json", credentials.to_json() + "\n", mode=0o600)
+        (directory / "service-account.json").unlink(missing_ok=True)
+    except Exception:
+        destination.unlink(missing_ok=True)
+        if directory.is_dir() and not directory.is_symlink():
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        raise
     return {"profile": profile, "credential_type": "oauth", "path": str(directory / "token.json")}
 
 

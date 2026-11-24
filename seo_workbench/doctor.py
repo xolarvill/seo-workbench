@@ -147,7 +147,7 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
             "warning",
         )
     )
-    from seo_workbench_tools import crux_probe, gsc_probe
+    from seo_workbench_tools import crux_probe, ga4_probe, gsc_probe
 
     crux_key_env = bool(os.environ.get("SEO_WORKBENCH_CRUX_API_KEY", "").strip())
     crux_key_file = crux_probe.API_KEY_PATH.is_file()
@@ -220,6 +220,47 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
             "latest_gsc_evidence",
             latest_gsc_status in {"ok", "partial"},
             f"{latest_gsc_path} ({latest_gsc_status})" if latest_gsc_status else "no GSC evidence found",
+            "info",
+        )
+    )
+
+    try:
+        ga4_binding_file = ga4_probe.binding_path(project_dir)
+        ga4_binding_ok = ga4_binding_file.is_file() and not ga4_binding_file.is_symlink()
+        ga4_binding_detail = str(ga4_binding_file) if ga4_binding_ok else "not bound"
+    except ValueError as exc:
+        ga4_binding_file = project_dir / ".runtime/integrations/google-ga4.json"
+        ga4_binding_ok = False
+        ga4_binding_detail = str(exc)
+    checks.append(_check("ga4_property_binding", ga4_binding_ok, ga4_binding_detail, "info"))
+    if ga4_binding_ok and google_auth and google_oauth:
+        try:
+            ga4_binding = ga4_probe.load_binding(project_dir)
+            ga4_credentials = ga4_probe.load_credentials(ga4_binding["profile"], refresh=False)
+            ga4_refreshable = bool(
+                getattr(ga4_credentials, "valid", False)
+                or getattr(ga4_credentials, "refresh_token", None)
+                or getattr(ga4_credentials, "service_account_email", None)
+            )
+            ga4_credential_detail = (
+                f"profile {ga4_binding['profile']} ({'refreshable' if ga4_refreshable else 'reauthentication required'})"
+            )
+        except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
+            ga4_refreshable = False
+            ga4_credential_detail = str(exc)
+        checks.append(_check("ga4_credentials", ga4_refreshable, ga4_credential_detail, "info"))
+    latest_ga4_path = state.safe_project_path(project_dir, "audits/ga4/latest.json")
+    latest_ga4_status = ""
+    if latest_ga4_path.is_file() and not latest_ga4_path.is_symlink():
+        try:
+            latest_ga4_status = state.read_json(latest_ga4_path).get("collection_status", "")
+        except (OSError, ValueError, json.JSONDecodeError):
+            latest_ga4_status = "invalid"
+    checks.append(
+        _check(
+            "latest_ga4_evidence",
+            latest_ga4_status in {"ok", "partial"},
+            f"{latest_ga4_path} ({latest_ga4_status})" if latest_ga4_status else "no GA4 evidence found",
             "info",
         )
     )

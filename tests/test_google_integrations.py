@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 from datetime import date
 from pathlib import Path
+from urllib.error import HTTPError
 
 import pytest
 
-from seo_workbench_tools import ga4_probe, gsc_probe
+from seo_workbench_tools import crux_probe, ga4_probe, gsc_probe
 
 
 class Credentials:
@@ -333,3 +335,130 @@ def test_ga4_load_credentials_refreshes_service_account(tmp_path, monkeypatch) -
 
     assert credentials.token == "service-account-token"
     assert refreshes == ["auth-request"]
+
+
+def test_ga4_authenticate_desktop_oauth_and_service_account(tmp_path, monkeypatch) -> None:
+    from google_auth_oauthlib.flow import InstalledAppFlow
+
+    seen: dict[str, object] = {}
+
+    class FakeCredentials:
+        def to_json(self) -> str:
+            return json.dumps({"token": "tok", "refresh_token": "ref", "client_id": "cid", "client_secret": "csec"})
+
+    class FakeFlow:
+        def run_local_server(self, port=0, open_browser=True):
+            seen["port"] = port
+            seen["open_browser"] = open_browser
+            return FakeCredentials()
+
+    def fake_from_file(path, scopes):
+        seen["client_secret_path"] = path
+        seen["scopes"] = scopes
+        return FakeFlow()
+
+    monkeypatch.setattr(InstalledAppFlow, "from_client_secrets_file", staticmethod(fake_from_file))
+    secret_src = tmp_path / "desktop.json"
+    secret_src.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "csec"}}), encoding="utf-8")
+    profile_dir = tmp_path / "profiles/ga4"
+    profile_dir.mkdir(parents=True)
+    (profile_dir / "ga4-service-account.json").write_text("{}", encoding="utf-8")
+
+    result = ga4_probe.authenticate("ga4", client_secret=secret_src, open_browser=False, runtime_root=tmp_path)
+
+    assert result["credential_type"] == "oauth"
+    assert seen["scopes"] == ga4_probe.SCOPES
+    assert seen["open_browser"] is False
+    assert (profile_dir / "ga4-client-secret.json").is_file()
+    assert (profile_dir / "ga4-token.json").is_file()
+    assert not (profile_dir / "ga4-service-account.json").exists()
+    if os.name != "nt":
+        assert (profile_dir / "ga4-token.json").stat().st_mode & 0o777 == 0o600
+
+    class FakeServiceAccountCredentials:
+        @staticmethod
+        def from_service_account_info(payload, scopes=None):
+            return object()
+
+    class FakeServiceAccount:
+        Credentials = FakeServiceAccountCredentials
+
+    monkeypatch.setattr(ga4_probe, "_load_google_auth", lambda: (None, None, FakeServiceAccount, ValueError))
+    sa_src = tmp_path / "sa.json"
+    sa_src.write_text(json.dumps({"type": "service_account", "client_email": "ga4@example.iam.gserviceaccount.com"}), encoding="utf-8")
+    sa_result = ga4_probe.authenticate("ga4", service_account_path=sa_src, runtime_root=tmp_path)
+
+    assert sa_result["credential_type"] == "service_account"
+    assert (profile_dir / "ga4-service-account.json").is_file()
+    assert not (profile_dir / "ga4-token.json").exists()
+    assert not (profile_dir / "ga4-client-secret.json").exists()
+
+
+def test_ga4_authenticate_rejects_web_oauth_and_preserves_gsc_on_failure(tmp_path, monkeypatch) -> None:
+    from google_auth_oauthlib.flow import InstalledAppFlow
+
+    web_src = tmp_path / "web.json"
+    web_src.write_text(json.dumps({"web": {"client_id": "cid", "client_secret": "csec"}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Web application OAuth"):
+        ga4_probe.authenticate("ga4", client_secret=web_src, runtime_root=tmp_path)
+
+    profile_dir = tmp_path / "profiles/shared"
+    profile_dir.mkdir(parents=True)
+    (profile_dir / "client-secret.json").write_text('{"installed":{}}', encoding="utf-8")
+    (profile_dir / "token.json").write_text('{"refresh_token":"r"}', encoding="utf-8")
+
+    class FailingFlow:
+        def run_local_server(self, port=0, open_browser=True):
+            raise RuntimeError("cancelled")
+
+    monkeypatch.setattr(InstalledAppFlow, "from_client_secrets_file", staticmethod(lambda p, s: FailingFlow()))
+    desktop_src = tmp_path / "desktop.json"
+    desktop_src.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "csec"}}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="cancelled"):
+        ga4_probe.authenticate("shared", client_secret=desktop_src, runtime_root=tmp_path)
+
+    assert not (profile_dir / "ga4-client-secret.json").exists()
+    assert (profile_dir / "client-secret.json").is_file()
+    assert (profile_dir / "token.json").is_file()
+
+
+def test_crux_verify_api_key_handles_success_no_data_and_scrubs_errors(monkeypatch) -> None:
+    class FakeResponse:
+        def __init__(self, body: dict) -> None:
+            self._body = body
+
+        def __enter__(self):
+            return io.BytesIO(json.dumps(self._body).encode("utf-8"))
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(crux_probe, "urlopen", lambda req, timeout=10: FakeResponse({"record": {"key": {"origin": "https://example.com"}}}))
+    ok = crux_probe.verify_api_key("AIzaTestSecretKey", target_url="https://example.com/blog")
+    assert ok["verified"] is True
+    assert ok["has_data"] is True
+    assert ok["origin"] == "https://example.com"
+
+    def raise_404(req, timeout=10):
+        raise HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setattr(crux_probe, "urlopen", raise_404)
+    no_data = crux_probe.verify_api_key("AIzaTestSecretKey", target_url="https://example.com/")
+    assert no_data["verified"] is True
+    assert no_data["has_data"] is False
+
+    def raise_400(req, timeout=10):
+        payload = json.dumps({"error": {"message": "API key AIzaTestSecretKey is invalid for CrUX"}}).encode("utf-8")
+        raise HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(payload))
+
+    monkeypatch.setattr(crux_probe, "urlopen", raise_400)
+    with pytest.raises(ValueError, match="\\[redacted\\]") as exc_info:
+        crux_probe.verify_api_key("AIzaTestSecretKey")
+    assert "AIzaTestSecretKey" not in str(exc_info.value)
+
+    def raise_429(req, timeout=10):
+        raise HTTPError(req.full_url, 429, "Too Many Requests", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setattr(crux_probe, "urlopen", raise_429)
+    with pytest.raises(ValueError, match="rate limit"):
+        crux_probe.verify_api_key("AIzaTestSecretKey")

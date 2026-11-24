@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from seo_workbench_tools.files import atomic_write_text
@@ -76,6 +76,73 @@ def api_key() -> str:
             "CrUX API key is missing; set SEO_WORKBENCH_CRUX_API_KEY or write it to .runtime/google/crux-api-key"
         )
     return value
+
+
+def _scrub_key(text: str, secret: str) -> str:
+    cleaned = text
+    for variant in (secret, quote(secret, safe="")):
+        if variant:
+            cleaned = cleaned.replace(variant, "[redacted]")
+    return cleaned
+
+
+def verify_api_key(
+    key: str,
+    *,
+    target_url: str = "https://www.google.com",
+    timeout: float = 10,
+) -> dict[str, Any]:
+    """Verify a CrUX API key with one lightweight origin query without exposing the secret."""
+    secret = key.strip()
+    if not secret or len(secret) > 512 or any(ch.isspace() for ch in secret):
+        raise ValueError("CrUX API key must be 1-512 characters without whitespace")
+    normalized = validate_url(target_url)
+    origin = f"{urlsplit(normalized).scheme}://{urlsplit(normalized).netloc}"
+    request = Request(
+        f"{CURRENT_ENDPOINT}?{urlencode({'key': secret})}",
+        data=json.dumps({"origin": origin, "metrics": ["largest_contentful_paint"]}).encode("utf-8"),
+        headers={"Accept": "application/json", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            payload = json.load(response)
+    except HTTPError as exc:
+        if exc.code == 404:
+            return {
+                "verified": True,
+                "has_data": False,
+                "origin": origin,
+                "detail": "CrUX API key verified. The API is enabled, though this origin currently has no CrUX field record.",
+            }
+        if exc.code == 429:
+            raise ValueError("CrUX API rate limit exceeded. Try again shortly.") from exc
+        if exc.code in {400, 403}:
+            detail = ""
+            try:
+                raw_err = exc.read(8192).decode("utf-8", errors="replace")
+                parsed = json.loads(raw_err)
+                candidate = parsed.get("error", {}).get("message") if isinstance(parsed, dict) else None
+                if isinstance(candidate, str):
+                    detail = _scrub_key(candidate.strip(), secret)[:240]
+            except (OSError, ValueError):
+                detail = ""
+            raise ValueError(
+                detail or "CrUX API key was rejected or the Chrome UX Report API is not enabled."
+            ) from exc
+        raise ValueError(f"CrUX API returned HTTP {exc.code}.") from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise ValueError("Chrome UX Report API could not be reached.") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError("CrUX API returned an invalid response.") from exc
+    if not isinstance(payload, dict):
+        raise ValueError("CrUX API returned an invalid response.")
+    return {
+        "verified": True,
+        "has_data": True,
+        "origin": origin,
+        "detail": "CrUX API key verified. Field performance data is available for this origin.",
+    }
 
 
 def post_json(endpoint: str, body: dict[str, Any], key: str, timeout: float) -> dict[str, Any]:

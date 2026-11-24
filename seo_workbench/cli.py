@@ -369,6 +369,19 @@ def cmd_gsc_collect(args: argparse.Namespace) -> int:
     return _gsc_result(report, args, path=report.get("manifest", {}).get("path", ""))
 
 
+def cmd_ga4_auth(args: argparse.Namespace) -> int:
+    report = ga4_probe.authenticate(
+        args.profile,
+        client_secret=args.client_secret,
+        service_account_path=args.service_account,
+    )
+    if args.json_output:
+        print_json({"ok": True, "profile": report["profile"], "credential_type": report["credential_type"]})
+    else:
+        print(f"GA4 credentials stored for profile '{report['profile']}'")
+    return 0
+
+
 def cmd_ga4_import(args: argparse.Namespace) -> int:
     payload = json.loads(args.credential.read_text(encoding="utf-8"))
     result = ga4_probe.import_credentials(args.profile, payload)
@@ -1468,6 +1481,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     ga4 = sub.add_parser("ga4")
     ga4_sub = ga4.add_subparsers(dest="ga4_command", required=True)
+
+    ga4_auth = ga4_sub.add_parser("auth")
+    ga4_auth.add_argument("--profile", default="default")
+    ga4_credential = ga4_auth.add_mutually_exclusive_group(required=True)
+    ga4_credential.add_argument("--client-secret", type=Path)
+    ga4_credential.add_argument("--service-account", type=Path)
+    ga4_auth.add_argument("--json", action="store_true", dest="json_output")
+    ga4_auth.set_defaults(func=cmd_ga4_auth)
 
     ga4_import = ga4_sub.add_parser("import")
     ga4_import.add_argument("--profile", default="default")

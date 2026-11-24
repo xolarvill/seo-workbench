@@ -87,6 +87,72 @@ def _load_google_auth() -> tuple[Any, Any, Any, Any]:
     return AuthRequest, user_credentials, service_account, MalformedError
 
 
+def authenticate(
+    profile: str,
+    *,
+    client_secret: Path | None = None,
+    service_account_path: Path | None = None,
+    open_browser: bool = True,
+    runtime_root: Path | None = None,
+) -> dict[str, Any]:
+    profile = validate_profile(profile)
+    if (client_secret is None) == (service_account_path is None):
+        raise ValueError("choose exactly one of --client-secret or --service-account")
+    directory = profile_dir(profile, runtime_root=runtime_root)
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    directory.chmod(0o700)
+
+    if service_account_path is not None:
+        _, _, service_account, MalformedError = _load_google_auth()
+        source = service_account_path.expanduser().resolve()
+        try:
+            payload = json.loads(source.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("invalid Google service account key")
+            service_account.Credentials.from_service_account_info(payload, scopes=SCOPES)
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError, MalformedError) as exc:
+            raise ValueError("invalid Google service account key") from exc
+        destination = directory / "ga4-service-account.json"
+        _write_private_json(destination, payload)
+        (directory / "ga4-token.json").unlink(missing_ok=True)
+        (directory / "ga4-client-secret.json").unlink(missing_ok=True)
+        return {"profile": profile, "credential_type": "service_account", "path": str(destination)}
+
+    try:
+        from google_auth_oauthlib.flow import InstalledAppFlow
+    except ImportError as exc:
+        raise RuntimeError("Google OAuth support is missing; run ./setup.sh") from exc
+    source = client_secret.expanduser().resolve() if client_secret else Path()
+    try:
+        client_payload = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid OAuth client secret file: {source}") from exc
+    if not isinstance(client_payload, dict):
+        raise ValueError("OAuth client secret must be an installed/desktop application credential")
+    if "web" in client_payload and "installed" not in client_payload:
+        raise ValueError(
+            "This is a Web application OAuth file; download a Desktop app OAuth JSON from Google Cloud Console instead"
+        )
+    if not isinstance(client_payload.get("installed"), dict):
+        raise ValueError("OAuth client secret must be an installed/desktop application credential")
+    destination = directory / "ga4-client-secret.json"
+    _write_private_json(destination, client_payload)
+    try:
+        flow = InstalledAppFlow.from_client_secrets_file(str(destination), SCOPES)
+        credentials = flow.run_local_server(port=0, open_browser=open_browser)
+        atomic_write_text(directory / "ga4-token.json", credentials.to_json() + "\n", mode=0o600)
+        (directory / "ga4-service-account.json").unlink(missing_ok=True)
+    except Exception:
+        destination.unlink(missing_ok=True)
+        if directory.is_dir() and not directory.is_symlink():
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        raise
+    return {"profile": profile, "credential_type": "oauth", "path": str(directory / "ga4-token.json")}
+
+
 def import_credentials(
     profile: str,
     payload: dict[str, Any],
@@ -122,7 +188,17 @@ def import_credentials(
         destination = directory / "ga4-service-account.json"
         _write_private_json(destination, payload)
         (directory / "ga4-token.json").unlink(missing_ok=True)
+        (directory / "ga4-client-secret.json").unlink(missing_ok=True)
         return {"profile": profile, "credential_type": "service_account", "path": str(destination)}
+
+    if "web" in payload and "refresh_token" not in payload:
+        raise ValueError(
+            "This is a Web application OAuth file; download a Desktop app OAuth JSON from Google Cloud Console instead"
+        )
+    if "installed" in payload and "refresh_token" not in payload:
+        raise ValueError(
+            "Desktop OAuth client JSON requires interactive consent; run ga4 auth --client-secret or upload it in Connections"
+        )
 
     token = payload.get("access_token") or payload.get("token")
     refresh_token = payload.get("refresh_token")
@@ -189,6 +265,7 @@ def import_credentials(
     }
     _write_private_json(directory / "ga4-token.json", stored)
     (directory / "ga4-service-account.json").unlink(missing_ok=True)
+    (directory / "ga4-client-secret.json").unlink(missing_ok=True)
     return {"profile": profile, "credential_type": "oauth", "path": str(directory / "ga4-token.json")}
 
 

@@ -73,7 +73,7 @@ from seo_workbench.tech_audit import (
     tech_audit_history,
 )
 from seo_workbench.tech_issues import update_issue_status
-from seo_workbench_tools import ga4_probe, gsc_probe
+from seo_workbench_tools import crux_probe, ga4_probe, gsc_probe
 from seo_workbench_tools.files import atomic_write_text
 from seo_workbench_tools.network_boundary import sensitive_query_key
 
@@ -244,7 +244,7 @@ class GscCredentialImport(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     profile: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
-    credential_type: Literal["oauth", "service_account"]
+    credential_type: Literal["auto", "oauth", "service_account"] = "auto"
     credential: dict[str, Any]
 
 
@@ -262,7 +262,15 @@ class Ga4CredentialImport(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     profile: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
+    credential_type: Literal["auto", "oauth", "service_account", "oauth_token"] = "auto"
     credential: dict[str, Any]
+
+
+class GoogleCredentialReuse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_profile: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
+    profile: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
 
 
 class Ga4ProfileRequest(BaseModel):
@@ -887,8 +895,60 @@ def _require_local_credential_access(request: Request) -> None:
         )
 
 
+GSC_PROFILE_FILES = ("service-account.json", "token.json", "client-secret.json")
+GA4_PROFILE_FILES = ("ga4-service-account.json", "ga4-token.json", "ga4-client-secret.json")
+
+
 def _google_runtime_root(runtime_dir: Path) -> Path:
     return runtime_dir.parent / "google"
+
+
+def _has_profile_files(directory: Path, names: tuple[str, ...]) -> bool:
+    return any((directory / name).is_file() or (directory / name).is_symlink() for name in names)
+
+
+def _remove_profile_files(directory: Path, names: tuple[str, ...]) -> None:
+    if not directory.exists() or directory.is_symlink():
+        return
+    for name in names:
+        target = directory / name
+        if target.is_symlink():
+            raise ValueError(f"Google credential path cannot contain symlinks: {target}")
+    for name in names:
+        (directory / name).unlink(missing_ok=True)
+    if directory.is_dir():
+        try:
+            directory.rmdir()
+        except OSError:
+            pass
+
+
+def _detect_google_credential_type(payload: dict[str, Any], *, allow_oauth_token: bool) -> str:
+    if payload.get("type") == "service_account" or (
+        isinstance(payload.get("client_email"), str)
+        and isinstance(payload.get("private_key"), str)
+        and "refresh_token" not in payload
+    ):
+        return "service_account"
+    if isinstance(payload.get("installed"), dict):
+        return "oauth"
+    if (
+        allow_oauth_token
+        and isinstance(payload.get("access_token") or payload.get("token"), str)
+        and bool(payload.get("access_token") or payload.get("token"))
+        and isinstance(payload.get("refresh_token"), str)
+        and bool(payload.get("refresh_token"))
+    ):
+        return "oauth_token"
+    if isinstance(payload.get("web"), dict):
+        raise ValueError(
+            "This is a Web application OAuth file; download a Desktop app OAuth JSON from Google Cloud Console instead."
+        )
+    if allow_oauth_token:
+        raise ValueError(
+            "GA4 credentials must be a Desktop app OAuth JSON, a service account key, or an authorized-user OAuth token JSON."
+        )
+    raise ValueError("Google credentials must be a Desktop app OAuth JSON or a service account JSON file.")
 
 
 def _credential_profile_summary(profile: str, runtime_root: Path) -> dict[str, Any]:
@@ -903,7 +963,13 @@ def _credential_profile_summary(profile: str, runtime_root: Path) -> dict[str, A
         credential_type = "oauth"
         files = [token_path, client_path]
     else:
-        return {"profile": profile, "credential_type": "unknown", "status": "incomplete", "updated_at": None}
+        return {
+            "profile": profile,
+            "credential_type": "unknown",
+            "status": "incomplete",
+            "reusable": False,
+            "updated_at": None,
+        }
 
     status = "ready"
     try:
@@ -931,6 +997,8 @@ def _credential_profile_summary(profile: str, runtime_root: Path) -> dict[str, A
         "credential_type": credential_type,
         "status": status,
         "principal": principal,
+        "reusable": credential_type == "service_account"
+        or (credential_type == "oauth" and client_path.is_file() and not client_path.is_symlink()),
         "updated_at": datetime.fromtimestamp(updated, timezone.utc).isoformat(),
     }
 
@@ -939,14 +1007,23 @@ def _ga4_profile_summary(profile: str, runtime_root: Path) -> dict[str, Any]:
     directory = ga4_probe.profile_dir(profile, runtime_root=runtime_root)
     service_path = directory / "ga4-service-account.json"
     token_path = directory / "ga4-token.json"
+    client_path = directory / "ga4-client-secret.json"
     if service_path.is_file() and not service_path.is_symlink():
         credential_type = "service_account"
         files = [service_path]
     elif token_path.is_file() and not token_path.is_symlink():
         credential_type = "oauth"
         files = [token_path]
+        if client_path.is_file() and not client_path.is_symlink():
+            files.append(client_path)
     else:
-        return {"profile": profile, "credential_type": "unknown", "status": "incomplete", "updated_at": None}
+        return {
+            "profile": profile,
+            "credential_type": "unknown",
+            "status": "incomplete",
+            "reusable": False,
+            "updated_at": None,
+        }
     status = "ready"
     try:
         credentials = ga4_probe.load_credentials(profile, refresh=False, runtime_root=runtime_root)
@@ -972,6 +1049,8 @@ def _ga4_profile_summary(profile: str, runtime_root: Path) -> dict[str, Any]:
         "credential_type": credential_type,
         "status": status,
         "principal": principal,
+        "reusable": credential_type == "service_account"
+        or (credential_type == "oauth" and client_path.is_file() and not client_path.is_symlink()),
         "updated_at": datetime.fromtimestamp(updated, timezone.utc).isoformat(),
     }
 
@@ -987,7 +1066,7 @@ def _google_integration_status(project_dir: Path, runtime_dir: Path) -> dict[str
     profiles_root = runtime_root / "profiles"
     if profiles_root.is_dir() and not profiles_root.is_symlink():
         for directory in sorted(profiles_root.iterdir(), key=lambda item: item.name.casefold()):
-            if not directory.is_dir() or directory.is_symlink():
+            if not directory.is_dir() or directory.is_symlink() or not _has_profile_files(directory, GSC_PROFILE_FILES):
                 continue
             try:
                 profiles.append(_credential_profile_summary(directory.name, runtime_root))
@@ -1025,9 +1104,12 @@ def _google_integration_status(project_dir: Path, runtime_dir: Path) -> dict[str
     ga4_profiles: list[dict[str, Any]] = []
     if profiles_root.is_dir() and not profiles_root.is_symlink():
         for directory in sorted(profiles_root.iterdir(), key=lambda item: item.name.casefold()):
-            if not directory.is_dir() or directory.is_symlink():
+            if not directory.is_dir() or directory.is_symlink() or not _has_profile_files(directory, GA4_PROFILE_FILES):
                 continue
-            ga4_profiles.append(_ga4_profile_summary(directory.name, runtime_root))
+            try:
+                ga4_profiles.append(_ga4_profile_summary(directory.name, runtime_root))
+            except ValueError:
+                continue
     ga4_binding = None
     ga4_binding_path = ga4_probe.binding_path(project_dir)
     if ga4_binding_path.is_file() and not ga4_binding_path.is_symlink():
@@ -1315,14 +1397,18 @@ def _write_shopify_credentials(project_dir: Path, access_token: str, verified: d
     atomic_write_text(path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n", mode=0o600)
 
 
-def _profile_users(profile: str, projects_root: Path) -> list[str]:
+def _profile_users(
+    profile: str,
+    projects_root: Path,
+    binding_relpath: str = ".runtime/integrations/google.json",
+) -> list[str]:
     users: list[str] = []
     if not projects_root.is_dir() or projects_root.is_symlink():
         return users
     for project_dir in projects_root.iterdir():
         if not project_dir.is_dir() or project_dir.is_symlink():
             continue
-        binding = project_dir / ".runtime/integrations/google.json"
+        binding = project_dir / binding_relpath
         if not binding.is_file() or binding.is_symlink():
             continue
         try:
@@ -2689,6 +2775,34 @@ def create_app(
         hub.publish({"type": "integration.updated", "project_id": project_id, "integration": "crux", "at": _timestamp()})
         return {"ok": True, "integration": _google_integration_status(project_dir, runtime_dir)}
 
+    @app.post("/api/v1/projects/{project_id}/integrations/google/crux/verify")
+    def verify_crux_key(project_id: str, request: Request) -> dict[str, Any]:
+        _require_local_credential_access(request)
+        project_dir = _project(project_id, projects_root)
+        env_key = os.environ.get("SEO_WORKBENCH_CRUX_API_KEY", "").strip()
+        key_path = _google_runtime_root(runtime_dir) / "crux-api-key"
+        if not env_key and key_path.is_symlink():
+            raise HTTPException(status_code=400, detail="CrUX API key path cannot be a symlink")
+        key = env_key
+        if not key and key_path.is_file():
+            try:
+                key = key_path.read_text(encoding="utf-8").strip()
+            except OSError as exc:
+                raise HTTPException(status_code=500, detail="CrUX API key could not be read") from exc
+        if not key:
+            raise HTTPException(status_code=400, detail="CrUX API key is not configured")
+        raw_url = str(state.load_state(project_dir).get("project", {}).get("url") or "").strip()
+        target_url = "https://www.google.com"
+        if raw_url:
+            parsed = urlsplit(raw_url)
+            if parsed.scheme in {"http", "https"} and parsed.hostname:
+                target_url = raw_url
+        try:
+            result = crux_probe.verify_api_key(key, target_url=target_url)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"ok": True, **result}
+
     @app.post("/api/v1/projects/{project_id}/integrations/google/gsc/credentials")
     def import_gsc_credentials(project_id: str, request: Request, update: GscCredentialImport) -> dict[str, Any]:
         _require_local_credential_access(request)
@@ -2698,15 +2812,20 @@ def create_app(
             profile_dir = gsc_probe.profile_dir(update.profile, runtime_root=runtime_root)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        if profile_dir.exists() and any(profile_dir.iterdir()):
+        if profile_dir.exists() and _has_profile_files(profile_dir, GSC_PROFILE_FILES):
             raise HTTPException(
                 status_code=409,
                 detail="This profile already exists. Use a new profile name for credential rotation.",
             )
-        if update.credential_type == "oauth" and not isinstance(update.credential.get("installed"), dict):
+        try:
+            detected = _detect_google_credential_type(update.credential, allow_oauth_token=False)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if update.credential_type == "oauth" and detected != "oauth":
             raise HTTPException(status_code=400, detail="OAuth credentials must be a Google Desktop app JSON file")
-        if update.credential_type == "service_account" and update.credential.get("type") != "service_account":
+        if update.credential_type == "service_account" and detected != "service_account":
             raise HTTPException(status_code=400, detail="Service account credentials must be a Google service account JSON file")
+        resolved_type = detected if update.credential_type == "auto" else update.credential_type
         serialized = json.dumps(update.credential, ensure_ascii=False)
         if len(serialized.encode("utf-8")) > MAX_GOOGLE_CREDENTIAL_BYTES:
             raise HTTPException(status_code=413, detail="Google credential payload exceeds the 128 KB limit")
@@ -2718,13 +2837,12 @@ def create_app(
             _secure_runtime_dir(import_dir)
             atomic_write_text(import_path, serialized + "\n", mode=0o600)
             kwargs = {"runtime_root": runtime_root}
-            if update.credential_type == "oauth":
+            if resolved_type == "oauth":
                 gsc_probe.authenticate(update.profile, client_secret=import_path, **kwargs)
             else:
                 gsc_probe.authenticate(update.profile, service_account_path=import_path, **kwargs)
         except (OSError, RuntimeError, ValueError) as exc:
-            if profile_dir.exists() and not profile_dir.is_symlink():
-                shutil.rmtree(profile_dir)
+            _remove_profile_files(profile_dir, GSC_PROFILE_FILES)
             raise HTTPException(
                 status_code=400,
                 detail="Google authentication did not complete. Check the credential type and consent flow.",
@@ -2787,18 +2905,108 @@ def create_app(
     def import_ga4_credentials(project_id: str, request: Request, update: Ga4CredentialImport) -> dict[str, Any]:
         _require_local_credential_access(request)
         project_dir = _project(project_id, projects_root)
+        runtime_root = _google_runtime_root(runtime_dir)
+        try:
+            profile_dir = ga4_probe.profile_dir(update.profile, runtime_root=runtime_root)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if profile_dir.exists() and _has_profile_files(profile_dir, GA4_PROFILE_FILES):
+            raise HTTPException(
+                status_code=409,
+                detail="This GA4 profile already exists. Use a new profile name for credential rotation.",
+            )
+        try:
+            detected = _detect_google_credential_type(update.credential, allow_oauth_token=True)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if update.credential_type == "oauth" and detected != "oauth":
+            raise HTTPException(status_code=400, detail="OAuth credentials must be a Google Desktop app JSON file")
+        if update.credential_type == "service_account" and detected != "service_account":
+            raise HTTPException(status_code=400, detail="Service account credentials must be a Google service account JSON file")
+        if update.credential_type == "oauth_token" and detected != "oauth_token":
+            raise HTTPException(status_code=400, detail="GA4 token credentials require access_token and refresh_token")
+        resolved_type = detected if update.credential_type == "auto" else update.credential_type
         serialized = json.dumps(update.credential, ensure_ascii=False)
         if len(serialized.encode("utf-8")) > MAX_GOOGLE_CREDENTIAL_BYTES:
             raise HTTPException(status_code=413, detail="GA4 credential payload exceeds the 128 KB limit")
-        try:
-            ga4_probe.import_credentials(
-                update.profile,
-                update.credential,
-                runtime_root=_google_runtime_root(runtime_dir),
-            )
-        except (OSError, RuntimeError, ValueError) as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if resolved_type == "oauth":
+            import_dir = runtime_root / "imports"
+            import_path = import_dir / f"credential-{secrets.token_hex(12)}.json"
+            try:
+                _secure_runtime_dir(runtime_root)
+                _secure_runtime_dir(import_dir)
+                atomic_write_text(import_path, serialized + "\n", mode=0o600)
+                ga4_probe.authenticate(update.profile, client_secret=import_path, runtime_root=runtime_root)
+            except (OSError, RuntimeError, ValueError) as exc:
+                _remove_profile_files(profile_dir, GA4_PROFILE_FILES)
+                raise HTTPException(
+                    status_code=400,
+                    detail="Google authentication did not complete. Check the credential type and consent flow.",
+                ) from exc
+            finally:
+                import_path.unlink(missing_ok=True)
+        else:
+            try:
+                ga4_probe.import_credentials(
+                    update.profile,
+                    update.credential,
+                    runtime_root=runtime_root,
+                )
+            except (OSError, RuntimeError, ValueError) as exc:
+                _remove_profile_files(profile_dir, GA4_PROFILE_FILES)
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
         hub.publish({"type": "integration.updated", "project_id": project_id, "integration": "ga4", "at": _timestamp()})
+        return {"ok": True, "integration": _google_integration_status(project_dir, runtime_dir)}
+
+    @app.post("/api/v1/projects/{project_id}/integrations/google/{target}/reuse")
+    def reuse_google_credential(
+        project_id: str,
+        target: Literal["gsc", "ga4"],
+        request: Request,
+        update: GoogleCredentialReuse,
+    ) -> dict[str, Any]:
+        _require_local_credential_access(request)
+        project_dir = _project(project_id, projects_root)
+        runtime_root = _google_runtime_root(runtime_dir)
+        target_name = update.profile or update.source_profile
+        try:
+            source_dir = gsc_probe.profile_dir(update.source_profile, runtime_root=runtime_root)
+            target_dir = (gsc_probe if target == "gsc" else ga4_probe).profile_dir(
+                target_name, runtime_root=runtime_root
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        target_files = GSC_PROFILE_FILES if target == "gsc" else GA4_PROFILE_FILES
+        if target_dir.exists() and _has_profile_files(target_dir, target_files):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Target profile '{target_name}' already exists for {target.upper()}.",
+            )
+        if target == "ga4":
+            service_path = source_dir / "service-account.json"
+            client_path = source_dir / "client-secret.json"
+            missing_detail = "Selected GSC profile has no reusable OAuth client or service account credential."
+        else:
+            service_path = source_dir / "ga4-service-account.json"
+            client_path = source_dir / "ga4-client-secret.json"
+            missing_detail = "Selected GA4 profile has no reusable OAuth client or service account credential."
+        if service_path.is_file() and not service_path.is_symlink():
+            auth_kwargs: dict[str, Any] = {"service_account_path": service_path}
+        elif client_path.is_file() and not client_path.is_symlink():
+            auth_kwargs = {"client_secret": client_path}
+        else:
+            raise HTTPException(status_code=400, detail=missing_detail)
+        try:
+            _secure_runtime_dir(runtime_root)
+            authenticator = gsc_probe.authenticate if target == "gsc" else ga4_probe.authenticate
+            authenticator(target_name, runtime_root=runtime_root, **auth_kwargs)
+        except (OSError, RuntimeError, ValueError) as exc:
+            _remove_profile_files(target_dir, target_files)
+            raise HTTPException(
+                status_code=400,
+                detail="Google authentication did not complete. Check the credential and consent flow.",
+            ) from exc
+        hub.publish({"type": "integration.updated", "project_id": project_id, "integration": target, "at": _timestamp()})
         return {"ok": True, "integration": _google_integration_status(project_dir, runtime_dir)}
 
     @app.post("/api/v1/projects/{project_id}/integrations/google/ga4/properties")
@@ -2859,7 +3067,7 @@ def create_app(
             profile_dir = gsc_probe.profile_dir(profile, runtime_root=_google_runtime_root(runtime_dir))
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        users = _profile_users(profile, projects_root)
+        users = _profile_users(profile, projects_root, ".runtime/integrations/google.json")
         if users:
             raise HTTPException(
                 status_code=409,
@@ -2867,9 +3075,35 @@ def create_app(
             )
         if profile_dir.is_symlink():
             raise HTTPException(status_code=400, detail="GSC profile path cannot be a symlink")
-        if profile_dir.is_dir():
-            shutil.rmtree(profile_dir)
+        try:
+            _remove_profile_files(profile_dir, GSC_PROFILE_FILES)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         hub.publish({"type": "integration.updated", "project_id": project_id, "integration": "gsc", "at": _timestamp()})
+        return {"ok": True, "integration": _google_integration_status(project_dir, runtime_dir)}
+
+    @app.delete("/api/v1/projects/{project_id}/integrations/google/ga4/profiles/{profile}")
+    def delete_ga4_profile(project_id: str, profile: str, request: Request) -> dict[str, Any]:
+        _require_local_credential_access(request)
+        project_dir = _project(project_id, projects_root)
+        try:
+            profile = ga4_probe.validate_profile(profile)
+            profile_dir = ga4_probe.profile_dir(profile, runtime_root=_google_runtime_root(runtime_dir))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        users = _profile_users(profile, projects_root, ".runtime/integrations/google-ga4.json")
+        if users:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Disconnect this profile from these projects first: {', '.join(users)}",
+            )
+        if profile_dir.is_symlink():
+            raise HTTPException(status_code=400, detail="GA4 profile path cannot be a symlink")
+        try:
+            _remove_profile_files(profile_dir, GA4_PROFILE_FILES)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        hub.publish({"type": "integration.updated", "project_id": project_id, "integration": "ga4", "at": _timestamp()})
         return {"ok": True, "integration": _google_integration_status(project_dir, runtime_dir)}
 
     @app.get("/api/v1/projects/{project_id}/integrations/shopify")

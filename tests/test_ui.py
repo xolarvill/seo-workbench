@@ -13,8 +13,9 @@ from seo_workbench.locks import lock_path, project_lock
 from seo_workbench.seo_changes import list_changes, record_change
 from seo_workbench.tech_issues import list_issue_register, sync_issue_register
 from seo_workbench.ui import ACTION_COMMANDS, BrowserCapture, EventHub, _safe_job_output, create_app
+from seo_workbench.doctor import run_doctor
 from seo_workbench.tech_audit import set_schedule
-from seo_workbench_tools import gsc_probe
+from seo_workbench_tools import crux_probe, ga4_probe, gsc_probe
 
 
 def ui_client(tmp_path: Path) -> tuple[TestClient, Path]:
@@ -498,6 +499,180 @@ def test_google_integration_api_manages_gsc_profile_and_binding(tmp_path: Path, 
         deleted = client.delete("/api/v1/projects/store/integrations/google/gsc/profiles/default")
     assert deleted.status_code == 200
     assert not (tmp_path / ".runtime/google/profiles/default").exists()
+
+
+def test_google_integration_isolates_profiles_supports_ga4_oauth_reuse_and_crux_verify(tmp_path: Path, monkeypatch) -> None:
+    client, project_dir = ui_client(tmp_path)
+    secret = "AIzaCruxSecret123456"
+    desktop = {"installed": {"client_id": "cid", "client_secret": "csec"}}
+    sa_payload = {
+        "type": "service_account",
+        "client_email": "seo@example.iam.gserviceaccount.com",
+        "private_key": "-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----\n",
+    }
+
+    class Credentials:
+        valid = True
+        refresh_token = "refreshable"
+        service_account_email = None
+
+    class SaCredentials:
+        valid = True
+        refresh_token = None
+        service_account_email = "seo@example.iam.gserviceaccount.com"
+
+    gsc_auth_calls: list[tuple[str, bool, bool]] = []
+    ga4_auth_calls: list[tuple[str, bool, bool]] = []
+
+    def fake_gsc_auth(profile: str, *, client_secret=None, service_account_path=None, runtime_root=None, **kwargs):
+        gsc_auth_calls.append((profile, client_secret is not None, service_account_path is not None))
+        directory = gsc_probe.profile_dir(profile, runtime_root=runtime_root)
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if client_secret is not None:
+            (directory / "client-secret.json").write_text(client_secret.read_text(encoding="utf-8"), encoding="utf-8")
+            (directory / "token.json").write_text('{"refresh_token":"gsc-ref"}', encoding="utf-8")
+        else:
+            (directory / "service-account.json").write_text(service_account_path.read_text(encoding="utf-8"), encoding="utf-8")
+        return {"profile": profile, "credential_type": "oauth" if client_secret else "service_account"}
+
+    def fake_ga4_auth(profile: str, *, client_secret=None, service_account_path=None, runtime_root=None, **kwargs):
+        ga4_auth_calls.append((profile, client_secret is not None, service_account_path is not None))
+        directory = ga4_probe.profile_dir(profile, runtime_root=runtime_root)
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if client_secret is not None:
+            (directory / "ga4-client-secret.json").write_text(client_secret.read_text(encoding="utf-8"), encoding="utf-8")
+            (directory / "ga4-token.json").write_text('{"refresh_token":"ga4-ref"}', encoding="utf-8")
+        else:
+            (directory / "ga4-service-account.json").write_text(service_account_path.read_text(encoding="utf-8"), encoding="utf-8")
+        return {"profile": profile, "credential_type": "oauth" if client_secret else "service_account"}
+
+    class FakeServiceAccount:
+        @staticmethod
+        def from_service_account_info(payload, scopes=None):
+            return SaCredentials()
+
+    class FakeServiceAccountMod:
+        Credentials = FakeServiceAccount
+
+    monkeypatch.setattr(gsc_probe, "authenticate", fake_gsc_auth)
+    monkeypatch.setattr(
+        gsc_probe,
+        "load_credentials",
+        lambda profile, **kwargs: SaCredentials()
+        if (kwargs["runtime_root"] / "profiles" / profile / "service-account.json").is_file()
+        else Credentials(),
+    )
+    monkeypatch.setattr(ga4_probe, "authenticate", fake_ga4_auth)
+    monkeypatch.setattr(
+        ga4_probe,
+        "load_credentials",
+        lambda profile, **kwargs: SaCredentials()
+        if (kwargs["runtime_root"] / "profiles" / profile / "ga4-service-account.json").is_file()
+        else Credentials(),
+    )
+    monkeypatch.setattr(ga4_probe, "_load_google_auth", lambda: (None, None, FakeServiceAccountMod, ValueError))
+    monkeypatch.setattr(
+        ga4_probe,
+        "list_properties",
+        lambda profile="default", **kwargs: {"properties": [{"property_id": "123456", "display_name": "Store", "account_id": "1", "account_name": "Acct"}]},
+    )
+
+    with client:
+        # Web OAuth JSON is rejected cleanly before running auth.
+        bad_web = client.post(
+            "/api/v1/projects/store/integrations/google/gsc/credentials",
+            json={"profile": "web", "credential": {"web": {"client_id": "cid"}}},
+        )
+        assert bad_web.status_code == 400
+        assert "Web application OAuth" in bad_web.json()["detail"]
+
+        # Auto-detected GSC Desktop OAuth + GA4 Service Account keep profiles isolated.
+        gsc_added = client.post(
+            "/api/v1/projects/store/integrations/google/gsc/credentials",
+            json={"profile": "gsc-main", "credential": desktop},
+        )
+        ga4_added = client.post(
+            "/api/v1/projects/store/integrations/google/ga4/credentials",
+            json={"profile": "ga4-sa", "credential": sa_payload},
+        )
+        assert gsc_added.status_code == 200
+        assert [p["profile"] for p in gsc_added.json()["integration"]["gsc"]["profiles"]] == ["gsc-main"]
+        assert gsc_added.json()["integration"]["ga4"]["profiles"] == []
+
+        assert ga4_added.status_code == 200
+        assert [p["profile"] for p in ga4_added.json()["integration"]["gsc"]["profiles"]] == ["gsc-main"]
+        assert [p["profile"] for p in ga4_added.json()["integration"]["ga4"]["profiles"]] == ["ga4-sa"]
+        assert ga4_added.json()["integration"]["ga4"]["profiles"][0]["reusable"] is True
+
+        # Duplicate GA4 profile returns 409 instead of silently overwriting.
+        dup_ga4 = client.post(
+            "/api/v1/projects/store/integrations/google/ga4/credentials",
+            json={"profile": "ga4-sa", "credential": desktop},
+        )
+        assert dup_ga4.status_code == 409
+
+        # GA4 Desktop OAuth upload triggers authenticate flow.
+        ga4_oauth = client.post(
+            "/api/v1/projects/store/integrations/google/ga4/credentials",
+            json={"profile": "ga4-oauth", "credential": desktop},
+        )
+        assert ga4_oauth.status_code == 200
+        assert ("ga4-oauth", True, False) in ga4_auth_calls
+
+        # Reuse GSC OAuth client -> GA4, and GA4 service account -> GSC.
+        reused_ga4 = client.post(
+            "/api/v1/projects/store/integrations/google/ga4/reuse",
+            json={"source_profile": "gsc-main"},
+        )
+        reused_gsc = client.post(
+            "/api/v1/projects/store/integrations/google/gsc/reuse",
+            json={"source_profile": "ga4-sa"},
+        )
+        assert reused_ga4.status_code == 200
+        assert ("gsc-main", True, False) in ga4_auth_calls
+        assert reused_gsc.status_code == 200
+        assert ("ga4-sa", False, True) in gsc_auth_calls
+
+        # Bind GA4 profile and verify deletion is blocked until unbound, and deleting GSC preserves GA4 files.
+        assert client.put(
+            "/api/v1/projects/store/integrations/google/ga4/binding",
+            json={"profile": "gsc-main", "property": "123456"},
+        ).status_code == 200
+        assert client.delete("/api/v1/projects/store/integrations/google/ga4/profiles/gsc-main").status_code == 409
+        del_gsc_shared = client.delete("/api/v1/projects/store/integrations/google/gsc/profiles/gsc-main")
+        assert del_gsc_shared.status_code == 200
+        assert (tmp_path / ".runtime/google/profiles/gsc-main/ga4-token.json").is_file()
+        assert not (tmp_path / ".runtime/google/profiles/gsc-main/token.json").exists()
+
+        assert client.delete("/api/v1/projects/store/integrations/google/ga4/binding").status_code == 200
+        del_ga4_shared = client.delete("/api/v1/projects/store/integrations/google/ga4/profiles/gsc-main")
+        assert del_ga4_shared.status_code == 200
+        assert not (tmp_path / ".runtime/google/profiles/gsc-main").exists()
+
+        # CrUX key instant verification returns status without leaking key, and 400 hides key.
+        assert client.put("/api/v1/projects/store/integrations/google/crux", json={"api_key": secret}).status_code == 200
+        monkeypatch.setattr(
+            crux_probe,
+            "verify_api_key",
+            lambda key, target_url="": {"verified": True, "has_data": False, "origin": "https://example.com", "detail": "CrUX API key verified."},
+        )
+        verified = client.post("/api/v1/projects/store/integrations/google/crux/verify")
+        assert verified.status_code == 200
+        assert verified.json()["verified"] is True
+        assert secret not in verified.text
+
+        monkeypatch.setattr(
+            crux_probe,
+            "verify_api_key",
+            lambda key, target_url="": (_ for _ in ()).throw(ValueError("CrUX API key was rejected")),
+        )
+        rejected = client.post("/api/v1/projects/store/integrations/google/crux/verify")
+        assert rejected.status_code == 400
+        assert secret not in rejected.text
+
+    doctor_report = run_doctor(project_dir)
+    check_names = {item["name"] for item in doctor_report["checks"]}
+    assert {"ga4_property_binding", "latest_ga4_evidence"} <= check_names
 
 
 def test_google_credential_management_is_local_only(tmp_path: Path) -> None:
