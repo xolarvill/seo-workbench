@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
+  "local_snapshot_commit": "ef8535e4ad34806b8e76940a5f719767eb45ba54",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -31,11 +31,11 @@
       "identical": 242,
       "workbench_native": 71
     },
-    "dependency_occurrences": 1049,
+    "dependency_occurrences": 1050,
     "dependencies_by_status": {
       "example_reference": 7,
       "project_context_reference": 130,
-      "resolved_local": 898,
+      "resolved_local": 899,
       "route_or_example": 1,
       "template_reference": 3,
       "upstream_runtime_reference": 10
@@ -159,9 +159,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
+        "commit": "68b6aff162c9d83d3b7e7b54ff0cbc25dc402d29",
         "date": "2026-11-24",
-        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
+        "subject": "feat(skills): add workbench-native CRO, cannibalization, FDR CTR, and outcome playbooks",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -169,7 +169,7 @@
       "semantic_review": "scenario_workflow_playbooks_index",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "2f5814b367961fdb79844c487f273635ae0d69a520f5d3da3218af71b2185557",
       "local_git_blob_sha": "ef023897bdaba82b82bc922620d3bd6a95029077",
       "maintenance_status": "active",
@@ -202,9 +202,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
+        "commit": "68b6aff162c9d83d3b7e7b54ff0cbc25dc402d29",
         "date": "2026-11-24",
-        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
+        "subject": "feat(skills): add workbench-native CRO, cannibalization, FDR CTR, and outcome playbooks",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -218,7 +218,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -6685,9 +6685,9 @@
         "path": "skills/seo-machine-pipeline/skills/page-cro/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "68b6aff162c9d83d3b7e7b54ff0cbc25dc402d29",
+        "date": "2026-11-24",
+        "subject": "feat(skills): add workbench-native CRO, cannibalization, FDR CTR, and outcome playbooks",
         "path": "skills/page-cro/SKILL.md",
         "record_status": "committed"
       },
@@ -6701,7 +6701,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/page-cro/references/conversion-analysis.md",
@@ -11787,8 +11787,8 @@
       "upstream_path": "skills/seo-google/references/auth-setup.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "8e76a10aa08b66e6b58bf467c1147b623a22e9e69b26f580c2fb2407cb1ff5c0",
-      "local_git_blob_sha": "dec84ffea47fd23d86211f2e7b2bd127c9591f78",
+      "local_sha256": "6dafcebee961da52e81b906322544b5f4ed0bf513d46fc9274e89e12b7bfb69f",
+      "local_git_blob_sha": "d08026ac48acfd54751b084c6b920c4b9a80d9ed",
       "comparison_upstream_blob_sha": "8265533a2dec96494aa06aa97185ea8f4a64b38b",
       "comparison_status": "different",
       "first_local_record": {
@@ -11814,7 +11814,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "claude-seo:skills/seo-google/references/ga4-data-api.md",
@@ -25593,6 +25593,14 @@
     {
       "from_path": "skills/seo-google/references/auth-setup.md",
       "line": 3,
+      "syntax": "markdown_link",
+      "target": "../../../docs/reference/google-integrations.md",
+      "resolved_path": "docs/reference/google-integrations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-google/references/auth-setup.md",
+      "line": 32,
       "syntax": "markdown_link",
       "target": "../../../docs/reference/google-integrations.md",
       "resolved_path": "docs/reference/google-integrations.md",

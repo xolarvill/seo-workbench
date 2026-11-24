@@ -18,25 +18,34 @@ Start the local UI and open **Connections**:
 
 The Connections workspace supports the complete operator flow:
 
-1. Store, rotate, verify, or remove the workspace CrUX API key.
-2. Import a Google Desktop OAuth JSON file and complete consent in the browser, or import a service account JSON file.
-3. List Search Console properties visible to the selected auth profile.
+1. Store, rotate, test (**Test API key**), or remove the workspace CrUX API key.
+2. Drop a Google Desktop OAuth JSON or service account JSON into Search Console or GA4 (the UI auto-detects the credential type and derives a profile label; Web application OAuth JSONs are rejected with guidance). When one Google service is already connected, the other service offers 1-click credential reuse while keeping `webmasters.readonly` and `analytics.readonly` tokens separate.
+3. Review accessible properties (auto-loaded when opening a ready profile, with **Refresh properties** on demand).
 4. Bind one exact property to the current SEO project.
-5. Run CrUX or GSC evidence collection and inspect the resulting status.
-6. Disconnect project bindings and delete unused auth profiles.
+5. Run CrUX, GSC, or GA4 evidence collection and inspect the resulting status.
+6. Disconnect project bindings and delete unused per-service auth profiles (deleting a GSC profile preserves coexisting GA4 files under the same profile name, and vice versa).
 
 GA4 uses a separate `analytics.readonly` credential and an explicit project-to-property binding. A 28-day collection stores landing-page and acquisition-channel aggregates ending two complete days ago by default; it does not collect user or event identifiers. To compare with finalized GSC and Shopify evidence, pass the GSC window's exact end date to both business collectors.
 
 ## Google Analytics 4 authentication
 
-Enable the Google Analytics Admin API and Data API. A service account works for both when its `client_email` is added as a user (Viewer) on the GA4 account or property:
+Enable the Google Analytics Admin API and Google Analytics Data API.
+
+For local interactive use (recommended), create an OAuth client of type Desktop app and run Google's consent flow once in your browser (or drop the Desktop OAuth JSON in **Connections → GA4**):
 
 ```bash
-./seo --project example-store ga4 import \
-  --profile ga4 --credential /path/to/service-account.json --json
+./seo --project example-store ga4 auth \
+  --profile ga4 --client-secret /path/to/client-secret.json --json
 ```
 
-The same command imports an exported `analytics.readonly` OAuth token in the `ga4.json` or authorized-user shape. A service account key is stored at `.runtime/google/profiles/<profile>/ga4-service-account.json`; an OAuth token remains `ga4-token.json`. Importing one credential type removes the other for that profile.
+For automation or shared team credentials, create a service account, add its `client_email` as a user (**Viewer**) on the GA4 account or property, and authenticate or import it:
+
+```bash
+./seo --project example-store ga4 auth \
+  --profile ga4 --service-account /path/to/service-account.json --json
+```
+
+For backwards compatibility with pre-authorized tokens, `ga4 import --profile ga4 --credential /path/to/ga4.json --json` (and UI drop) also accepts an exported `analytics.readonly` OAuth token in the `ga4.json` or authorized-user shape. Service account keys are stored at `.runtime/google/profiles/<profile>/ga4-service-account.json`; Desktop OAuth stores `ga4-client-secret.json` and `ga4-token.json` (and an imported token writes `ga4-token.json`). Importing or authenticating one credential type removes the others for GA4 in that profile while keeping any GSC files intact.
 
 ```bash
 ./seo --project example-store ga4 properties --profile ga4 --json
@@ -59,7 +68,7 @@ The CLI remains available for automation and recovery. UI and CLI use the same r
 
 ## CrUX
 
-Enable the Chrome UX Report API in a Google Cloud project and create an API key. Supply it through `SEO_WORKBENCH_CRUX_API_KEY` or `.runtime/google/crux-api-key`.
+Enable the Chrome UX Report API in a Google Cloud project and create an API key. Supply it through `SEO_WORKBENCH_CRUX_API_KEY`, `.runtime/google/crux-api-key`, or **Connections → CrUX**. Use **Test API key** in Connections (or `POST /api/v1/projects/<id>/integrations/google/crux/verify`) to confirm the key is accepted and the API is enabled without running a full collection; a `no_data` (HTTP 404) response still confirms the key is valid for origins without sufficient Chrome traffic.
 
 ```bash
 export SEO_WORKBENCH_CRUX_API_KEY="your-key"
