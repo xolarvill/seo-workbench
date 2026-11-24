@@ -86,7 +86,7 @@ JSON 覆盖 skills/ 和 third_party/skill-history/ 的受维护文件，不含�
 
 ## 引用关系与适配线索
 
-当前登记 1009 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
+当前登记 1049 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
 
 | 状态 | 解释 |
 |---|---|
@@ -251,17 +251,17 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/ai-prompt-research/SKILL.md](../skills/ai-prompt-research/SKILL.md) | openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md | 本地方法 | `072873b` |
 | [skills/ai-visibility-audit/SKILL.md](../skills/ai-visibility-audit/SKILL.md) | openseo-core:plugins/openseo/skills/ai-visibility-audit/SKILL.md；openseo-experimental:skills/chatgpt-business-setup/SKILL.md；openseo-experimental:skills/rank-on-ai/SKILL.md | 本地方法 | `072873b` |
 | [skills/competitive-landscape/SKILL.md](../skills/competitive-landscape/SKILL.md) | openseo-core:plugins/openseo/skills/competitive-landscape/SKILL.md；openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md | 本地方法 | `4f81976` |
-| [skills/domain-migration/SKILL.md](../skills/domain-migration/SKILL.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/domain-migration/SKILL.md](../skills/domain-migration/SKILL.md) | Workbench 本地方法 | 本地方法 | `fbd65e1` |
 | [skills/gsc-traffic-diagnosis/SKILL.md](../skills/gsc-traffic-diagnosis/SKILL.md) | Workbench 本地方法 | 本地方法 | `ab97e37` |
 | [skills/headless-precheck/SKILL.md](../skills/headless-precheck/SKILL.md) | Workbench 本地方法 | 本地方法 | `45c60ef` |
 | [skills/keyword-research/SKILL.md](../skills/keyword-research/SKILL.md) | openseo-core:plugins/openseo/skills/keyword-research/SKILL.md；openseo-experimental:skills/customer-keywords/SKILL.md；openseo-experimental:skills/keyword-gap/SKILL.md | 本地方法 | `072873b` |
 | [skills/project-context/SKILL.md](../skills/project-context/SKILL.md) | openseo-core:plugins/openseo/skills/seo-project-setup/SKILL.md | 本地方法 | `4146d19` |
 | [skills/reader-experience-review/SKILL.md](../skills/reader-experience-review/SKILL.md) | Workbench 本地方法 | 本地方法 | `aff4dea` |
-| [skills/reddit-serp/SKILL.md](../skills/reddit-serp/SKILL.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/reddit-serp/SKILL.md](../skills/reddit-serp/SKILL.md) | Workbench 本地方法 | 本地方法 | `fbd65e1` |
 | [skills/reverse-engineer-seo/SKILL.md](../skills/reverse-engineer-seo/SKILL.md) | openseo-experimental:skills/reverse-engineer-seo/SKILL.md | 本地方法 | `072873b` |
 | [skills/seo/SKILL.md](../skills/seo/SKILL.md) | claude-seo:skills/seo/SKILL.md | 本地方法 | `75eab47` |
 | [skills/site-audit/SKILL.md](../skills/site-audit/SKILL.md) | claude-seo:skills/seo-audit/SKILL.md；seomachine:.claude/skills/seo-audit/SKILL.md | 本地方法 | `75eab47` |
-| [skills/youtube-seo/SKILL.md](../skills/youtube-seo/SKILL.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/youtube-seo/SKILL.md](../skills/youtube-seo/SKILL.md) | Workbench 本地方法 | 本地方法 | `fbd65e1` |
 
 ### seomachine / specialist_reference（11）
 

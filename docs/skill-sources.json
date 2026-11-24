@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "2c47136e5ddc4538d487285bf5cff81ecc0ce920",
+  "local_snapshot_commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -31,11 +31,11 @@
       "identical": 242,
       "workbench_native": 71
     },
-    "dependency_occurrences": 1009,
+    "dependency_occurrences": 1049,
     "dependencies_by_status": {
       "example_reference": 7,
-      "project_context_reference": 121,
-      "resolved_local": 867,
+      "project_context_reference": 130,
+      "resolved_local": 898,
       "route_or_example": 1,
       "template_reference": 3,
       "upstream_runtime_reference": 10
@@ -159,9 +159,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "9f84396569da724ff63eea362d03d0b402d3cba2",
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
-        "subject": "docs(skills): add scenario workflow playbooks and quick-pick routing",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -170,8 +170,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "349ec3833c0364c770de749b34e1f32147642e04a3ff692ea7e7d54c6829db9d",
-      "local_git_blob_sha": "0dc1ad18abacbfb9d9add1b6902390193f9e8fab",
+      "local_sha256": "2f5814b367961fdb79844c487f273635ae0d69a520f5d3da3218af71b2185557",
+      "local_git_blob_sha": "ef023897bdaba82b82bc922620d3bd6a95029077",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -191,8 +191,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "4a0941a9c9e1bec46836a9ca013ade3bdba45289675a5f8582c7d6288c6a10dc",
-      "local_git_blob_sha": "4425876c10a6b860367f996fdea80b4940f51576",
+      "local_sha256": "80b4300f1cc185c5e3713b4a364f4eeee2a770fba45d95a196eb7526dd33b858",
+      "local_git_blob_sha": "82e4a27da0a489841fa53469cea4ee6372bf6e10",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -202,9 +202,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "9f84396569da724ff63eea362d03d0b402d3cba2",
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
-        "subject": "docs(skills): add scenario workflow playbooks and quick-pick routing",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -1648,24 +1648,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/domain-migration/SKILL.md",
-        "subject": "Add domain-migration skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/domain-migration/SKILL.md",
-        "subject": "Add domain-migration skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "workbench_migration_workflow",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "ba4317111fbaf6dca9f0e41282143583924abe3a812c22fe853edd6146528df1",
       "local_git_blob_sha": "30e79f8da3a99ae88e637c722982bb8ec3c7c41a",
       "maintenance_status": "active",
@@ -6674,8 +6674,8 @@
       "upstream_path": ".claude/skills/page-cro/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "535ce5ad2501665f073cedde150c277a0b56cd2d78aae44acdda7aaf38663126",
-      "local_git_blob_sha": "75a4002bdb759f429cedf8af5bc51b6ccc6da5d9",
+      "local_sha256": "cf8d5e1499b7d73ecf98d0403452ed9ca87c27bc1f24223851f076b09807f3ad",
+      "local_git_blob_sha": "9d8d72d38f4be6819f955a67a50f9a0299eeab1c",
       "comparison_upstream_blob_sha": "437761afe99bfdc2e3d9fce28343eaf6064a7de4",
       "comparison_status": "different",
       "first_local_record": {
@@ -6701,7 +6701,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "workbench:skills/page-cro/references/conversion-analysis.md",
@@ -7857,24 +7857,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/reddit-serp/SKILL.md",
-        "subject": "Add reddit-serp skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/reddit-serp/SKILL.md",
-        "subject": "Add reddit-serp skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "workbench_reddit_serp_drafting",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "c9282092349471cbb6118b82de64f1e9f4a3729cd9053bca590af65c11e6127b",
       "local_git_blob_sha": "46372d1f2cf8cb7e68517cc455f72c9520cc87bc",
       "maintenance_status": "active",
@@ -13685,9 +13685,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "9f84396569da724ff63eea362d03d0b402d3cba2",
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
-        "subject": "docs(skills): add scenario workflow playbooks and quick-pick routing",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/seo/SKILL.md",
         "record_status": "committed"
       },
@@ -13698,7 +13698,7 @@
         "claude-seo:skills/seo/SKILL.md"
       ],
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo/references/backlink-quality.md",
@@ -17035,24 +17035,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/youtube-seo/SKILL.md",
-        "subject": "Add youtube-seo skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
+        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
         "date": "2026-11-24",
+        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
         "path": "skills/youtube-seo/SKILL.md",
-        "subject": "Add youtube-seo skill",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "workbench_youtube_seo_packaging",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "7f156c539eba10c4f9404cdcfe8fa0b932ce66cc966dba4a22df724e553cda7b",
       "local_git_blob_sha": "ac86481342680e41698e664789fa89d117273092",
       "maintenance_status": "active",
@@ -19999,6 +19999,270 @@
       "status": "resolved_local"
     },
     {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 150,
+      "syntax": "backtick_path",
+      "target": "audits/content-portfolio/latest.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 150,
+      "syntax": "backtick_path",
+      "target": "audits/business-signals/latest.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 155,
+      "syntax": "markdown_link",
+      "target": "seo-sxo/SKILL.md",
+      "resolved_path": "skills/seo-sxo/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 155,
+      "syntax": "markdown_link",
+      "target": "keyword-deep-dive/SKILL.md",
+      "resolved_path": "skills/keyword-deep-dive/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 156,
+      "syntax": "markdown_link",
+      "target": "page-cro/SKILL.md",
+      "resolved_path": "skills/page-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 156,
+      "syntax": "markdown_link",
+      "target": "copywriting/SKILL.md",
+      "resolved_path": "skills/copywriting/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 157,
+      "syntax": "markdown_link",
+      "target": "form-cro/SKILL.md",
+      "resolved_path": "skills/form-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 157,
+      "syntax": "markdown_link",
+      "target": "popup-cro/SKILL.md",
+      "resolved_path": "skills/popup-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 157,
+      "syntax": "markdown_link",
+      "target": "signup-flow-cro/SKILL.md",
+      "resolved_path": "skills/signup-flow-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 158,
+      "syntax": "markdown_link",
+      "target": "analytics-tracking/SKILL.md",
+      "resolved_path": "skills/analytics-tracking/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 160,
+      "syntax": "markdown_link",
+      "target": "ab-test-setup/SKILL.md",
+      "resolved_path": "skills/ab-test-setup/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 171,
+      "syntax": "backtick_path",
+      "target": "audits/content-portfolio/latest.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 173,
+      "syntax": "markdown_link",
+      "target": "keyword-deep-dive/SKILL.md",
+      "resolved_path": "skills/keyword-deep-dive/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 175,
+      "syntax": "markdown_link",
+      "target": "improve-content/SKILL.md",
+      "resolved_path": "skills/improve-content/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 175,
+      "syntax": "markdown_link",
+      "target": "domain-migration/SKILL.md",
+      "resolved_path": "skills/domain-migration/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 175,
+      "syntax": "markdown_link",
+      "target": "project-context/SKILL.md",
+      "resolved_path": "skills/project-context/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 175,
+      "syntax": "backtick_path",
+      "target": "context/target-keywords.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 176,
+      "syntax": "markdown_link",
+      "target": "topic-cluster-planning/references/internal-link-review.md",
+      "resolved_path": "skills/topic-cluster-planning/references/internal-link-review.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 177,
+      "syntax": "markdown_link",
+      "target": "seo-hreflang/SKILL.md",
+      "resolved_path": "skills/seo-hreflang/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 181,
+      "syntax": "backtick_path",
+      "target": "context/target-keywords.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 192,
+      "syntax": "markdown_link",
+      "target": "keyword-deep-dive/SKILL.md",
+      "resolved_path": "skills/keyword-deep-dive/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 194,
+      "syntax": "markdown_link",
+      "target": "featured-snippet-optimizer/SKILL.md",
+      "resolved_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 195,
+      "syntax": "markdown_link",
+      "target": "page-audit/SKILL.md",
+      "resolved_path": "skills/page-audit/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 195,
+      "syntax": "markdown_link",
+      "target": "page-audit/references/metadata-writing.md",
+      "resolved_path": "skills/page-audit/references/metadata-writing.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 208,
+      "syntax": "backtick_path",
+      "target": "context/measurement-regimes.jsonl",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 210,
+      "syntax": "markdown_link",
+      "target": "project-context/SKILL.md",
+      "resolved_path": "skills/project-context/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 210,
+      "syntax": "markdown_link",
+      "target": "seo-plan/SKILL.md",
+      "resolved_path": "skills/seo-plan/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 210,
+      "syntax": "markdown_link",
+      "target": "programmatic-seo/SKILL.md",
+      "resolved_path": "skills/programmatic-seo/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 210,
+      "syntax": "backtick_path",
+      "target": "context/proof/",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 211,
+      "syntax": "markdown_link",
+      "target": "technical-audit/SKILL.md",
+      "resolved_path": "skills/technical-audit/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 211,
+      "syntax": "markdown_link",
+      "target": "seo-google/SKILL.md",
+      "resolved_path": "skills/seo-google/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 212,
+      "syntax": "markdown_link",
+      "target": "drift/SKILL.md",
+      "resolved_path": "skills/drift/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 212,
+      "syntax": "markdown_link",
+      "target": "gsc-traffic-diagnosis/SKILL.md",
+      "resolved_path": "skills/gsc-traffic-diagnosis/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
       "from_path": "skills/README.md",
       "line": 3,
       "syntax": "markdown_link",
@@ -20080,7 +20344,39 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 34,
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "PLAYBOOKS.md#high-traffic-low-conversion-diagnosis",
+      "resolved_path": "skills/PLAYBOOKS.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/README.md",
+      "line": 21,
+      "syntax": "markdown_link",
+      "target": "PLAYBOOKS.md#query-cannibalization-and-consolidation",
+      "resolved_path": "skills/PLAYBOOKS.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/README.md",
+      "line": 22,
+      "syntax": "markdown_link",
+      "target": "PLAYBOOKS.md#statistically-gated-ctr-sprint",
+      "resolved_path": "skills/PLAYBOOKS.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/README.md",
+      "line": 23,
+      "syntax": "markdown_link",
+      "target": "PLAYBOOKS.md#post-launch-outcome-review-and-iteration",
+      "resolved_path": "skills/PLAYBOOKS.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/README.md",
+      "line": 38,
       "syntax": "markdown_link",
       "target": "reader-experience-review/SKILL.md",
       "resolved_path": "skills/reader-experience-review/SKILL.md",
@@ -20088,7 +20384,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 34,
+      "line": 38,
       "syntax": "markdown_link",
       "target": "reader-experience-review/references/evidence-to-prose.md",
       "resolved_path": "skills/reader-experience-review/references/evidence-to-prose.md",
@@ -20096,7 +20392,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 40,
+      "line": 44,
       "syntax": "markdown_link",
       "target": "project-context/SKILL.md",
       "resolved_path": "skills/project-context/SKILL.md",
@@ -20104,7 +20400,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 40,
+      "line": 44,
       "syntax": "markdown_link",
       "target": "../docs/reference/keyword-context-maintenance.md",
       "resolved_path": "docs/reference/keyword-context-maintenance.md",
@@ -20112,7 +20408,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 41,
+      "line": 45,
       "syntax": "markdown_link",
       "target": "product-marketing-context/SKILL.md",
       "resolved_path": "skills/product-marketing-context/SKILL.md",
@@ -20120,7 +20416,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 42,
+      "line": 46,
       "syntax": "markdown_link",
       "target": "seo/SKILL.md",
       "resolved_path": "skills/seo/SKILL.md",
@@ -20128,7 +20424,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 43,
+      "line": 47,
       "syntax": "markdown_link",
       "target": "seo-plan/SKILL.md",
       "resolved_path": "skills/seo-plan/SKILL.md",
@@ -20136,7 +20432,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 44,
+      "line": 48,
       "syntax": "markdown_link",
       "target": "reverse-engineer-seo/SKILL.md",
       "resolved_path": "skills/reverse-engineer-seo/SKILL.md",
@@ -20144,7 +20440,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 45,
+      "line": 49,
       "syntax": "markdown_link",
       "target": "competitive-landscape/SKILL.md",
       "resolved_path": "skills/competitive-landscape/SKILL.md",
@@ -20152,7 +20448,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 46,
+      "line": 50,
       "syntax": "markdown_link",
       "target": "content-strategy/SKILL.md",
       "resolved_path": "skills/content-strategy/SKILL.md",
@@ -20160,7 +20456,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 47,
+      "line": 51,
       "syntax": "markdown_link",
       "target": "seo-flow/SKILL.md",
       "resolved_path": "skills/seo-flow/SKILL.md",
@@ -20168,7 +20464,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 53,
+      "line": 57,
       "syntax": "markdown_link",
       "target": "keyword-research/SKILL.md",
       "resolved_path": "skills/keyword-research/SKILL.md",
@@ -20176,7 +20472,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 54,
+      "line": 58,
       "syntax": "markdown_link",
       "target": "keyword-deep-dive/SKILL.md",
       "resolved_path": "skills/keyword-deep-dive/SKILL.md",
@@ -20184,7 +20480,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 55,
+      "line": 59,
       "syntax": "markdown_link",
       "target": "topic-cluster-planning/SKILL.md",
       "resolved_path": "skills/topic-cluster-planning/SKILL.md",
@@ -20192,7 +20488,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 56,
+      "line": 60,
       "syntax": "markdown_link",
       "target": "seo-cluster/SKILL.md",
       "resolved_path": "skills/seo-cluster/SKILL.md",
@@ -20200,7 +20496,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 57,
+      "line": 61,
       "syntax": "markdown_link",
       "target": "semantic-gap-analysis/SKILL.md",
       "resolved_path": "skills/semantic-gap-analysis/SKILL.md",
@@ -20208,7 +20504,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 58,
+      "line": 62,
       "syntax": "markdown_link",
       "target": "content-brief/SKILL.md",
       "resolved_path": "skills/content-brief/SKILL.md",
@@ -20216,7 +20512,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 59,
+      "line": 63,
       "syntax": "markdown_link",
       "target": "programmatic-seo/SKILL.md",
       "resolved_path": "skills/programmatic-seo/SKILL.md",
@@ -20224,7 +20520,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 65,
+      "line": 69,
       "syntax": "markdown_link",
       "target": "write-content/SKILL.md",
       "resolved_path": "skills/write-content/SKILL.md",
@@ -20232,7 +20528,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 66,
+      "line": 70,
       "syntax": "markdown_link",
       "target": "improve-content/SKILL.md",
       "resolved_path": "skills/improve-content/SKILL.md",
@@ -20240,7 +20536,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 67,
+      "line": 71,
       "syntax": "markdown_link",
       "target": "reader-experience-review/SKILL.md",
       "resolved_path": "skills/reader-experience-review/SKILL.md",
@@ -20248,7 +20544,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 68,
+      "line": 72,
       "syntax": "markdown_link",
       "target": "copywriting/SKILL.md",
       "resolved_path": "skills/copywriting/SKILL.md",
@@ -20256,7 +20552,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 69,
+      "line": 73,
       "syntax": "markdown_link",
       "target": "copy-editing/SKILL.md",
       "resolved_path": "skills/copy-editing/SKILL.md",
@@ -20264,7 +20560,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 70,
+      "line": 74,
       "syntax": "markdown_link",
       "target": "expert-interview/SKILL.md",
       "resolved_path": "skills/expert-interview/SKILL.md",
@@ -20272,7 +20568,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 78,
+      "line": 82,
       "syntax": "markdown_link",
       "target": "site-audit/SKILL.md",
       "resolved_path": "skills/site-audit/SKILL.md",
@@ -20280,7 +20576,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 79,
+      "line": 83,
       "syntax": "markdown_link",
       "target": "page-audit/SKILL.md",
       "resolved_path": "skills/page-audit/SKILL.md",
@@ -20288,7 +20584,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 80,
+      "line": 84,
       "syntax": "markdown_link",
       "target": "seo-content/SKILL.md",
       "resolved_path": "skills/seo-content/SKILL.md",
@@ -20296,7 +20592,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 81,
+      "line": 85,
       "syntax": "markdown_link",
       "target": "eeat-audit/SKILL.md",
       "resolved_path": "skills/eeat-audit/SKILL.md",
@@ -20304,7 +20600,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 82,
+      "line": 86,
       "syntax": "markdown_link",
       "target": "seo-sxo/SKILL.md",
       "resolved_path": "skills/seo-sxo/SKILL.md",
@@ -20312,7 +20608,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 83,
+      "line": 87,
       "syntax": "markdown_link",
       "target": "featured-snippet-optimizer/SKILL.md",
       "resolved_path": "skills/featured-snippet-optimizer/SKILL.md",
@@ -20320,7 +20616,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 84,
+      "line": 88,
       "syntax": "markdown_link",
       "target": "competitor-alternatives/SKILL.md",
       "resolved_path": "skills/competitor-alternatives/SKILL.md",
@@ -20328,7 +20624,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 85,
+      "line": 89,
       "syntax": "markdown_link",
       "target": "seo-competitor-pages/SKILL.md",
       "resolved_path": "skills/seo-competitor-pages/SKILL.md",
@@ -20336,7 +20632,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 86,
+      "line": 90,
       "syntax": "markdown_link",
       "target": "ai-prompt-research/SKILL.md",
       "resolved_path": "skills/ai-prompt-research/SKILL.md",
@@ -20344,7 +20640,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 87,
+      "line": 91,
       "syntax": "markdown_link",
       "target": "ai-visibility-audit/SKILL.md",
       "resolved_path": "skills/ai-visibility-audit/SKILL.md",
@@ -20352,7 +20648,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 88,
+      "line": 92,
       "syntax": "markdown_link",
       "target": "seo-geo/SKILL.md",
       "resolved_path": "skills/seo-geo/SKILL.md",
@@ -20360,7 +20656,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 96,
+      "line": 100,
       "syntax": "markdown_link",
       "target": "technical-audit/SKILL.md",
       "resolved_path": "skills/technical-audit/SKILL.md",
@@ -20368,7 +20664,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 97,
+      "line": 101,
       "syntax": "markdown_link",
       "target": "headless-precheck/SKILL.md",
       "resolved_path": "skills/headless-precheck/SKILL.md",
@@ -20376,7 +20672,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 98,
+      "line": 102,
       "syntax": "markdown_link",
       "target": "schema/SKILL.md",
       "resolved_path": "skills/schema/SKILL.md",
@@ -20384,7 +20680,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 99,
+      "line": 103,
       "syntax": "markdown_link",
       "target": "sitemap/SKILL.md",
       "resolved_path": "skills/sitemap/SKILL.md",
@@ -20392,7 +20688,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 100,
+      "line": 104,
       "syntax": "markdown_link",
       "target": "images/SKILL.md",
       "resolved_path": "skills/images/SKILL.md",
@@ -20400,7 +20696,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 101,
+      "line": 105,
       "syntax": "markdown_link",
       "target": "seo-image-gen/SKILL.md",
       "resolved_path": "skills/seo-image-gen/SKILL.md",
@@ -20408,7 +20704,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 102,
+      "line": 106,
       "syntax": "markdown_link",
       "target": "seo-ecommerce/SKILL.md",
       "resolved_path": "skills/seo-ecommerce/SKILL.md",
@@ -20416,7 +20712,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 103,
+      "line": 107,
       "syntax": "markdown_link",
       "target": "seo-hreflang/SKILL.md",
       "resolved_path": "skills/seo-hreflang/SKILL.md",
@@ -20424,7 +20720,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 104,
+      "line": 108,
       "syntax": "markdown_link",
       "target": "seo-local/SKILL.md",
       "resolved_path": "skills/seo-local/SKILL.md",
@@ -20432,7 +20728,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 105,
+      "line": 109,
       "syntax": "markdown_link",
       "target": "seo-maps/SKILL.md",
       "resolved_path": "skills/seo-maps/SKILL.md",
@@ -20440,7 +20736,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 106,
+      "line": 110,
       "syntax": "markdown_link",
       "target": "domain-migration/SKILL.md",
       "resolved_path": "skills/domain-migration/SKILL.md",
@@ -20448,7 +20744,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 114,
       "syntax": "markdown_link",
       "target": "gsc-traffic-diagnosis/SKILL.md",
       "resolved_path": "skills/gsc-traffic-diagnosis/SKILL.md",
@@ -20456,7 +20752,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 114,
+      "line": 118,
       "syntax": "markdown_link",
       "target": "seo-google/SKILL.md",
       "resolved_path": "skills/seo-google/SKILL.md",
@@ -20464,7 +20760,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 115,
+      "line": 119,
       "syntax": "markdown_link",
       "target": "seo-dataforseo/SKILL.md",
       "resolved_path": "skills/seo-dataforseo/SKILL.md",
@@ -20472,7 +20768,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 116,
+      "line": 120,
       "syntax": "markdown_link",
       "target": "drift/SKILL.md",
       "resolved_path": "skills/drift/SKILL.md",
@@ -20480,7 +20776,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 117,
+      "line": 121,
       "syntax": "markdown_link",
       "target": "analytics-tracking/SKILL.md",
       "resolved_path": "skills/analytics-tracking/SKILL.md",
@@ -20488,7 +20784,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 118,
+      "line": 122,
       "syntax": "markdown_link",
       "target": "backlinks/SKILL.md",
       "resolved_path": "skills/backlinks/SKILL.md",
@@ -20496,7 +20792,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 119,
+      "line": 123,
       "syntax": "markdown_link",
       "target": "linkbuilding/SKILL.md",
       "resolved_path": "skills/linkbuilding/SKILL.md",
@@ -20504,7 +20800,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 127,
+      "line": 131,
       "syntax": "markdown_link",
       "target": "page-cro/SKILL.md",
       "resolved_path": "skills/page-cro/SKILL.md",
@@ -20512,7 +20808,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 128,
+      "line": 132,
       "syntax": "markdown_link",
       "target": "form-cro/SKILL.md",
       "resolved_path": "skills/form-cro/SKILL.md",
@@ -20520,7 +20816,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 129,
+      "line": 133,
       "syntax": "markdown_link",
       "target": "popup-cro/SKILL.md",
       "resolved_path": "skills/popup-cro/SKILL.md",
@@ -20528,7 +20824,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 130,
+      "line": 134,
       "syntax": "markdown_link",
       "target": "signup-flow-cro/SKILL.md",
       "resolved_path": "skills/signup-flow-cro/SKILL.md",
@@ -20536,7 +20832,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 131,
+      "line": 135,
       "syntax": "markdown_link",
       "target": "onboarding-cro/SKILL.md",
       "resolved_path": "skills/onboarding-cro/SKILL.md",
@@ -20544,7 +20840,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 132,
+      "line": 136,
       "syntax": "markdown_link",
       "target": "paywall-upgrade-cro/SKILL.md",
       "resolved_path": "skills/paywall-upgrade-cro/SKILL.md",
@@ -20552,7 +20848,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 133,
+      "line": 137,
       "syntax": "markdown_link",
       "target": "ab-test-setup/SKILL.md",
       "resolved_path": "skills/ab-test-setup/SKILL.md",
@@ -20560,7 +20856,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 141,
+      "line": 145,
       "syntax": "markdown_link",
       "target": "email-sequence/SKILL.md",
       "resolved_path": "skills/email-sequence/SKILL.md",
@@ -20568,7 +20864,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 142,
+      "line": 146,
       "syntax": "markdown_link",
       "target": "social-content/SKILL.md",
       "resolved_path": "skills/social-content/SKILL.md",
@@ -20576,7 +20872,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 143,
+      "line": 147,
       "syntax": "markdown_link",
       "target": "paid-ads/SKILL.md",
       "resolved_path": "skills/paid-ads/SKILL.md",
@@ -20584,7 +20880,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 144,
+      "line": 148,
       "syntax": "markdown_link",
       "target": "launch-strategy/SKILL.md",
       "resolved_path": "skills/launch-strategy/SKILL.md",
@@ -20592,7 +20888,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 145,
+      "line": 149,
       "syntax": "markdown_link",
       "target": "reddit-serp/SKILL.md",
       "resolved_path": "skills/reddit-serp/SKILL.md",
@@ -20600,7 +20896,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 146,
+      "line": 150,
       "syntax": "markdown_link",
       "target": "youtube-seo/SKILL.md",
       "resolved_path": "skills/youtube-seo/SKILL.md",
@@ -20608,7 +20904,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 152,
+      "line": 156,
       "syntax": "markdown_link",
       "target": "growth-lead/SKILL.md",
       "resolved_path": "skills/growth-lead/SKILL.md",
@@ -20616,7 +20912,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 153,
+      "line": 157,
       "syntax": "markdown_link",
       "target": "pricing-strategy/SKILL.md",
       "resolved_path": "skills/pricing-strategy/SKILL.md",
@@ -20624,7 +20920,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 154,
+      "line": 158,
       "syntax": "markdown_link",
       "target": "referral-program/SKILL.md",
       "resolved_path": "skills/referral-program/SKILL.md",
@@ -20632,7 +20928,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 155,
+      "line": 159,
       "syntax": "markdown_link",
       "target": "free-tool-strategy/SKILL.md",
       "resolved_path": "skills/free-tool-strategy/SKILL.md",
@@ -20640,7 +20936,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 156,
+      "line": 160,
       "syntax": "markdown_link",
       "target": "marketing-ideas/SKILL.md",
       "resolved_path": "skills/marketing-ideas/SKILL.md",
@@ -20648,7 +20944,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 157,
+      "line": 161,
       "syntax": "markdown_link",
       "target": "marketing-psychology/SKILL.md",
       "resolved_path": "skills/marketing-psychology/SKILL.md",
@@ -20656,7 +20952,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 163,
+      "line": 167,
       "syntax": "markdown_link",
       "target": "seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -20664,7 +20960,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 165,
+      "line": 169,
       "syntax": "markdown_link",
       "target": "copy-editing/references/article-editing.md",
       "resolved_path": "skills/copy-editing/references/article-editing.md",
@@ -20672,7 +20968,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 165,
+      "line": 169,
       "syntax": "markdown_link",
       "target": "topic-cluster-planning/references/internal-link-review.md",
       "resolved_path": "skills/topic-cluster-planning/references/internal-link-review.md",
@@ -20680,7 +20976,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 165,
+      "line": 169,
       "syntax": "markdown_link",
       "target": "page-audit/references/metadata-writing.md",
       "resolved_path": "skills/page-audit/references/metadata-writing.md",
@@ -20688,7 +20984,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 165,
+      "line": 169,
       "syntax": "markdown_link",
       "target": "improve-content/references/seo-editing.md",
       "resolved_path": "skills/improve-content/references/seo-editing.md",
@@ -20696,7 +20992,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 165,
+      "line": 169,
       "syntax": "markdown_link",
       "target": "page-cro/references/conversion-analysis.md",
       "resolved_path": "skills/page-cro/references/conversion-analysis.md",
@@ -20704,7 +21000,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "markdown_link",
       "target": "../docs/skill-sources.md",
       "resolved_path": "docs/skill-sources.md",
@@ -20712,7 +21008,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "markdown_link",
       "target": "../third_party/NOTICE.md",
       "resolved_path": "third_party/NOTICE.md",
@@ -20720,7 +21016,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "markdown_link",
       "target": "../docs/history/20261029-skill-layout-migration.md",
       "resolved_path": "docs/history/20261029-skill-layout-migration.md",
@@ -20728,7 +21024,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "markdown_link",
       "target": "../docs/skill-method-adaptations.json",
       "resolved_path": "docs/skill-method-adaptations.json",
@@ -20736,7 +21032,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "markdown_link",
       "target": "../third_party/skill-history/seomachine/README.md",
       "resolved_path": "third_party/skill-history/seomachine/README.md",
@@ -20744,7 +21040,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 169,
+      "line": 173,
       "syntax": "backtick_path",
       "target": "skills/<capability>/SKILL.md",
       "resolved_path": null,
@@ -23091,6 +23387,30 @@
       "line": 195,
       "syntax": "backtick_path",
       "target": "projects/<id>/",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/page-cro/SKILL.md",
+      "line": 199,
+      "syntax": "markdown_link",
+      "target": "../../docs/reference/clarity-integrations.md",
+      "resolved_path": "docs/reference/clarity-integrations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/page-cro/SKILL.md",
+      "line": 199,
+      "syntax": "backtick_path",
+      "target": "audits/business-signals/latest.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/page-cro/SKILL.md",
+      "line": 199,
+      "syntax": "backtick_path",
+      "target": "audits/clarity/latest.json",
       "resolved_path": null,
       "status": "project_context_reference"
     },

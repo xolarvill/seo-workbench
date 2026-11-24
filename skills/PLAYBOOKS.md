@@ -139,3 +139,79 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skills/CLI: [drift](drift/SKILL.md) + `./seo --project <id> changes add --type technical ...`
 
 **Stop / done:** Full URL inventory, verified single-hop redirect/`410` map, live HTTP verification results (post-deploy), and change log entry are saved without breaking existing links.
+
+---
+
+## High-traffic, low-conversion diagnosis
+
+**When to use:** A product, collection, or landing page ranks and brings organic clicks, but add-to-cart, leads, or purchases lag.
+
+1. **Inspect aligned search and business funnel evidence**
+   - Command: `./seo --project <id> statistics collect --json` (or reuse fresh `audits/content-portfolio/latest.json` and `audits/business-signals/latest.json`).
+   - Gate: Check GA4 standard-event tracking coverage (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`) across **all channels** first—zero organic purchases alone never prove broken tracking, and Shopify revenue is product-level all-channel context rather than channel attribution.
+2. **Sample optional behavior friction (skip if `not_collected`)**
+   - Command: `./seo --project <id> clarity recordings --url <url> --rage-click --dead-click --js-error --json` (check `./seo --project <id> clarity status --json` first). Treat recording findings as exploratory samples, never population error rates.
+3. **Branch strictly by observed bottleneck**
+   - Search intent or page-type mismatch → [seo-sxo](seo-sxo/SKILL.md) + [keyword-deep-dive](keyword-deep-dive/SKILL.md)
+   - Above-the-fold clarity, proof, or CTA friction → [page-cro](page-cro/SKILL.md) + [copywriting](copywriting/SKILL.md)
+   - Localized form, popup, or registration drop-off → [form-cro](form-cro/SKILL.md) / [popup-cro](popup-cro/SKILL.md) / [signup-flow-cro](signup-flow-cro/SKILL.md)
+   - Missing standard events across all channels → [analytics-tracking](analytics-tracking/SKILL.md)
+4. **Scope experiment (when useful) and log the change**
+   - Skill/CLI: [ab-test-setup](ab-test-setup/SKILL.md) (only when a controlled test is warranted) → `./seo --project <id> changes add --url <url> --type cro --hypothesis "..." --metric organic_sessions --metric key_events --metric conversions --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
+
+**Stop / done:** Primary bottleneck is isolated with evidence (separating tracking, intent, UX friction, and persuasion), prioritized fix or experiment is scoped, and the change is logged for review.
+
+---
+
+## Query cannibalization and consolidation
+
+**When to use:** Pages `Query conflicts` or `consolidate_review` flags multiple URLs competing for the same query cluster.
+
+1. **Pull portfolio conflict signals**
+   - Command: `./seo --project <id> pages refresh --json` and inspect URL shares, HHI, and total impressions in `audits/content-portfolio/latest.json`.
+2. **Check live SERP dominant page type**
+   - Skill: [keyword-deep-dive](keyword-deep-dive/SKILL.md)
+3. **Apply the three-way decision tree**
+   - **Same-intent overlap or duplicates:** Consolidate the best sections into one primary owner via [improve-content](improve-content/SKILL.md), plan a 1-to-1 single-hop `301` via [domain-migration](domain-migration/SKILL.md), and update single-owner mapping in `context/target-keywords.md` via [project-context](project-context/SKILL.md).
+   - **Distinct sub-intents (for example, buying guide vs. commercial product/collection page):** Differentiate each page's angle and route contextual in-body links from the informational page to the commercial owner via [internal-link-review](topic-cluster-planning/references/internal-link-review.md).
+   - **Legitimate brand or locale coexistence:** Verify [seo-hreflang](seo-hreflang/SKILL.md) and self-referencing canonicals, and record a do-not-merge decision.
+4. **Log authorized changes**
+   - Command: `./seo --project <id> changes add ...` (never auto-merge or auto-redirect without approval).
+
+**Stop / done:** Each flagged query conflict has an explicit consolidate, differentiate, or keep decision tied to SERP evidence and `context/target-keywords.md`.
+
+---
+
+## Statistically gated CTR sprint
+
+**When to use:** Selecting which page-1 URLs genuinely warrant title, meta description, or snippet updates without chasing statistical noise.
+
+1. **Refresh statistical CTR opportunities**
+   - Command: `./seo --project <id> statistics collect --json` and filter Pages `CTR opportunity` / `improve_snippet` rows that **survive Benjamini-Hochberg FDR** with meaningful `recoverable clicks`. Keep unadjusted p-values and adjusted q-values visible; rows failing FDR stay diagnostic only.
+2. **Verify live SERP layout**
+   - Skill: [keyword-deep-dive](keyword-deep-dive/SKILL.md) (distinguish weak snippet appeal from structural SERP suppression such as AI Overviews, Shopping ads, or local packs).
+3. **Branch by opportunity type**
+   - Observable snippet opportunity → [featured-snippet-optimizer](featured-snippet-optimizer/SKILL.md)
+   - Weak title/description click reason → [page-audit](page-audit/SKILL.md) + [metadata-writing](page-audit/references/metadata-writing.md) and `./seo --project <id> metadata update --dry-run`
+4. **Log authorized metadata or snippet updates**
+   - Command: `./seo --project <id> changes add --url <url> --type metadata --hypothesis "..." --metric ctr --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
+
+**Stop / done:** Only FDR-qualified, SERP-verified pages receive scoped snippet/metadata proposals with dry-run checks and scheduled review dates.
+
+---
+
+## Post-launch outcome review and iteration
+
+**When to use:** Scheduled SEO changes reach their review date and need structured scale, follow-up, rollback, or wait decisions.
+
+1. **List due changes and evaluate comparable windows**
+   - Commands: `./seo --project <id> changes list --due --json` → `./seo --project <id> changes evaluate <change_id> --refresh-gsc --json` (supply an explicit full-property GSC artifact when more than 25 URLs changed). Verify `context/measurement-regimes.jsonl` comparability first.
+2. **Apply the four-outcome action tree** (verdicts are descriptive pre/post evidence, never causal proof)
+   - `winning`: Extract what worked, store verified evidence in `context/proof/` via [project-context](project-context/SKILL.md), and scale repeatable patterns via [seo-plan](seo-plan/SKILL.md) or [programmatic-seo](programmatic-seo/SKILL.md).
+   - `no_change`: Check crawl/index/render pickup via [technical-audit](technical-audit/SKILL.md) + [seo-google](seo-google/SKILL.md) (URL Inspection reports indexed-version status, not a live crawl), then reassess intent or internal-link gaps.
+   - `regressing`: Separate market or seasonal shifts from change impact via [drift](drift/SKILL.md) + [gsc-traffic-diagnosis](gsc-traffic-diagnosis/SKILL.md) before rolling back or narrowing fixes.
+   - `insufficient_data`: Never treat as zero effect or auto-revert; document the cause (unobserved URL, low impressions, or non-comparable window) and extend the review window.
+3. **Record the review decision**
+   - Command: `./seo --project <id> changes status <change_id> reviewed --note "..." --json`
+
+**Stop / done:** Every due change has a recorded evidence-backed disposition and concrete next step (scale, refine, investigate regression, or wait).

@@ -193,3 +193,9 @@ Read the matching reference when it supports the current task:
 ## Project context location
 
 Resolve `context/product-marketing-context.md` under the selected project directory (`projects/<id>/` by default). Reuse relevant existing context and strategy documents first; create a new context document only when the task calls for it. Keep store facts inside that project.
+
+## Optional first-party funnel and Clarity evidence
+
+When diagnosing a store page inside Workbench, reuse existing `audits/business-signals/latest.json` (GA4 Organic Search funnel + all-channel standard-event coverage; zero organic purchases alone never prove broken tracking, and Shopify revenue is product-level all-channel context rather than channel attribution) and optional `audits/clarity/latest.json` when configured (see [Clarity integration](../../docs/reference/clarity-integrations.md)).
+
+If Clarity is connected (`./seo --project <id> clarity status --json`), run `./seo --project <id> clarity recordings --url <url> --rage-click --dead-click --js-error --json` to inspect exploratory friction samples alongside copy and layout review. Treat missing Clarity as `not_collected` (never a blocker) and treat recording findings as samples rather than population error rates.

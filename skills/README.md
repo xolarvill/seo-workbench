@@ -17,6 +17,10 @@ For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessin
 | `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
 | Missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` → `ai-visibility-audit` → `seo-geo` + `technical-audit` → `content-brief` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
 | Domain move, subdomain consolidation, or URL restructure | `domain-migration` → `sitemap` + `technical-audit` → `drift` + `changes add` | [Domain or URL migration](PLAYBOOKS.md#domain-or-url-migration) |
+| High traffic but low conversion | `statistics collect` → `clarity recordings` → `seo-sxo` / `page-cro` / `form-cro` / `analytics-tracking` → `changes add` | [High-traffic, low-conversion diagnosis](PLAYBOOKS.md#high-traffic-low-conversion-diagnosis) |
+| Multiple pages competing for the same query | `pages refresh` → `keyword-deep-dive` → `improve-content` + `domain-migration` / `internal-link-review` → `changes add` | [Query cannibalization and consolidation](PLAYBOOKS.md#query-cannibalization-and-consolidation) |
+| Low CTR on page 1 (FDR-qualified) | `statistics collect` (FDR gate) → `keyword-deep-dive` → `featured-snippet-optimizer` / `page-audit` → `changes add` | [Statistically gated CTR sprint](PLAYBOOKS.md#statistically-gated-ctr-sprint) |
+| Due SEO change review (scale / refine / rollback) | `changes list --due` → `changes evaluate --refresh-gsc` → branch by verdict → `changes status` | [Post-launch outcome review and iteration](PLAYBOOKS.md#post-launch-outcome-review-and-iteration) |
 
 ## Find the right task
 
