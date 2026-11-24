@@ -2130,6 +2130,13 @@ def create_app(
                 return JSONResponse({"detail": "invalid Content-Length"}, status_code=400)
             if content_length > 8 * 1024:
                 return JSONResponse({"detail": "Bing credential payload exceeds the 8 KB limit"}, status_code=413)
+        if "/integrations/feishu" in path and request.method not in {"GET", "HEAD", "OPTIONS", "DELETE"}:
+            try:
+                content_length = int(request.headers.get("content-length", "0"))
+            except ValueError:
+                return JSONResponse({"detail": "invalid Content-Length"}, status_code=400)
+            if content_length > 8 * 1024:
+                return JSONResponse({"detail": "Feishu credential payload exceeds the 8 KB limit"}, status_code=413)
 
         def extension_response(response):
             if origin:
@@ -3410,9 +3417,11 @@ def create_app(
 
     from seo_workbench.clarity_ui import register as register_clarity_ui
     from seo_workbench.bing_ui import register as register_bing_ui
+    from seo_workbench.feishu_ui import register as register_feishu_ui
 
     register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access, hub=hub)
     register_bing_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
+    register_feishu_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
     return app
 
 

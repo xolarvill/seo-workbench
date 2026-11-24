@@ -1368,9 +1368,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     from seo_workbench.clarity_cli import register as register_clarity
     from seo_workbench.bing_cli import register as register_bing
+    from seo_workbench.feishu_cli import register as register_feishu
 
     register_clarity(sub)
     register_bing(sub)
+    register_feishu(sub)
 
     projects = sub.add_parser("projects")
     projects.add_argument("--json", action="store_true", dest="json_output")

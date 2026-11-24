@@ -288,6 +288,17 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         )
     )
 
+    from seo_workbench import feishu
+
+    feishu_status = feishu.integration_status(project_dir)
+    if feishu_status["status"] == "ready":
+        feishu_detail = f"app {feishu_status['app_id']} bound to {feishu_status['chat_id']}"
+    elif feishu_status["configured"]:
+        feishu_detail = f"app {feishu_status['app_id']} ({feishu_status['status']})"
+    else:
+        feishu_detail = feishu_status["status"]
+    checks.append(_check("feishu_integration", feishu_status["status"] == "ready", feishu_detail, "info"))
+
     go_path = shutil.which("go")
     checks.append(_check("go_optional", bool(go_path), go_path or "not installed; technology detection is optional", "info"))
     if go_path:

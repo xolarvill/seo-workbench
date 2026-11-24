@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from seo_workbench import state
+from seo_workbench import feishu, state
 from seo_workbench.feishu_gateway import send_role_post
 from seo_workbench_tools.files import atomic_write_text
 
@@ -25,14 +25,21 @@ def send_report_via_feishu_gateway(
     path = state.safe_project_path(project_dir, report_path)
     content = path.read_text(encoding="utf-8")
     lines = _message_lines(content)
-    response = send_role_post(
-        profile=profile,
-        config_path=config_path,
-        role=role,
-        title=title,
-        lines=lines,
-        runner=runner,
-    )
+    profile_clean = profile.strip()
+    use_direct = config_path is None and (profile_clean == "project" or (not profile_clean and feishu.is_ready(project_dir)))
+    if use_direct:
+        response = feishu.send_post(project_dir, title=title, lines=lines)
+        recorded_profile = profile_clean or "project"
+    else:
+        response = send_role_post(
+            profile=profile,
+            config_path=config_path,
+            role=role,
+            title=title,
+            lines=lines,
+            runner=runner,
+        )
+        recorded_profile = profile
     message_id = str(response.get("message_id") or "")
     if not message_id:
         raise RuntimeError("Feishu message send returned no message_id")
@@ -41,7 +48,7 @@ def send_report_via_feishu_gateway(
         "collection_status": "sent",
         "notification_sent": True,
         "sent_at": datetime.now(timezone.utc).isoformat(),
-        "profile": profile,
+        "profile": recorded_profile,
         "role": role,
         "title": title,
         "report_path": report_path.as_posix(),
