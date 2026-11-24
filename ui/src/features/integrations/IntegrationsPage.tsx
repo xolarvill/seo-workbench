@@ -15,45 +15,62 @@ import bingLogo from "../../assets/brands/bing.png";
 import chromeLogo from "../../assets/brands/chrome.svg";
 import clarityLogo from "../../assets/brands/clarity.png";
 import dataForSeoLogo from "../../assets/brands/dataforseo.png";
+import feishuLogo from "../../assets/brands/feishu.svg";
 import ga4Logo from "../../assets/brands/ga4.svg";
 import gscLogo from "../../assets/brands/gsc.png";
 import shopifyLogo from "../../assets/brands/shopify.svg";
 import {
   ApiError,
+  deleteBingCredentials,
   deleteCruxKey,
   deleteDataForSeoCredentials,
+  deleteFeishuBinding,
+  deleteFeishuCredentials,
   deleteGa4Binding,
   deleteGa4Profile,
   deleteGscBinding,
   deleteGscProfile,
   deleteShopifyCredentials,
   deleteShopifyCrawlerAccess,
+  fetchBingIntegration,
+  fetchBingSites,
   fetchClarityIntegration,
-  fetchGa4Properties,
   fetchDataForSeoIntegration,
+  fetchFeishuChats,
+  fetchFeishuIntegration,
+  fetchGa4Properties,
   fetchGoogleIntegration,
   fetchGscProperties,
   fetchShopifyIntegration,
   importGa4Credentials,
   importGscCredentials,
   reuseGoogleCredential,
+  saveBingBinding,
+  saveBingCredentials,
   saveCruxKey,
   saveDataForSeoCredentials,
+  saveFeishuBinding,
+  saveFeishuCredentials,
   saveGa4Binding,
   saveGscBinding,
   saveShopifyCredentials,
   saveShopifyCrawlerAccess,
+  sendFeishuTestMessage,
+  verifyBingConnection,
   verifyCruxKey,
+  verifyFeishuConnection,
   verifyShopifyCredentials,
 } from "../../api/client";
-import type { ClarityIntegration, DataForSeoIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
+import type { BingIntegration, ClarityIntegration, DataForSeoIntegration, FeishuIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
 import { StatusPill, statusLabel, statusTone, type StatusTone } from "../../components/StatusPill";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../components/ui/sheet";
 import type { ConnectionSection } from "../../components/AppShell";
 import { cn } from "../../lib/utils";
 import styles from "./IntegrationsPage.module.css";
+import { BingPanel } from "./BingPanel";
 import { ClarityPanel } from "./ClarityPanel";
+import { FeishuPanel } from "./FeishuPanel";
 import { CruxPanel, Ga4Panel, GscPanel } from "./GooglePanels";
 
 
@@ -63,7 +80,7 @@ function messageFrom(error: unknown): string {
   return "The integration request could not be completed.";
 }
 
-type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "bing" | "ga4" | "dataforseo" | "clarity";
+type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "bing" | "ga4" | "dataforseo" | "clarity" | "feishu";
 
 type ProviderEntry = {
   id: ProviderId;
@@ -148,13 +165,15 @@ type Props = {
   projectName?: string;
   refreshKey: number;
   section?: ConnectionSection;
-  onRunAction: (action: "crux" | "gsc" | "ga4") => Promise<void>;
+  onRunAction: (action: "crux" | "gsc" | "ga4" | "bing") => Promise<void>;
 };
 
 export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKey, section = "core", onRunAction }: Props) {
   const [integration, setIntegration] = useState<GoogleIntegration | null>(null);
   const [shopify, setShopify] = useState<ShopifyIntegration | null>(null);
+  const [bing, setBing] = useState<BingIntegration | null>(null);
   const [dataForSeo, setDataForSeo] = useState<DataForSeoIntegration | null>(null);
+  const [feishu, setFeishu] = useState<FeishuIntegration | null>(null);
   const [clarity, setClarity] = useState<ClarityIntegration | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<ProviderId | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -179,7 +198,9 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       loadedProject.current = projectId;
       setIntegration(null);
       setShopify(null);
+      setBing(null);
       setClarity(null);
+      setFeishu(null);
       setShopDomain("");
       setShopifyToken("");
       setCrawlerDomain("");
@@ -188,11 +209,12 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       setCrawlerSignatureAgent('"https://shopify.com"');
       setCrawlerExpiresAt("");
     }
-    Promise.all([fetchGoogleIntegration(projectId), fetchShopifyIntegration(projectId)])
-      .then(([googleResult, shopifyResult]) => {
+    Promise.all([fetchGoogleIntegration(projectId), fetchShopifyIntegration(projectId), fetchBingIntegration(projectId)])
+      .then(([googleResult, shopifyResult, bingResult]) => {
         if (!active) return;
         setIntegration(googleResult);
         setShopify(shopifyResult);
+        setBing(bingResult);
         setShopDomain(shopifyResult.shop_domain || "");
         setCrawlerDomain(shopifyResult.crawler_access.domain_host || "");
         setCrawlerExpiresAt(dateTimeLocal(shopifyResult.crawler_access.expires_at));
@@ -214,8 +236,13 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
     if (section !== "optional") return;
     let active = true;
     setDataForSeo(null);
-    fetchDataForSeoIntegration(projectId)
-      .then((result) => { if (active) setDataForSeo(result); })
+    setFeishu(null);
+    Promise.all([fetchDataForSeoIntegration(projectId), fetchFeishuIntegration(projectId)])
+      .then(([dfsResult, feishuResult]) => {
+        if (!active) return;
+        setDataForSeo(dfsResult);
+        setFeishu(feishuResult);
+      })
       .catch((reason) => { if (active) setError(messageFrom(reason)); });
     return () => { active = false; };
   }, [projectId, refreshKey, section]);
@@ -319,13 +346,46 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
     }
   }
 
-  async function runEvidence(action: "crux" | "gsc" | "ga4") {
+  async function mutateBing(label: string, task: () => Promise<BingIntegration>, success: string): Promise<boolean> {
+    setBusy(label);
+    setError(null);
+    setNotice(null);
+    try {
+      setBing(await task());
+      setNotice(success);
+      return true;
+    } catch (reason) {
+      setError(messageFrom(reason));
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function mutateFeishu(label: string, task: () => Promise<FeishuIntegration>, success: string): Promise<boolean> {
+    setBusy(label);
+    setError(null);
+    setNotice(null);
+    try {
+      setFeishu(await task());
+      setNotice(success);
+      return true;
+    } catch (reason) {
+      setError(messageFrom(reason));
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function runEvidence(action: "crux" | "gsc" | "ga4" | "bing") {
     setBusy(`${action}-verify`);
     setError(null);
     setNotice(null);
     try {
       await onRunAction(action);
-      setNotice(`${action === "crux" ? "CrUX" : action === "ga4" ? "GA4" : "GSC"} evidence collection queued.`);
+      const label = action === "crux" ? "CrUX" : action === "ga4" ? "GA4" : action === "bing" ? "Bing Webmaster" : "GSC";
+      setNotice(`${label} evidence collection queued.`);
     } catch (reason) {
       setError(messageFrom(reason));
       setNotice(null);
@@ -390,8 +450,8 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       id: "bing",
       label: "Bing Webmaster Tools",
       subtitle: "Webmaster API",
-      meta: "Not connected · planned",
-      planned: true,
+      meta: bing?.site_url ? `Bound · ${bing.site_url}` : bing?.configured ? `${bing.sites_count} sites · Not bound` : "No API key",
+      status: bing?.status,
       logo: bingLogo,
     },
     {
@@ -420,6 +480,14 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       status: dataForSeo?.status,
       logo: dataForSeoLogo,
     },
+    {
+      id: "feishu",
+      label: "Feishu / Lark",
+      subtitle: "Bot & chat notifications",
+      meta: feishu?.chat_id ? `Bound · ${feishu.chat_name || feishu.chat_id}` : feishu?.app_id ? `${feishu.app_id} · Not bound` : "No app credentials",
+      status: feishu?.status,
+      logo: feishuLogo,
+    },
   ];
   const providers = section === "core" ? coreProviders : optionalProviders;
   const activeProvider = providers.find((provider) => provider.id === selectedProvider) ?? null;
@@ -437,7 +505,7 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
 
       {!activeProvider ? banners : null}
 
-      <div className={cn(styles.board, section === "optional" && styles.boardPair)}>
+      <div className={styles.board}>
         {providers.map((provider, index) => (
           <SourceCard
             key={provider.id}
@@ -498,17 +566,34 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
             {activeProvider ? banners : null}
 
       {section === "core" ? <>
-      {activeProvider?.id === "bing" ? <article className={styles.integration}>
-        <header className={styles.integrationHeader}>
-          <BrandMark src={bingLogo} size={22} />
-          <div><span>SEARCH EVIDENCE</span><h2>Bing Webmaster Tools</h2><p>Index, crawl, and query evidence from Microsoft's webmaster surface.</p></div>
-          <StatusPill value="Planned" tone="neutral" />
-        </header>
-        <div className={styles.unavailable}>
-          <p><strong>Planned source.</strong> This card reserves the core source slot. Credential storage, API verification, and evidence collection are not implemented yet.</p>
-          <p>No Bing API key is requested until that path exists; exported Bing Webmaster reports remain the current evidence route.</p>
-        </div>
-      </article> : null}
+      {activeProvider?.id === "bing" && bing ? (
+        <BingPanel
+          projectId={projectId}
+          bing={bing}
+          busy={busy}
+          onSaveKey={(apiKey) =>
+            mutateBing("bing-save", () => saveBingCredentials(projectId, apiKey), "Bing Webmaster API key verified and stored. The value will not be shown again.")
+          }
+          onVerifyConnection={async () => {
+            await mutateBing("bing-verify", () => verifyBingConnection(projectId), "Bing Webmaster connection verified.");
+          }}
+          onRefreshSites={async () => {
+            const res = await fetchBingSites(projectId);
+            setBing(res.integration);
+            return res;
+          }}
+          onBindSite={async (siteUrl) => {
+            await mutateBing("bing-bind", () => saveBingBinding(projectId, siteUrl), "Bing Webmaster site bound to this project.");
+          }}
+          onDeleteKey={async () => {
+            await mutateBing("bing-delete", () => deleteBingCredentials(projectId), "Bing API key removed.");
+          }}
+          onRunEvidence={() => runEvidence("bing")}
+          onBusyChange={setBusy}
+          onError={setError}
+          onNotice={setNotice}
+        />
+      ) : null}
 
       {!shopify?.applicable && activeProvider?.id === "shopify" ? <article className={styles.integration}>
         <header className={styles.integrationHeader}>
@@ -821,6 +906,37 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
           </div>
         </form>
           </article> : activeProvider?.id === "dataforseo" ? <div className={styles.state}>Loading optional provider status</div> : null}
+          {activeProvider?.id === "feishu" && feishu ? (
+            <FeishuPanel
+              projectId={projectId}
+              feishu={feishu}
+              busy={busy}
+              onSaveCredentials={(appId, appSecret, domain) =>
+                mutateFeishu("feishu-save", () => saveFeishuCredentials(projectId, appId, appSecret, domain), "Feishu app credentials verified and stored.")
+              }
+              onVerifyConnection={async () => {
+                await mutateFeishu("feishu-verify", () => verifyFeishuConnection(projectId), "Feishu app connection verified.");
+              }}
+              onLoadChats={async () => {
+                const res = await fetchFeishuChats(projectId);
+                setFeishu(res.integration);
+                return res;
+              }}
+              onBindChat={async (chatId, chatName) => {
+                await mutateFeishu("feishu-bind", () => saveFeishuBinding(projectId, chatId, chatName), "Feishu session bound to this project.");
+              }}
+              onUnbindChat={async () => {
+                await mutateFeishu("feishu-unbind", () => deleteFeishuBinding(projectId), "Feishu session disconnected.");
+              }}
+              onSendTest={() => sendFeishuTestMessage(projectId)}
+              onDeleteCredentials={async () => {
+                await mutateFeishu("feishu-delete", () => deleteFeishuCredentials(projectId), "Feishu credentials removed.");
+              }}
+              onBusyChange={setBusy}
+              onError={setError}
+              onNotice={setNotice}
+            />
+          ) : activeProvider?.id === "feishu" ? <div className={styles.state}>Loading Feishu status</div> : null}
         </>
       )}
           </div>

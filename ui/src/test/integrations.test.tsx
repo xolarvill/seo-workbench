@@ -2,11 +2,18 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  deleteBingCredentials,
+  deleteFeishuBinding,
+  deleteFeishuCredentials,
   deleteGa4Profile,
   deleteGscProfile,
+  fetchBingIntegration,
+  fetchBingSites,
   fetchClarityEvidence,
   fetchClarityIntegration,
   fetchDataForSeoIntegration,
+  fetchFeishuChats,
+  fetchFeishuIntegration,
   fetchGa4Properties,
   fetchGoogleIntegration,
   fetchGscProperties,
@@ -14,25 +21,39 @@ import {
   importGa4Credentials,
   importGscCredentials,
   reuseGoogleCredential,
+  saveBingBinding,
+  saveBingCredentials,
   saveCruxKey,
   saveDataForSeoCredentials,
+  saveFeishuBinding,
+  saveFeishuCredentials,
   saveGa4Binding,
   saveGscBinding,
   saveShopifyCrawlerAccess,
   saveShopifyCredentials,
+  sendFeishuTestMessage,
+  verifyBingConnection,
   verifyCruxKey,
+  verifyFeishuConnection,
 } from "../api/client";
-import type { DataForSeoIntegration, GoogleIntegration, ShopifyIntegration } from "../api/types";
+import type { BingIntegration, DataForSeoIntegration, FeishuIntegration, GoogleIntegration, ShopifyIntegration } from "../api/types";
 import { IntegrationsPage } from "../features/integrations/IntegrationsPage";
 
 vi.mock("../api/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("../api/client")>();
   return {
     ...original,
+    deleteBingCredentials: vi.fn(),
+    deleteFeishuBinding: vi.fn(),
+    deleteFeishuCredentials: vi.fn(),
     deleteGa4Profile: vi.fn(),
     deleteGscProfile: vi.fn(),
+    fetchBingIntegration: vi.fn(),
+    fetchBingSites: vi.fn(),
     fetchClarityIntegration: vi.fn(),
     fetchClarityEvidence: vi.fn(),
+    fetchFeishuChats: vi.fn(),
+    fetchFeishuIntegration: vi.fn(),
     fetchGoogleIntegration: vi.fn(),
     fetchDataForSeoIntegration: vi.fn(),
     fetchGa4Properties: vi.fn(),
@@ -41,13 +62,20 @@ vi.mock("../api/client", async (importOriginal) => {
     importGa4Credentials: vi.fn(),
     importGscCredentials: vi.fn(),
     reuseGoogleCredential: vi.fn(),
+    saveBingBinding: vi.fn(),
+    saveBingCredentials: vi.fn(),
+    saveFeishuBinding: vi.fn(),
+    saveFeishuCredentials: vi.fn(),
     saveShopifyCrawlerAccess: vi.fn(),
     saveCruxKey: vi.fn(),
     saveDataForSeoCredentials: vi.fn(),
     saveGa4Binding: vi.fn(),
     saveGscBinding: vi.fn(),
     saveShopifyCredentials: vi.fn(),
+    sendFeishuTestMessage: vi.fn(),
+    verifyBingConnection: vi.fn(),
     verifyCruxKey: vi.fn(),
+    verifyFeishuConnection: vi.fn(),
   };
 });
 
@@ -106,6 +134,40 @@ const emptyDataForSeo: DataForSeoIntegration = {
   billing: "metered",
 };
 
+const emptyBing: BingIntegration = {
+  access: "local_only",
+  status: "needs_credentials",
+  configured: false,
+  source: "missing",
+  site_url: null,
+  site_verified: false,
+  sites: [],
+  sites_count: 0,
+  unverified_match: null,
+  verified_at: null,
+  removable: false,
+  secret_visibility: "write_only",
+  latest_evidence: null,
+};
+
+const emptyFeishu: FeishuIntegration = {
+  access: "local_only",
+  status: "needs_credentials",
+  configured: false,
+  source: "missing",
+  domain: "feishu",
+  app_id: null,
+  bot_name: null,
+  bot_open_id: null,
+  chat_id: null,
+  receive_id_type: null,
+  chat_name: null,
+  chats_warning: null,
+  verified_at: null,
+  removable: false,
+  secret_visibility: "write_only",
+};
+
 const readyShopify: ShopifyIntegration = {
   ...emptyShopify,
   status: "ready",
@@ -138,7 +200,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(fetchGoogleIntegration).mockResolvedValue(emptyIntegration);
   vi.mocked(fetchShopifyIntegration).mockResolvedValue(emptyShopify);
+  vi.mocked(fetchBingIntegration).mockResolvedValue(emptyBing);
   vi.mocked(fetchDataForSeoIntegration).mockResolvedValue(emptyDataForSeo);
+  vi.mocked(fetchFeishuIntegration).mockResolvedValue(emptyFeishu);
+  vi.mocked(fetchFeishuChats).mockResolvedValue({ chats: [], warning: null, integration: emptyFeishu });
   vi.mocked(fetchGscProperties).mockResolvedValue([]);
   vi.mocked(fetchGa4Properties).mockResolvedValue([]);
   vi.mocked(fetchClarityIntegration).mockResolvedValue({ configured: false, status: "needs_config", runtime_ready: true, credential_verified: false, identity_verified: false });
@@ -154,16 +219,45 @@ describe("SEO integrations page", () => {
     rerender(<IntegrationsPage projectId="store" refreshKey={1} onRunAction={vi.fn()} />);
     expect((screen.getByLabelText("Clarity question") as HTMLInputElement).value).toBe("Mobile sessions");
   });
-  it("reserves a planned Bing Webmaster Tools card in core sources", async () => {
-    render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
+  it("connects Bing Webmaster Tools, auto-binds verified site, and triggers collection without exposing the key", async () => {
+    const onRunAction = vi.fn().mockResolvedValue(undefined);
+    const connectedBing: BingIntegration = {
+      ...emptyBing,
+      status: "ready",
+      configured: true,
+      source: "private_file",
+      site_url: "https://www.example.com/",
+      site_verified: true,
+      sites: [
+        { site_url: "https://www.example.com/", is_verified: true },
+        { site_url: "https://example.com/", is_verified: true },
+      ],
+      sites_count: 2,
+      verified_at: "2026-11-24T08:00:00Z",
+      removable: true,
+    };
+    vi.mocked(saveBingCredentials).mockResolvedValue(connectedBing);
+    vi.mocked(saveBingBinding).mockResolvedValue({ ...connectedBing, site_url: "https://example.com/" });
 
-    const card = await screen.findByRole("button", { name: "Bing Webmaster Tools. Planned" });
-    expect(within(card).getByText("Coming soon")).toBeTruthy();
-    fireEvent.click(card);
+    render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={onRunAction} />);
 
+    fireEvent.click(await screen.findByRole("button", { name: /^Configure Bing Webmaster Tools/ }));
     expect(await screen.findByRole("heading", { name: "Bing Webmaster Tools" })).toBeTruthy();
-    expect(screen.getByText(/Planned source\./)).toBeTruthy();
-    expect(screen.queryByLabelText(/Bing API key/i)).toBeNull();
+    expect(screen.getByText(/Setup guide · 3 steps/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Bing API key"), { target: { value: "bing-secret-xyz" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify and connect" }));
+
+    expect(saveBingCredentials).toHaveBeenCalledWith("store", "bing-secret-xyz");
+    expect(await screen.findByText("Bing Webmaster API key verified and stored. The value will not be shown again.")).toBeTruthy();
+    expect(screen.queryByDisplayValue("bing-secret-xyz")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Bing Webmaster site"), { target: { value: "https://example.com/" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update bound site" }));
+    expect(saveBingBinding).toHaveBeenCalledWith("store", "https://example.com/");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Collect Bing evidence" }));
+    expect(onRunAction).toHaveBeenCalledWith("bing");
   });
 
   it("verifies and stores a write-only Shopify Admin API token", async () => {
@@ -442,5 +536,62 @@ describe("SEO integrations page", () => {
     expect(await screen.findByText("DataForSEO credentials verified and stored. The values will not be shown again.")).toBeTruthy();
     expect(screen.queryByDisplayValue("api@example.com")).toBeNull();
     expect(screen.queryByDisplayValue("private-password")).toBeNull();
+  });
+
+  it("configures Feishu app credentials, binds a discovered chat, and delivers a test message in optional providers", async () => {
+    const configuredFeishu: FeishuIntegration = {
+      ...emptyFeishu,
+      status: "not_bound",
+      configured: true,
+      source: "private_file",
+      app_id: "cli_test123",
+      bot_name: "SEO Bot",
+      verified_at: "2026-11-24T08:00:00Z",
+      removable: true,
+    };
+    const boundFeishu: FeishuIntegration = {
+      ...configuredFeishu,
+      status: "ready",
+      chat_id: "oc_group123",
+      receive_id_type: "chat_id",
+      chat_name: "SEO Review",
+    };
+    vi.mocked(saveFeishuCredentials).mockResolvedValue(configuredFeishu);
+    vi.mocked(fetchFeishuChats).mockResolvedValue({
+      chats: [{ chat_id: "oc_group123", name: "SEO Review", chat_mode: "group" }],
+      warning: null,
+      integration: configuredFeishu,
+    });
+    vi.mocked(saveFeishuBinding).mockResolvedValue(boundFeishu);
+    vi.mocked(sendFeishuTestMessage).mockResolvedValue({ ok: true, message_id: "om_test_999", chat_id: "oc_group123" });
+
+    render(<IntegrationsPage projectId="store" refreshKey={0} section="optional" onRunAction={vi.fn()} />);
+
+    expect(await screen.findByRole("button", { name: /^Configure DataForSEO/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open Google Ads in a new tab" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /^Configure Feishu \/ Lark/ }));
+
+    expect(await screen.findByRole("heading", { name: "Feishu / Lark" })).toBeTruthy();
+    expect(screen.getByText(/Setup guide · App ID/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("App ID"), { target: { value: "cli_test123" } });
+    fireEvent.change(screen.getByLabelText("App Secret"), { target: { value: "feishu-secret-xyz" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify and connect" }));
+
+    expect(saveFeishuCredentials).toHaveBeenCalledWith("store", "cli_test123", "feishu-secret-xyz", "feishu");
+    expect(await screen.findByText("Feishu app credentials verified and stored.")).toBeTruthy();
+    expect(screen.queryByDisplayValue("feishu-secret-xyz")).toBeNull();
+
+    const chatSelect = await screen.findByLabelText("Discovered group chat");
+    await waitFor(() => expect(within(chatSelect).getByText("SEO Review (oc_group123)")).toBeTruthy());
+    fireEvent.change(chatSelect, { target: { value: "oc_group123" } });
+    expect((screen.getByLabelText("Session ID") as HTMLInputElement).value).toBe("oc_group123");
+
+    fireEvent.click(screen.getByRole("button", { name: "Bind session" }));
+    expect(saveFeishuBinding).toHaveBeenCalledWith("store", "oc_group123", "SEO Review");
+    expect(await screen.findByText("Feishu session bound to this project.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Send test message" }));
+    expect(sendFeishuTestMessage).toHaveBeenCalledWith("store");
+    expect(await screen.findByText("Test message delivered (message ID: om_test_999).")).toBeTruthy();
   });
 });

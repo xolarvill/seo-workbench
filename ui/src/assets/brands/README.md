@@ -14,3 +14,4 @@ identify the integration they configure.
 | `bing.png` | Bing Webmaster Tools | Bing site favicon, 32 px — https://www.bing.com/favicon.ico |
 | `clarity.png` | Microsoft Clarity | Clarity site favicon, rasterised to 128 px — https://claritystatic.azureedge.net/images/logo.ico |
 | `dataforseo.png` | DataForSEO | DataForSEO favicon, 512 px — https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512.png |
+| `feishu.svg` | Feishu / Lark | Minimal geometric wing emblem in Feishu brand colors (`#00D6B9` / `#3370FF`) |

@@ -1,4 +1,4 @@
-import type { BacklinkViewResponse, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
+import type { BacklinkViewResponse, BingIntegration, BingSite, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FeishuChatsResult, FeishuIntegration, FeishuTestMessageResult, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
 
 
 export class ApiError extends Error {
@@ -258,6 +258,127 @@ export async function verifyShopifyCredentials(projectId: string): Promise<Shopi
 export async function deleteShopifyCredentials(projectId: string): Promise<ShopifyIntegration> {
   const payload = await request<{ integration: ShopifyIntegration }>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/shopify/credentials`,
+    { method: "DELETE" },
+  );
+  return payload.integration;
+}
+
+export async function fetchBingIntegration(projectId: string): Promise<BingIntegration> {
+  const payload = await request<{ integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing`,
+  );
+  return payload.integration;
+}
+
+export async function saveBingCredentials(projectId: string, apiKey: string, siteUrl?: string): Promise<BingIntegration> {
+  const payload = await request<{ integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing/credentials`,
+    {
+      method: "PUT",
+      body: JSON.stringify(siteUrl ? { api_key: apiKey, site_url: siteUrl } : { api_key: apiKey }),
+    },
+  );
+  return payload.integration;
+}
+
+export async function verifyBingConnection(projectId: string): Promise<BingIntegration> {
+  const payload = await request<{ integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing/verify`,
+    { method: "POST", body: "{}" },
+  );
+  return payload.integration;
+}
+
+export async function fetchBingSites(projectId: string): Promise<{ sites: BingSite[]; integration: BingIntegration }> {
+  return request<{ sites: BingSite[]; integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing/sites`,
+  );
+}
+
+export async function saveBingBinding(projectId: string, siteUrl: string): Promise<BingIntegration> {
+  const payload = await request<{ integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing/binding`,
+    { method: "PUT", body: JSON.stringify({ site_url: siteUrl }) },
+  );
+  return payload.integration;
+}
+
+export async function deleteBingCredentials(projectId: string): Promise<BingIntegration> {
+  const payload = await request<{ integration: BingIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/bing/credentials`,
+    { method: "DELETE" },
+  );
+  return payload.integration;
+}
+
+export async function fetchFeishuIntegration(projectId: string): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu`,
+  );
+  return payload.integration;
+}
+
+export async function saveFeishuCredentials(
+  projectId: string,
+  appId: string,
+  appSecret: string,
+  domain: "feishu" | "lark" = "feishu",
+  chatId?: string,
+): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/credentials`,
+    {
+      method: "PUT",
+      body: JSON.stringify(
+        chatId
+          ? { domain, app_id: appId, app_secret: appSecret, chat_id: chatId }
+          : { domain, app_id: appId, app_secret: appSecret },
+      ),
+    },
+  );
+  return payload.integration;
+}
+
+export async function verifyFeishuConnection(projectId: string): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/verify`,
+    { method: "POST", body: "{}" },
+  );
+  return payload.integration;
+}
+
+export async function fetchFeishuChats(projectId: string): Promise<FeishuChatsResult> {
+  return request<FeishuChatsResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/chats`,
+  );
+}
+
+export async function saveFeishuBinding(projectId: string, chatId: string, chatName = ""): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/binding`,
+    { method: "PUT", body: JSON.stringify({ chat_id: chatId, chat_name: chatName }) },
+  );
+  return payload.integration;
+}
+
+export async function deleteFeishuBinding(projectId: string): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/binding`,
+    { method: "DELETE" },
+  );
+  return payload.integration;
+}
+
+export async function sendFeishuTestMessage(projectId: string): Promise<FeishuTestMessageResult> {
+  return request<FeishuTestMessageResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/test-message`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export async function deleteFeishuCredentials(projectId: string): Promise<FeishuIntegration> {
+  const payload = await request<{ integration: FeishuIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu/credentials`,
     { method: "DELETE" },
   );
   return payload.integration;

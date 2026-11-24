@@ -135,6 +135,64 @@ export type DataForSeoIntegration = {
   billing: "metered";
 };
 
+export type BingSite = {
+  site_url: string;
+  is_verified: boolean;
+};
+
+export type BingIntegration = {
+  access: "local_only";
+  status: string;
+  configured: boolean;
+  source: "environment" | "private_file" | "missing";
+  site_url: string | null;
+  site_verified: boolean;
+  sites: BingSite[];
+  sites_count: number;
+  unverified_match: string | null;
+  verified_at: string | null;
+  removable: boolean;
+  secret_visibility: "write_only";
+  latest_evidence?: { status: string; generated_at?: string | null; path: string } | null;
+};
+
+export type FeishuChat = {
+  chat_id: string;
+  name: string;
+  description?: string | null;
+  chat_mode?: string | null;
+};
+
+export type FeishuIntegration = {
+  access: "local_only";
+  status: string;
+  configured: boolean;
+  source: "private_file" | "missing";
+  domain: "feishu" | "lark";
+  app_id: string | null;
+  bot_name: string | null;
+  bot_open_id: string | null;
+  chat_id: string | null;
+  receive_id_type: "chat_id" | "open_id" | null;
+  chat_name: string | null;
+  chats_warning: string | null;
+  verified_at: string | null;
+  removable: boolean;
+  secret_visibility: "write_only";
+};
+
+export type FeishuChatsResult = {
+  chats: FeishuChat[];
+  warning: string | null;
+  integration: FeishuIntegration;
+};
+
+export type FeishuTestMessageResult = {
+  ok: boolean;
+  message_id: string;
+  chat_id: string;
+};
+
 export type FileSummary = {
   path: string;
   name: string;
