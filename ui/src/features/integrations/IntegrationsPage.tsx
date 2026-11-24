@@ -1,18 +1,14 @@
 import {
   ArrowUpRight,
-  BarChart3,
   Check,
   CircleAlert,
   ExternalLink,
   KeyRound,
-  Link2,
   RefreshCw,
-  SearchCheck,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import adsLogo from "../../assets/brands/ads.svg";
 import bingLogo from "../../assets/brands/bing.png";
@@ -27,6 +23,7 @@ import {
   deleteCruxKey,
   deleteDataForSeoCredentials,
   deleteGa4Binding,
+  deleteGa4Profile,
   deleteGscBinding,
   deleteGscProfile,
   deleteShopifyCredentials,
@@ -39,15 +36,17 @@ import {
   fetchShopifyIntegration,
   importGa4Credentials,
   importGscCredentials,
+  reuseGoogleCredential,
   saveCruxKey,
   saveDataForSeoCredentials,
   saveGa4Binding,
   saveGscBinding,
   saveShopifyCredentials,
   saveShopifyCrawlerAccess,
+  verifyCruxKey,
   verifyShopifyCredentials,
 } from "../../api/client";
-import type { ClarityIntegration, DataForSeoIntegration, Ga4Property, GoogleIntegration, GscProperty, ShopifyIntegration } from "../../api/types";
+import type { ClarityIntegration, DataForSeoIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
 import { StatusPill, statusLabel, statusTone, type StatusTone } from "../../components/StatusPill";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../components/ui/sheet";
@@ -55,6 +54,7 @@ import type { ConnectionSection } from "../../components/AppShell";
 import { cn } from "../../lib/utils";
 import styles from "./IntegrationsPage.module.css";
 import { ClarityPanel } from "./ClarityPanel";
+import { CruxPanel, Ga4Panel, GscPanel } from "./GooglePanels";
 
 
 function messageFrom(error: unknown): string {
@@ -133,38 +133,6 @@ function Status({ value }: { value: string }) {
   return <StatusPill value={statusLabel(value)} tone={statusTone(value, "evidence")} />;
 }
 
-function ConnectionSteps({ boundLabel, profileCount, status }: { boundLabel?: string | null; profileCount: number; status?: string }) {
-  return <ol className={styles.steps}>
-    <li data-state={profileCount ? "ready" : "current"}><span>1</span><div><strong>Auth profile</strong><small>{profileCount ? `${profileCount} available` : "Import credentials"}</small></div></li>
-    <li data-state={boundLabel ? "ready" : profileCount ? "current" : "waiting"}><span>2</span><div><strong>Project property</strong><small>{boundLabel || "Not bound"}</small></div></li>
-    <li data-state={status === "ready" ? "current" : "waiting"}><span>3</span><div><strong>Evidence</strong><small>{status === "ready" ? "Ready to collect" : "Complete setup first"}</small></div></li>
-  </ol>;
-}
-
-function GooglePropertyPanel({ busy, canLoad, description, loading, onBind, onDisconnect, onLoad, onProfileChange, onPropertyChange, profileDetail, profiles, properties, propertyLabel, selectedProfile, selectedProperty }: { busy: boolean; canLoad: boolean; description: string; loading: boolean; onBind: () => void; onDisconnect?: () => void; onLoad: () => void; onProfileChange: (profile: string) => void; onPropertyChange: (property: string) => void; profileDetail?: ReactNode; profiles: Array<{ profile: string; status: string }>; properties: Array<{ label: string; value: string }>; propertyLabel: string; selectedProfile: string; selectedProperty: string }) {
-  return <section className={styles.panel}>
-    <div className={styles.panelHeading}><Link2 aria-hidden="true" size={17} /><div><h3>Bind this project</h3><p>{description}</p></div></div>
-    <label className={styles.field}>
-      <span>Auth profile</span>
-      <select value={selectedProfile} onChange={(event) => onProfileChange(event.target.value)} disabled={!profiles.length || busy}>
-        {profiles.length ? profiles.map((profile) => <option value={profile.profile} key={profile.profile}>{profile.profile} · {statusLabel(profile.status)}</option>) : <option value={selectedProfile}>No profiles</option>}
-      </select>
-      {profileDetail ? <small>{profileDetail}</small> : null}
-    </label>
-    <button type="button" disabled={!canLoad || busy} onClick={onLoad}>{loading ? "Loading properties" : "Load accessible properties"}</button>
-    <label className={styles.field}>
-      <span>{propertyLabel}</span>
-      <select value={selectedProperty} onChange={(event) => onPropertyChange(event.target.value)} disabled={!properties.length || busy}>
-        {properties.length ? properties.map((property) => <option key={property.value} value={property.value}>{property.label}</option>) : <option value="">Load properties to select</option>}
-      </select>
-    </label>
-    <div className={styles.actions}>
-      <button className={styles.primary} type="button" disabled={!selectedProperty || busy} onClick={onBind}>Bind property</button>
-      {onDisconnect ? <button className={styles.danger} type="button" disabled={busy} onClick={onDisconnect}>Disconnect</button> : null}
-    </div>
-  </section>;
-}
-
 function formatDate(value?: string | null): string {
   if (!value) return "Not recorded";
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -176,12 +144,14 @@ function dateTimeLocal(value?: string | null): string {
 
 type Props = {
   projectId: string;
+  projectUrl?: string;
+  projectName?: string;
   refreshKey: number;
   section?: ConnectionSection;
   onRunAction: (action: "crux" | "gsc" | "ga4") => Promise<void>;
 };
 
-export function IntegrationsPage({ projectId, refreshKey, section = "core", onRunAction }: Props) {
+export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKey, section = "core", onRunAction }: Props) {
   const [integration, setIntegration] = useState<GoogleIntegration | null>(null);
   const [shopify, setShopify] = useState<ShopifyIntegration | null>(null);
   const [dataForSeo, setDataForSeo] = useState<DataForSeoIntegration | null>(null);
@@ -190,7 +160,6 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [cruxKey, setCruxKey] = useState("");
   const [dataForSeoLogin, setDataForSeoLogin] = useState("");
   const [dataForSeoPassword, setDataForSeoPassword] = useState("");
   const [shopDomain, setShopDomain] = useState("");
@@ -200,19 +169,6 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
   const [crawlerSignatureInput, setCrawlerSignatureInput] = useState("");
   const [crawlerSignatureAgent, setCrawlerSignatureAgent] = useState('"https://shopify.com"');
   const [crawlerExpiresAt, setCrawlerExpiresAt] = useState("");
-  const [credentialType, setCredentialType] = useState<"oauth" | "service_account">("oauth");
-  const [profileName, setProfileName] = useState("default");
-  const [credentialFile, setCredentialFile] = useState<File | null>(null);
-  const [selectedProfile, setSelectedProfile] = useState("default");
-  const [properties, setProperties] = useState<GscProperty[]>([]);
-  const [selectedProperty, setSelectedProperty] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [ga4ProfileName, setGa4ProfileName] = useState("ga4");
-  const [ga4CredentialFile, setGa4CredentialFile] = useState<File | null>(null);
-  const [ga4SelectedProfile, setGa4SelectedProfile] = useState("");
-  const [ga4Properties, setGa4Properties] = useState<Ga4Property[]>([]);
-  const [ga4SelectedProperty, setGa4SelectedProperty] = useState("");
-  const ga4FileInput = useRef<HTMLInputElement>(null);
   const loadedProject = useRef<string | null>(null);
 
   useEffect(() => {
@@ -264,44 +220,20 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
     return () => { active = false; };
   }, [projectId, refreshKey, section]);
 
-  useEffect(() => {
-    if (!integration) return;
-    const preferred = integration.gsc.binding?.profile || integration.gsc.profiles[0]?.profile;
-    if (preferred && !integration.gsc.profiles.some((profile) => profile.profile === selectedProfile)) {
-      setSelectedProfile(preferred);
-    }
-  }, [integration, selectedProfile]);
-
-  useEffect(() => {
-    if (!integration?.ga4) return;
-    const preferred = integration.ga4.binding?.profile || integration.ga4.profiles[0]?.profile;
-    if (preferred && preferred !== ga4SelectedProfile) {
-      setGa4SelectedProfile(preferred);
-    }
-    if (integration.ga4.binding?.property && integration.ga4.binding.property !== ga4SelectedProperty) {
-      setGa4SelectedProperty(integration.ga4.binding.property);
-    }
-  }, [integration, ga4SelectedProfile, ga4SelectedProperty]);
-
-  async function mutate(label: string, task: () => Promise<GoogleIntegration>, success: string) {
+  async function mutate(label: string, task: () => Promise<GoogleIntegration>, success: string): Promise<boolean> {
     setBusy(label);
     setError(null);
     setNotice(null);
     try {
       setIntegration(await task());
       setNotice(success);
+      return true;
     } catch (reason) {
       setError(messageFrom(reason));
+      return false;
     } finally {
       setBusy(null);
     }
-  }
-
-  async function submitCrux(event: FormEvent) {
-    event.preventDefault();
-    if (!cruxKey.trim()) return;
-    await mutate("crux-save", () => saveCruxKey(projectId, cruxKey), "CrUX key stored. The value will not be shown again.");
-    setCruxKey("");
   }
 
   async function submitDataForSeo(event: FormEvent) {
@@ -387,92 +319,6 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
     }
   }
 
-  async function importCredential(event: FormEvent) {
-    event.preventDefault();
-    if (!credentialFile) return;
-    setBusy("gsc-import");
-    setError(null);
-    setNotice(credentialType === "oauth" ? "Waiting for Google consent in your browser." : null);
-    try {
-      if (credentialFile.size > 128 * 1024) throw new Error("Credential file exceeds the 128 KB limit.");
-      const parsed = JSON.parse(await credentialFile.text()) as unknown;
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Credential file must contain one JSON object.");
-      const result = await importGscCredentials(
-        projectId,
-        profileName,
-        credentialType,
-        parsed as Record<string, unknown>,
-      );
-      setIntegration(result);
-      setSelectedProfile(profileName);
-      setCredentialFile(null);
-      if (fileInput.current) fileInput.current.value = "";
-      setNotice(credentialType === "oauth" ? "Google OAuth profile connected." : "Service account profile imported.");
-    } catch (reason) {
-      setError(messageFrom(reason));
-      setNotice(null);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function loadProperties() {
-    setBusy("gsc-properties");
-    setError(null);
-    setNotice(null);
-    try {
-      const found = await fetchGscProperties(projectId, selectedProfile);
-      setProperties(found);
-      setSelectedProperty(found[0]?.site_url || "");
-      setNotice(found.length ? `${found.length} accessible Search Console properties loaded.` : "No accessible Search Console properties were found.");
-    } catch (reason) {
-      setError(messageFrom(reason));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function importGa4Credential(event: FormEvent) {
-    event.preventDefault();
-    if (!ga4CredentialFile) return;
-    setBusy("ga4-import");
-    setError(null);
-    setNotice(null);
-    try {
-      if (ga4CredentialFile.size > 128 * 1024) throw new Error("Credential file exceeds the 128 KB limit.");
-      const parsed = JSON.parse(await ga4CredentialFile.text()) as unknown;
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Credential file must contain one JSON object.");
-      const result = await importGa4Credentials(projectId, ga4ProfileName, parsed as Record<string, unknown>);
-      setIntegration(result);
-      setGa4SelectedProfile(ga4ProfileName);
-      setGa4CredentialFile(null);
-      if (ga4FileInput.current) ga4FileInput.current.value = "";
-      setNotice("GA4 analytics.readonly profile connected.");
-    } catch (reason) {
-      setError(messageFrom(reason));
-      setNotice(null);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function loadGa4Properties() {
-    if (!ga4SelectedProfile) return;
-    setBusy("ga4-properties");
-    setError(null);
-    setNotice(null);
-    try {
-      const found = await fetchGa4Properties(projectId, ga4SelectedProfile);
-      setGa4Properties(found);
-      setGa4SelectedProperty(found[0]?.property_id || "");
-      setNotice(found.length ? `${found.length} accessible GA4 properties loaded.` : "No accessible GA4 properties were found.");
-    } catch (reason) {
-      setError(messageFrom(reason));
-    } finally {
-      setBusy(null);
-    }
-  }
-
   async function runEvidence(action: "crux" | "gsc" | "ga4") {
     setBusy(`${action}-verify`);
     setError(null);
@@ -492,8 +338,7 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
 
   const crux = integration?.crux;
   const gsc = integration?.gsc;
-  const activeProfile = gsc?.profiles.find((profile) => profile.profile === selectedProfile);
-  const boundProfile = gsc?.binding?.profile;
+  const ga4 = integration?.ga4;
   const visibleShopifyScopes = shopify?.scopes.slice(0, 8) || [];
 
   function profileMeta(profiles: number, binding?: string | null): string {
@@ -579,12 +424,18 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
   const providers = section === "core" ? coreProviders : optionalProviders;
   const activeProvider = providers.find((provider) => provider.id === selectedProvider) ?? null;
 
+  const banners = (
+    <>
+      {error ? <div className={styles.error} role="alert"><CircleAlert aria-hidden="true" size={17} /><span>{error}</span></div> : null}
+      {notice ? <div className={styles.notice} role="status"><Check aria-hidden="true" size={17} /><span>{notice}</span></div> : null}
+    </>
+  );
+
   return (
     <section className={styles.page} aria-label="SEO integrations">
       <h1 className="srOnly">SEO integrations</h1>
 
-      {error ? <div className={styles.error} role="alert"><CircleAlert aria-hidden="true" size={17} /><span>{error}</span></div> : null}
-      {notice ? <div className={styles.notice} role="status"><Check aria-hidden="true" size={17} /><span>{notice}</span></div> : null}
+      {!activeProvider ? banners : null}
 
       <div className={cn(styles.board, section === "optional" && styles.boardPair)}>
         {providers.map((provider, index) => (
@@ -592,7 +443,11 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
             key={provider.id}
             provider={provider}
             index={index}
-            onOpen={() => setSelectedProvider(provider.id)}
+            onOpen={() => {
+              setError(null);
+              setNotice(null);
+              setSelectedProvider(provider.id);
+            }}
           />
         ))}
         {section === "optional" ? (
@@ -620,7 +475,16 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
         ) : null}
       </div>
 
-      <Sheet open={Boolean(activeProvider)} onOpenChange={(open) => { if (!open) setSelectedProvider(null); }}>
+      <Sheet
+        open={Boolean(activeProvider)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedProvider(null);
+            setError(null);
+            setNotice(null);
+          }
+        }}
+      >
         <SheetContent side="right" className={cn(styles.sheet, "w-full gap-0 border-separator p-0 sm:max-w-[720px]")}>
           <SheetTitle className="srOnly">Configure {activeProvider?.label ?? "source"}</SheetTitle>
           <SheetDescription className="srOnly">{activeProvider?.subtitle ?? "Source"}. Credentials stay in this project's local runtime.</SheetDescription>
@@ -631,6 +495,7 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
             </SheetClose>
           </div>
           <div className={styles.sheetBody}>
+            {activeProvider ? banners : null}
 
       {section === "core" ? <>
       {activeProvider?.id === "bing" ? <article className={styles.integration}>
@@ -773,156 +638,145 @@ export function IntegrationsPage({ projectId, refreshKey, section = "core", onRu
         </form>
       </article> : null}
 
-      <article hidden={activeProvider?.id !== "crux"} className={styles.integration}>
-        <header className={styles.integrationHeader}>
-          <BrandMark src={chromeLogo} size={22} />
-          <div><span>FIELD PERFORMANCE</span><h2>Chrome UX Report</h2><p>One workspace-level API key, used only for official CrUX requests.</p></div>
-          {crux ? <Status value={crux.status} /> : null}
-        </header>
-        <div className={styles.ledger}>
-          <div><span>Credential scope</span><strong>All local projects</strong></div>
-          <div><span>Managed by</span><strong>{crux?.source === "environment" ? "Process environment" : crux?.source === "private_file" ? "Private runtime file" : "Not configured"}</strong></div>
-          <div><span>Secret visibility</span><strong>Write only</strong></div>
-        </div>
-        <form className={styles.configuration} onSubmit={submitCrux}>
-          <label className={styles.field}>
-            <span>{crux?.configured ? "Replace API key" : "API key"}</span>
-            <input
-              aria-label="API key"
-              type="password"
-              value={cruxKey}
-              onChange={(event) => setCruxKey(event.target.value)}
-              placeholder={crux?.configured ? "Enter a new key to rotate" : "Enter Chrome UX Report API key"}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={crux?.source === "environment" || Boolean(busy)}
-            />
-            <small>{crux?.source === "environment" ? "Restart the UI with a different environment value to rotate this key." : "After saving, the key is never returned to this page."}</small>
-          </label>
-          <div className={styles.actions}>
-            <button className={styles.primary} type="submit" disabled={!cruxKey.trim() || crux?.source === "environment" || Boolean(busy)}>
-              <KeyRound aria-hidden="true" size={16} />{busy === "crux-save" ? "Storing" : crux?.configured ? "Rotate key" : "Store key"}
-            </button>
-            <button type="button" disabled={!crux?.configured || Boolean(busy)} onClick={() => runEvidence("crux")}>
-              <RefreshCw aria-hidden="true" size={15} />{busy === "crux-verify" ? "Queuing" : "Verify with CrUX"}
-            </button>
-            {crux?.removable ? <button className={styles.danger} type="button" disabled={Boolean(busy)} onClick={() => {
-              if (confirmAction("Remove the workspace CrUX API key? Existing evidence files will remain.")) {
-                void mutate("crux-delete", () => deleteCruxKey(projectId), "CrUX key removed.");
+      {activeProvider?.id === "crux" && crux ? (
+        <CruxPanel
+          projectId={projectId}
+          crux={crux}
+          busy={busy}
+          onSaveKey={(apiKey) =>
+            mutate("crux-save", () => saveCruxKey(projectId, apiKey), "CrUX key stored. The value will not be shown again.")
+          }
+          onDeleteKey={async () => {
+            await mutate("crux-delete", () => deleteCruxKey(projectId), "CrUX key removed.");
+          }}
+          onVerifyKey={verifyCruxKey}
+          onRunEvidence={() => runEvidence("crux")}
+          onBusyChange={setBusy}
+          onError={setError}
+          onNotice={setNotice}
+        />
+      ) : null}
+
+      {activeProvider?.id === "gsc" && gsc ? (
+        <GscPanel
+          projectId={projectId}
+          projectUrl={projectUrl}
+          gsc={gsc}
+          ga4Profiles={ga4?.profiles || []}
+          busy={busy}
+          onImport={async (profile, kind, payload) => {
+            if (kind === "oauth") {
+              setBusy("gsc-import");
+              setError(null);
+              setNotice("Waiting for Google consent in your browser.");
+              try {
+                setIntegration(await importGscCredentials(projectId, profile, kind, payload));
+                setNotice("Google OAuth profile connected.");
+                return true;
+              } catch (reason) {
+                setError(messageFrom(reason));
+                setNotice(null);
+                return false;
+              } finally {
+                setBusy(null);
               }
-            }}><Trash2 aria-hidden="true" size={15} />Remove key</button> : null}
-          </div>
-        </form>
-      </article>
+            }
+            return mutate("gsc-import", () => importGscCredentials(projectId, profile, kind, payload), "Service account profile imported.");
+          }}
+          onReuse={async (sourceProfile) => {
+            const candidate = ga4?.profiles.find((item) => item.profile === sourceProfile);
+            setBusy("gsc-reuse");
+            setError(null);
+            setNotice(candidate?.credential_type === "oauth" ? "Waiting for Google consent in your browser." : null);
+            try {
+              setIntegration(await reuseGoogleCredential(projectId, "gsc", sourceProfile));
+              setNotice(`Search Console authorized using ${sourceProfile}.`);
+            } catch (reason) {
+              setError(messageFrom(reason));
+              setNotice(null);
+            } finally {
+              setBusy(null);
+            }
+          }}
+          onLoadProperties={(profile) => fetchGscProperties(projectId, profile)}
+          onBind={async (profile, property) => {
+            await mutate("gsc-bind", () => saveGscBinding(projectId, profile, property), "Search Console property bound to this project.");
+          }}
+          onUnbind={async () => {
+            await mutate("gsc-unbind", () => deleteGscBinding(projectId), "Search Console property disconnected.");
+          }}
+          onDeleteProfile={async (profile) => {
+            await mutate("gsc-profile-delete", () => deleteGscProfile(projectId, profile), `Profile ${profile} deleted.`);
+          }}
+          onRunEvidence={() => runEvidence("gsc")}
+          onBusyChange={setBusy}
+          onError={setError}
+          onNotice={setNotice}
+        />
+      ) : null}
 
-      <article hidden={activeProvider?.id !== "gsc"} className={styles.integration}>
-        <header className={styles.integrationHeader}>
-          <BrandMark src={gscLogo} size={22} />
-          <div><span>SEARCH EVIDENCE</span><h2>Google Search Console</h2><p>Reusable local auth profiles, bound separately to each SEO project.</p></div>
-          {gsc ? <Status value={gsc.status} /> : null}
-        </header>
-
-        <ConnectionSteps profileCount={gsc?.profiles.length || 0} boundLabel={gsc?.binding?.property} status={gsc?.status} />
-
-        <section className={styles.gscGrid}>
-          <form className={styles.panel} onSubmit={importCredential}>
-            <div className={styles.panelHeading}><Upload aria-hidden="true" size={17} /><div><h3>Add auth profile</h3><p>Use a new profile name when rotating credentials.</p></div></div>
-            <div className={styles.twoFields}>
-              <label className={styles.field}><span>Profile name</span><input value={profileName} onChange={(event) => setProfileName(event.target.value)} pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,63}" required disabled={Boolean(busy)} /></label>
-              <label className={styles.field}><span>Credential type</span><select value={credentialType} onChange={(event) => setCredentialType(event.target.value as "oauth" | "service_account")} disabled={Boolean(busy)}><option value="oauth">Desktop OAuth</option><option value="service_account">Service account</option></select></label>
-            </div>
-            <label className={styles.fileField}>
-              <span>Google credential JSON</span>
-              <input ref={fileInput} type="file" accept="application/json,.json" onChange={(event) => setCredentialFile(event.target.files?.[0] || null)} disabled={Boolean(busy)} required />
-              <small>{credentialFile?.name || "Select the downloaded Google JSON file, maximum 128 KB."}</small>
-            </label>
-            <button className={styles.primary} type="submit" disabled={!credentialFile || !profileName || Boolean(busy)}>{busy === "gsc-import" ? "Waiting for Google" : credentialType === "oauth" ? "Import and authorize" : "Import service account"}</button>
-          </form>
-
-          <GooglePropertyPanel
-            busy={Boolean(busy)}
-            canLoad={Boolean(activeProfile && activeProfile.status === "ready")}
-            description="Only properties accessible to the selected profile are accepted."
-            loading={busy === "gsc-properties"}
-            onBind={() => void mutate("gsc-bind", () => saveGscBinding(projectId, selectedProfile, selectedProperty), "Search Console property bound to this project.")}
-            onDisconnect={gsc?.binding?.property ? () => { if (confirmAction("Disconnect this Search Console property? Stored credentials and evidence will remain.")) void mutate("gsc-unbind", () => deleteGscBinding(projectId), "Search Console property disconnected."); } : undefined}
-            onLoad={() => void loadProperties()}
-            onProfileChange={(profile) => { setSelectedProfile(profile); setProperties([]); setSelectedProperty(""); }}
-            onPropertyChange={setSelectedProperty}
-            profileDetail={activeProfile?.principal || (activeProfile ? `${activeProfile.credential_type.replaceAll("_", " ")} · updated ${formatDate(activeProfile.updated_at)}` : "Add an auth profile first.")}
-            profiles={gsc?.profiles || []}
-            properties={properties.map((property) => ({ label: `${property.site_url} · ${property.permission_level}`, value: property.site_url }))}
-            propertyLabel="Search Console property"
-            selectedProfile={selectedProfile}
-            selectedProperty={selectedProperty}
-          />
-        </section>
-
-        {gsc?.profiles.length ? <section className={styles.profileLedger} aria-label="GSC credential profiles">
-          <header><h3>Stored profiles</h3><span>Secrets hidden</span></header>
-          {gsc.profiles.map((profile) => <div className={styles.profileRow} key={profile.profile}>
-            <KeyRound aria-hidden="true" size={16} />
-            <span><strong>{profile.profile}</strong><small>{profile.principal || profile.credential_type.replaceAll("_", " ")}</small></span>
-            <Status value={profile.status} />
-            <time>{formatDate(profile.updated_at)}</time>
-            <button className={styles.iconDanger} type="button" aria-label={`Delete ${profile.profile} profile`} disabled={boundProfile === profile.profile || Boolean(busy)} onClick={() => {
-              if (confirmAction(`Delete the ${profile.profile} credential profile? This cannot be undone.`)) {
-                void mutate("gsc-profile-delete", () => deleteGscProfile(projectId, profile.profile), `Profile ${profile.profile} deleted.`);
+      {activeProvider?.id === "ga4" && ga4 ? (
+        <Ga4Panel
+          projectId={projectId}
+          projectUrl={projectUrl}
+          projectName={projectName}
+          ga4={ga4}
+          gscProfiles={gsc?.profiles || []}
+          busy={busy}
+          onImport={async (profile, kind, payload) => {
+            if (kind === "oauth") {
+              setBusy("ga4-import");
+              setError(null);
+              setNotice("Waiting for Google consent in your browser.");
+              try {
+                setIntegration(await importGa4Credentials(projectId, profile, payload, kind));
+                setNotice("GA4 Desktop OAuth profile connected.");
+                return true;
+              } catch (reason) {
+                setError(messageFrom(reason));
+                setNotice(null);
+                return false;
+              } finally {
+                setBusy(null);
               }
-            }}><Trash2 aria-hidden="true" size={15} /></button>
-          </div>)}
-        </section> : null}
-
-        <div className={styles.collectRow}>
-          <div><SearchCheck aria-hidden="true" size={18} /><span><strong>Collect read-only Search Console evidence</strong><small>Search Analytics, Sitemap status, and a bounded URL Inspection sample.</small></span></div>
-          <button className={styles.primary} type="button" disabled={gsc?.status !== "ready" || Boolean(busy)} onClick={() => runEvidence("gsc")}>{busy === "gsc-verify" ? "Queuing" : "Run GSC collection"}</button>
-        </div>
-      </article>
-
-      <article hidden={activeProvider?.id !== "ga4"} className={styles.integration}>
-        <header className={styles.integrationHeader}>
-          <BrandMark src={ga4Logo} size={22} />
-          <div><span>ACQUISITION EVIDENCE</span><h2>Google Analytics 4</h2><p>Read-only analytics.readonly profile for channel and landing-page evidence, bound per project.</p></div>
-          {integration?.ga4 ? <Status value={integration.ga4.status} /> : null}
-        </header>
-
-        <ConnectionSteps profileCount={integration?.ga4?.profiles.length || 0} boundLabel={integration?.ga4?.binding?.property ? `${integration.ga4.binding.property}${integration.ga4.binding.display_name ? ` · ${integration.ga4.binding.display_name}` : ""}` : null} status={integration?.ga4?.status} />
-
-        <section className={styles.gscGrid}>
-          <form className={styles.panel} onSubmit={importGa4Credential}>
-            <div className={styles.panelHeading}><Upload aria-hidden="true" size={17} /><div><h3>Add GA4 auth profile</h3><p>Import a GA4 analytics.readonly OAuth token, or a service account key with its email added to the property. Use a new profile name when rotating.</p></div></div>
-            <label className={styles.field}><span>Profile name</span><input value={ga4ProfileName} onChange={(event) => setGa4ProfileName(event.target.value)} pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,63}" required disabled={Boolean(busy)} /></label>
-            <label className={styles.fileField}>
-              <span>GA4 credential JSON</span>
-              <input ref={ga4FileInput} type="file" accept="application/json,.json" onChange={(event) => setGa4CredentialFile(event.target.files?.[0] || null)} disabled={Boolean(busy)} required />
-              <small>{ga4CredentialFile?.name || "Select the OAuth token or service account JSON file, maximum 128 KB."}</small>
-            </label>
-            <button className={styles.primary} type="submit" disabled={!ga4CredentialFile || !ga4ProfileName || Boolean(busy)}>{busy === "ga4-import" ? "Importing" : "Import GA4 credential"}</button>
-          </form>
-
-          <GooglePropertyPanel
-            busy={Boolean(busy)}
-            canLoad={Boolean(ga4SelectedProfile)}
-            description="Only GA4 properties accessible to the selected profile are accepted."
-            loading={busy === "ga4-properties"}
-            onBind={() => void mutate("ga4-bind", () => saveGa4Binding(projectId, ga4SelectedProfile, ga4SelectedProperty), "GA4 property bound to this project.")}
-            onDisconnect={integration?.ga4?.binding?.property ? () => { if (confirmAction("Disconnect this GA4 property? Stored credentials and evidence will remain.")) void mutate("ga4-unbind", () => deleteGa4Binding(projectId), "GA4 property disconnected."); } : undefined}
-            onLoad={() => void loadGa4Properties()}
-            onProfileChange={(profile) => { setGa4SelectedProfile(profile); setGa4Properties([]); setGa4SelectedProperty(""); }}
-            onPropertyChange={setGa4SelectedProperty}
-            profiles={integration?.ga4?.profiles || []}
-            properties={ga4Properties.map((property) => ({ label: `${property.property_id} · ${property.display_name} (${property.account_name})`, value: property.property_id }))}
-            propertyLabel="GA4 property"
-            selectedProfile={ga4SelectedProfile}
-            selectedProperty={ga4SelectedProperty}
-          />
-        </section>
-
-        <div className={styles.collectRow}>
-          <div><BarChart3 aria-hidden="true" size={18} /><span><strong>Collect read-only GA4 evidence</strong><small>Channel overview and organic landing-page sessions, engaged sessions, and key events.</small></span></div>
-          <button className={styles.primary} type="button" disabled={integration?.ga4?.status !== "ready" || Boolean(busy)} onClick={() => runEvidence("ga4")}>{busy === "ga4-verify" ? "Queuing" : "Run GA4 collection"}</button>
-        </div>
-      </article>
+            }
+            return mutate(
+              "ga4-import",
+              () => importGa4Credentials(projectId, profile, payload, kind),
+              kind === "service_account" ? "GA4 service account profile imported." : "GA4 analytics.readonly profile connected.",
+            );
+          }}
+          onReuse={async (sourceProfile) => {
+            const candidate = gsc?.profiles.find((item) => item.profile === sourceProfile);
+            setBusy("ga4-reuse");
+            setError(null);
+            setNotice(candidate?.credential_type === "oauth" ? "Waiting for Google consent in your browser." : null);
+            try {
+              setIntegration(await reuseGoogleCredential(projectId, "ga4", sourceProfile));
+              setNotice(`GA4 authorized using ${sourceProfile}.`);
+            } catch (reason) {
+              setError(messageFrom(reason));
+              setNotice(null);
+            } finally {
+              setBusy(null);
+            }
+          }}
+          onLoadProperties={(profile) => fetchGa4Properties(projectId, profile)}
+          onBind={async (profile, property) => {
+            await mutate("ga4-bind", () => saveGa4Binding(projectId, profile, property), "GA4 property bound to this project.");
+          }}
+          onUnbind={async () => {
+            await mutate("ga4-unbind", () => deleteGa4Binding(projectId), "GA4 property disconnected.");
+          }}
+          onDeleteProfile={async (profile) => {
+            await mutate("ga4-profile-delete", () => deleteGa4Profile(projectId, profile), `Profile ${profile} deleted.`);
+          }}
+          onRunEvidence={() => runEvidence("ga4")}
+          onBusyChange={setBusy}
+          onError={setError}
+          onNotice={setNotice}
+        />
+      ) : null}
 
       {activeProvider?.id === "clarity" ? <ClarityPanel key={projectId} projectId={projectId} /> : null}
       </> : (

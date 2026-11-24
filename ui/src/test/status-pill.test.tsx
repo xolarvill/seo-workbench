@@ -16,5 +16,12 @@ describe("shared status pill", () => {
     expect(statusTone("needs_auth", "evidence")).toBe("warning");
     expect(statusLabel("needs_tracking")).toBe("Needs tracking");
     expect(statusTone("needs_tracking", "evidence")).toBe("warning");
+    expect(statusLabel("expired")).toBe("Expired");
+    expect(statusTone("expired", "evidence")).toBe("warning");
+    expect(statusTone("missing_profile", "evidence")).toBe("danger");
+    expect(statusTone("invalid_binding", "evidence")).toBe("danger");
+    expect(statusTone("unsafe_path", "evidence")).toBe("danger");
+    expect(statusTone("not_applicable", "evidence")).toBe("neutral");
+    expect(statusTone("needs_credentials", "evidence")).toBe("neutral");
   });
 });

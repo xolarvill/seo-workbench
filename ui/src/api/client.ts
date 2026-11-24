@@ -1,4 +1,4 @@
-import type { BacklinkViewResponse, ContentJobAction, ContentQueueSummary, ContentQueueItem, DataForSeoIntegration, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
+import type { BacklinkViewResponse, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
 
 
 export class ApiError extends Error {
@@ -110,10 +110,23 @@ export async function deleteCruxKey(projectId: string): Promise<GoogleIntegratio
   return payload.integration;
 }
 
+export async function verifyCruxKey(projectId: string): Promise<CruxVerifyResult> {
+  const payload = await request<{ ok: boolean } & CruxVerifyResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/google/crux/verify`,
+    { method: "POST", body: "{}" },
+  );
+  return {
+    verified: payload.verified,
+    has_data: payload.has_data,
+    origin: payload.origin,
+    detail: payload.detail,
+  };
+}
+
 export async function importGscCredentials(
   projectId: string,
   profile: string,
-  credentialType: "oauth" | "service_account",
+  credentialType: "auto" | "oauth" | "service_account",
   credential: Record<string, unknown>,
 ): Promise<GoogleIntegration> {
   const payload = await request<{ integration: GoogleIntegration }>(
@@ -162,10 +175,35 @@ export async function importGa4Credentials(
   projectId: string,
   profile: string,
   credential: Record<string, unknown>,
+  credentialType: "auto" | "oauth" | "service_account" | "oauth_token" = "auto",
 ): Promise<GoogleIntegration> {
   const payload = await request<{ integration: GoogleIntegration }>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/google/ga4/credentials`,
-    { method: "POST", body: JSON.stringify({ profile, credential }) },
+    { method: "POST", body: JSON.stringify({ profile, credential_type: credentialType, credential }) },
+  );
+  return payload.integration;
+}
+
+export async function deleteGa4Profile(projectId: string, profile: string): Promise<GoogleIntegration> {
+  const payload = await request<{ integration: GoogleIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/google/ga4/profiles/${encodeURIComponent(profile)}`,
+    { method: "DELETE" },
+  );
+  return payload.integration;
+}
+
+export async function reuseGoogleCredential(
+  projectId: string,
+  target: "gsc" | "ga4",
+  sourceProfile: string,
+  profile?: string,
+): Promise<GoogleIntegration> {
+  const payload = await request<{ integration: GoogleIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/google/${target}/reuse`,
+    {
+      method: "POST",
+      body: JSON.stringify(profile ? { source_profile: sourceProfile, profile } : { source_profile: sourceProfile }),
+    },
   );
   return payload.integration;
 }

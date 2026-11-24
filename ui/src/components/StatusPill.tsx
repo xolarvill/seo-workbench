@@ -22,6 +22,7 @@ const statusLabels: Record<string, string> = {
   invalid_binding: "Invalid binding",
   needs_credentials: "Needs credentials",
   needs_tracking: "Needs tracking",
+  expired: "Expired",
   invalid: "Invalid credentials",
   not_applicable: "Not applicable",
   missing: "No data",
@@ -52,9 +53,9 @@ export function statusTone(value: unknown, context: StatusContext): StatusTone {
     if (["needs_config", "configured_unverified"].includes(text)) return "warning";
     if (text === "invalid_connection") return "danger";
     if (["ok", "comparable", "complete", "succeeded", "ready", "strong", "stable", "verified"].includes(text)) return "success";
-    if (["partial", "needs_refresh", "needs_key", "needs_auth", "needs_tracking", "not_bound", "reauth_required", "incomplete", "review", "possible_measurement_break", "decrease", "decreasing", "uncertain", "anomaly", "yes"].includes(text)) return "warning";
-    if (["incomparable", "insufficient_data", "error", "failed", "invalid"].includes(text)) return "danger";
-    if (["no_data", "not_observed", "not_collected", "no_snapshot", "unknown", ""].includes(text)) return "neutral";
+    if (["partial", "needs_refresh", "needs_key", "needs_auth", "needs_tracking", "not_bound", "reauth_required", "incomplete", "expired", "review", "possible_measurement_break", "decrease", "decreasing", "uncertain", "anomaly", "yes"].includes(text)) return "warning";
+    if (["incomparable", "insufficient_data", "error", "failed", "invalid", "unsafe_path", "invalid_binding", "missing_profile"].includes(text)) return "danger";
+    if (["no_data", "not_observed", "not_collected", "no_snapshot", "unknown", "needs_credentials", "not_applicable", ""].includes(text)) return "neutral";
     return "info";
   }
   if (["prioritize", "researched", "mapped", "live", "measured", "handed_off"].includes(text)) return "success";

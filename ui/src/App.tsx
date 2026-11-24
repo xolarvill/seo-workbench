@@ -257,7 +257,7 @@ export function App() {
           {activeView === "tutorials" ? <TutorialsPage /> : null}
           {activeView === "integrations" ? (
             <Suspense fallback={<div className="loading-screen"><span>Opening integrations</span></div>}>
-              <IntegrationsPage projectId={selectedProject} refreshKey={refreshKey} section={activeConnectionSection} onRunAction={runAuditAction} />
+              <IntegrationsPage projectId={selectedProject} projectUrl={workspace.project.url} projectName={workspace.project.name} refreshKey={refreshKey} section={activeConnectionSection} onRunAction={runAuditAction} />
             </Suspense>
           ) : null}
           {activeView === "content" ? (

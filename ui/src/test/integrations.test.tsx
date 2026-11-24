@@ -1,18 +1,26 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  fetchClarityIntegration,
+  deleteGa4Profile,
+  deleteGscProfile,
   fetchClarityEvidence,
-  fetchGoogleIntegration,
+  fetchClarityIntegration,
   fetchDataForSeoIntegration,
+  fetchGa4Properties,
+  fetchGoogleIntegration,
   fetchGscProperties,
   fetchShopifyIntegration,
-  saveShopifyCrawlerAccess,
+  importGa4Credentials,
+  importGscCredentials,
+  reuseGoogleCredential,
   saveCruxKey,
   saveDataForSeoCredentials,
+  saveGa4Binding,
   saveGscBinding,
+  saveShopifyCrawlerAccess,
   saveShopifyCredentials,
+  verifyCruxKey,
 } from "../api/client";
 import type { DataForSeoIntegration, GoogleIntegration, ShopifyIntegration } from "../api/types";
 import { IntegrationsPage } from "../features/integrations/IntegrationsPage";
@@ -21,17 +29,25 @@ vi.mock("../api/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("../api/client")>();
   return {
     ...original,
+    deleteGa4Profile: vi.fn(),
+    deleteGscProfile: vi.fn(),
     fetchClarityIntegration: vi.fn(),
     fetchClarityEvidence: vi.fn(),
     fetchGoogleIntegration: vi.fn(),
     fetchDataForSeoIntegration: vi.fn(),
+    fetchGa4Properties: vi.fn(),
     fetchGscProperties: vi.fn(),
     fetchShopifyIntegration: vi.fn(),
+    importGa4Credentials: vi.fn(),
+    importGscCredentials: vi.fn(),
+    reuseGoogleCredential: vi.fn(),
     saveShopifyCrawlerAccess: vi.fn(),
     saveCruxKey: vi.fn(),
     saveDataForSeoCredentials: vi.fn(),
+    saveGa4Binding: vi.fn(),
     saveGscBinding: vi.fn(),
     saveShopifyCredentials: vi.fn(),
+    verifyCruxKey: vi.fn(),
   };
 });
 
@@ -48,7 +64,7 @@ const readyIntegration: GoogleIntegration = {
   crux: { status: "ready", configured: true, source: "private_file", removable: true },
   gsc: {
     status: "not_bound",
-    profiles: [{ profile: "default", credential_type: "oauth", status: "ready", updated_at: "2026-07-28T08:00:00Z" }],
+    profiles: [{ profile: "default", credential_type: "oauth", status: "ready", reusable: true, updated_at: "2026-07-28T08:00:00Z" }],
     binding: null,
   },
 };
@@ -123,6 +139,8 @@ beforeEach(() => {
   vi.mocked(fetchGoogleIntegration).mockResolvedValue(emptyIntegration);
   vi.mocked(fetchShopifyIntegration).mockResolvedValue(emptyShopify);
   vi.mocked(fetchDataForSeoIntegration).mockResolvedValue(emptyDataForSeo);
+  vi.mocked(fetchGscProperties).mockResolvedValue([]);
+  vi.mocked(fetchGa4Properties).mockResolvedValue([]);
   vi.mocked(fetchClarityIntegration).mockResolvedValue({ configured: false, status: "needs_config", runtime_ready: true, credential_verified: false, identity_verified: false });
   vi.mocked(fetchClarityEvidence).mockResolvedValue({ collection_status: "not_collected" });
 });
@@ -189,14 +207,21 @@ describe("SEO integrations page", () => {
     expect(screen.queryByDisplayValue("sig1=:private:")).toBeNull();
   });
 
-  it("stores a write-only CrUX key", async () => {
+  it("stores a write-only CrUX key and verifies it inline", async () => {
     vi.mocked(saveCruxKey).mockResolvedValue(readyIntegration);
-    render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
+    vi.mocked(verifyCruxKey).mockResolvedValue({
+      verified: true,
+      has_data: false,
+      origin: "https://example.com",
+      detail: "CrUX API key verified. The API is enabled, though this origin currently has no CrUX field record.",
+    });
+    render(<IntegrationsPage projectId="store" projectUrl="https://example.com" refreshKey={0} onRunAction={vi.fn()} />);
 
     expect(await screen.findByRole("heading", { name: "SEO integrations" })).toBeTruthy();
     expect(fetchDataForSeoIntegration).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /^Configure CrUX/ }));
     expect(await screen.findByText("Needs key")).toBeTruthy();
+    expect(screen.getByText(/Setup guide · 3 steps/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("API key"), { target: { value: "private-crux-key" } });
     fireEvent.click(screen.getByRole("button", { name: "Store key" }));
@@ -204,31 +229,154 @@ describe("SEO integrations page", () => {
     expect(saveCruxKey).toHaveBeenCalledWith("store", "private-crux-key");
     expect(await screen.findByText("CrUX key stored. The value will not be shown again.")).toBeTruthy();
     expect(screen.queryByDisplayValue("private-crux-key")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Test API key" }));
+    expect(verifyCruxKey).toHaveBeenCalledWith("store");
+    expect(await screen.findByText(/CrUX API key verified\./)).toBeTruthy();
   });
 
-  it("loads accessible GSC properties and binds the selected project", async () => {
-    vi.mocked(fetchGoogleIntegration).mockResolvedValue(readyIntegration);
+  it("auto-detects GSC credential JSON, rejects Web OAuth, auto-loads properties, and binds best match", async () => {
+    const desktopJson = { installed: { client_id: "cid", client_secret: "csec", project_id: "demo-seo" } };
+    const afterImport: GoogleIntegration = {
+      ...emptyIntegration,
+      gsc: {
+        status: "not_bound",
+        profiles: [{ profile: "demo-seo", credential_type: "oauth", status: "ready", reusable: true, updated_at: "2026-07-28T08:00:00Z" }],
+        binding: null,
+      },
+    };
+    vi.mocked(importGscCredentials).mockResolvedValue(afterImport);
     vi.mocked(fetchGscProperties).mockResolvedValue([
+      { site_url: "https://other.example.net/", permission_level: "siteOwner" },
       { site_url: "sc-domain:example.com", permission_level: "siteOwner" },
     ]);
     vi.mocked(saveGscBinding).mockResolvedValue({
-      ...readyIntegration,
+      ...afterImport,
       gsc: {
-        ...readyIntegration.gsc,
+        ...afterImport.gsc,
         status: "ready",
-        binding: { profile: "default", property: "sc-domain:example.com", permission_level: "siteOwner" },
+        binding: { profile: "demo-seo", property: "sc-domain:example.com", permission_level: "siteOwner" },
       },
     });
-    render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
+    vi.mocked(deleteGscProfile).mockResolvedValue(emptyIntegration);
+
+    render(<IntegrationsPage projectId="store" projectUrl="https://www.example.com/" refreshKey={0} onRunAction={vi.fn()} />);
 
     fireEvent.click(await screen.findByRole("button", { name: /^Configure Search Console/ }));
-    expect(await screen.findByText("default · Ready")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Load accessible properties" })[0]);
-    expect(await screen.findByText("1 accessible Search Console properties loaded.")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Bind property" })[0]);
+    const fileInput = await screen.findByLabelText("Search Console credential JSON");
 
-    expect(saveGscBinding).toHaveBeenCalledWith("store", "default", "sc-domain:example.com");
+    // Rejects Web OAuth JSON immediately before submitting.
+    const webFile = new File([JSON.stringify({ web: { client_id: "web-id" } })], "web.json", { type: "application/json" });
+    fireEvent.change(fileInput, { target: { files: [webFile] } });
+    expect(await screen.findByText(/Web application OAuth file/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Select credential JSON" }) as HTMLButtonElement).disabled).toBe(true);
+
+    // Accepts Desktop OAuth JSON without manual credential-type dropdown or profile typing.
+    const desktopFile = new File([JSON.stringify(desktopJson)], "desktop.json", { type: "application/json" });
+    fireEvent.change(fileInput, { target: { files: [desktopFile] } });
+    expect(await screen.findByText("Desktop OAuth")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
+
+    await waitFor(() => {
+      expect(importGscCredentials).toHaveBeenCalledWith("store", "demo-seo", "oauth", desktopJson);
+    });
+    expect(await screen.findByText("Google OAuth profile connected.")).toBeTruthy();
+
+    // Properties auto-load and pre-select covering sc-domain:example.com over https://other.example.net/.
+    await waitFor(() => {
+      expect(fetchGscProperties).toHaveBeenCalledWith("store", "demo-seo");
+    });
+    const propertySelect = await screen.findByLabelText("Search Console property") as HTMLSelectElement;
+    expect(propertySelect.value).toBe("sc-domain:example.com");
+    expect(screen.getByText(/other\.example\.net\/ · siteOwner \(outside project URL\)/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bind property" }));
+    expect(saveGscBinding).toHaveBeenCalledWith("store", "demo-seo", "sc-domain:example.com");
     expect(await screen.findByText("Search Console property bound to this project.")).toBeTruthy();
+  });
+
+  it("supports GA4 Desktop OAuth, 1-click GSC reuse, profile/property switching without snap-back, and deletion", async () => {
+    const twoProfileGa4: GoogleIntegration = {
+      ...readyIntegration,
+      ga4: {
+        status: "ready",
+        configured: true,
+        removable: true,
+        profiles: [
+          { profile: "ga4-main", credential_type: "oauth", status: "ready", reusable: true, updated_at: "2026-07-28T08:00:00Z" },
+          { profile: "ga4-sa", credential_type: "service_account", principal: "seo@example.iam.gserviceaccount.com", status: "ready", reusable: true, updated_at: "2026-07-28T09:00:00Z" },
+        ],
+        binding: { profile: "ga4-main", property: "111", display_name: "Old Store" },
+      },
+    };
+    vi.mocked(fetchGoogleIntegration).mockResolvedValue(twoProfileGa4);
+    vi.mocked(fetchGa4Properties)
+      .mockResolvedValueOnce([
+        { property_id: "111", display_name: "Old Store", account_id: "1", account_name: "Main" },
+        { property_id: "112", display_name: "Backup Store", account_id: "1", account_name: "Main" },
+      ])
+      .mockResolvedValueOnce([
+        { property_id: "222", display_name: "Store Prod", account_id: "2", account_name: "Prod" },
+      ]);
+    vi.mocked(reuseGoogleCredential).mockResolvedValue(twoProfileGa4);
+    vi.mocked(importGa4Credentials).mockResolvedValue(twoProfileGa4);
+    vi.mocked(saveGa4Binding).mockResolvedValue({
+      ...twoProfileGa4,
+      ga4: {
+        ...twoProfileGa4.ga4,
+        binding: { profile: "ga4-sa", property: "222", display_name: "Store Prod" },
+      },
+    });
+    vi.mocked(deleteGa4Profile).mockResolvedValue(readyIntegration);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    render(<IntegrationsPage projectId="store" projectUrl="https://example.com" projectName="Store" refreshKey={0} onRunAction={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /^Configure GA4/ }));
+    expect(await screen.findByText("Already connected in Search Console")).toBeTruthy();
+
+    // Auto-loaded bound property 111 for ga4-main.
+    const propSelect = await screen.findByLabelText("GA4 property") as HTMLSelectElement;
+    await waitFor(() => {
+      expect(propSelect.value).toBe("111");
+    });
+
+    // Switch GA4 property to 112 and confirm it does NOT snap back to 111.
+    fireEvent.change(propSelect, { target: { value: "112" } });
+    expect(propSelect.value).toBe("112");
+
+    // Switch GA4 profile to ga4-sa and confirm it stays on ga4-sa and loads 222.
+    const profileSelect = screen.getByLabelText("GA4 auth profile") as HTMLSelectElement;
+    fireEvent.change(profileSelect, { target: { value: "ga4-sa" } });
+    expect(profileSelect.value).toBe("ga4-sa");
+    await waitFor(() => {
+      expect(fetchGa4Properties).toHaveBeenCalledWith("store", "ga4-sa");
+      expect(propSelect.value).toBe("222");
+    });
+
+    // 1-click reuse from GSC profile 'default'.
+    fireEvent.click(screen.getByRole("button", { name: "Authorize with default" }));
+    await waitFor(() => {
+      expect(reuseGoogleCredential).toHaveBeenCalledWith("store", "ga4", "default");
+    });
+
+    // Desktop OAuth upload in GA4 auto-detects and submits kind 'oauth'.
+    const ga4FileInput = screen.getByLabelText("GA4 credential JSON");
+    const desktopJson = { installed: { client_id: "cid2", client_secret: "csec2", project_id: "ga4-proj" } };
+    fireEvent.change(ga4FileInput, {
+      target: { files: [new File([JSON.stringify(desktopJson)], "ga4-desktop.json", { type: "application/json" })] },
+    });
+    expect(await screen.findByText("Desktop OAuth")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
+    await waitFor(() => {
+      expect(importGa4Credentials).toHaveBeenCalledWith("store", "ga4-proj", desktopJson, "oauth");
+    });
+
+    // Delete unbound GA4 profile ga4-sa from Stored profiles ledger.
+    fireEvent.click(screen.getByRole("button", { name: "Delete ga4-sa profile" }));
+    await waitFor(() => {
+      expect(deleteGa4Profile).toHaveBeenCalledWith("store", "ga4-sa");
+    });
   });
 
   it("uses the shared success tone for ready integrations", async () => {

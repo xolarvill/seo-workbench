@@ -23,7 +23,15 @@ export type GoogleCredentialProfile = {
   credential_type: "oauth" | "service_account" | "unknown";
   status: "ready" | "reauth_required" | "incomplete";
   principal?: string | null;
+  reusable?: boolean;
   updated_at: string | null;
+};
+
+export type CruxVerifyResult = {
+  verified: boolean;
+  has_data: boolean;
+  origin: string;
+  detail: string;
 };
 
 export type GooglePropertyBinding = {
@@ -66,6 +74,7 @@ export type Ga4CredentialProfile = {
   credential_type: "oauth" | "service_account" | "unknown";
   status: "ready" | "reauth_required" | "incomplete";
   principal?: string | null;
+  reusable?: boolean;
   updated_at: string | null;
 };
 
