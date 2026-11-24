@@ -922,6 +922,8 @@ export type ClarityIntegration = {
   configured: boolean;
   status: string;
   runtime_ready: boolean;
+  node_version?: string | null;
+  runtime_detail?: string | null;
   credential_verified: boolean;
   identity_verified: boolean;
   project_id?: string;

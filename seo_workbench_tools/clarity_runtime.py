@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import selectors
+import shutil
 import signal
 import subprocess
 import time
@@ -17,28 +19,67 @@ SDK_VERSION = "1.32.2"
 MAX_OUTPUT = 8 * 1024 * 1024
 
 
+def node_command() -> tuple[Path | None, str | None]:
+    """Return the first usable Node >=24 executable and its reported version string."""
+    configured = os.environ.get("SEO_WORKBENCH_NODE", "").strip()
+    candidates = [Path(configured).expanduser()] if configured else []
+    candidates.append(ROOT / ".runtime/bin/node")
+    if system_node := shutil.which("node"):
+        candidates.append(Path(system_node))
+    seen: set[str] = set()
+    for candidate in candidates:
+        key = str(candidate)
+        if key in seen:
+            continue
+        seen.add(key)
+        if not candidate.is_file() or not os.access(candidate, os.X_OK):
+            continue
+        try:
+            result = subprocess.run([key, "--version"], capture_output=True, timeout=5, text=True, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        version_text = result.stdout.strip()
+        match = re.match(r"^v?(\d+)\.(\d+)", version_text)
+        if result.returncode == 0 and match and int(match.group(1)) >= 24:
+            return candidate, version_text
+    return None, None
+
+
 def runtime_status() -> dict[str, Any]:
-    node = ROOT / ".runtime/bin/node"
+    node, node_version = node_command()
     installed = {}
     for name in ("@microsoft/clarity-mcp-server", "@modelcontextprotocol/sdk"):
         try:
             installed[name] = json.loads((ROOT / "node_modules" / name / "package.json").read_text())["version"]
         except (OSError, ValueError, KeyError):
             installed[name] = None
-    version_ok = False
-    if node.is_file():
-        try:
-            result = subprocess.run([str(node), "--version"], capture_output=True, timeout=5, text=True)
-            version_ok = result.returncode == 0 and result.stdout.startswith("v24.")
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    return {"runtime_ready": version_ok and installed == {
+    packages_ok = installed == {
         "@microsoft/clarity-mcp-server": SERVER_VERSION, "@modelcontextprotocol/sdk": SDK_VERSION,
-    }, "server_version": installed["@microsoft/clarity-mcp-server"], "sdk_version": installed["@modelcontextprotocol/sdk"]}
+    }
+    runtime_ready = node is not None and packages_ok
+    runtime_detail = None
+    if not runtime_ready:
+        if node is None:
+            runtime_detail = "Node >=24 runtime unavailable; run ./setup.sh"
+        else:
+            runtime_detail = "Clarity MCP packages missing or mismatched; run ./setup.sh"
+    return {
+        "runtime_ready": runtime_ready,
+        "server_version": installed["@microsoft/clarity-mcp-server"],
+        "sdk_version": installed["@modelcontextprotocol/sdk"],
+        "node_version": node_version,
+        "runtime_detail": runtime_detail,
+    }
 
 
-def _execute(command: list[str], request: dict[str, Any], *, timeout: float = 60) -> dict[str, Any]:
-    environment = {"PATH": str(ROOT / ".runtime/bin"), "TZ": "UTC"}
+def _execute(
+    command: list[str],
+    request: dict[str, Any],
+    *,
+    timeout: float = 60,
+    env_path: str | None = None,
+) -> dict[str, Any]:
+    environment = {"PATH": env_path or str(ROOT / ".runtime/bin"), "TZ": "UTC"}
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                env=environment, cwd=ROOT, start_new_session=True)
     output = bytearray()
@@ -119,7 +160,11 @@ def _execute(command: list[str], request: dict[str, Any], *, timeout: float = 60
 
 
 def call(tool: str, arguments: dict[str, Any] | None = None, *, token: str = "", timezone: str = "UTC") -> dict[str, Any]:
-    if not runtime_status()["runtime_ready"]:
+    node, _ = node_command()
+    if not runtime_status()["runtime_ready"] or node is None:
         return {"ok": False, "reason_code": "needs_runtime"}
-    return _execute([str(ROOT / ".runtime/bin/node"), str(ROOT / "seo_workbench_tools/clarity_mcp_runner.mjs")],
-                    {"tool": tool, "arguments": arguments or {}, "token": token, "timezone": timezone})
+    return _execute(
+        [str(node), str(ROOT / "seo_workbench_tools/clarity_mcp_runner.mjs")],
+        {"tool": tool, "arguments": arguments or {}, "token": token, "timezone": timezone},
+        env_path=str(node.parent),
+    )

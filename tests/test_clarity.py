@@ -84,3 +84,15 @@ def test_verify_respects_cooldown(project):
 def test_control_characters_in_tokens_are_rejected(project):
     with pytest.raises(ValueError, match="token must"):
         clarity.configure(project, "secret-token-with\x00null", "abc123", "UTC", verify=False)
+
+
+def test_configure_extracts_project_id_from_clarity_url(project):
+    result = clarity.configure(
+        project,
+        "secret-token-123456",
+        "https://clarity.microsoft.com/projects/view/abc123XYZ/dashboard?date=Last%20three%20days",
+        "UTC",
+        verify=False,
+    )
+    assert result["project_id"] == "abc123XYZ"
+    assert clarity.load(project)["project_id"] == "abc123XYZ"

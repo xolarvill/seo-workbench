@@ -56,10 +56,24 @@ def site_url(project_dir: Path) -> str:
     return str(state.read_json(state.state_path(project_dir))["project"]["url"]).rstrip("/")
 
 
+PROJECT_URL_PATTERN = re.compile(
+    r"^https?://clarity\.microsoft\.com/projects/view/([A-Za-z0-9]{1,64})(?:[/?#].*)?$",
+    re.IGNORECASE,
+)
+
+
+def normalize_project_id(raw: str) -> str:
+    """Extract a Clarity project ID when a project URL is pasted."""
+    cleaned = str(raw or "").strip()
+    matched = PROJECT_URL_PATTERN.fullmatch(cleaned)
+    return matched.group(1) if matched else cleaned
+
+
 def validate(project_dir: Path, token: str, project_id: str, tz: str) -> None:
+    normalized_id = normalize_project_id(project_id)
     if not isinstance(token, str) or not 16 <= len(token) <= 16384 or re.search(r"[\s\x00-\x1f\x7f]", token):
         raise ValueError("Clarity token must be 16–16384 characters without whitespace")
-    if not re.fullmatch(r"[A-Za-z0-9]{1,64}", project_id):
+    if not re.fullmatch(r"[A-Za-z0-9]{1,64}", normalized_id):
         raise ValueError("Clarity project ID must contain letters and digits only")
     try:
         ZoneInfo(tz)
@@ -140,6 +154,7 @@ def _credential_check(value: dict[str, Any], caller: Callable = call, *, project
 
 
 def configure(project_dir: Path, token: str, project_id: str, tz: str, *, verify: bool = True, caller: Callable = call) -> dict[str, Any]:
+    project_id = normalize_project_id(project_id)
     validate(project_dir, token, project_id, tz)
     existing = None
     if path(project_dir).exists():

@@ -3402,7 +3402,7 @@ def create_app(
 
     from seo_workbench.clarity_ui import register as register_clarity_ui
 
-    register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access)
+    register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access, hub=hub)
     return app
 
 

@@ -17,7 +17,7 @@ from seo_workbench_tools.clarity_probe import CHANNELS, prepare, read_evidence, 
 class Credential(BaseModel):
     model_config = ConfigDict(extra="forbid")
     token: SecretStr
-    project_id: str = Field(min_length=1, max_length=64)
+    project_id: str = Field(min_length=1, max_length=512)
     timezone: str = Field(min_length=1, max_length=100)
 
 
@@ -51,10 +51,21 @@ async def body(request, model):
         raise HTTPException(400, "Invalid Clarity request fields") from None
 
 
-def register(app, jobs, projects_root, project_resolver, require_local):
+def register(app, jobs, projects_root, project_resolver, require_local, hub=None):
     def project(project_id, request):
         require_local(request)
         return project_resolver(project_id, projects_root)
+
+    def publish_update(project_id: str) -> None:
+        if hub is not None:
+            hub.publish(
+                {
+                    "type": "integration.updated",
+                    "project_id": project_id,
+                    "integration": "clarity",
+                    "at": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
     @app.get("/api/v1/projects/{project_id}/integrations/clarity")
     def status(project_id: str, request: Request):
@@ -64,8 +75,12 @@ def register(app, jobs, projects_root, project_resolver, require_local):
     async def configure(project_id: str, request: Request):
         target = project(project_id, request)
         value = await body(request, Credential)
+        runtime = clarity.runtime_status()
+        if not runtime["runtime_ready"]:
+            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; run ./setup.sh or install Node 24+")
         try:
             result = await asyncio.to_thread(clarity.configure, target, value.token.get_secret_value(), value.project_id, value.timezone)
+            publish_update(project_id)
             return {"integration": result}
         except (ValueError, OSError):
             raise HTTPException(400, "Clarity configuration or verification failed; existing credentials were preserved") from None
@@ -73,15 +88,22 @@ def register(app, jobs, projects_root, project_resolver, require_local):
     @app.post("/api/v1/projects/{project_id}/integrations/clarity/verify")
     async def verify(project_id: str, request: Request):
         target = project(project_id, request)
+        runtime = clarity.runtime_status()
+        if not runtime["runtime_ready"]:
+            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; run ./setup.sh or install Node 24+")
         try:
-            return {"integration": await asyncio.to_thread(clarity.verify_connection, target)}
+            result = await asyncio.to_thread(clarity.verify_connection, target)
+            publish_update(project_id)
+            return {"integration": result}
         except (ValueError, OSError):
             raise HTTPException(400, "Clarity verification failed; inspect connection and provider status") from None
 
     @app.delete("/api/v1/projects/{project_id}/integrations/clarity/credentials")
     def disconnect(project_id: str, request: Request):
         try:
-            return {"integration": clarity.disconnect(project(project_id, request))}
+            result = clarity.disconnect(project(project_id, request))
+            publish_update(project_id)
+            return {"integration": result}
         except (ValueError, OSError):
             raise HTTPException(400, "Clarity connection could not be removed") from None
 

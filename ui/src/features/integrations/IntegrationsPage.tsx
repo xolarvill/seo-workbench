@@ -778,7 +778,7 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
         />
       ) : null}
 
-      {activeProvider?.id === "clarity" ? <ClarityPanel key={projectId} projectId={projectId} /> : null}
+      {activeProvider?.id === "clarity" ? <ClarityPanel key={projectId} projectId={projectId} onUpdated={setClarity} /> : null}
       </> : (
         <>
           {dataForSeo ? <article hidden={activeProvider?.id !== "dataforseo"} className={styles.integration}>

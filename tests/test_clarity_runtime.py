@@ -49,3 +49,40 @@ def test_parent_sigterm_cleans_detached_runner(tmp_path):
         if process.poll() is None:
             process.kill()
             process.wait()
+
+
+def test_runtime_status_falls_back_to_system_node_and_reports_diagnostic(monkeypatch, tmp_path):
+    from pathlib import Path
+    import seo_workbench_tools.clarity_runtime as cr
+
+    fake_root = tmp_path / "repo"
+    (fake_root / ".runtime/bin").mkdir(parents=True)
+    broken_local = fake_root / ".runtime/bin/node"
+    broken_local.write_text("#!/bin/sh\nexit 134\n")
+    broken_local.chmod(0o755)
+    old_sys = tmp_path / "old-node"
+    old_sys.write_text("#!/bin/sh\necho v20.11.0\n")
+    old_sys.chmod(0o755)
+    good_sys = tmp_path / "good-node"
+    good_sys.write_text("#!/bin/sh\necho v26.1.0\n")
+    good_sys.chmod(0o755)
+
+    for pkg, ver in {"@microsoft/clarity-mcp-server": "2.0.1", "@modelcontextprotocol/sdk": "1.32.2"}.items():
+        pkg_dir = fake_root / "node_modules" / pkg
+        pkg_dir.mkdir(parents=True)
+        (pkg_dir / "package.json").write_text(f'{{"version": "{ver}"}}')
+
+    monkeypatch.setattr(cr, "ROOT", fake_root)
+    monkeypatch.delenv("SEO_WORKBENCH_NODE", raising=False)
+    monkeypatch.setattr(cr.shutil, "which", lambda _name: str(good_sys))
+    status = cr.runtime_status()
+    assert status["runtime_ready"] is True
+    assert status["node_version"] == "v26.1.0"
+    assert status["runtime_detail"] is None
+
+    monkeypatch.setattr(cr.shutil, "which", lambda _name: str(old_sys))
+    rejected = cr.runtime_status()
+    assert rejected["runtime_ready"] is False
+    assert rejected["node_version"] is None
+    assert "Node >=24" in (rejected["runtime_detail"] or "")
+    assert Path(cr.__file__).is_file()

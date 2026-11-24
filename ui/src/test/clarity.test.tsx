@@ -66,4 +66,28 @@ describe("Clarity connection", () => {
     expect((screen.getByLabelText(/^Clarity API token/) as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Clarity project ID") as HTMLInputElement).value).toBe("");
   });
+
+  it("extracts project ID from pasted Clarity URL and shows setup guidance when unconfigured", async () => {
+    vi.mocked(fetchClarityIntegration).mockResolvedValue({
+      configured: false,
+      status: "needs_config",
+      runtime_ready: true,
+      credential_verified: false,
+      identity_verified: false,
+    });
+    vi.mocked(saveClarityCredentials).mockResolvedValue({ ...ready, project_id: "proj999" });
+    const onUpdated = vi.fn();
+    render(<ClarityPanel projectId="store" onUpdated={onUpdated} />);
+
+    expect(await screen.findByText(/Setup guide/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Clarity project ID"), {
+      target: { value: "https://clarity.microsoft.com/projects/view/proj999/dashboard" },
+    });
+    expect(screen.getByText("Extracted ID: proj999")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Clarity API token/), { target: { value: "jwt-token-123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify and connect Clarity" }));
+
+    await waitFor(() => expect(saveClarityCredentials).toHaveBeenCalledWith("store", "jwt-token-123456", "proj999", expect.any(String)));
+    expect(onUpdated).toHaveBeenCalledWith(expect.objectContaining({ project_id: "proj999" }));
+  });
 });

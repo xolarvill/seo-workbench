@@ -15,10 +15,12 @@ def client(tmp_path):
 
 def test_clarity_credentials_never_return_secrets(tmp_path, monkeypatch):
     web, project = client(tmp_path)
+    monkeypatch.setattr(clarity, "runtime_status", lambda: {"runtime_ready": True, "server_version": "2.0.1", "sdk_version": "1.32.2"})
     monkeypatch.setattr(clarity, "_credential_check", lambda *a, **k: None)
     with web:
-        result = web.put("/api/v1/projects/store/integrations/clarity/credentials", json={"token": "private-token-123456", "project_id": "abc123", "timezone": "UTC"})
+        result = web.put("/api/v1/projects/store/integrations/clarity/credentials", json={"token": "private-token-123456", "project_id": "https://clarity.microsoft.com/projects/view/abc123/dashboard", "timezone": "UTC"})
         assert result.status_code == 200
+        assert result.json()["integration"]["project_id"] == "abc123"
         assert "private-token" not in result.text
         assert web.get("/api/v1/projects/store/integrations/clarity").json()["integration"]["configured"]
         invalid = web.put("/api/v1/projects/store/integrations/clarity/credentials", json={"token": {"private-token": "secret"}})
@@ -27,6 +29,15 @@ def test_clarity_credentials_never_return_secrets(tmp_path, monkeypatch):
         assert cross.status_code == 403 and clarity.path(project).exists()
         assert web.delete("/api/v1/projects/store/integrations/clarity/credentials").status_code == 200
         assert not clarity.path(project).exists()
+
+
+def test_clarity_rejects_save_when_runtime_unavailable(tmp_path, monkeypatch):
+    web, _project = client(tmp_path)
+    monkeypatch.setattr(clarity, "runtime_status", lambda: {"runtime_ready": False, "runtime_detail": "Node >=24 runtime unavailable; run ./setup.sh"})
+    with web:
+        res = web.put("/api/v1/projects/store/integrations/clarity/credentials", json={"token": "private-token-123456", "project_id": "abc123", "timezone": "UTC"})
+        assert res.status_code == 400
+        assert "Node >=24" in res.json()["detail"]
 
 
 def test_clarity_job_validation_and_evidence_isolation(tmp_path):
