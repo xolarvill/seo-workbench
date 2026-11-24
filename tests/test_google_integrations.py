@@ -462,3 +462,50 @@ def test_crux_verify_api_key_handles_success_no_data_and_scrubs_errors(monkeypat
     monkeypatch.setattr(crux_probe, "urlopen", raise_429)
     with pytest.raises(ValueError, match="rate limit"):
         crux_probe.verify_api_key("AIzaTestSecretKey")
+
+
+def test_load_credentials_wraps_transport_errors_as_runtime_error(tmp_path, monkeypatch) -> None:
+    from google.auth.exceptions import TransportError
+
+    class BrokenCredentials:
+        valid = False
+        refresh_token = "ref"
+
+        def refresh(self, request):
+            raise TransportError("offline")
+
+    class FakeUserCreds:
+        @staticmethod
+        def from_authorized_user_file(path, scopes):
+            return BrokenCredentials()
+
+    class FakeUserCredsModule:
+        Credentials = FakeUserCreds
+
+    monkeypatch.setattr(gsc_probe, "_load_google_auth", lambda: (lambda: None, FakeUserCredsModule, None))
+    gsc_dir = tmp_path / "profiles/default"
+    gsc_dir.mkdir(parents=True)
+    (gsc_dir / "client-secret.json").write_text('{"installed":{}}', encoding="utf-8")
+    (gsc_dir / "token.json").write_text('{"refresh_token":"ref"}', encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="token refresh failed"):
+        gsc_probe.load_credentials("default", runtime_root=tmp_path)
+
+    class FakeGa4UserCreds:
+        def __init__(self, **kwargs):
+            pass
+
+        valid = False
+        refresh_token = "ref"
+
+        def refresh(self, request):
+            raise TransportError("offline")
+
+    class FakeGa4CredsModule:
+        Credentials = FakeGa4UserCreds
+
+    monkeypatch.setattr(ga4_probe, "_load_google_auth", lambda: (lambda: None, FakeGa4CredsModule, None, ValueError))
+    (gsc_dir / "ga4-token.json").write_text('{"token":"tok","refresh_token":"ref"}', encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="token refresh failed"):
+        ga4_probe.load_credentials("default", runtime_root=tmp_path)

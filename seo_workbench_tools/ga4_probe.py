@@ -271,6 +271,10 @@ def import_credentials(
 
 def load_credentials(profile: str, *, refresh: bool = True, runtime_root: Path | None = None) -> Any:
     AuthRequest, user_credentials, service_account, _ = _load_google_auth()
+    try:
+        from google.auth.exceptions import GoogleAuthError
+    except ImportError:
+        GoogleAuthError = RuntimeError  # type: ignore[misc, assignment]
     directory = profile_dir(profile, runtime_root=runtime_root)
     service_path = directory / "ga4-service-account.json"
     if service_path.is_symlink():
@@ -278,7 +282,12 @@ def load_credentials(profile: str, *, refresh: bool = True, runtime_root: Path |
     if service_path.is_file():
         credentials = service_account.Credentials.from_service_account_file(str(service_path), scopes=SCOPES)
         if refresh and not credentials.valid:
-            credentials.refresh(AuthRequest())
+            try:
+                credentials.refresh(AuthRequest())
+            except GoogleAuthError as exc:
+                raise RuntimeError(
+                    f"GA4 profile '{profile}' token refresh failed ({exc.__class__.__name__})"
+                ) from exc
         return credentials
     token_path = directory / "ga4-token.json"
     if not token_path.is_file() or token_path.is_symlink():
@@ -309,7 +318,12 @@ def load_credentials(profile: str, *, refresh: bool = True, runtime_root: Path |
     if refresh and not credentials.valid:
         if not credentials.refresh_token:
             raise RuntimeError(f"GA4 profile '{profile}' has no refresh token; import credentials again")
-        credentials.refresh(AuthRequest())
+        try:
+            credentials.refresh(AuthRequest())
+        except GoogleAuthError as exc:
+            raise RuntimeError(
+                f"GA4 profile '{profile}' token refresh failed ({exc.__class__.__name__})"
+            ) from exc
         stored["token"] = credentials.token
         stored["expiry"] = credentials.expiry.isoformat() if credentials.expiry else None
         _write_private_json(token_path, stored)

@@ -152,12 +152,21 @@ def authenticate(
 
 def load_credentials(profile: str, *, refresh: bool = True, runtime_root: Path | None = None) -> Any:
     AuthRequest, user_credentials, service_account = _load_google_auth()
+    try:
+        from google.auth.exceptions import GoogleAuthError
+    except ImportError:
+        GoogleAuthError = RuntimeError  # type: ignore[misc, assignment]
     directory = profile_dir(profile, runtime_root=runtime_root)
     service_path = directory / "service-account.json"
     if service_path.is_file():
         credentials = service_account.Credentials.from_service_account_file(str(service_path), scopes=SCOPES)
         if refresh and not credentials.valid:
-            credentials.refresh(AuthRequest())
+            try:
+                credentials.refresh(AuthRequest())
+            except GoogleAuthError as exc:
+                raise RuntimeError(
+                    f"GSC profile '{profile}' token refresh failed ({exc.__class__.__name__})"
+                ) from exc
         return credentials
     token_path = directory / "token.json"
     client_path = directory / "client-secret.json"
@@ -167,7 +176,12 @@ def load_credentials(profile: str, *, refresh: bool = True, runtime_root: Path |
     if refresh and not credentials.valid:
         if not credentials.refresh_token:
             raise RuntimeError(f"GSC profile '{profile}' has no refresh token; authenticate again")
-        credentials.refresh(AuthRequest())
+        try:
+            credentials.refresh(AuthRequest())
+        except GoogleAuthError as exc:
+            raise RuntimeError(
+                f"GSC profile '{profile}' token refresh failed ({exc.__class__.__name__})"
+            ) from exc
         atomic_write_text(token_path, credentials.to_json() + "\n", mode=0o600)
     return credentials
 
