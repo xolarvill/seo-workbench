@@ -5,7 +5,7 @@ description: Use when an SEO request spans several capabilities or its scope nee
 
 # SEO Method Selection
 
-Read [the task index](../README.md), the current project's guidance and relevant existing artifacts. Select methods from the actual question and available evidence.
+For multi-step goals, consult [the scenario playbooks](../PLAYBOOKS.md) first; otherwise read [the task index](../README.md), the current project's guidance, and relevant existing artifacts. Select methods from the actual question and available evidence.
 
 | Question | Method |
 |---|---|

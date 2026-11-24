@@ -4,6 +4,19 @@ Start from the user's goal, current project decisions, artifacts and evidence. F
 
 This is navigation, not an allowlist or a required sequence. Combine methods only where the task benefits; search local modules when these examples do not fit. Inputs below describe useful evidence, not a questionnaire or a reason to block on every missing field. Reuse adequate current artifacts and ask only for essential missing information. Outputs describe possible deliverables; the user's requested scope and format control delivery.
 
+## Start from a scenario (multi-skill playbooks)
+
+For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessing skill combinations. Each playbook chains local `./seo` CLI commands with canonical skills, handoffs, skip conditions, and stop rules (optional recipes—skip steps when current evidence already exists):
+
+| Scenario | Recommended chain | Playbook |
+|---|---|---|
+| Site doesn't rank / onboarding triage | `evidence` + `tech-audit` → `site-audit` (4-tier triage) → `technical-audit` / `headless-precheck` / `sitemap` | [Site diagnosis and triage](PLAYBOOKS.md#site-diagnosis-and-triage) |
+| Organic traffic drop or fluctuation | `gsc-traffic-diagnosis` → branch to `drift` / `technical-audit` / `keyword-deep-dive` / `improve-content` → `changes add` | [Organic traffic drop or fluctuation](PLAYBOOKS.md#organic-traffic-drop-or-fluctuation) |
+| Page 2 breakthrough or decaying page | `pages refresh` → `keyword-deep-dive` + `semantic-gap-analysis` → `improve-content` + `internal-link-review` → `changes add` | [Page-two breakthrough and content refresh](PLAYBOOKS.md#page-two-breakthrough-and-content-refresh) |
+| New article built for search & AI citations | `keyword-research` / `seo-cluster` → `project-context` → `content-brief` → `write-content` → `schema` / `images` → `import-draft` | [Proof-backed new content](PLAYBOOKS.md#proof-backed-new-content) |
+| `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
+| Missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` → `ai-visibility-audit` → `seo-geo` + `technical-audit` → `content-brief` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
+
 ## Find the right task
 
 | What the user needs | Go to |
