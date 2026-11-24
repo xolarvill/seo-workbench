@@ -16,6 +16,7 @@ For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessin
 | New article built for search & AI citations | `keyword-research` / `seo-cluster` → `project-context` → `content-brief` → `write-content` → `schema` / `images` → `import-draft` | [Proof-backed new content](PLAYBOOKS.md#proof-backed-new-content) |
 | `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
 | Missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` → `ai-visibility-audit` → `seo-geo` + `technical-audit` → `content-brief` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
+| Domain move, subdomain consolidation, or URL restructure | `domain-migration` → `sitemap` + `technical-audit` → `drift` + `changes add` | [Domain or URL migration](PLAYBOOKS.md#domain-or-url-migration) |
 
 ## Find the right task
 
@@ -102,6 +103,7 @@ Site-audit coordinates multi-page diagnosis; technical-audit handles technical q
 | [seo-hreflang](seo-hreflang/SKILL.md): inspect regional/language alternates | Locale/market map, canonical URLs and observed alternate links | Hreflang findings or implementation proposal | technical-audit and sitemap for coverage questions |
 | [seo-local](seo-local/SKILL.md): inspect local-business website signals | Location/service-area facts, pages, NAP and available listing evidence | Local site recommendations | seo-maps for platform/listing evidence; schema for truthful local markup |
 | [seo-maps](seo-maps/SKILL.md): investigate listings, map visibility, reviews or geo-grid data | Business identity, locations, verified API/export evidence | Platform-scoped maps/listing analysis | seo-local for website changes; seo-dataforseo for available provider operations |
+| [domain-migration](domain-migration/SKILL.md): plan and verify domain moves, subdomain consolidations or URL restructures | Sitemaps, route inventory, GSC pages, backlink exports and GA4 landings | 1-to-1 single-hop redirect/410 map and verification checklist | sitemap and technical-audit for launch readiness; drift for post-move comparison |
 
 ## Measurement and links
 
@@ -140,6 +142,8 @@ Choose by the point of friction: page persuasion → page-cro; a lead/checkout f
 | [social-content](social-content/SKILL.md): create or repurpose posts for a named platform | Source material, audience, platform and goal | Platform-appropriate posts or content plan | content-strategy for themes; reader-experience-review for expression |
 | [paid-ads](paid-ads/SKILL.md): plan or assess paid campaigns, creative or targeting | Channel, offer, budget, audience and campaign evidence | Campaign/creative plan or performance diagnosis | analytics-tracking for conversion events; page-cro for landing-page friction |
 | [launch-strategy](launch-strategy/SKILL.md): plan a product/feature release or go-to-market sequence | Product, audience, launch objective, timing and resources | Launch plan and channel priorities | email-sequence, social-content or paid-ads for selected channel work |
+| [reddit-serp](reddit-serp/SKILL.md): qualify ranking or AI-cited Reddit threads and draft replies | Observed buyer query or AI citation, open thread and subreddit rules | Qualified thread queue with disclosure-first draft replies | ai-visibility-audit for cited threads; reader-experience-review for natural phrasing |
+| [youtube-seo](youtube-seo/SKILL.md): package demo/tutorial videos with searchable chapters and schema | Video notes or transcript, target query and companion page | Title options, `00:00` chapters, embed summary and `VideoObject` | schema for markup eligibility; social-content for clip distribution |
 
 ## Offers and growth
 
@@ -162,6 +166,6 @@ Specialist references live with their owners: [article editing](copy-editing/ref
 
 ## Sources and maintenance
 
-All 66 repository-wide entrypoints live at `skills/<capability>/SKILL.md`. Capability groupings above describe work, not upstream ownership. Use [the provenance reference](../docs/skill-sources.md) for upstream versions and local changes, [attribution](../third_party/NOTICE.md) for licenses, [the migration map](../docs/history/20261029-skill-layout-migration.md) for old paths, and [the adaptation map](../docs/skill-method-adaptations.json) for preserved specialist/workflow methods. [Historical originals](../third_party/skill-history/seomachine/README.md) support source comparison.
+All 69 repository-wide entrypoints live at `skills/<capability>/SKILL.md`. Capability groupings above describe work, not upstream ownership. Use [the provenance reference](../docs/skill-sources.md) for upstream versions and local changes, [attribution](../third_party/NOTICE.md) for licenses, [the migration map](../docs/history/20261029-skill-layout-migration.md) for old paths, and [the adaptation map](../docs/skill-method-adaptations.json) for preserved specialist/workflow methods. [Historical originals](../third_party/skill-history/seomachine/README.md) support source comparison.
 
 Source recipes are material for judgment and adaptation. Current project facts, evidence eligibility, bounded collectors, project isolation and user authorization govern execution. Source-era article quotas, generic scores and invented authority estimates are not acceptance gates. Preserve useful methods without restoring archived executors or independent prose authorities.

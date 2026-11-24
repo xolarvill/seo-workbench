@@ -19,6 +19,7 @@ For multi-step goals, consult [the scenario playbooks](../PLAYBOOKS.md) first; o
 | Writer-ready scope or an article | [content-brief](../content-brief/SKILL.md), [write-content](../write-content/SKILL.md) |
 | Structured data | [schema](../schema/SKILL.md) |
 | Pages generated from a dataset | [programmatic-seo](../programmatic-seo/SKILL.md) |
+| Domain move, rebrand, or URL restructure | [domain-migration](../domain-migration/SKILL.md) |
 
 Use only the relevant methods; a small review does not require the full audit or production pipeline. Continue from current decisions and evidence rather than any stored status.
 

@@ -81,7 +81,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skill: [content-brief](content-brief/SKILL.md)
    - Gate: Lock observed SERP intent and content type before outlining; split H2 plans into `[CONSENSUS]` (concise baseline) and `[PROOF]` (unique first-party evidence); mark missing evidence `[NEEDS PROOF]` instead of inventing numbers.
 4. **Draft prose and supporting assets**
-   - Skills: [write-content](write-content/SKILL.md) (using [reader-experience-review](reader-experience-review/SKILL.md) to strip planning tags and tighten reader clarity) → [schema](schema/SKILL.md) (supported markup only) + [images](images/SKILL.md) / [seo-image-gen](seo-image-gen/SKILL.md).
+   - Skills: [write-content](write-content/SKILL.md) (using [reader-experience-review](reader-experience-review/SKILL.md) to strip planning tags and tighten reader clarity) → [schema](schema/SKILL.md) (supported markup only) + [images](images/SKILL.md) / [seo-image-gen](seo-image-gen/SKILL.md); add [youtube-seo](youtube-seo/SKILL.md) when packaging a product demo or video embed.
 5. **Hand off to CMS draft when authorized**
    - Command: `./seo --project <id> content import-draft --help` and `./seo --project <id> content publish-dry-run <item_id> --blog-id <blog_id> --json`.
 
@@ -100,6 +100,8 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skills: [seo-competitor-pages](seo-competitor-pages/SKILL.md) (URL structure, comparison markup, hub links) + [copywriting](copywriting/SKILL.md) / [page-cro](page-cro/SKILL.md) (hero positioning, proof, clear next-step CTA).
 3. **Route contextual internal links into the new commercial page**
    - Reference: [internal-link-review](topic-cluster-planning/references/internal-link-review.md) (ensure commercial targets receive contextual in-body links from relevant high-traffic posts rather than relying solely on nav/footer links).
+4. **Draft replies for ranking or AI-cited discussions (optional)**
+   - Skill: [reddit-serp](reddit-serp/SKILL.md) (screen open Reddit threads already ranking for buyer terms and prepare disclosure-first reply drafts for human review).
 
 **Stop / done:** Comparison page copy/spec passes honesty and accuracy checks (or stops cleanly with documented gaps), and contextual inbound link placements are mapped.
 
@@ -120,3 +122,20 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skill: [content-brief](content-brief/SKILL.md) (build or upgrade pages targeting uncovered prompt clusters with citable `[PROOF]` facts).
 
 **Stop / done:** Dated visibility baseline, crawler/HTML access findings, and prioritized content/technical fixes are recorded with evidence pointers.
+
+---
+
+## Domain or URL migration
+
+**When to use:** Moving domains, consolidating a subdomain (such as `blog.` into `/blog`), rebranding, or restructuring site URL paths.
+
+1. **Build the five-source URL inventory and 1-to-1 single-hop redirect map**
+   - Skill: [domain-migration](domain-migration/SKILL.md)
+   - Inputs: XML sitemap, route/CMS inventory, `audits/gsc/search-analytics/latest.json`, `audits/backlinks/`, and GA4 landing pages.
+   - Rules: One-hop `301`/`308` redirects only; `410` for truly retired zero-link/zero-click URLs; never bulk-redirect dead URLs to `/`.
+2. **Align canonicals, sitemaps, internal links, and post-move technical checks**
+   - Skills: [sitemap](sitemap/SKILL.md) + [technical-audit](technical-audit/SKILL.md) + [schema](schema/SKILL.md) (for rebrand `alternateName` / `sameAs` when applicable).
+3. **Compare snapshots and log the migration for outcome review**
+   - Skills/CLI: [drift](drift/SKILL.md) + `./seo --project <id> changes add --type technical ...`
+
+**Stop / done:** Full URL inventory, verified single-hop redirect/`410` map, live HTTP verification results (post-deploy), and change log entry are saved without breaking existing links.
