@@ -109,19 +109,32 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 
 ## AI search visibility and GEO
 
-**When to use:** Brand is missing from ChatGPT, Perplexity, Gemini, or Google AI Overviews while competitors get cited or recommended.
+**When to use:** Optimizing for AEO/GEO (answer-engine direct answers and AI citations) or diagnosing why a brand is missing from ChatGPT, Perplexity, Gemini, or Google AI Overviews while competitors get cited or recommended. Supports both diagnosis-only audits (stop after Step 2 or Step 3 diagnosis) and end-to-end optimization.
 
-1. **Map real buyer questions**
-   - Skill: [ai-prompt-research](ai-prompt-research/SKILL.md) (derive provenance-labelled buyer prompts by awareness stage from customer language and search data).
-2. **Audit live AI answers and cited sources**
-   - Skill: [ai-visibility-audit](ai-visibility-audit/SKILL.md) (record dated prompts, observed answers, brand mentions, and cited URLs; never fabricate uncollected citation rates).
-3. **Diagnose crawler access and HTML/entity visibility**
-   - Skills: [seo-geo](seo-geo/SKILL.md) + [technical-audit](technical-audit/SKILL.md)
-   - Priority checks: `robots.txt` not blocking Bingbot or AI search bots (`OAI-SearchBot`, `PerplexityBot`, etc.), commercial pricing/specs rendered in raw HTML (not JS-only or login-gated), and matching numbers across H1, FAQ, tables, and `llms.txt` (if used).
-4. **Close citation gaps**
-   - Skill: [content-brief](content-brief/SKILL.md) (build or upgrade pages targeting uncovered prompt clusters with citable `[PROOF]` facts).
+1. **Reverse-engineer buyer prompts and freeze an observation set (反推用户问法)**
+   - Skills: [ai-prompt-research](ai-prompt-research/SKILL.md) + [citation research](seo-geo/references/citation-research.md)
+   - Method: Ask 2–3 assistants in fresh sessions (personalization and memory off) for 10–15 exact buyer phrasings across the six prompt families (`Brand`, `Category`, `Comparison`, `Best-for`, `How-to`, `Problem`). Validate candidates against observed demand (GSC queries, site search, sales/support language, community threads), label provenance (`model_generated`, `observed_query`, `customer_language`, `competitor_gap`), keep **neutral** and **branded** prompts separate, and freeze 6–12 prompts as the comparable observation set.
+   - Gate: `model_generated`-only prompts remain exploratory hypotheses—never measured search demand or a content brief on their own.
+   - Skip condition: A frozen, validated observation set for the same topic and market already exists.
+2. **Audit live AI answers, cited sources, and optional competitor matrix**
+   - Skills: [ai-visibility-audit](ai-visibility-audit/SKILL.md) + optional [competitive-landscape](competitive-landscape/SKILL.md) (run the same frozen prompt set unchanged across the target and 1–3 named competitors; keep raw rows and never collapse into a 0–100 score).
+   - Gate: Record exact prompt, platform, consumer/API/dataset source, model/session condition, locale, and date. Separate `mentioned`, `recommended`, `caveat`, `own_site_cited`, and `not_observed` (exclude branded prompts from neutral discovery denominators). Read decisive cited pages and classify recurring sources (`owned`, `review/editorial`, `community`, `video`, `competitor`). If no live capture path is available, deliver an observation plan and explicit gaps rather than fabricating citation rates.
+   - Diagnosis-only stop: If the request is strictly a visibility baseline or gap audit, stop here (or after Step 3's access diagnosis) with prioritized findings and evidence gaps.
+3. **Diagnose AI access and execute on-site AEO/GEO updates**
+   - Diagnose first: [seo-geo](seo-geo/SKILL.md) + [technical-audit](technical-audit/SKILL.md) — check `robots.txt` directives (distinguishing training crawlers, search crawlers, and user-triggered retrieval), verify pricing/specs/policies render in raw HTML (not JS-only or login-gated), and reconcile brand-fact conflicts against official pages. Do not treat a missing `llms.txt` as a defect, and do not add `FAQPage` markup to chase retired Google FAQ rich results.
+   - Execute by observed gap (apply [reader-experience-review](reader-experience-review/SKILL.md) to all reader-facing prose):
+     - Existing page ranks top 5 with an observable direct-answer or snippet slot → [featured-snippet-optimizer](featured-snippet-optimizer/SKILL.md) (self-contained answer block) + [improve-content](improve-content/SKILL.md)
+     - Missing or thin page coverage → [content-brief](content-brief/SKILL.md) (`[CONSENSUS]` baseline + `[PROOF]` verifiable first-party facts; mark missing evidence `[NEEDS PROOF]`) → [write-content](write-content/SKILL.md) or [improve-content](improve-content/SKILL.md) + [schema](schema/SKILL.md) (truthful, visible, supported markup only).
+4. **Address recurring off-site citation sources (human-review boundary)**
+   - Branch only into third-party source types that actually recurred in Step 2 citations (never auto-post, astroturf, or auto-outreach):
+     - Ranking or AI-cited Reddit threads → [reddit-serp](reddit-serp/SKILL.md) (four-gate qualification + disclosure-first reply drafts for human approval).
+     - Video or walkthrough citations → [youtube-seo](youtube-seo/SKILL.md) (`00:00` searchable chapters, companion embed summary, verifiable `VideoObject`).
+     - Recurring third-party lists, reviews, or resource pages → [linkbuilding](linkbuilding/SKILL.md) + [page prospecting](linkbuilding/references/page-prospecting.md) (prioritized inclusion/correction targets with contact provenance for manual outreach).
+5. **Log shipped on-site changes and schedule comparable re-checks**
+   - Command: `./seo --project <id> changes add --url <url> --type content --hypothesis "..." --metric clicks --metric impressions --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json` (use `--type content`, `schema`, `metadata`, or `technical` for shipped on-site edits).
+   - Re-check gate: At review time, re-run the **exact same frozen prompt set** under comparable platform, locale, and capture conditions alongside `./seo --project <id> changes evaluate <change_id> --refresh-gsc --json`. Keep AI citation observations separate from GSC/GA4/business outcomes; never treat `not_observed` as zero, combine unlike captures into a trend, or claim causal citation lift.
 
-**Stop / done:** Dated visibility baseline, crawler/HTML access findings, and prioritized content/technical fixes are recorded with evidence pointers.
+**Stop / done:** Dated prompt-discovery log and frozen observation set, observed visibility/citation baseline (plus competitor matrix if in scope), verified access and on-site AEO/GEO updates, human-reviewable off-site citation queue (when third-party sources recurred), and logged on-site changes with comparable re-check criteria are recorded with evidence pointers.
 
 ---
 
