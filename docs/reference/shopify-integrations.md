@@ -19,7 +19,7 @@ Shopify's **Online Store → Preferences → Crawler access** page can generate 
 - `Signature-Input`
 - `Signature-Agent` (Shopify's recommended value is `"https://shopify.com"`)
 
-The saved signature is automatically attached to every robots.txt, sitemap, page, and bounded recrawl request for the exact configured public host. The crawl refuses an expired signature or one whose host does not match the project URL. This is native Shopify crawler authentication; the Workbench does not generate or modify the signature.
+The saved signature is automatically attached to every robots.txt, sitemap, page, and bounded recrawl request for the exact configured HTTPS public host per hop. The crawl refuses an expired signature or one whose host does not match the project URL, never forwards signature headers across redirects, and respects persistent host cooldown on shared crawl sessions. This is native Shopify crawler authentication; the Workbench does not generate or modify the signature.
 
 ## Create the credential
 

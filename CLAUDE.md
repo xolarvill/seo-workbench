@@ -7,4 +7,3 @@ This repo is agent-neutral: Claude uses the same local CLI and `skills/` modules
 Claude-only notes:
 
 - Do not call external `superseo-skills/`, `seomachine/`, or `claude-seo/` unless the user asks to import or compare upstream.
-- Do not run `git pull` inside third-party source directories during normal setup.

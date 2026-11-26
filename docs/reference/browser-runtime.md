@@ -25,9 +25,12 @@ exhaustion is not inferred from a generic browser close. Keep crash reports,
 execution time and process IDs aligned when investigating a new OS dialog.
 
 Probe comparisons require eligible HTML, desktop evidence and matching final
-routes, preserving non-root trailing slashes. A failed desktop does not silently
-substitute mobile. Raw/desktop comparisons can be unavailable while positive
-observations for another profile remain useful. Challenge/error responses and
-partial captures cannot prove missing elements. Rendered failures and partial
-profiles propagate into structured collection status, including technical-audit
-consumers; a low-confidence result is not a site defect or a verified fix.
+routes, preserving non-root trailing slashes. Rendered mobile evidence requires a
+mobile user agent and a mobile viewport; preserve per-profile final URLs and
+report profile-specific navigation instead of merging desktop and mobile routes.
+A failed desktop does not silently substitute mobile. Raw/desktop comparisons
+can be unavailable while positive observations for another profile remain useful.
+Challenge/error responses and partial captures cannot prove missing elements.
+Rendered failures and partial profiles propagate into structured collection
+status, including technical-audit consumers; a low-confidence result is not a
+site defect or a verified fix.

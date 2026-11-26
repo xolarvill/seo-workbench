@@ -66,6 +66,12 @@ Security rules:
 
 The CLI remains available for automation and recovery. UI and CLI use the same runtime files and binding contract.
 
+## Lighthouse
+
+Lighthouse performance evidence uses the pinned Node runner and the Playwright-matched browser. Runs execute sequentially (default 5 runs) and preserve every complete LHR before changing aggregation behavior. Keep Lighthouse behind `network_boundary.guarded_proxy` unless `--allow-private` is explicitly passed, and redact URL credentials and query values before persisting LHR or HTML artifacts.
+
+Performance summaries preserve `requested_url`, `final_url`, `main_document_url`, per-run final-URL consistency, and redirect status; never compare snapshots that ended on different final URLs. CrUX is the field source of truth for verdicts, while Lighthouse and crawler/bot measurements such as `SLOW_RESPONSE` are diagnostics only.
+
 ## CrUX
 
 Enable the Chrome UX Report API in a Google Cloud project and create an API key. Supply it through `SEO_WORKBENCH_CRUX_API_KEY`, `.runtime/google/crux-api-key`, or **Connections → CrUX**. Use **Test API key** in Connections (or `POST /api/v1/projects/<id>/integrations/google/crux/verify`) to confirm the key is accepted and the API is enabled without running a full collection; a `no_data` (HTTP 404) response still confirms the key is valid for origins without sufficient Chrome traffic.

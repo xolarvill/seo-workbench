@@ -82,8 +82,8 @@
 | 有机落地页参与质量 | engaged sessions / sessions 的 Wilson 区间；key events / session 描述比率 | 区分搜索点击增长与落地后质量，提醒“流量涨了但参与下降”；不声称购买归因 | Overview、Page 详情 | sessions、engagement rate 及区间、key events/session；显示口径警告 | 是；需要 GA4 date + landing page 的聚合日数据 |
 | GSC 与 GA4 一致性 | 每日 `log(organic sessions / GSC clicks)` 的中位数与 MAD | 识别埋点、同意模式、canonical/landing 归一化或数据处理变化；它是测量健康检查，不是排名指标 | Pages `GSC↔GA4`、Overview、Page 详情 | 当前中位比率、相对历史偏移、possible measurement break | 是；需要同日 GSC 和 GA4 日数据 |
 | 商业价值 × 搜索机会 | 归一化全渠道产品净收入/订单和 GSC 搜索机会的透明组合，不做渠道归因 | 在同等 SEO 机会中优先审阅商业价值较高页面，同时避免把 Shopify 收入说成 SEO 收入 | Portfolio、Page 详情 | 收入、订单、币种、机会分量及排序解释 | 是；需要 Shopify date + product handle 聚合；无需订单标识 |
-| 单次 SEO 变更结果 | 变更日前后 block bootstrap；CTR 用 Wilson 差异；完整历史时可加匹配未变更页面的描述性 DiD | 检查预设指标方向是否有统计支持；防止仅凭前后两点宣称成功 | Change outcome、Pages Review | winning/no_change/regressing/insufficient_data；区间、方向概率、matched controls；`causal=false` | 需要既有 change ledger；匹配对照还需要足够未变更同类页面历史 |
-| 技术规则修复关联 | 同一 verified rule 至少 6 个修复；14 日前后 block bootstrap；sign-flip 检验；规则间 BH-FDR | 回答某类已验证修复是否通常伴随搜索改善，帮助安排下一批技术债；不宣称因果 | Overview technical effects、Page 详情 | rule、样本数、平均变化、区间、p/q、association 标识 | 需要既有技术 issue verification 历史和完整 GSC 日历史 |
+| 单次 SEO 变更结果 | 变更日前后 block bootstrap；CTR 用 Wilson 差异；完整历史时可加匹配未变更页面的描述性 DiD | 检查预设指标方向是否有统计支持；防止仅凭前后两点宣称成功；每项预期指标独立判定，单项 `insufficient_data` 不否决其余指标 | Change outcome、Pages Review | winning/no_change/regressing/insufficient_data；区间、方向概率、matched controls；`causal=false` | 需要既有 change ledger；匹配对照需两窗完整私有日历史及至少 3 个匹配变更前 clicks/impressions 的同类型未变更页面 |
+| 技术规则修复关联 | 同一 verified 或 provisional 规则至少 6 个修复；14 日前后 block bootstrap；sign-flip 检验；规则间 BH-FDR（排除跨越 GSC 口径断点的比较） | 回答某类修复是否通常伴随搜索改善，帮助安排下一批技术债；不宣称因果 | Overview technical effects、Page 详情 | rule、样本数、平均变化、区间、p/q、`association` 与 per-observation `confidence` 标识 | 需要既有技术 issue verification 历史和完整 14 日前后 GSC 日历史 |
 
 冲突提升按候选身份而非参数化 PDP URL 计数：完整技术审计可用时，优先使用同站实际 `final_url`；未改变候选时再使用同站 canonical。商品 URL 忽略参数。`site:` 查询和项目名称完全匹配的查询仍保留在原始 query-page/top-query 证据中，但不会提升为冲突；所有冲突只要求人工审查，不会自动写入 canonical 或 redirect。
 

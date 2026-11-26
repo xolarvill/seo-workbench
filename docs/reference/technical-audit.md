@@ -57,6 +57,10 @@ CLI 是唯一 source of truth，所有命令都支持 `--json`。后台的 Techn
 
 收到 `Retry-After` 时会遵守服务端给出的秒数或 HTTP 日期。HTTP 429 会记录为 `crawl_status=rate_limited`，带有 Cloudflare/CloudFront/Akamai 或挑战证据的 403/503 会记录为 `blocked_by_waf`；这些响应保留在原始证据和 URL inventory 中，但不会被当成真实 404/普通 HTTP 4xx，也不会生成页面 metadata 缺失问题。真实 404 仍然生成 `HTTP_4XX` 和 broken-link 规则命中。浏览器请求头不能替代 Cookie、JavaScript challenge、站点 allowlist 或 Shopify web-bot authentication；遇到持续拦截时，应优先配置站点侧放行，再提高并发。
 
+项目级 raw、robots/sitemap、resource-header、rendered 与 `tech-audit` 共用同一注入 crawl session：逐跳仅对严格匹配的 HTTPS host 附加签名请求头，保留移动端 UA，遵守持久化 host 冷却时间，且**绝不跨重定向转发签名头**。不可用页面的重试队列与链接发现队列分开保存，并在 `continue` 中同时保留；此前经历过传输失败但随后恢复成功的请求，不得继续保留为失败状态。Lighthouse 与 CrUX 请求与抓取限速独立隔离。
+
+响应证据资格与 SEO 严重度/优先级分开判断：未知状态、限流（429）、挑战/WAF 拦截、解析失败与不可用目标 HTML **不能**证明页面缺失 metadata 或缺失 hreflang 回链；不完整的链接或 Sitemap 覆盖率也**不能**证明资源不存在。务必保留真实观测到的 HTTP 错误，且绝不使用不可用证据或旧版本的规则评估配置指纹去验证旧问题。
+
 HTML title 取文档中第一个 `<title>`；页脚支付图标等内嵌 SVG 的 `<title>` 只作为图形可访问名称，不会覆盖页面标题。
 
 ## Technical audit viewer
@@ -134,7 +138,9 @@ technical severity × GSC page performance × historical click change × busines
 
 GSC 不可用时仍会生成技术问题，但会标记 `gsc_attributed=false`；这不是因果归因或订单预测。
 
-问题台账保存在 `strategy/technical-issues.jsonl`。配置指纹只统计影响规则判定的字段；抓取上限、并发、超时、私有网段等采集参数不影响规则，不参与指纹。采集完整且语义指纹与基线一致的后续审计，会把已不再出现的问题标记为 `verified`；部分抓取但语义指纹一致的后续审计，会把已不再出现的问题标记为 `provisional`（低置信证据，可进入统计，但不构成证明修复）；不可比配置不会产生任何验证。再次出现的已验证问题会重新打开，仍被观察到的 `fixed` 问题会记录复验失败。
+问题台账保存在 `strategy/technical-issues.jsonl`，每条 issue 以显式的分规则 source 与 target 字段作为唯一指纹身份（耗时、体积、分组成员与 content hash 等留在 observations 中）；新发现默认为 candidate 状态，直到后续可比证据确认。配置指纹只统计影响规则判定的语义字段；抓取上限、并发、超时、私有网段等采集参数不影响规则，不参与指纹。采集完整且语义指纹与基线一致的后续审计，会把已不再出现的问题标记为 `verified`；部分抓取但语义指纹一致的后续审计，会把已不再出现的问题标记为 `provisional`（低置信证据，可进入统计，但不构成证明修复）；不可比配置或旧版本规则评估指纹均不会产生任何验证。定向重爬（`recrawl`）永远不验证问题消失，且必须保留并发期间的人工决策。再次出现的已验证问题会重新打开，仍被观察到的 `fixed` 问题会记录复验失败。
+
+有效站内入链（effective internal inlinks）要求至少存在一个与目标页面（含 `final_url` 别名）不同的合格 HTML 来源；错误模板页面的出链仅作为观察记录保留，不得扩大抓取发现范围，也不得用于证明站内存在真实坏链入站。`continue` 重建图谱时遵循同一规则，且任何入链策略变更都会使跨版本缺失验证失效。
 
 ## 身份迁移（仅预览）
 
@@ -153,6 +159,10 @@ Legacy issue identity 的迁移目前只有预览：`preview_identity_migration`
 ```
 
 当定时配置包含 `notify_role` 时，只有新增的 `critical/high` 技术问题才通过 Workbench 内置的 Feishu adapter 通知；手动全量运行不隐式发送通知。Secret 不进入快照、JSON 输出或命令参数。
+
+## Technology detection
+
+技术栈检测调用固定版本的 Go 辅助程序（`seo_workbench_tools/technology_detector/`）；保持其 JSON 契约稳定，修改指纹 provider 版本前须先更新测试 fixtures。默认采用平衡模式（基于 Wappalyzer 规则检测页面、脚本、robots、DNS，配合资源名称回退与已采集的渲染运行时证据）；`--scan-mode fast` 仅走可复现的 Go headers/cookies/raw-HTML 路径。永远不要把“零检出”写成肯定不存在某技术栈，运行时可见性缺口须记录在 `architecture_analysis.evidence_quality` 中。
 
 ## 暂不做
 
