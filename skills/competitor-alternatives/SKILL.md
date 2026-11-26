@@ -232,7 +232,7 @@ For each competitor, gather:
 - Create hub page linking to all competitor content
 
 ### Schema Markup
-Consider FAQ schema for common questions like "What is the best alternative to [Competitor]?"
+Use only truthful, visible, Google-eligible markup per [schema](../schema/SKILL.md) (do not add FAQPage markup to chase retired Google FAQ rich results).
 
 ---
 
@@ -263,7 +263,7 @@ Recommended pages to create with priority order based on search volume.
 - **programmatic-seo**: For building competitor pages at scale
 - **copywriting**: For writing compelling comparison copy
 - **site-audit**: For optimizing competitor pages
-- **schema**: For FAQ and comparison schema
+- **schema**: For truthful, eligible structured data
 
 ## Project context location
 

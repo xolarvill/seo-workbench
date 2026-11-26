@@ -1363,7 +1363,7 @@ def cmd_backlinks(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="seo-workbench")
     project_group = parser.add_mutually_exclusive_group()
-    project_group.add_argument("--project", help="Project id under projects/, for example wildone")
+    project_group.add_argument("--project", help="Project id under projects/, for example example-store")
     project_group.add_argument("--project-dir", type=Path, help="Explicit project directory")
     sub = parser.add_subparsers(dest="command", required=True)
     from seo_workbench.clarity_cli import register as register_clarity

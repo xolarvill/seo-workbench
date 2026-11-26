@@ -5,7 +5,7 @@ description: >
   preserving collection identity and comparability. Use for before/after,
   release checks, audit diff, regression, or monitoring requests.
 user-invokable: true
-argument-hint: "[raw|technology|performance|crux|gsc]"
+argument-hint: "[all|raw|technology|performance|crux|gsc|tech-audit]"
 license: MIT
 metadata:
   category: seo
@@ -26,6 +26,7 @@ Collectors write immutable timestamped snapshots plus a stable `latest.json` poi
 | `performance` | sequential Lighthouse runs and aggregation | runtime, profiles, requested/final URLs |
 | `crux` | current and historical field metrics | effective URL/origin scope and form factor |
 | `gsc` | Search Analytics, URL Inspection, Sitemap | property, search type, window, finalized state |
+| `tech-audit` | full crawl URL/link inventory, issues, and priorities | crawl scope, semantic config fingerprint, target host |
 
 The command selects the newest snapshot and the newest earlier snapshot with matching identity. If only one matching snapshot exists, report `no_baseline`. If the identity or evidence contract is incompatible, report the comparability warning instead of classifying a regression.
 
@@ -59,6 +60,7 @@ Compare one kind:
 ./seo --project <id> audit-diff --kind performance --json
 ./seo --project <id> audit-diff --kind crux --json
 ./seo --project <id> audit-diff --kind gsc --json
+./seo --project <id> audit-diff --kind tech-audit --json
 ```
 
 Explicit files are supported for one kind only:

@@ -118,22 +118,22 @@ Google updated its JavaScript SEO documentation in December 2025 with critical c
 
 ## Output
 
-### Technical Score: XX/100
+### Technical Triage
 
-The score is an internal prioritization aid, not a Google score or ranking-factor total. Evidence, severity, affected templates, and business impact take precedence. Order prioritized findings by the four-tier triage (`FATAL` → `REVENUE` → `COMPOUNDING` → `FLUFF`, as defined in `../site-audit/SKILL.md`) rather than treating minor warnings on par with crawl or revenue blockers.
+Do not open with a synthetic 0–100 score. Evidence, severity, affected templates, and business impact take precedence. Order prioritized findings by the four-tier triage (`FATAL` → `REVENUE` → `COMPOUNDING` → `FLUFF`, as defined in `../site-audit/SKILL.md`) rather than treating minor warnings on par with crawl or revenue blockers.
 
 ### Category Breakdown
-| Category | Status | Score |
-|----------|--------|-------|
-| Crawlability | pass/warn/fail | XX/100 |
-| Indexability | pass/warn/fail | XX/100 |
-| Security | pass/warn/fail | XX/100 |
-| URL Structure | pass/warn/fail | XX/100 |
-| Mobile | pass/warn/fail | XX/100 |
-| Core Web Vitals | pass/warn/fail | XX/100 |
-| Structured Data | pass/warn/fail | XX/100 |
-| JS Rendering | pass/warn/fail | XX/100 |
-| IndexNow | pass/warn/fail | XX/100 |
+| Category | Status |
+|----------|--------|
+| Crawlability | pass/warn/fail |
+| Indexability | pass/warn/fail |
+| Security | pass/warn/fail |
+| URL Structure | pass/warn/fail |
+| Mobile | pass/warn/fail |
+| Core Web Vitals | pass/warn/fail/no_data |
+| Structured Data | pass/warn/fail |
+| JS Rendering | pass/warn/fail |
+| IndexNow | pass/warn/fail |
 
 ### Architecture Impact
 - Architecture summary and layer map
@@ -167,4 +167,4 @@ Use the local raw/rendered collectors, technology detector, Lighthouse runner, C
 | URL unreachable | Report connection error with status code. Suggest verifying URL, checking DNS resolution, and confirming the site is publicly accessible. |
 | robots.txt not found | Note that no robots.txt was detected at the root domain. Recommend creating one with appropriate directives. Continue audit on remaining categories. |
 | HTTPS not configured | Flag as a critical issue. Report whether HTTP is served without redirect, mixed content exists, or SSL certificate is missing/expired. |
-| Core Web Vitals data unavailable | Note that CrUX data is not available (common for low-traffic sites). Suggest using Lighthouse lab data as a proxy and recommend increasing traffic before re-testing. |
+| Core Web Vitals data unavailable | Note that CrUX data is not available (common for low-traffic sites). Keep field Core Web Vitals as no_data / unobserved; use Lighthouse strictly as a separate lab diagnostic (never as a field proxy). |

@@ -14,7 +14,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 **When to use:** Site or key revenue pages are not ranking, onboarding a new store/project, or diagnosing issues across multiple page templates.
 
 1. **Collect or reuse baseline evidence**
-   - Command: `./seo --project <id> evidence --rendered --crawl-limit 5 --json` and `./seo --project <id> tech-audit run --json` (skip if current eligible `audits/raw/latest.json`, `audits/browser/latest.json`, or `audits/technical/latest.json` already covers the target).
+   - Command: `./seo --project <id> evidence --rendered --crawl-limit 5 --json` and `./seo --project <id> tech-audit run --json` (skip if current eligible `audits/raw/latest.json`, `audits/browser/latest.json`, or `audits/tech-audit/latest.json` already covers the target).
    - Output: Eligible raw/rendered evidence and technology stack snapshot.
 2. **Coordinate site-wide four-tier triage**
    - Skill: [site-audit](site-audit/SKILL.md)
@@ -59,9 +59,9 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skills: [keyword-deep-dive](keyword-deep-dive/SKILL.md) (check whether the current page type matches the live SERP) + [semantic-gap-analysis](semantic-gap-analysis/SKILL.md) (missing entities, subtopics, or evidence).
 3. **Execute scoped refresh and traffic-to-money internal linking**
    - Skills: [improve-content](improve-content/SKILL.md) (keep what works, refresh what slipped, apply [reader-experience-review](reader-experience-review/SKILL.md)) + [internal-link-review](topic-cluster-planning/references/internal-link-review.md) (route contextual in-body links from high-traffic informational pages to commercial targets).
-   - Metadata only: use [metadata-writing](page-audit/references/metadata-writing.md) and `./seo --project <id> metadata update --dry-run` when only title/description changes.
+   - Metadata only: use [metadata-writing](page-audit/references/metadata-writing.md) and `./seo --project <id> metadata update <handle> --seo-title "..." --dry-run --json` when only title/description changes.
 4. **Register change for 28-day evaluation**
-   - Command: `./seo --project <id> changes add ...`
+   - Command: `./seo --project <id> changes add --url <url> --type content --hypothesis "..." --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
 
 **Stop / done:** Refreshed draft or scoped diff is delivered with verified facts preserved, contextual internal links specified, and change logged for review.
 
@@ -149,7 +149,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 2. **Align canonicals, sitemaps, internal links, and post-move technical checks**
    - Skills: [sitemap](sitemap/SKILL.md) + [technical-audit](technical-audit/SKILL.md) + [schema](schema/SKILL.md) (for rebrand `alternateName` / `sameAs` when applicable).
 3. **Compare snapshots and log the migration for outcome review**
-   - Skills/CLI: [drift](drift/SKILL.md) + `./seo --project <id> changes add --type technical ...`
+   - Skills/CLI: [drift](drift/SKILL.md) + `./seo --project <id> changes add --url <url> --type redirect --hypothesis "..." --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
 
 **Stop / done:** Full URL inventory, verified single-hop redirect/`410` map, live HTTP verification results (post-deploy), and change log entry are saved without breaking existing links.
 
@@ -163,14 +163,14 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Command: `./seo --project <id> statistics collect --json` (or reuse fresh `audits/content-portfolio/latest.json` and `audits/business-signals/latest.json`).
    - Gate: Check GA4 standard-event tracking coverage (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`) across **all channels** first—zero organic purchases alone never prove broken tracking, and Shopify revenue is product-level all-channel context rather than channel attribution.
 2. **Sample optional behavior friction (skip if `not_collected`)**
-   - Command: `./seo --project <id> clarity recordings --url <url> --rage-click --dead-click --js-error --json` (check `./seo --project <id> clarity status --json` first). Treat recording findings as exploratory samples, never population error rates.
+   - Command: `./seo --project <id> clarity recordings --start YYYY-MM-DD --end YYYY-MM-DD --url <url> --rage-click --dead-click --js-error --json` (check `./seo --project <id> clarity status --json` first). Treat recording findings as exploratory samples, never population error rates.
 3. **Branch strictly by observed bottleneck**
    - Search intent or page-type mismatch → [seo-sxo](seo-sxo/SKILL.md) + [keyword-deep-dive](keyword-deep-dive/SKILL.md)
    - Above-the-fold clarity, proof, or CTA friction → [page-cro](page-cro/SKILL.md) + [copywriting](copywriting/SKILL.md)
    - Localized form, popup, or registration drop-off → [form-cro](form-cro/SKILL.md) / [popup-cro](popup-cro/SKILL.md) / [signup-flow-cro](signup-flow-cro/SKILL.md)
    - Missing standard events across all channels → [analytics-tracking](analytics-tracking/SKILL.md)
 4. **Scope experiment (when useful) and log the change**
-   - Skill/CLI: [ab-test-setup](ab-test-setup/SKILL.md) (only when a controlled test is warranted) → `./seo --project <id> changes add --url <url> --type cro --hypothesis "..." --metric organic_sessions --metric key_events --metric conversions --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
+   - Skill/CLI: [ab-test-setup](ab-test-setup/SKILL.md) (only when a controlled test is warranted) → `./seo --project <id> changes add --url <url> --type other --hypothesis "..." --metric organic_sessions --metric key_events --metric conversions --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json` (use `content`, `technical`, or `other` as applicable)
 
 **Stop / done:** Primary bottleneck is isolated with evidence (separating tracking, intent, UX friction, and persuasion), prioritized fix or experiment is scoped, and the change is logged for review.
 
@@ -189,7 +189,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - **Distinct sub-intents (for example, buying guide vs. commercial product/collection page):** Differentiate each page's angle and route contextual in-body links from the informational page to the commercial owner via [internal-link-review](topic-cluster-planning/references/internal-link-review.md).
    - **Legitimate brand or locale coexistence:** Verify [seo-hreflang](seo-hreflang/SKILL.md) and self-referencing canonicals, and record a do-not-merge decision.
 4. **Log authorized changes**
-   - Command: `./seo --project <id> changes add ...` (never auto-merge or auto-redirect without approval).
+   - Command: `./seo --project <id> changes add --url <url> --type content --hypothesis "..." --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json` (never auto-merge or auto-redirect without approval).
 
 **Stop / done:** Each flagged query conflict has an explicit consolidate, differentiate, or keep decision tied to SERP evidence and `context/target-keywords.md`.
 
@@ -205,7 +205,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skill: [keyword-deep-dive](keyword-deep-dive/SKILL.md) (distinguish weak snippet appeal from structural SERP suppression such as AI Overviews, Shopping ads, or local packs).
 3. **Branch by opportunity type**
    - Observable snippet opportunity → [featured-snippet-optimizer](featured-snippet-optimizer/SKILL.md)
-   - Weak title/description click reason → [page-audit](page-audit/SKILL.md) + [metadata-writing](page-audit/references/metadata-writing.md) and `./seo --project <id> metadata update --dry-run`
+   - Weak title/description click reason → [page-audit](page-audit/SKILL.md) + [metadata-writing](page-audit/references/metadata-writing.md) and `./seo --project <id> metadata update <handle> --seo-title "..." --dry-run --json`
 4. **Log authorized metadata or snippet updates**
    - Command: `./seo --project <id> changes add --url <url> --type metadata --hypothesis "..." --metric ctr --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
 

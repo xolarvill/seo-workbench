@@ -1,7 +1,7 @@
 ---
 name: schema-markup
 version: 1.0.0
-description: When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions "schema markup," "structured data," "JSON-LD," "rich snippets," "schema.org," "FAQ schema," "product schema," "review schema," or "breadcrumb schema." For broader SEO issues, see seo-audit.
+description: When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions "schema markup," "structured data," "JSON-LD," "rich snippets," "schema.org," "FAQ schema," "product schema," "review schema," or "breadcrumb schema." For broader SEO issues, see site-audit.
 ---
 
 ## Workbench reference context
@@ -60,11 +60,11 @@ Before implementing schema, understand:
 | Article | Blog posts, news | headline, image, datePublished, author |
 | Product | Product pages | name, image, offers |
 | SoftwareApplication | SaaS/app pages | name, offers |
-| FAQPage | FAQ content | mainEntity (Q&A array) |
-| HowTo | Tutorials | name, step |
 | BreadcrumbList | Any page with breadcrumbs | itemListElement |
 | LocalBusiness | Local business pages | name, address |
-| Event | Events, webinars | name, startDate, location |
+| Event | Publicly bookable physical events | name, startDate, location |
+
+Check [search eligibility](../search-eligibility.md) before adding markup: Google FAQ rich results stopped appearing on 2026-05-07 and HowTo rich results are retired.
 
 **For complete JSON-LD examples**: See [references/schema-examples.md](references/schema-examples.md)
 
@@ -83,9 +83,6 @@ Recommended: dateModified, publisher, description
 ### Product
 Required: name, image, offers (price + availability)
 Recommended: sku, brand, aggregateRating, review
-
-### FAQPage
-Required: mainEntity (array of Question/Answer pairs)
 
 ### BreadcrumbList
 Required: itemListElement (array with position, name, item)
@@ -176,5 +173,5 @@ You can combine multiple schema types on one page using `@graph`:
 
 ## Related Skills
 
-- **seo-audit**: For overall SEO including schema review
+- **site-audit**: For overall SEO including schema review
 - **programmatic-seo**: For templated schema at scale

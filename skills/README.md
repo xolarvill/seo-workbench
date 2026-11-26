@@ -115,6 +115,7 @@ For a GSC decline or fluctuation, start with [gsc-traffic-diagnosis](gsc-traffic
 
 | Skill and trigger | Useful inputs | Expected output | Combine when useful |
 |---|---|---|---|
+| [gsc-traffic-diagnosis](gsc-traffic-diagnosis/SKILL.md): isolate site/directory/page GSC drops or fluctuations | Bound GSC property, 28d comparison window and measurement regimes | Scoped loss slice, regex filters and minimal next diagnostic action | seo-google for collection; drift for snapshot regressions |
 | [seo-google](seo-google/SKILL.md): analyze GSC, GA4 or CrUX evidence | Bound project/property, exact windows and existing artifacts | Source-appropriate collection or analysis | drift for comparable audit changes; analytics-tracking for instrumentation questions |
 | [seo-dataforseo](seo-dataforseo/SKILL.md): select a DataForSEO operation or use provider evidence | Requested field, target, available connector/export and collection scope | Provider operation selection or scoped data analysis | backlinks, seo-maps or keyword-deep-dive for interpretation |
 | [drift](drift/SKILL.md): compare releases or audit snapshots for regressions | Immutable snapshots with matching identities and comparable windows | Audit diff, observed changes and gaps | technical-audit for diagnosis; seo-google for search/business context |
