@@ -42,11 +42,25 @@ def execute(args) -> int:
 
 
 def register(sub) -> None:
-    parser = sub.add_parser("bing", help="Project-scoped Bing Webmaster Tools connection and evidence")
+    descriptions = {
+        "status": "Show Bing Webmaster credential status and bound site",
+        "auth": "Store Bing Webmaster API key (via stdin) and optionally bind a site",
+        "sites": "List verified sites accessible by the stored Bing API key",
+        "bind": "Bind one verified Bing site URL to this project",
+        "verify": "Verify stored Bing credentials and bound site access",
+        "collect": "Collect read-only rank/traffic, query, page, and crawl stats from Bing",
+        "disconnect": "Remove stored Bing credentials while keeping existing audits",
+    }
+    parser = sub.add_parser(
+        "bing",
+        help="Project-scoped Bing Webmaster Tools connection and evidence",
+        description="Manage Bing Webmaster Tools credentials, verified-site bindings, and read-only collection.",
+    )
     commands = parser.add_subparsers(dest="bing_command", required=True)
     for name in ("status", "auth", "sites", "bind", "verify", "collect", "disconnect"):
-        command = commands.add_parser(name)
-        command.add_argument("--json", action="store_true", dest="json_output")
+        desc = descriptions[name]
+        command = commands.add_parser(name, help=desc, description=desc)
+        command.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
         command.set_defaults(func=execute)
         if name == "auth":
             command.add_argument(

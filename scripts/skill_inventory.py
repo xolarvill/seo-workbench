@@ -9,8 +9,11 @@ import json
 from pathlib import Path
 import posixpath
 import re
+import shlex
 import subprocess
+import sys
 from urllib.parse import unquote
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'docs/skill-sources.json'
@@ -19,6 +22,11 @@ PREFIXES = ('references/', 'assets/', '../', './', 'skills/', 'third_party/',
             'docs/', 'scripts/', 'data_sources/', '.claude/', '~/.claude/',
             'templates/', 'agents/', 'schema/', 'context/', 'strategy/', 'audits/',
             'projects/', '@context/', '${CLAUDE_PLUGIN_ROOT}/')
+CANONICAL_AUDIT_DIRS = frozenset({
+    'raw', 'rendered', 'browser', 'technology', 'performance', 'crux', 'gsc', 'ga4',
+    'bing', 'clarity', 'tech-audit', 'diffs', 'business-signals', 'content-portfolio',
+    'statistics', 'backlinks', 'publish', 'shopify-orders', 'keywords', 'content',
+})
 
 
 def git(*args: str) -> str:
@@ -294,15 +302,211 @@ def check(inventory: dict, strict: bool) -> list[str]:
     return errors
 
 
+def _ensure_repo_on_syspath() -> None:
+    root_str = str(ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+
+
+def _substitute_cli_placeholders(tokens: list[str]) -> list[str]:
+    replaced = []
+    prev = ''
+    for tok in tokens:
+        if tok == '<id>':
+            replaced.append('example-store')
+        elif tok == '<url>':
+            replaced.append('https://example.com/')
+        elif tok == 'YYYY-MM-DD' or re.fullmatch(r'<[^>]*date[^>]*>', tok, re.IGNORECASE):
+            replaced.append('2026-08-10')
+        elif prev == '--type' and re.fullmatch(r'<[^>]+>', tok):
+            replaced.append('content')
+        elif tok.startswith('/path/to/'):
+            replaced.append('example.json')
+        elif tok == 'YOUR_BLOG_ID' or re.fullmatch(r'<[^>]+>', tok):
+            replaced.append('example')
+        else:
+            replaced.append(re.sub(r'<[^>\s]+>', 'example', tok))
+        prev = tok
+    return replaced
+
+
+def _extract_seo_commands(text: str) -> list[tuple[int, str]]:
+    lines = text.splitlines()
+    found: list[tuple[int, str]] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.search(r'(?<!\w)\./seo\s+([^\n`]+)', line)
+        if not m:
+            i += 1
+            continue
+        start_line = i + 1
+        cmd = m.group(1)
+        if '`' in line[:m.start()] and '`' in cmd:
+            cmd = cmd.split('`', 1)[0]
+        else:
+            while cmd.rstrip().endswith('\\') and i + 1 < len(lines):
+                i += 1
+                cmd = cmd.rstrip()[:-1] + ' ' + lines[i].strip()
+        cmd = re.sub(r'\s+#.*$', '', cmd).strip()
+        found.append((start_line, cmd))
+        i += 1
+    return found
+
+
+def lint_cli_invocations(md_paths: list[Path]) -> list[str]:
+    _ensure_repo_on_syspath()
+    from io import StringIO
+    from contextlib import redirect_stderr, redirect_stdout
+    from seo_workbench.cli import build_parser
+
+    parser = build_parser()
+    errors: list[str] = []
+    for path in md_paths:
+        rel = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding='utf-8')
+        for line_no, raw_cmd in _extract_seo_commands(text):
+            if raw_cmd.startswith('--help'):
+                continue
+            if re.search(r'(?:^|\s)\.\.\.(?:\s|$)', raw_cmd):
+                if rel == 'skills/PLAYBOOKS.md':
+                    errors.append(f'{rel}:{line_no}: incomplete ellipsis in playbook ./seo command: {raw_cmd}')
+                continue
+            try:
+                tokens = shlex.split(raw_cmd)
+            except ValueError as exc:
+                errors.append(f'{rel}:{line_no}: unparseable ./seo invocation ({exc}): {raw_cmd}')
+                continue
+            if not tokens:
+                continue
+            if '--help' in tokens:
+                prefix = _substitute_cli_placeholders(tokens[:tokens.index('--help')])
+                buf = StringIO()
+                out = StringIO()
+                try:
+                    with redirect_stdout(out), redirect_stderr(buf):
+                        parser.parse_args(prefix + ['--help'])
+                except SystemExit as exc:
+                    if exc.code != 0:
+                        errors.append(f'{rel}:{line_no}: invalid ./seo --help prefix: {buf.getvalue().strip()} ({raw_cmd})')
+                continue
+            argv = _substitute_cli_placeholders(tokens)
+            buf = StringIO()
+            try:
+                with redirect_stderr(buf):
+                    parser.parse_args(argv)
+            except SystemExit as exc:
+                if exc.code != 0:
+                    msg = buf.getvalue().strip().splitlines()[-1] if buf.getvalue().strip() else 'parse error'
+                    errors.append(f'{rel}:{line_no}: invalid ./seo invocation ({msg}): ./seo {raw_cmd}')
+    return errors
+
+
+def lint_audit_paths(md_paths: list[Path]) -> list[str]:
+    errors: list[str] = []
+    pattern = re.compile(r'(?<![\w/])audits/([a-z0-9_-]+)/')
+    for path in md_paths:
+        rel = path.relative_to(ROOT).as_posix()
+        for line_no, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            for m in pattern.finditer(line):
+                seg = m.group(1)
+                if seg not in CANONICAL_AUDIT_DIRS:
+                    errors.append(f'{rel}:{line_no}: unknown audit directory `audits/{seg}/`')
+    return errors
+
+
+def lint_skills_hygiene(inventory: dict) -> tuple[list[str], list[str]]:
+    _ensure_repo_on_syspath()
+    from seo_workbench.audit_diff import AUDIT_KINDS
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    projects_dir = ROOT / 'projects'
+    private_ids = {'wildone'}
+    if projects_dir.is_dir():
+        for entry in projects_dir.iterdir():
+            if entry.is_dir() and entry.name not in {'default', 'example-store'}:
+                private_ids.add(entry.name)
+    private_re = re.compile(r'\b(?:' + '|'.join(re.escape(s) for s in sorted(private_ids)) + r')\b', re.IGNORECASE) if private_ids else None
+
+    active_skills_md = sorted((ROOT / 'skills').rglob('*.md'))
+    for path in active_skills_md:
+        rel = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding='utf-8')
+        lines = text.splitlines()
+        for idx, line in enumerate(lines, 1):
+            if re.search(r'\bsee\s+seo-audit\b|\*\*seo-audit\*\*', line):
+                errors.append(f'{rel}:{idx}: references nonexistent skill `seo-audit`')
+            if private_re and private_re.search(line):
+                errors.append(f'{rel}:{idx}: private store identifier leak')
+            if re.match(r'^#{1,4}\s+.*Score:\s*XX/100', line):
+                warnings.append(f'{rel}:{idx}: synthetic Score: XX/100 heading')
+
+    drift_path = ROOT / 'skills/drift/SKILL.md'
+    if drift_path.is_file():
+        drift_txt = drift_path.read_text(encoding='utf-8')
+        fm = yaml.safe_load(drift_txt.split('---', 2)[1]) or {}
+        hint = str(fm.get('argument-hint', ''))
+        missing_kinds = [k for k in AUDIT_KINDS if k not in hint]
+        if missing_kinds:
+            errors.append(f"skills/drift/SKILL.md: argument-hint missing AUDIT_KINDS: {', '.join(missing_kinds)}")
+
+    for skill_md in sorted((ROOT / 'skills').glob('*/SKILL.md')):
+        rel = skill_md.relative_to(ROOT).as_posix()
+        txt = skill_md.read_text(encoding='utf-8')
+        lines = txt.splitlines()
+        if len(lines) > 300:
+            warnings.append(f'{rel}: root SKILL.md has {len(lines)} lines (>300)')
+        parts = txt.split('---', 2)
+        if len(parts) >= 3:
+            fm = yaml.safe_load(parts[1]) or {}
+            desc = str(fm.get('description', '')).strip()
+            if len(desc) > 350:
+                warnings.append(f'{rel}: description has {len(desc)} chars (>350)')
+
+    for check_file in [ROOT / 'AGENTS.md', ROOT / 'seo_workbench/cli.py']:
+        if check_file.is_file() and private_re:
+            rel = check_file.relative_to(ROOT).as_posix()
+            for idx, line in enumerate(check_file.read_text(encoding='utf-8').splitlines(), 1):
+                if private_re.search(line):
+                    errors.append(f'{rel}:{idx}: private store identifier leak')
+
+    return errors, warnings
+
+
+def lint(inventory: dict) -> tuple[list[str], list[str]]:
+    errors = check(inventory, strict=True)
+    cli_md_paths = (
+        sorted((ROOT / 'skills').rglob('*.md'))
+        + [ROOT / 'AGENTS.md', ROOT / 'README.md']
+        + sorted((ROOT / 'docs/reference').glob('*.md'))
+    )
+    audit_md_paths = sorted((ROOT / 'skills').rglob('*.md')) + [ROOT / 'AGENTS.md']
+    errors += lint_cli_invocations([p for p in cli_md_paths if p.is_file()])
+    errors += lint_audit_paths([p for p in audit_md_paths if p.is_file()])
+    hygiene_errors, warnings = lint_skills_hygiene(inventory)
+    errors += hygiene_errors
+    return errors, warnings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['check', 'refresh'])
+    parser.add_argument('action', choices=['check', 'refresh', 'lint'])
     parser.add_argument('--register-workbench', action='append', default=[])
     parser.add_argument('--strict-active', action='store_true')
     args = parser.parse_args()
     inventory = json.loads(MANIFEST.read_text(encoding='utf-8'))
     if args.action == 'refresh':
         refresh(inventory, args.register_workbench)
+    if args.action == 'lint':
+        errors, warnings = lint(inventory)
+        print(json.dumps({
+            'ok': not errors,
+            'errors': errors,
+            'warnings': warnings,
+            'summary': {'error_count': len(errors), 'warning_count': len(warnings)},
+        }, ensure_ascii=False, indent=2))
+        return 1 if errors else 0
     errors = check(inventory, args.strict_active)
     print(json.dumps({'ok': not errors, 'files': len(inventory['files']), 'errors': errors}, ensure_ascii=False, indent=2))
     return 1 if errors else 0

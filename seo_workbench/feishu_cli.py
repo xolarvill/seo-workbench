@@ -49,11 +49,25 @@ def execute(args) -> int:
 
 
 def register(sub) -> None:
-    parser = sub.add_parser("feishu", help="Project-scoped direct Feishu / Lark app connection and chat binding")
+    descriptions = {
+        "status": "Show Feishu / Lark direct app credential status and bound chat",
+        "auth": "Store Feishu / Lark app id and secret (via stdin)",
+        "chats": "List Feishu / Lark chats accessible to the configured app",
+        "bind": "Bind one Feishu / Lark chat or user open id to this project",
+        "verify": "Verify stored Feishu / Lark app credentials and bound target",
+        "test-message": "Send one test message to the bound Feishu / Lark chat",
+        "disconnect": "Remove stored Feishu / Lark credentials while keeping existing reports",
+    }
+    parser = sub.add_parser(
+        "feishu",
+        help="Project-scoped direct Feishu / Lark app connection and chat binding",
+        description="Manage project-scoped direct Feishu / Lark Open API credentials and chat bindings.",
+    )
     commands = parser.add_subparsers(dest="feishu_command", required=True)
     for name in ("status", "auth", "chats", "bind", "verify", "test-message", "disconnect"):
-        command = commands.add_parser(name)
-        command.add_argument("--json", action="store_true", dest="json_output")
+        desc = descriptions[name]
+        command = commands.add_parser(name, help=desc, description=desc)
+        command.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
         command.set_defaults(func=execute)
         if name == "auth":
             command.add_argument("--app-id", required=True, help="Feishu / Lark app ID (cli_...)")
@@ -62,7 +76,7 @@ def register(sub) -> None:
                 action="store_true",
                 help="Read one App Secret line from stdin; never pass secrets as an argument",
             )
-            command.add_argument("--domain", choices=("feishu", "lark"), default="feishu")
+            command.add_argument("--domain", choices=("feishu", "lark"), default="feishu", help="Open API tenant domain (feishu or lark)")
             command.add_argument("--chat-id", help="Optional oc_... chat ID or ou_... open ID to bind immediately")
             command.add_argument("--skip-verify", action="store_true", help="Store credentials without verifying")
         if name == "bind":

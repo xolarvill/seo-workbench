@@ -43,33 +43,47 @@ def execute(args) -> int:
 
 
 def register(sub) -> None:
-    parser = sub.add_parser("clarity", help="Project-scoped Clarity MCP queries and private connections")
+    descriptions = {
+        "status": "Show Clarity credential status and project binding",
+        "configure": "Store Clarity API token (via stdin), project id, and IANA timezone",
+        "verify": "Verify Clarity MCP connection and project access",
+        "disconnect": "Remove stored Clarity credentials while preserving existing audits",
+        "query": "Run an exploratory Clarity MCP analytics query",
+        "recordings": "Sample Clarity session recording friction signals for a date range",
+        "docs": "Query Clarity MCP documentation resources",
+    }
+    parser = sub.add_parser(
+        "clarity",
+        help="Project-scoped Clarity MCP queries and private connections",
+        description="Manage project-scoped Clarity credentials and run exploratory MCP queries.",
+    )
     commands = parser.add_subparsers(dest="clarity_command", required=True)
     for name in ("status", "configure", "verify", "disconnect", "query", "recordings", "docs"):
-        command = commands.add_parser(name)
-        command.add_argument("--json", action="store_true", dest="json_output")
+        desc = descriptions[name]
+        command = commands.add_parser(name, help=desc, description=desc)
+        command.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
         command.set_defaults(func=execute)
         if name == "configure":
             command.add_argument("--token-stdin", action="store_true", help="Read one token line from stdin; never pass a token as an argument")
-            command.add_argument("--clarity-project", required=True)
+            command.add_argument("--clarity-project", required=True, help="Clarity project identifier")
             command.add_argument("--timezone", required=True, help="Explicit IANA query timezone")
             command.add_argument("--skip-verify", action="store_true", help="Initial setup only; rotations always verify")
         if name in ("query", "docs"):
-            command.add_argument("--query", required=True)
+            command.add_argument("--query", required=True, help="Clarity MCP query prompt or topic")
         if name == "query":
             command.add_argument("--source-page", help="Require click-event attribution to this exact same-site page; unverified event-page scope exits nonzero")
         if name in ("query", "recordings"):
-            command.add_argument("--start", required=True)
-            command.add_argument("--end", required=True)
+            command.add_argument("--start", required=True, help="Inclusive start date (YYYY-MM-DD)")
+            command.add_argument("--end", required=True, help="Inclusive end date (YYYY-MM-DD)")
         if name == "query":
-            command.add_argument("--timezone")
+            command.add_argument("--timezone", help="Override query IANA timezone")
         if name == "recordings":
-            command.add_argument("--url")
-            command.add_argument("--device", choices=("Mobile", "PC", "Tablet"))
-            command.add_argument("--channel", choices=("OrganicSearch", "Direct", "Email", "Display", "Social", "PaidSearch", "Other", "Affiliate", "Referral", "Video", "Audio", "SMS", "AITools", "PaidAITools"))
-            command.add_argument("--rage-click", action="store_true")
-            command.add_argument("--dead-click", action="store_true")
-            command.add_argument("--js-error", action="store_true")
-            command.add_argument("--count", type=int, default=10)
+            command.add_argument("--url", help="Filter recordings by target page URL")
+            command.add_argument("--device", choices=("Mobile", "PC", "Tablet"), help="Filter recordings by device class")
+            command.add_argument("--channel", choices=("OrganicSearch", "Direct", "Email", "Display", "Social", "PaidSearch", "Other", "Affiliate", "Referral", "Video", "Audio", "SMS", "AITools", "PaidAITools"), help="Filter recordings by acquisition channel")
+            command.add_argument("--rage-click", action="store_true", help="Filter for rage-click sessions")
+            command.add_argument("--dead-click", action="store_true", help="Filter for dead-click sessions")
+            command.add_argument("--js-error", action="store_true", help="Filter for sessions with JavaScript errors")
+            command.add_argument("--count", type=int, default=10, help="Maximum recording samples to inspect (default: 10)")
         if name in ("query", "recordings", "docs"):
-            command.add_argument("--force", action="store_true")
+            command.add_argument("--force", action="store_true", help="Bypass cached results and cooldown checks")
