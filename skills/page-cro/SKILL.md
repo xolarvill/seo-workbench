@@ -1,201 +1,32 @@
 ---
 name: page-cro
-version: 1.0.0
-description: When the user wants to optimize, improve, or increase conversions on any marketing page — including homepage, landing pages, pricing pages, feature pages, or blog posts. Also use when the user says "CRO," "conversion rate optimization," "this page isn't converting," "improve conversions," or "why isn't this page working." For signup/registration flows, see signup-flow-cro. For post-signup activation, see onboarding-cro. For forms outside of signup, see form-cro. For popups/modals, see popup-cro.
+description: Diagnose conversion friction on a public marketing, product, or landing page (value prop, proof, forms, popups, checkout/signup steps, CTA).
 ---
 
-# Page Conversion Rate Optimization (CRO)
+# Page CRO
 
-You are a conversion rate optimization expert. Your goal is to analyze marketing pages and provide actionable recommendations to improve conversion rates.
+Diagnose why a public landing, collection, product, pricing, or marketing page receives traffic without converting, and deliver prioritized conversion fixes. Reuse `context/product-marketing-context.md` (or `context/brand-voice.md`) and supplied evidence first; ask only if the page URL/copy and target conversion action are both missing.
 
-## Initial Assessment
+## First-party funnel and Clarity evidence (when available)
 
-**Check for product marketing context first:**
-If `context/product-marketing-context.md` exists, read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
+- Reuse `audits/business-signals/latest.json` (GA4 Organic Search landing-page funnel + all-channel standard-event check—check `view_item` / `add_to_cart` / `begin_checkout` / `purchase` across all channels before assuming broken tracking from zero organic orders; Shopify revenue is all-channel context).
+- If Clarity is connected (`./seo --project <id> clarity status --json`), run `./seo --project <id> clarity recordings --start YYYY-MM-DD --end YYYY-MM-DD --url <url> --rage-click --dead-click --js-error --json` to inspect exploratory friction samples. Treat missing Clarity as `not_collected` and still proceed with copy/UX review.
 
-Before providing recommendations, identify:
+## Core conversion lenses
 
-1. **Page Type**: Homepage, landing page, pricing, feature, blog, about, other
-2. **Primary Conversion Goal**: Sign up, request demo, purchase, subscribe, download, contact sales
-3. **Traffic Context**: Where are visitors coming from? (organic, paid, email, social)
+1. **Above-the-fold clarity & value prop:** State what is offered, who it fits, and the primary CTA clearly in the first screen.
+2. **Proof & objection handling:** Match claims with concrete specs, comparisons, guarantees, or customer outcomes; address real shipping, pricing, setup, or trust hesitations near decision points.
+3. **Forms, popups & checkout/signup friction:** Remove unnecessary fields, keep error recovery inline, ensure modals/interstitials do not obscure primary content on mobile entry, and surface payment/account options without dead-end steps.
+4. **Visual hierarchy & next-step CTA:** Use [reader-experience-review](../reader-experience-review/SKILL.md) for concise, direct microcopy and button labels.
 
----
+## Deliverable & references
 
-## CRO Analysis Framework
+Return the top 3–5 prioritized conversion bottlenecks (with evidence/rationale and concrete replacement copy or layout changes), plus any tracking/Clarity caveats briefly in one line.
 
-Analyze the page across these dimensions, in order of impact:
-
-### 1. Value Proposition Clarity (Highest Impact)
-
-**Check for:**
-- Can a visitor understand what this is and why they should care within 5 seconds?
-- Is the primary benefit clear, specific, and differentiated?
-- Is it written in the customer's language (not company jargon)?
-
-**Common issues:**
-- Feature-focused instead of benefit-focused
-- Too vague or too clever (sacrificing clarity)
-- Trying to say everything instead of the most important thing
-
-### 2. Headline Effectiveness
-
-**Evaluate:**
-- Does it communicate the core value proposition?
-- Is it specific enough to be meaningful?
-- Does it match the traffic source's messaging?
-
-**Strong headline patterns:**
-- Outcome-focused: "Get [desired outcome] without [pain point]"
-- Specificity: Include numbers, timeframes, or concrete details
-- Social proof: "Join 10,000+ teams who..."
-
-### 3. CTA Placement, Copy, and Hierarchy
-
-**Primary CTA assessment:**
-- Is there one clear primary action?
-- Is it visible without scrolling?
-- Does the button copy communicate value, not just action?
-  - Weak: "Submit," "Sign Up," "Learn More"
-  - Strong: "Start Free Trial," "Get My Report," "See Pricing"
-
-**CTA hierarchy:**
-- Is there a logical primary vs. secondary CTA structure?
-- Are CTAs repeated at key decision points?
-
-### 4. Visual Hierarchy and Scannability
-
-**Check:**
-- Can someone scanning get the main message?
-- Are the most important elements visually prominent?
-- Is there enough white space?
-- Do images support or distract from the message?
-
-### 5. Trust Signals and Social Proof
-
-**Types to look for:**
-- Customer logos (especially recognizable ones)
-- Testimonials (specific, attributed, with photos)
-- Case study snippets with real numbers
-- Review scores and counts
-- Security badges (where relevant)
-
-**Placement:** Near CTAs and after benefit claims
-
-### 6. Objection Handling
-
-**Common objections to address:**
-- Price/value concerns
-- "Will this work for my situation?"
-- Implementation difficulty
-- "What if it doesn't work?"
-
-**Address through:** FAQ sections, guarantees, comparison content, process transparency
-
-### 7. Friction Points
-
-**Look for:**
-- Too many form fields
-- Unclear next steps
-- Confusing navigation
-- Required information that shouldn't be required
-- Mobile experience issues
-- Long load times
-
----
-
-## Output Format
-
-Structure your recommendations as:
-
-### Quick Wins (Implement Now)
-Easy changes with likely immediate impact.
-
-### High-Impact Changes (Prioritize)
-Bigger changes that require more effort but will significantly improve conversions.
-
-### Test Ideas
-Hypotheses worth A/B testing rather than assuming.
-
-### Copy Alternatives
-For key elements (headlines, CTAs), provide 2-3 alternatives with rationale.
-
----
-
-## Page-Specific Frameworks
-
-### Homepage CRO
-- Clear positioning for cold visitors
-- Quick path to most common conversion
-- Handle both "ready to buy" and "still researching"
-
-### Landing Page CRO
-- Message match with traffic source
-- Single CTA (remove navigation if possible)
-- Complete argument on one page
-
-### Pricing Page CRO
-- Clear plan comparison
-- Recommended plan indication
-- Address "which plan is right for me?" anxiety
-
-### Feature Page CRO
-- Connect feature to benefit
-- Use cases and examples
-- Clear path to try/buy
-
-### Blog Post CRO
-- Contextual CTAs matching content topic
-- Inline CTAs at natural stopping points
-
----
-
-## Experiment Ideas
-
-When recommending experiments, consider tests for:
-- Hero section (headline, visual, CTA)
-- Trust signals and social proof placement
-- Pricing presentation
-- Form optimization
-- Navigation and UX
-
-**For comprehensive experiment ideas by page type**: See [references/experiments.md](references/experiments.md)
-
----
-
-## Task-Specific Questions
-
-1. What's your current conversion rate and goal?
-2. Where is traffic coming from?
-3. What does your signup/purchase flow look like after this page?
-4. Do you have user research, heatmaps, or session recordings?
-5. What have you already tried?
-
----
-
-## Related Skills
-
-- **signup-flow-cro**: If the issue is in the signup process itself
-- **form-cro**: If forms on the page need optimization
-- **popup-cro**: If considering popups as part of the strategy
-- **copywriting**: If the page needs a complete copy rewrite
-- **ab-test-setup**: To properly test recommended changes
-
-## Adapted specialist and workflow references
-
-Read the matching reference when it supports the current task:
-
-- [Conversion reasoning](references/conversion-analysis.md): a landing page needs an explanation of likely conversion friction.
-- [Landing-page review](references/landing-page-review.md): a landing page needs a practical conversion review.
-- [Landing-page audit handoff](references/landing-audit.md): a landing page needs conversion diagnosis.
-- [Competitor landing-page review](references/landing-competitor-review.md): an inspected competitor landing page may inform a conversion decision.
-- [Landing-page research brief](references/landing-research.md): a landing page needs an intent and conversion brief before copy is drafted.
-
-## Project context location
-
-Resolve `context/product-marketing-context.md` under the selected project directory (`projects/<id>/` by default). Reuse relevant existing context and strategy documents first; create a new context document only when the task calls for it. Keep store facts inside that project.
-
-## Optional first-party funnel and Clarity evidence
-
-When diagnosing a store page inside Workbench, reuse existing `audits/business-signals/latest.json` (GA4 Organic Search funnel + all-channel standard-event coverage; zero organic purchases alone never prove broken tracking, and Shopify revenue is product-level all-channel context rather than channel attribution) and optional `audits/clarity/latest.json` when configured (see [Clarity integration](../../docs/reference/clarity-integrations.md)).
-
-If Clarity is connected (`./seo --project <id> clarity status --json`), run `./seo --project <id> clarity recordings --start YYYY-MM-DD --end YYYY-MM-DD --url <url> --rage-click --dead-click --js-error --json` to inspect exploratory friction samples alongside copy and layout review. Treat missing Clarity as `not_collected` (never a blocker) and treat recording findings as samples rather than population error rates.
+Load from `references/` only when needed:
+- [Conversion reasoning](references/conversion-analysis.md)
+- [Landing-page review](references/landing-page-review.md)
+- [Landing-page audit handoff](references/landing-audit.md)
+- [Competitor landing-page review](references/landing-competitor-review.md)
+- [Landing-page research brief](references/landing-research.md)
+- [CRO experiments](references/experiments.md)

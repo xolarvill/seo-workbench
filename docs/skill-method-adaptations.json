@@ -304,8 +304,8 @@
       "source_id": "seomachine:.claude/commands/repurpose.md",
       "preserved_sha256": "f1e8ebb9cfcb96ab27e6a3a62015775960e482ea03822503c34207b48c69292c",
       "historical_path": "third_party/skill-history/seomachine/commands/repurpose.md",
-      "owner_path": "skills/social-content/SKILL.md",
-      "adapted_path": "skills/social-content/references/content-repurposing.md",
+      "owner_path": "skills/content-strategy/SKILL.md",
+      "adapted_path": "skills/content-strategy/references/content-repurposing.md",
       "disposition": "adapted_reference",
       "use_when": "an existing article needs platform-specific derivative drafts"
     },

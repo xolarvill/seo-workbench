@@ -34,5 +34,5 @@ Use [reader-experience-review](../reader-experience-review/SKILL.md) so titles, 
    - Prepare `VideoObject` JSON-LD using [schema](../schema/SKILL.md) rules: populate only visible, verifiable metadata (`name`, `description`, `thumbnailUrl`, `uploadDate`, `duration`, and `contentUrl` or `embedUrl`—never fabricate durations, view counts, or upload dates). Include `hasPart` (`Clip`) entries only if matching timestamps are visible on the page.
 
 4. **Distribution Handoff (Optional):**
-   - Point to [social-content](../social-content/SKILL.md) if launch clips or social threads are requested.
+   - Point to [content repurposing](../content-strategy/references/content-repurposing.md) if launch clips or social threads are requested.
    - Point to [write-content](../write-content/SKILL.md) if the user wants the transcript expanded into a standalone written guide.

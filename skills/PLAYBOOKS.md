@@ -166,8 +166,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Command: `./seo --project <id> clarity recordings --start YYYY-MM-DD --end YYYY-MM-DD --url <url> --rage-click --dead-click --js-error --json` (check `./seo --project <id> clarity status --json` first). Treat recording findings as exploratory samples, never population error rates.
 3. **Branch strictly by observed bottleneck**
    - Search intent or page-type mismatch → [seo-sxo](seo-sxo/SKILL.md) + [keyword-deep-dive](keyword-deep-dive/SKILL.md)
-   - Above-the-fold clarity, proof, or CTA friction → [page-cro](page-cro/SKILL.md) + [copywriting](copywriting/SKILL.md)
-   - Localized form, popup, or registration drop-off → [form-cro](form-cro/SKILL.md) / [popup-cro](popup-cro/SKILL.md) / [signup-flow-cro](signup-flow-cro/SKILL.md)
+   - Above-the-fold clarity, proof, form/popup, or registration/checkout friction → [page-cro](page-cro/SKILL.md) + [copywriting](copywriting/SKILL.md)
    - Missing standard events across all channels → [analytics-tracking](analytics-tracking/SKILL.md)
 4. **Scope experiment (when useful) and log the change**
    - Skill/CLI: [ab-test-setup](ab-test-setup/SKILL.md) (only when a controlled test is warranted) → `./seo --project <id> changes add --url <url> --type other --hypothesis "..." --metric organic_sessions --metric key_events --metric conversions --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json` (use `content`, `technical`, or `other` as applicable)

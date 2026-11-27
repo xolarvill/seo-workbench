@@ -17,7 +17,7 @@ For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessin
 | `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
 | AEO/GEO optimization or missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` (反推用户问法) → `ai-visibility-audit` / `competitive-landscape` → `seo-geo` + `featured-snippet-optimizer` / `content-brief` → `reddit-serp` / `youtube-seo` / `linkbuilding` → `changes add` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
 | Domain move, subdomain consolidation, or URL restructure | `domain-migration` → `sitemap` + `technical-audit` → `drift` + `changes add` | [Domain or URL migration](PLAYBOOKS.md#domain-or-url-migration) |
-| High traffic but low conversion | `statistics collect` → `clarity recordings` → `seo-sxo` / `page-cro` / `form-cro` / `analytics-tracking` → `changes add` | [High-traffic, low-conversion diagnosis](PLAYBOOKS.md#high-traffic-low-conversion-diagnosis) |
+| High traffic but low conversion | `statistics collect` → `clarity recordings` → `seo-sxo` / `page-cro` / `analytics-tracking` → `changes add` | [High-traffic, low-conversion diagnosis](PLAYBOOKS.md#high-traffic-low-conversion-diagnosis) |
 | Multiple pages competing for the same query | `pages refresh` → `keyword-deep-dive` → `improve-content` + `domain-migration` / `internal-link-review` → `changes add` | [Query cannibalization and consolidation](PLAYBOOKS.md#query-cannibalization-and-consolidation) |
 | Low CTR on page 1 (FDR-qualified) | `statistics collect` (FDR gate) → `keyword-deep-dive` → `featured-snippet-optimizer` / `page-audit` → `changes add` | [Statistically gated CTR sprint](PLAYBOOKS.md#statistically-gated-ctr-sprint) |
 | Due SEO change review (scale / refine / rollback) | `changes list --due` → `changes evaluate --refresh-gsc` → branch by verdict → `changes status` | [Post-launch outcome review and iteration](PLAYBOOKS.md#post-launch-outcome-review-and-iteration) |
@@ -129,37 +129,25 @@ Data-service skills select available evidence operations; specialist skills inte
 
 | Skill and trigger | Useful inputs | Expected output | Combine when useful |
 |---|---|---|---|
-| [page-cro](page-cro/SKILL.md): diagnose a homepage, landing page, pricing page or article's conversion | Page, audience, desired action, funnel/behavior evidence if available | Page-level friction findings and prioritized changes | copywriting for requested copy; relevant flow specialist for a localized issue |
-| [form-cro](form-cro/SKILL.md): improve a lead, demo, contact or checkout form | Fields, validation, steps, completion evidence | Form friction findings and proposed changes | popup-cro for the overlay context; signup-flow-cro for account creation |
-| [popup-cro](popup-cro/SKILL.md): improve a modal, banner, overlay or slide-in | Offer, trigger, audience, display rules and current UI | Offer/timing/display recommendations and requested copy | form-cro for embedded lead fields; analytics-tracking for event coverage |
-| [signup-flow-cro](signup-flow-cro/SKILL.md): improve registration, account creation or trial signup | Signup steps, required fields, errors and dropoff evidence | Registration-friction diagnosis and changes | onboarding-cro for what happens after signup; analytics-tracking for missing events |
-| [onboarding-cro](onboarding-cro/SKILL.md): improve activation after signup or time to first value | First-run experience, activation definition and behavior evidence | Activation barriers and onboarding changes | email-sequence for lifecycle messages; ab-test-setup for a testable change |
-| [paywall-upgrade-cro](paywall-upgrade-cro/SKILL.md): improve in-product upgrades, feature gates or upsells | Current gate/screen, plan entitlements, usage context and offer | Upgrade-flow findings and proposed changes | pricing-strategy for tier/price decisions; copywriting for requested copy |
-| [ab-test-setup](ab-test-setup/SKILL.md): design a controlled test of a concrete hypothesis | Hypothesis, variants, eligible audience, baseline and measurement | Experiment design, metrics and analysis plan | analytics-tracking for instrumentation; the relevant CRO skill for diagnosis |
+| [page-cro](page-cro/SKILL.md): diagnose a homepage, landing page, pricing page, form, popup or checkout conversion flow | Page, audience, desired action, funnel/behavior evidence if available | Page-level friction findings and prioritized changes | copywriting for requested copy; ab-test-setup for experiments |
+| [ab-test-setup](ab-test-setup/SKILL.md): design a controlled test or structured change evaluation | Hypothesis, variants, eligible audience, baseline and measurement | Experiment design, metrics and analysis plan | analytics-tracking for instrumentation; page-cro for diagnosis |
 
-Choose by the point of friction: page persuasion → page-cro; a lead/checkout form → form-cro; overlay timing → popup-cro; account creation → signup-flow-cro; first value after signup → onboarding-cro; in-product upgrade → paywall-upgrade-cro. Public pricing-page persuasion belongs to page-cro; actual pricing/packaging decisions belong to pricing-strategy. An improvement request alone does not require an A/B test.
+An improvement request alone does not require an A/B test.
 
 ## Distribution and launch
 
 | Skill and trigger | Useful inputs | Expected output | Combine when useful |
 |---|---|---|---|
-| [email-sequence](email-sequence/SKILL.md): create welcome, nurture, reactivation or lifecycle emails | Audience, lifecycle trigger, real offer and campaign goal | Sequence plan or requested emails | onboarding-cro for activation context; reader-experience-review for expression |
-| [social-content](social-content/SKILL.md): create or repurpose posts for a named platform | Source material, audience, platform and goal | Platform-appropriate posts or content plan | content-strategy for themes; reader-experience-review for expression |
-| [paid-ads](paid-ads/SKILL.md): plan or assess paid campaigns, creative or targeting | Channel, offer, budget, audience and campaign evidence | Campaign/creative plan or performance diagnosis | analytics-tracking for conversion events; page-cro for landing-page friction |
-| [launch-strategy](launch-strategy/SKILL.md): plan a product/feature release or go-to-market sequence | Product, audience, launch objective, timing and resources | Launch plan and channel priorities | email-sequence, social-content or paid-ads for selected channel work |
 | [reddit-serp](reddit-serp/SKILL.md): qualify ranking or AI-cited Reddit threads and draft replies | Observed buyer query or AI citation, open thread and subreddit rules | Qualified thread queue with disclosure-first draft replies | ai-visibility-audit for cited threads; reader-experience-review for natural phrasing |
-| [youtube-seo](youtube-seo/SKILL.md): package demo/tutorial videos with searchable chapters and schema | Video notes or transcript, target query and companion page | Title options, `00:00` chapters, embed summary and `VideoObject` | schema for markup eligibility; social-content for clip distribution |
+| [youtube-seo](youtube-seo/SKILL.md): package demo/tutorial videos with searchable chapters and schema | Video notes or transcript, target query and companion page | Title options, `00:00` chapters, embed summary and `VideoObject` | schema for markup eligibility; [content repurposing](content-strategy/references/content-repurposing.md) for derivative clips |
 
 ## Offers and growth
 
 | Skill and trigger | Useful inputs | Expected output | Combine when useful |
 |---|---|---|---|
 | [growth-lead](growth-lead/SKILL.md): prioritize competing growth opportunities | Business goal, constraints, current results and candidate actions | Reasoned priorities and next decisions | The specialist for the selected action; no advisor layer needed for a clear task |
-| [pricing-strategy](pricing-strategy/SKILL.md): decide prices, tiers, packaging or value metrics | Customer segments, product economics, current offers and available research | Pricing/packaging options and validation plan | page-cro for public page presentation; paywall-upgrade-cro for in-product delivery |
-| [referral-program](referral-program/SKILL.md): design referrals, affiliates or ambassador incentives | Audience, referral behavior, economics and reward constraints | Program mechanics and measurement plan | analytics-tracking for referral events; email-sequence for participant messaging |
 | [free-tool-strategy](free-tool-strategy/SKILL.md): evaluate a calculator, generator or free utility as marketing | Audience task, demand, available data and build resources | Tool concept, acquisition role and feasibility plan | keyword-deep-dive for search demand; page-cro for the tool's conversion path |
 | [marketing-ideas](marketing-ideas/SKILL.md): generate relevant tactics when direction is open | Product, audience, objective, budget and constraints | Shortlist of applicable marketing ideas | growth-lead for prioritization; selected channel specialist for execution |
-| [marketing-psychology](marketing-psychology/SKILL.md): explain a buyer decision using behavioral models | Actual decision, offer, observed behavior and context | Applicable hypotheses and messaging/design implications | page-cro or pricing-strategy for the concrete decision |
 
 ## Resume and execute
 
@@ -171,6 +159,6 @@ Specialist references live with their owners: [article editing](copy-editing/ref
 
 ## Sources and maintenance
 
-All 69 repository-wide entrypoints live at `skills/<capability>/SKILL.md`. Capability groupings above describe work, not upstream ownership. Use [the provenance reference](../docs/skill-sources.md) for upstream versions and local changes, [attribution](../third_party/NOTICE.md) for licenses, [the migration map](../docs/history/20261029-skill-layout-migration.md) for old paths, and [the adaptation map](../docs/skill-method-adaptations.json) for preserved specialist/workflow methods. [Historical originals](../third_party/skill-history/seomachine/README.md) support source comparison.
+All 57 active repository-wide entrypoints live at `skills/<capability>/SKILL.md` (12 retired general-marketing/duplicate-CRO skills are archived under `third_party/skill-history/retired-skills/`). Capability groupings above describe work, not upstream ownership. Use [the provenance reference](../docs/skill-sources.md) for upstream versions and local changes, [attribution](../third_party/NOTICE.md) for licenses, [the migration map](../docs/history/20261029-skill-layout-migration.md) for old paths, and [the adaptation map](../docs/skill-method-adaptations.json) for preserved specialist/workflow methods. [Historical originals](../third_party/skill-history/seomachine/README.md) support source comparison.
 
 Source recipes are material for judgment and adaptation. Current project facts, evidence eligibility, bounded collectors, project isolation and user authorization govern execution. Source-era article quotas, generic scores and invented authority estimates are not acceptance gates. Preserve useful methods without restoring archived executors or independent prose authorities.
