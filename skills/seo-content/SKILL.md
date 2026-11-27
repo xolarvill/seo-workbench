@@ -1,16 +1,12 @@
 ---
 name: seo-content
-description: >
-  Evaluate content usefulness, evidence, E-E-A-T, readability and AI citation
-  readiness for content-focused reviews. Use for a content-quality question,
-  not a full technical audit or every supplied URL. Wording-only reviews use
-  reader-experience-review.
+description: Evaluate page usefulness, supporting evidence, and readability for content-focused reviews.
 user-invokable: true
-argument-hint: "[url]"
+argument-hint: '[url]'
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

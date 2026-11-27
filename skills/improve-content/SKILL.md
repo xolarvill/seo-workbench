@@ -1,6 +1,6 @@
 ---
 name: improve-content
-description: Use when rewriting or refreshing an existing page that's underperforming. Read the page, analyze search intent and evidence, and improve its usefulness with the shared reader-experience review.
+description: Substantially refresh or rewrite an underperforming page using current SERP gaps, evidence, and reader-experience-review.
 ---
 
 # Improve Content

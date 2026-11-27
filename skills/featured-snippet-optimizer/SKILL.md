@@ -1,6 +1,6 @@
 ---
 name: featured-snippet-optimizer
-description: Use when you want to win a featured snippet for a keyword you already rank for. The agent checks the current snippet format, analyzes your content, and rewrites the relevant section to match what Google wants.
+description: Restructure an answer section on a top-5 ranking page to match observed featured-snippet formats.
 ---
 
 # Featured Snippet Optimizer

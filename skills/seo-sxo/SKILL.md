@@ -1,19 +1,13 @@
 ---
 name: seo-sxo
-description: >
-  Search Experience Optimization: reads Google SERPs backwards to detect page-type
-  mismatches, derives user stories from search intent signals, and scores pages
-  from multiple persona perspectives. Identifies why well-optimized pages fail
-  to rank by analyzing what Google rewards for each keyword. Use when user says
-  "SXO", "search experience", "page type mismatch", "SERP analysis", "user story",
-  "persona scoring", "why isn't my page ranking", "intent mismatch", or "wireframe".
+description: Diagnose search-intent or page-type mismatches by reading live SERPs backwards when an optimized page stalls.
 user-invokable: true
-argument-hint: "<url> [keyword]"
+argument-hint: <url> [keyword]
 license: MIT
 metadata:
   author: AgriciDaniel
-  original_author: "Florian Schmitz (Pro Hub Challenge)"
-  version: "1.9.6"
+  original_author: Florian Schmitz (Pro Hub Challenge)
+  version: 1.9.6
   category: seo
 ---
 

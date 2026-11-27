@@ -1,6 +1,6 @@
 ---
 name: reverse-engineer-seo
-description: Reverse-engineer one site's organic acquisition patterns through non-brand queries, page families and link-attracting assets, then identify transferable moves. Use for an SEO teardown or how a site earns search traffic; use competitive-landscape for a multi-site market comparison.
+description: Teardown one site's non-brand organic acquisition patterns, page families, and linkable assets.
 ---
 
 # Reverse-engineer a site's SEO

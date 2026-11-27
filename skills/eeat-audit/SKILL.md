@@ -1,6 +1,6 @@
 ---
 name: eeat-audit
-description: Use when auditing a page for E-E-A-T signals. The agent reads the page and scores Experience, Expertise, Authoritativeness, and Trustworthiness — then tells you exactly what to add to each dimension.
+description: Audit a page for observable experience, expertise, authority, and trust evidence gaps.
 ---
 
 # E-E-A-T Audit

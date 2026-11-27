@@ -1,6 +1,6 @@
 ---
 name: competitive-landscape
-description: Use when analyzing a site's competitive landscape, comparing visibility with named competitors, or deciding where a site is behind or ahead across content, links, technical access and AI citations. Use reverse-engineer-seo for a single site's acquisition teardown; use competitor-alternatives or seo-competitor-pages to build comparison pages.
+description: Compare organic and AI visibility against 1-3 named competitors across content, links, and technical access.
 ---
 
 # Competitive Landscape

@@ -1,13 +1,13 @@
 ---
 name: backlinks
-description: "Backlink profile analysis: referring domains, anchor text distribution, suspicious-link review, competitor gap analysis. Uses provider exports and the Workbench DataForSEO collectors. Use when user says backlinks, link profile, referring domains, anchor text, toxic links, link gap, link building, disavow, or backlink audit."
+description: Analyze backlink profiles, anchors, suspicious links, and competitor gaps from exports or DataForSEO snapshots. Planning outreach belongs to linkbuilding.
 user-invokable: true
-argument-hint: "<url>"
+argument-hint: <url>
 license: MIT
-compatibility: "Workbench backlink import/status and paid DataForSEO collect/gap; other providers require supplied evidence or a verified connector."
+compatibility: Workbench backlink import/status and paid DataForSEO collect/gap; other providers require supplied evidence or a verified connector.
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: ai-prompt-research
-description: Discover, classify and propose AI-search questions for a market or customer task before selecting an observation set. Produces prompt candidates and their provenance, not an AI visibility verdict or automatic tracking.
+description: Discover and group buyer AI-search questions into a frozen neutral + branded observation set with provenance.
 ---
 
 # AI prompt research

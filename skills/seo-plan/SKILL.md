@@ -1,17 +1,12 @@
 ---
 name: seo-plan
-description: >
-  Strategic SEO planning for new or existing websites. Industry-specific
-  templates, competitive analysis, content strategy, and implementation
-  roadmap. Use when user says "SEO plan", "SEO strategy", "SEO planning",
-  "content strategy", "keyword strategy", "content calendar",
-  "site architecture", or "SEO roadmap".
+description: Build a prioritized site-level SEO roadmap from business goals, current performance, and inventory.
 user-invokable: true
-argument-hint: "[business-type]"
+argument-hint: '[business-type]'
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

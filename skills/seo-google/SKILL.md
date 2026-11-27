@@ -1,16 +1,12 @@
 ---
 name: seo-google
-description: >
-  Use Google Search Console, CrUX and GA4 evidence for search performance,
-  indexed-version inspection, field Core Web Vitals and organic traffic analysis.
-  Routes collection through installed Workbench commands and identifies when an
-  optional Google API needs a verified connector or supplied input.
+description: Collect and interpret Google Search Console, CrUX, and GA4 evidence via installed Workbench CLI commands.
 user-invokable: true
-argument-hint: "[command] [url|property]"
+argument-hint: '[command] [url|property]'
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

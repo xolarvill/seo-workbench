@@ -1,6 +1,6 @@
 ---
 name: expert-interview
-description: Use when extracting first-party expertise from a subject-matter expert before writing content. Produces an attributed knowledge document of observations, methods, examples and relevant limits through an interactive interview.
+description: Extract attributed first-party observations, methods, and limits from a subject-matter expert before writing.
 ---
 
 # Expert Interview

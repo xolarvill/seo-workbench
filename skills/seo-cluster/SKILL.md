@@ -1,20 +1,13 @@
 ---
 name: seo-cluster
-description: >
-  SERP-based semantic topic clustering for content architecture planning. Groups
-  keywords by actual Google SERP overlap (not text similarity), designs hub-and-spoke
-  content clusters with internal link matrices, and generates interactive
-  visualizations. Hands approved plans to local briefs and drafting skills.
-  Use when user says "topic cluster", "content cluster", "semantic clustering",
-  "pillar page", "hub and spoke", "content architecture", "keyword grouping",
-  or "cluster plan".
+description: Group an existing keyword list by observed Google SERP overlap to assign single-page ownership and internal links.
 user-invokable: true
-argument-hint: "<seed-keyword or url>"
+argument-hint: <seed-keyword or url>
 license: MIT
 metadata:
   author: AgriciDaniel
-  original_author: "Lutfiya Miller (Pro Hub Challenge Winner)"
-  version: "1.9.6"
+  original_author: Lutfiya Miller (Pro Hub Challenge Winner)
+  version: 1.9.6
   category: seo
 ---
 

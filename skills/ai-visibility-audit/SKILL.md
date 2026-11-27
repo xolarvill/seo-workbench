@@ -1,6 +1,6 @@
 ---
 name: ai-visibility-audit
-description: Audit observed AI answers, brand recommendations and cited pages to identify specific visibility opportunities. Use for a brand's AI visibility audit or why competitors are recommended; use ai-prompt-research for question discovery and seo-geo for a page's AI access/content diagnosis.
+description: Audit observed AI answers, brand mentions, and cited pages against official facts and owned pages.
 ---
 
 # AI visibility audit

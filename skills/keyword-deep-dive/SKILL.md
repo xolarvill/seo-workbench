@@ -1,6 +1,6 @@
 ---
 name: keyword-deep-dive
-description: Use when planning to rank for a specific keyword. The agent Googles it, reads the top 10, classifies intent, reads the top 3 competitor pages, and produces a 90-day ranking plan with intent, SERP analysis, and content recommendations.
+description: Assess one target keyword's live SERP intent, features, top competitors, and page scope.
 ---
 
 # Keyword Deep Dive

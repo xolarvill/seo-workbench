@@ -1,6 +1,6 @@
 ---
 name: youtube-seo
-description: Use when turning a product demo, tutorial, or video transcript into search-optimized YouTube titles, searchable timestamp chapters, companion blog embeds, and VideoObject structured data.
+description: Package demos or transcripts into searchable YouTube titles, 00:00 chapters, embed summaries, and VideoObject JSON-LD.
 ---
 
 # YouTube & Video SEO Packaging

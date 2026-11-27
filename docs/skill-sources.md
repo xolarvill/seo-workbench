@@ -48,11 +48,11 @@
 |---|---:|---:|---:|---:|---:|---:|
 | superseo | 125 | 11 | 0 | 0 | 87 | 38 |
 | claude-seo | 141 | 20 | 0 | 0 | 70 | 71 |
-| seomachine | 93 | 12 | 11 | 24 | 64 | 29 |
+| seomachine | 93 | 12 | 11 | 24 | 63 | 30 |
 | workbench | 71 | 14 | 0 | 0 | 不适用 | 不适用 |
 | openseo-core | 12 | 0 | 0 | 0 | 0 | 12 |
 | openseo-experimental | 9 | 0 | 0 | 0 | 0 | 9 |
-| 合计 | **451** | **57** | **11** | **24** | **221** | **159** |
+| 合计 | **451** | **57** | **11** | **24** | **220** | **160** |
 
 原有 364 个文件的来源 ID 全部保留。新增组合入口和适配参考分别登记为 Workbench 文件，并通过 composed_from 或 derived_from 关联原记录；历史专家与流程原文保留在 third_party/skill-history。
 
@@ -86,7 +86,7 @@ JSON 覆盖 skills/ 和 third_party/skill-history/ 的受维护文件，不含�
 
 ## 引用关系与适配线索
 
-当前登记 1058 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
+当前登记 1063 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
 
 | 状态 | 解释 |
 |---|---|
@@ -226,7 +226,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/copy-editing/SKILL.md](../skills/copy-editing/SKILL.md) | [.claude/skills/copy-editing/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/copy-editing/SKILL.md) | 有差异 | `f0116d2` |
 | [skills/copywriting/SKILL.md](../skills/copywriting/SKILL.md) | [.claude/skills/copywriting/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/copywriting/SKILL.md) | 有差异 | `f0116d2` |
 | [skills/free-tool-strategy/SKILL.md](../skills/free-tool-strategy/SKILL.md) | [.claude/skills/free-tool-strategy/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/free-tool-strategy/SKILL.md) | 有差异 | `f0116d2` |
-| [skills/growth-lead/SKILL.md](../skills/growth-lead/SKILL.md) | [.claude/skills/growth-lead/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/growth-lead/SKILL.md) | 相同 | `f0116d2` |
+| [skills/growth-lead/SKILL.md](../skills/growth-lead/SKILL.md) | [.claude/skills/growth-lead/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/growth-lead/SKILL.md) | 有差异 | `f0116d2` |
 | [skills/marketing-ideas/SKILL.md](../skills/marketing-ideas/SKILL.md) | [.claude/skills/marketing-ideas/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/marketing-ideas/SKILL.md) | 有差异 | `f0116d2` |
 | [skills/page-cro/SKILL.md](../skills/page-cro/SKILL.md) | [.claude/skills/page-cro/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/page-cro/SKILL.md) | 有差异 | `f0116d2` |
 | [skills/product-marketing-context/SKILL.md](../skills/product-marketing-context/SKILL.md) | [.claude/skills/product-marketing-context/SKILL.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/skills/product-marketing-context/SKILL.md) | 有差异 | `f0116d2` |

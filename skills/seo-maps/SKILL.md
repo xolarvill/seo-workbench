@@ -1,22 +1,13 @@
 ---
 name: seo-maps
-description: >
-  Maps intelligence for local SEO — geo-grid rank tracking, GBP profile
-  auditing via API, review intelligence across Google/Tripadvisor/Trustpilot,
-  cross-platform NAP verification (Google/Bing/Apple/OSM), competitor
-  radius mapping, and LocalBusiness schema generation from API data.
-  Three-tier capability: free (Overpass + Geoapify), DataForSEO (full
-  intelligence), DataForSEO + Google (maximum coverage). Use when user
-  says "maps", "geo-grid", "rank tracking", "GBP audit", "review
-  velocity", "competitor radius", "maps analysis", "local rank
-  tracking", "Share of Local Voice", or "SoLV".
+description: Audit map-pack rankings, geo-grid SoLV, GBP API data, reviews, and cross-platform NAP from listing data.
 user-invokable: true
-argument-hint: "[command] [url|keyword|location]"
+argument-hint: '[command] [url|keyword|location]'
 license: MIT
-compatibility: "Supplied listing data or verified available provider integrations"
+compatibility: Supplied listing data or verified available provider integrations
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

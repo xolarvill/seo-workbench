@@ -1,6 +1,6 @@
 ---
 name: semantic-gap-analysis
-description: Use when a page ranks for a keyword but isn't in the top 3 and you want to know exactly what's missing. The agent compares the page to the top-ranking competitors and produces a specific list of entities, subtopics, and relationships to add.
+description: Find missing entities, subtopics, and relationships by comparing a ranking page against top SERP competitors.
 ---
 
 # Semantic Gap Analysis

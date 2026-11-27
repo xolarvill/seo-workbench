@@ -1,6 +1,6 @@
 ---
 name: topic-cluster-planning
-description: Use when planning a topic cluster (hub + spokes) for a new content area. The agent researches the space, identifies the hub topic, maps the spokes, and produces a specific content plan with internal linking strategy.
+description: Design a hub, spokes, publishing sequence, and contextual internal-link plan around a seed topic.
 ---
 
 # Topic Cluster Planning

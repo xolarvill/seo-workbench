@@ -1,6 +1,6 @@
 ---
 name: seo-geo
-description: Diagnose a page's AI-search access, answer usefulness and brand-fact consistency from observed evidence. Use for AI crawler or page-level GEO questions; use ai-prompt-research to discover questions and ai-visibility-audit to audit brand visibility across actual answers.
+description: Diagnose a page's AI crawler access, raw-HTML answer usefulness, and brand-fact consistency.
 user-invokable: true
 license: MIT
 ---

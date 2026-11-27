@@ -1,13 +1,13 @@
 ---
 name: seo-image-gen
-description: "AI image generation for SEO assets: OG/social preview images, blog hero images, schema images, product photography, infographics. Uses an actually available image generation tool. Use when user says \"generate image\", \"OG image\", \"social preview\", \"hero image\", \"blog image\", \"product photo\", \"infographic\", \"seo image\", \"create visual\", \"image-gen\", \"favicon\", \"schema image\", \"pinterest pin\", \"generate visual\", \"banner\", or \"thumbnail\"."
-argument-hint: "[og|hero|product|infographic|custom|batch] <description>"
+description: Prepare briefs and generate OG, hero, product, or infographic visuals when an image generation tool is available.
+argument-hint: '[og|hero|product|infographic|custom|batch] <description>'
 user-invokable: true
 license: MIT
-compatibility: "Image generation requires an available tool; planning works from supplied assets"
+compatibility: Image generation requires an available tool; planning works from supplied assets
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

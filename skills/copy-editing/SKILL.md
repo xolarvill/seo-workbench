@@ -1,7 +1,7 @@
 ---
 name: copy-editing
 version: 1.0.0
-description: "Use when editing or reviewing existing marketing copy for offer clarity, evidence, benefits or real customer objections. Supplies task-specific diagnostics within the shared reader expression method."
+description: Review existing marketing copy for offer clarity, proof, benefits, and buyer objections within reader-experience-review.
 ---
 
 # Copy Editing

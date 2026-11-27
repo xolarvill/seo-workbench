@@ -1,6 +1,6 @@
 ---
 name: project-context
-description: Create or maintain project brand voice and the target keyword register. Use for initial context, keyword selection or removal, changed positioning or page ownership, and conflicting keyword plans.
+description: Maintain context/brand-voice.md, context/target-keywords.md, and optional context/proof/ inside a project.
 ---
 
 # Project Context

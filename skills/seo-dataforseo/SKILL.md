@@ -1,20 +1,13 @@
 ---
 name: seo-dataforseo
-description: >
-  Live SEO data via DataForSEO MCP server. SERP analysis (Google, Bing, Yahoo,
-  YouTube, Google Images), keyword research (volume, difficulty, intent, trends),
-  backlink profiles, on-page analysis (Lighthouse, content parsing), competitor
-  analysis, content analysis, business listings, AI visibility (ChatGPT scraper,
-  LLM mention tracking), and domain analytics. Uses installed Workbench backlink collection or a verified DataForSEO connector/export. Use when user says "dataforseo", "live SERP", "keyword volume",
-  "backlink data", "competitor data", "AI visibility check", "LLM mentions",
-  "image SERP", "google images", "image rankings", or "real search data".
+description: Select DataForSEO API operations or interpret DataForSEO exports/MCP outputs when provider queries are needed.
 user-invokable: true
-argument-hint: "[command] [query]"
+argument-hint: '[command] [query]'
 license: MIT
-compatibility: "Workbench paid backlinks collect/gap, or verified DataForSEO connector/export for other API families"
+compatibility: Workbench paid backlinks collect/gap, or verified DataForSEO connector/export for other API families
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

@@ -1,15 +1,12 @@
 ---
 name: sitemap
-description: >
-  Analyze existing XML sitemaps or generate new ones with industry templates.
-  Validates format, URLs, and structure. Use when user says "sitemap",
-  "generate sitemap", "sitemap issues", or "XML sitemap".
+description: Validate existing XML sitemaps or design scalable sitemap architectures and quality checks.
 user-invokable: true
-argument-hint: "[url or generate]"
+argument-hint: '[url or generate]'
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "1.9.6"
+  version: 1.9.6
   category: seo
 ---
 

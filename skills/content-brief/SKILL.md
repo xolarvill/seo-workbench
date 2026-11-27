@@ -1,6 +1,6 @@
 ---
 name: content-brief
-description: Use when preparing a writer-ready brief for a new page, or a scoped keep/strengthen/add plan for an existing page. Reuse adequate research and match the site's actual expertise and offerings.
+description: Prepare a writer-ready brief for a new page or a scoped keep/strengthen/add refresh plan from project context and SERP evidence.
 ---
 
 # Content Brief

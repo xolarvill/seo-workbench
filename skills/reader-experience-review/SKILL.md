@@ -1,6 +1,6 @@
 ---
 name: reader-experience-review
-description: Use when drafting or revising reader-facing articles, guides, marketing copy or explanations to decide wording, order, examples and qualifications. This is the shared expression method; domain skills handle research and execution. Also use for prose review, not AI-authorship detection.
+description: Single expression method for drafting and revising reader-facing prose around clarity, order, and supported claims.
 ---
 
 # Reader-led Writing and Review

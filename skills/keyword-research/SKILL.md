@@ -1,6 +1,6 @@
 ---
 name: keyword-research
-description: Discover and prioritize keyword opportunities from a product, audience, seed topics, first-party queries or competitor coverage. Use before a target query is chosen; use keyword-deep-dive for detailed research of one known query and seo-cluster to group an existing set.
+description: Discover and prioritize keyword candidates from seeds, GSC, customer language, or competitor gaps before locking a target.
 ---
 
 # Keyword opportunity research

@@ -1,11 +1,8 @@
 ---
 name: drift
-description: >
-  Compare immutable Workbench audit snapshots to find SEO regressions while
-  preserving collection identity and comparability. Use for before/after,
-  release checks, audit diff, regression, or monitoring requests.
+description: Compare immutable Workbench audit snapshots via audit-diff to surface SEO regressions while preserving comparability.
 user-invokable: true
-argument-hint: "[all|raw|technology|performance|crux|gsc|tech-audit]"
+argument-hint: '[all|raw|technology|performance|crux|gsc|tech-audit]'
 license: MIT
 metadata:
   category: seo

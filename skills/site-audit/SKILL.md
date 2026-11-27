@@ -1,6 +1,6 @@
 ---
 name: site-audit
-description: Use when diagnosing SEO across a website or multiple page templates, reviewing site-wide evidence, or deciding which specialist checks a full-site audit needs. Use page-audit for a single URL and technical-audit for a technical-only investigation.
+description: Coordinate site-wide four-tier triage (FATAL -> FLUFF) across crawl, index, content, and authority evidence.
 ---
 
 # Site Audit

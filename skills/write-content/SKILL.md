@@ -1,6 +1,6 @@
 ---
 name: write-content
-description: Write a complete SEO article, including title and metadata craft, or prepare an approved article for the existing Workbench draft and delivery workflow. Reuse adequate briefs, research and project context.
+description: Write an SEO article with title craft using reader-experience-review, or prepare a draft for CMS handoff.
 ---
 
 # Write Content
