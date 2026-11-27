@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+  "local_snapshot_commit": "625101e84371e2b05d1c27fd4402bc203c42f1bf",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -28,8 +28,8 @@
       "workflow_reference": 24
     },
     "by_comparison_status": {
-      "different": 161,
-      "identical": 219,
+      "different": 140,
+      "identical": 240,
       "workbench_native": 79
     },
     "dependency_occurrences": 1069,
@@ -171,9 +171,9 @@
       "semantic_review": "scenario_workflow_playbooks_index",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "85728eefb8f6b4b1ba9219ee71fe35558cae322e79c4e949788734f7ded6890d",
-      "local_git_blob_sha": "05010cdab7dd3b6653653ca7bde785bbe1a1d343",
+      "workingtree_modified": false,
+      "local_sha256": "0ac522ca64673cd9c449eed9c568d1c0b87b596147249883d7ee133475af8368",
+      "local_git_blob_sha": "4da480fc1abb8f897798a1fe4bf2bb84f2276ba2",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -386,9 +386,9 @@
       "derived_from": [
         "openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "d4f06b862bf44d190ef026fe88ea47a69cf6c3f01e2cdb0d27b01b0a6c499ee1",
-      "local_git_blob_sha": "bf350e658d5590a633bc2ecd67b66a3722250f77",
+      "workingtree_modified": false,
+      "local_sha256": "ad327eb9bcaa36e30d97c63a8a7d3b29e8c066e8a4b69e2b5a086bf101c0977d",
+      "local_git_blob_sha": "0340705134cf846d76fa9262fbdedbd1351f3cb9",
       "maintenance_status": "active"
     },
     {
@@ -428,9 +428,9 @@
         "openseo-experimental:skills/chatgpt-business-setup/SKILL.md",
         "openseo-experimental:skills/rank-on-ai/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "5e661bf5fcd16fc71bd4e564dc3c731f84c2985e9efafef9b9bce4dbef4502be",
-      "local_git_blob_sha": "6531e71f581a205214ebada842e9c37e752cb5ea",
+      "workingtree_modified": false,
+      "local_sha256": "4b1f2443388ae525e4e145a0cd50adc67c0532ad6ce203c3ab26828cee0ab820",
+      "local_git_blob_sha": "0b9c2e07c779d38cf45685ca9c807de40aa454d3",
       "maintenance_status": "active"
     },
     {
@@ -698,8 +698,8 @@
       "upstream_path": "skills/seo-backlinks/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "ab99dd156769c3510a375ed347adfcf4a4dba1edef597b8d1c1bfab884490f43",
-      "local_git_blob_sha": "d21fe2b9b5e2f5d500089c3ef3b985c1db39b336",
+      "local_sha256": "06dd75eb0b6922b980bde14a42b75ca01147afecfb2ab2083b4a06ffb9def3b1",
+      "local_git_blob_sha": "6988bf020e9115200cc6dc3655a4a7b38d1c8f2a",
       "comparison_upstream_blob_sha": "4e7802262ec22f2359115530e0b8fd63c14a3aec",
       "comparison_status": "different",
       "first_local_record": {
@@ -725,7 +725,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/competitive-landscape/SKILL.md",
@@ -763,9 +763,9 @@
         "openseo-core:plugins/openseo/skills/competitive-landscape/SKILL.md",
         "openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "e6098f4d79e3f4c0bc615e2b7b99d02a1e07a7714974731cf0b43832316bad04",
-      "local_git_blob_sha": "4a35c2bbaee95230e8e5b1d4f542e27a5b44c7c8",
+      "workingtree_modified": false,
+      "local_sha256": "3aef9750a20bb173955425b30ea5a92901afa5e42fce257062e9b00eae23c656",
+      "local_git_blob_sha": "cbd2ff99f7323cd76001008c411bc63b14512739",
       "maintenance_status": "active"
     },
     {
@@ -803,9 +803,9 @@
       "derived_from": [
         "openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "8eada65cac9674410b8b5550ce4e9fff7b2eff35a04566bfbc8b3075f774b6a6",
-      "local_git_blob_sha": "3a6b78a823556c922c8a7532f5df9b4cae08d75e",
+      "workingtree_modified": false,
+      "local_sha256": "48c39d1f56f6b2da78fe88848d7d2e56d37795f39c95a1f136979ac3f8df90f5",
+      "local_git_blob_sha": "66885cc7a721459b79a50883214e7428eb8aa9f3",
       "maintenance_status": "active"
     },
     {
@@ -837,13 +837,13 @@
         "path": "skills/competitive-landscape/references/report-template.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "82d1e5dfe77978550b6f7673aca4cb24ed690f55764e23cd3e450fdbcd002c0d",
-      "local_git_blob_sha": "0c4acc612b794c99c63a3a1909e90cfcec24eb6b",
+      "workingtree_modified": false,
+      "local_sha256": "d17b73e11d1f35e5c37055d30125dff095785ec1ed983c15699c6458c380262c",
+      "local_git_blob_sha": "73348e70e3213f0be18a5bae31288dc3a3a8ae32",
       "maintenance_status": "active"
     },
     {
@@ -871,9 +871,9 @@
         "path": "skills/seo-machine-pipeline/skills/competitor-alternatives/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/competitor-alternatives/SKILL.md",
         "record_status": "committed"
       },
@@ -887,7 +887,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/competitor-alternatives/references/content-architecture.md",
@@ -988,8 +988,8 @@
       "upstream_path": "skills/content-brief/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "4ea548b5c43b29d9255b1d19e5cbc92c5ad9c1bc1c89dd7c7e4c8c343604f2c5",
-      "local_git_blob_sha": "4ea9296289fa68584a61fc933292cc63079e59c0",
+      "local_sha256": "ec4c3ac34de05da01f9924435a55fbb1d003007316ea56ba842288edd31c8c60",
+      "local_git_blob_sha": "03b2aa6da44cf5a9f16049ac71ac383d22d0cfe6",
       "comparison_upstream_blob_sha": "6431da427cbbedd7107a13fed67f2703e11a1ae4",
       "comparison_status": "different",
       "first_local_record": {
@@ -1015,7 +1015,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-content-brief/SKILL.md",
@@ -1325,9 +1325,9 @@
         "path": "skills/seo-machine-pipeline/skills/copy-editing/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/copy-editing/SKILL.md",
         "record_status": "committed"
       },
@@ -1341,7 +1341,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/copy-editing/references/article-editing.md",
@@ -1442,24 +1442,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/copy-editing/references/seven-sweeps.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/copy-editing/references/seven-sweeps.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "796cf57d0fe3b4a4629557ebb1fd43633d2606d47a7f6c23cf7252826745d15c",
       "local_git_blob_sha": "63d18db7776d294f37f87e8dfa9184a430dfd484",
       "maintenance_status": "active"
@@ -1742,13 +1742,13 @@
         "path": "skills/domain-migration/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "workbench_migration_workflow",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "088a2f97439e2db16d37f1e26400c9fee20aeb6cb08db01f6517b57d20bc8dbb",
-      "local_git_blob_sha": "c2bcdfcf0aa3e02903ea2b53ccd6ec561715b6c7",
+      "workingtree_modified": false,
+      "local_sha256": "ba4317111fbaf6dca9f0e41282143583924abe3a812c22fe853edd6146528df1",
+      "local_git_blob_sha": "30e79f8da3a99ae88e637c722982bb8ec3c7c41a",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -1768,8 +1768,8 @@
       "upstream_path": "skills/seo-drift/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "6c69bc157c3f745a354fc2eaa512d602a543eff1bfa1be259f09d95e902c9d51",
-      "local_git_blob_sha": "a2f85074dc60986b1741e61b6ce159cc95db98be",
+      "local_sha256": "eb39b97af3e4eccee9bc14a67b18a961f2f96209a4335e28817efefaa50740dd",
+      "local_git_blob_sha": "0604b89077f12bec36abaabe227b4c25cb9cd19d",
       "comparison_upstream_blob_sha": "61b8cf52ac6762ef56f029e08b9b913e383edccc",
       "comparison_status": "different",
       "first_local_record": {
@@ -1795,7 +1795,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-drift/references/comparison-rules.md",
@@ -1972,8 +1972,8 @@
       "upstream_path": "skills/eeat-audit/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "cd217b1332f2adccbb7d376a159da0c5304bd6c07b5336d7bc3636dd310d76cd",
-      "local_git_blob_sha": "76d9318e9d4d9661566ec3facf0a57b61831bb8e",
+      "local_sha256": "ae051e709ff3a6b2858c4ae7dc84787bf6780f00061248d3a82c8ab1f81e140b",
+      "local_git_blob_sha": "daf69924b09c52cf26952a1eabbc797bc3f28f8b",
       "comparison_upstream_blob_sha": "ad16083eeffd617a5a3fd6265e6e9ca927f15d80",
       "comparison_status": "different",
       "first_local_record": {
@@ -1999,7 +1999,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/eeat-audit/references/author-schema-templates.md",
@@ -2476,8 +2476,8 @@
       "upstream_path": "skills/expert-interview/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "0a47c8f8f62d44b15e12cab88492985681734e9e1695d572fc6f5a81bc2b1be4",
-      "local_git_blob_sha": "b394b1f30e35cce25abcf8ba460a33f762c267d5",
+      "local_sha256": "f8232aa51b96836eaec8398ae9ac266826561b69fba6d1a1c54847ed6c6c5a88",
+      "local_git_blob_sha": "a8dc0efeb3d3126e75bc253337b3b9d683c7fe07",
       "comparison_upstream_blob_sha": "d86293893eceb9e4d2ebb72ffb5436be3ca6afbf",
       "comparison_status": "different",
       "first_local_record": {
@@ -2503,7 +2503,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/expert-interview/references/eeat-signal-embedding.md",
@@ -2781,9 +2781,9 @@
         "path": "skills/featured-snippet-optimizer/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/featured-snippet-optimizer/SKILL.md",
         "record_status": "committed"
       },
@@ -2797,7 +2797,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/featured-snippet-optimizer/references/aio-vs-snippet-decision.md",
@@ -3118,9 +3118,9 @@
         "path": "skills/seo-machine-pipeline/skills/free-tool-strategy/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/free-tool-strategy/SKILL.md",
         "record_status": "committed"
       },
@@ -3134,7 +3134,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/free-tool-strategy/references/search-validated-spec.md",
@@ -3165,15 +3165,15 @@
         "path": "skills/free-tool-strategy/references/search-validated-spec.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [
         "openseo-experimental:skills/free-tool/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "283105616ccccfd235dceea68c53db5cdd9344b3cd89a46c1471b0f8f02f36af",
-      "local_git_blob_sha": "88f8e522c2317e1205376ec50d53f65918d2c94e",
+      "workingtree_modified": false,
+      "local_sha256": "748667a4c7bce5ad8d2794afbcfab3cf21ff05103b0c9a96d626a5dead4da413",
+      "local_git_blob_sha": "1d1f6291a374ab33dc3c94bc0d83089e8d9087e3",
       "maintenance_status": "active"
     },
     {
@@ -3244,9 +3244,9 @@
         "path": "skills/seo-machine-pipeline/skills/growth-lead-SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/growth-lead/SKILL.md",
         "record_status": "committed"
       },
@@ -3260,7 +3260,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/gsc-traffic-diagnosis/SKILL.md",
@@ -3295,9 +3295,9 @@
       "semantic_review": "gsc_scope_diagnosis_and_re2_recipes",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "f1be6a0f466519a851669a05e0028478597e808c6ec6c2c821a47b12586d7b23",
-      "local_git_blob_sha": "f1901497e99468cb23b7680627884df5ea183e15",
+      "workingtree_modified": false,
+      "local_sha256": "72139f31aac470d4ac50c5546ef6f3b1b06f7547b6650f5df2d8f48f00919004",
+      "local_git_blob_sha": "d93f078c2150f710ceafdd3c54e6d5c13cbbcbe3",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -3334,13 +3334,13 @@
         "path": "skills/gsc-traffic-diagnosis/references/regex-cases.json",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "gsc_scope_diagnosis_and_re2_recipes",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "92f1d9ba3a9191e28383a5af4e510bf48b84358564f47021cbce007e463ebccc",
-      "local_git_blob_sha": "0bea2b457f10b5502e752ae155ef3c15e7785c2e",
+      "workingtree_modified": false,
+      "local_sha256": "61a806f6230bf3c4043e950b73b4422c1f7ec6368019e10f86b4efd7e2cc2033",
+      "local_git_blob_sha": "32395e40ab74ce00361ecc8c4b88a09bb383dc46",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -3377,13 +3377,13 @@
         "path": "skills/gsc-traffic-diagnosis/references/regex-cookbook.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "gsc_scope_diagnosis_and_re2_recipes",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "5a9b3d7d6bcbfb844e8b287444ee91fc7af6b5fd9481a24af14d27977359803c",
-      "local_git_blob_sha": "ed99d3729cd14380755b486e45bdb7ea457eb9fb",
+      "workingtree_modified": false,
+      "local_sha256": "6a8b958a812b5beced84e1e5b0ac7a64a3c78a8a788bb19c08331c7ef567d060",
+      "local_git_blob_sha": "81d991599dc054d2f32f1da1c1e7a16d010c5bd7",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -3424,9 +3424,9 @@
       "semantic_review": "gsc_scope_diagnosis_and_re2_recipes",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "85796ff130968449244284884d7d104e120e087d0ad9fb20c606238028d64575",
-      "local_git_blob_sha": "7e756b286656bdb02c17f2b37e229bc82711d472",
+      "workingtree_modified": false,
+      "local_sha256": "1468a6a09104f4397f45d33011937353930abde732e7f818a76d6327c8a641ed",
+      "local_git_blob_sha": "fc1a269bb2cf43d69c4de075cb5de7ffa0be02ac",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -3542,9 +3542,9 @@
         "path": "skills/images/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/images/SKILL.md",
         "record_status": "committed"
       },
@@ -3558,7 +3558,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/images/references/file-optimization-and-serp.md",
@@ -3576,24 +3576,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/images/references/file-optimization-and-serp.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/images/references/file-optimization-and-serp.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "b8b7c38766ebbe774628334d6a7788e2a73e1fa13fd25f52d9a398d388037da5",
       "local_git_blob_sha": "61c188d9f6cac41422db6c49f9623f68748bfd32",
       "maintenance_status": "active"
@@ -3611,8 +3611,8 @@
       "upstream_path": "skills/improve-content/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "1ceb2aca3a883ceb5832697d08632eb55d616e646c41d9f2de9dc2f797415c45",
-      "local_git_blob_sha": "eb19ae721a4701baf0f7023fe83b3373bfa19cdb",
+      "local_sha256": "3fcd8db3ae36e19c7db7171f608986f799f59113cf7da6f7850fb6748ae2714c",
+      "local_git_blob_sha": "d68d700feb53d51c19a7b207281b4ad5d03270d4",
       "comparison_upstream_blob_sha": "8f1ff6b0c8fca8e96e4b821773d296ebf5c70c21",
       "comparison_status": "different",
       "first_local_record": {
@@ -3638,7 +3638,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/improve-content/references/anti-slop-ruleset.md",
@@ -4823,8 +4823,8 @@
       "upstream_path": "skills/keyword-deep-dive/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "1e5db7227cde130e7c186cabb58a45dff8834c77d55c415ff84e1aa4dc72e936",
-      "local_git_blob_sha": "8467654af14fae2d4ff79bbfb7bdfd5e1f1fa3d5",
+      "local_sha256": "d868ba84ad7ab1e0267beaadef07fcf01a0100f584fa3300784f2fa1791bf99c",
+      "local_git_blob_sha": "61a09824eee2501309340126dfc0d4159029b7a2",
       "comparison_upstream_blob_sha": "03d0e665ec8c70a4f622703f2eb3ecf2c1ff9239",
       "comparison_status": "different",
       "first_local_record": {
@@ -4850,7 +4850,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/keyword-deep-dive/references/ctr-benchmarks-by-position.md",
@@ -5261,9 +5261,9 @@
         "openseo-experimental:skills/customer-keywords/SKILL.md",
         "openseo-experimental:skills/keyword-gap/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "39bae3f850acd915d12c612c51c39f6033ff06a60a4a828abb65b3441c577293",
-      "local_git_blob_sha": "9a856d4e2e94d0471f6d5a06594902750d54c539",
+      "workingtree_modified": false,
+      "local_sha256": "06d546b63e402005ecee54fe593e2348c2fdebd816a2cc6a9bfcdbfc54a29ae5",
+      "local_git_blob_sha": "c984f6e0365c524f8eeb48e62f6f4e4046b2b646",
       "maintenance_status": "active"
     },
     {
@@ -5290,9 +5290,9 @@
         "path": "skills/linkbuilding/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/linkbuilding/SKILL.md",
         "record_status": "committed"
       },
@@ -5306,7 +5306,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/linkbuilding/references/anchor-text-safety-guide.md",
@@ -5374,9 +5374,9 @@
         "path": "skills/linkbuilding/references/link-velocity-redflags.md"
       },
       "last_local_change": {
-        "commit": "45c60efc8bb1f7495f236ae11779db77b7e3750e",
-        "date": "2026-06-26",
-        "subject": "Cover workflow with local SEO skills",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/linkbuilding/references/link-velocity-redflags.md",
         "record_status": "committed"
       },
@@ -5390,7 +5390,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/linkbuilding/references/page-prospecting.md",
@@ -5421,15 +5421,15 @@
         "path": "skills/linkbuilding/references/page-prospecting.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [
         "openseo-core:plugins/openseo/skills/link-prospecting/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "32641d34ab369424a203587f050c7e3913e2aed4b96a01bf5dbb600f5c943b3f",
-      "local_git_blob_sha": "d05ab92b9a6de7d2c89a0d1b89d4cbfeed16d793",
+      "workingtree_modified": false,
+      "local_sha256": "b15601326bb0d642d1d996bb253dddc72cf477372d91238578f31887949724b7",
+      "local_git_blob_sha": "613b1c1f48899d0b2f4c54c43812a4de09ca3d8c",
       "maintenance_status": "active"
     },
     {
@@ -5877,9 +5877,9 @@
         "path": "skills/seo-machine-pipeline/skills/marketing-ideas/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/marketing-ideas/SKILL.md",
         "record_status": "committed"
       },
@@ -5893,7 +5893,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/marketing-ideas/references/ideas-by-category.md",
@@ -5962,9 +5962,9 @@
         "path": "skills/page-audit/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/page-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -5978,7 +5978,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-page/LICENSE.txt",
@@ -6370,24 +6370,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/page-audit/references/seven-dimensions.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/page-audit/references/seven-dimensions.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "b15f6c0c5602ed5d373f1f88e0ce510c4beaaa112621a78bf1af0b0911f4676f",
       "local_git_blob_sha": "b56ae488ac8758956087839f7a75a364f71f741b",
       "maintenance_status": "active"
@@ -6703,9 +6703,9 @@
         "path": "skills/seo-machine-pipeline/skills/product-marketing-context/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/product-marketing-context/SKILL.md",
         "record_status": "committed"
       },
@@ -6719,7 +6719,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "derived_from": [
         "openseo-core:plugins/openseo/skills/seo-project-setup/SKILL.md"
       ]
@@ -6740,24 +6740,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/product-marketing-context/references/context-template.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/product-marketing-context/references/context-template.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "ca9191c7ba87fb6ab6ebd75af3c4cd188e10e1512118c1a9e05e4cb77d12b372",
       "local_git_blob_sha": "17a9cba3fe7b45a6f6db17297330ef1239bfccf6",
       "maintenance_status": "active"
@@ -6787,9 +6787,9 @@
         "path": "skills/seo-machine-pipeline/skills/programmatic-seo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/programmatic-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -6803,7 +6803,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-programmatic/LICENSE.txt",
@@ -6873,9 +6873,9 @@
         "path": "skills/claude-seo-extra/seo-programmatic/SKILL.md"
       },
       "last_local_change": {
-        "commit": "80573d2d5f0020a7847019166b070949e448c87d",
-        "date": "2026-10-29",
-        "subject": "refactor: unify writing methods around reader tasks and evidence",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/programmatic-seo/references/claude-seo/technical-planning.md",
         "record_status": "committed"
       },
@@ -6889,7 +6889,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/programmatic-seo/references/playbooks.md",
@@ -6947,8 +6947,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "cac7277b6c57f727d3f065a3aa7adbec0d3b8762e45f8c5539d1cf5f0c181d95",
-      "local_git_blob_sha": "8ed31503228824185eef5f96d9a6f112893deb83",
+      "local_sha256": "84ef9c84a8d6f2aae87ba1d5e5bdd2f7418a404bc50079596abbce6439af3800",
+      "local_git_blob_sha": "7e951bc32c7ffa85ca484246acf924d69ec9ab94",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -6974,7 +6974,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "derived_from": [
         "openseo-core:plugins/openseo/skills/seo-project-setup/SKILL.md"
       ]
@@ -7034,8 +7034,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "61a499a71252095c3ac1ca834b070a7bc91ce0d965e515cabdb046d9e15b8c91",
-      "local_git_blob_sha": "a6cf612572c205e8dbbdeb6d58aa0cf639433400",
+      "local_sha256": "794605b44babd61aea20bb8272514e732307217fd2414f96592490cfbff9c68a",
+      "local_git_blob_sha": "810f96f90a72b1cb103c104ad92671a073d5454e",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -7061,7 +7061,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/reader-experience-review/references/calibration.md",
@@ -7172,13 +7172,13 @@
         "path": "skills/reddit-serp/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "workbench_reddit_serp_drafting",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "92bfe59d4613528db856317311c31613d34138248a02ff68026c5f2c4d1ea537",
-      "local_git_blob_sha": "43944ede316655802efbd04e6171760ae948b754",
+      "workingtree_modified": false,
+      "local_sha256": "c9282092349471cbb6118b82de64f1e9f4a3729cd9053bca590af65c11e6127b",
+      "local_git_blob_sha": "46372d1f2cf8cb7e68517cc455f72c9520cc87bc",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -7220,9 +7220,9 @@
       "derived_from": [
         "openseo-experimental:skills/reverse-engineer-seo/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "bb090e81ef08098151ffe1fdcea27524c6391c69834452febb716d62be09c715",
-      "local_git_blob_sha": "0bc2418512a35498b1569d85ad4fd0e15115afb3",
+      "workingtree_modified": false,
+      "local_sha256": "7242e490d6592e7218304aabebf274619a88a26a70b51d0036a2d0126d6b9bb9",
+      "local_git_blob_sha": "4f606dc21d712f2c73959eb0922b5f66d7017d34",
       "maintenance_status": "active"
     },
     {
@@ -7291,9 +7291,9 @@
         "path": "skills/schema/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/schema/SKILL.md",
         "record_status": "committed"
       },
@@ -7307,7 +7307,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/schema-markup/SKILL.md",
@@ -7446,8 +7446,8 @@
       "upstream_path": "skills/semantic-gap-analysis/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "485522fb871e1cd89e2a01bff217d845de929cf047eb88c3797607ccdada3d93",
-      "local_git_blob_sha": "47cdeba86a88c19e01d656b48dff3395699d3fae",
+      "local_sha256": "8c2b92eee7a2b3b725e1a7f78a1c24e30930450982c2cb5662b0576fc553dcad",
+      "local_git_blob_sha": "c618fd9d39334c2cf4849b914a7e87ddcbdf7485",
       "comparison_upstream_blob_sha": "6aff13e3312b15213472d7bd5e59cc94861fcb20",
       "comparison_status": "different",
       "first_local_record": {
@@ -7473,7 +7473,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/semantic-gap-analysis/references/eav-triple-worked-examples.md",
@@ -7708,9 +7708,9 @@
         "path": "skills/claude-seo-extra/seo-cluster/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-cluster/SKILL.md",
         "record_status": "committed"
       },
@@ -7724,7 +7724,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "derived_from": [
         "openseo-core:plugins/openseo/skills/keyword-clustering/SKILL.md"
       ]
@@ -7926,9 +7926,9 @@
         "path": "skills/claude-seo-extra/seo-competitor-pages/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-competitor-pages/SKILL.md",
         "record_status": "committed"
       },
@@ -7942,7 +7942,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-content/LICENSE.txt",
@@ -8012,9 +8012,9 @@
         "path": "skills/claude-seo-extra/seo-content/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-content/SKILL.md",
         "record_status": "committed"
       },
@@ -8028,7 +8028,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-dataforseo/LICENSE.txt",
@@ -8098,9 +8098,9 @@
         "path": "skills/claude-seo-extra/seo-dataforseo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-dataforseo/SKILL.md",
         "record_status": "committed"
       },
@@ -8114,7 +8114,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/seo-dataforseo/references/api-families.md",
@@ -8132,24 +8132,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-dataforseo/references/api-families.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-dataforseo/references/api-families.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "48fa54217ca40edee8c397b5eb3b89a66f1dd87e4cc1d96d19f0f7a92de1a4af",
       "local_git_blob_sha": "eccf665419dee69b0379c63bbaaea1720db225bc",
       "maintenance_status": "active"
@@ -8265,9 +8265,9 @@
         "path": "skills/claude-seo-extra/seo-ecommerce/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-ecommerce/SKILL.md",
         "record_status": "committed"
       },
@@ -8281,7 +8281,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-ecommerce/references/marketplace-endpoints.md",
@@ -8342,24 +8342,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-ecommerce/references/product-page-checklist.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-ecommerce/references/product-page-checklist.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "1f37177db08cb2417e8287472a6b9b87a4516944852835f976d69355f730df16",
       "local_git_blob_sha": "bfce895b9526839d4ffe6a14b13b2793f6953e21",
       "maintenance_status": "active"
@@ -8378,8 +8378,8 @@
       "upstream_path": "skills/seo-flow/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "222c0452f422df74357e5f86691d743f47f258c146ce90f703ad4dac0677d352",
-      "local_git_blob_sha": "3fc532ab1035d5dea6518cdd236ab410928902c6",
+      "local_sha256": "2017927ec837ef4e5b915000c88d138464f5f5268bcf2659a0445486d537b588",
+      "local_git_blob_sha": "fae22397b4f8719ec613206e692d7e1234b4c39a",
       "comparison_upstream_blob_sha": "39efcf1f202fbb7b17d799362169a8f5f581a8c3",
       "comparison_status": "different",
       "first_local_record": {
@@ -8405,7 +8405,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-flow/references/bibliography.md",
@@ -9307,8 +9307,8 @@
       "upstream_path": "skills/seo-flow/references/prompts/local/prompt-generating-a-title-tag.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "24181c90aa12145b31859dfc95f6fed7787d82ce79b2343c7f2cf29d57d4c079",
-      "local_git_blob_sha": "8617643a8ad655a01e44c4e7462d74b787ab5e00",
+      "local_sha256": "2a054fe7be5cabad0538ae5ed34abc6d7228f607e992b595b4ce8d56aa92954b",
+      "local_git_blob_sha": "aea6d0538a4f370ef4d0eef4c10207a6f2bc5373",
       "comparison_upstream_blob_sha": "b0a7ce2efebd750b4b966c42522a6f12c87d0f97",
       "comparison_status": "different",
       "first_local_record": {
@@ -9341,7 +9341,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-flow/references/prompts/local/prompt-rewriting-existing-homepage.md",
@@ -10700,8 +10700,8 @@
       "upstream_path": "skills/seo-geo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "5f719da1eef607b1a86d61fccdc7edbb5bd1216a26c5fa9790926f7782573751",
-      "local_git_blob_sha": "bd13be09ffd82051f066cc5c63cc85b3c4f7b0e6",
+      "local_sha256": "353b5777ad3d9cb25b8407140c0289b06695984756983355595b797f53593d91",
+      "local_git_blob_sha": "2b20cab205801106f34b5ef12eda8a4c36901f4a",
       "comparison_upstream_blob_sha": "b52a0745b06ed05c9e70487143a059a74e6288ab",
       "comparison_status": "different",
       "first_local_record": {
@@ -10727,7 +10727,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/seo-geo/references/citation-research.md",
@@ -10764,10 +10764,10 @@
       "derived_from": [
         "seomachine:.claude/commands/research-ai-citations.md"
       ],
-      "local_sha256": "be85591a6231f3e9ee4adc672a50fc7e256791d036278aeee275e76e25fad28e",
-      "local_git_blob_sha": "dc22311929732cac9a10fe2fdb0fb02418b8e7b0",
+      "local_sha256": "15f7efd889d0f1c60618eaf7e014c6ae12a05abd8a41c86c3b0997e2c6168de4",
+      "local_git_blob_sha": "35da7d543dcbc734dbc07aa369bb6f8308f2edfb",
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-google/LICENSE.txt",
@@ -10826,8 +10826,8 @@
       "upstream_path": "skills/seo-google/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "456d9d5bf9a9a9a38d2084111bc2104d1d28e85ac4d0c30e80cba735456720f0",
-      "local_git_blob_sha": "ab762d8d987c2c866f14660bf6a4b9dc3dd0a2d1",
+      "local_sha256": "2c965bed31dee85c17a87a8b35043c8d1aef1267f671304b466c5913b102ed56",
+      "local_git_blob_sha": "693aaae4dd6b538fc090ba4b7ced899333762b2b",
       "comparison_upstream_blob_sha": "699d3118ef629474b1768e1592cd49da9a60c4b9",
       "comparison_status": "different",
       "first_local_record": {
@@ -10853,7 +10853,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-google/assets/templates/cwv-audit-report.md",
@@ -10998,8 +10998,8 @@
       "upstream_path": "skills/seo-google/references/auth-setup.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "906c4a5ccb90d226b86ef8178ca1ea35b8ae6df1e6a47c7ad92d4c80cc6f4d90",
-      "local_git_blob_sha": "dbbe1aab8d5d4c070454b5d72e3a37d40cd4265a",
+      "local_sha256": "6dafcebee961da52e81b906322544b5f4ed0bf513d46fc9274e89e12b7bfb69f",
+      "local_git_blob_sha": "d08026ac48acfd54751b084c6b920c4b9a80d9ed",
       "comparison_upstream_blob_sha": "8265533a2dec96494aa06aa97185ea8f4a64b38b",
       "comparison_status": "different",
       "first_local_record": {
@@ -11025,7 +11025,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-google/references/ga4-data-api.md",
@@ -11482,9 +11482,9 @@
         "path": "skills/claude-seo-extra/seo-hreflang/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-hreflang/SKILL.md",
         "record_status": "committed"
       },
@@ -11498,7 +11498,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-hreflang/references/content-parity.md",
@@ -11602,24 +11602,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-hreflang/references/implementation-methods.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-hreflang/references/implementation-methods.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "e3ff559ba11a9c77fda878c4c0883d74650f7db9725400301291e195dd573617",
       "local_git_blob_sha": "3f2e381667d5e6bb8b88469d61ad7a52e9a0259f",
       "maintenance_status": "active"
@@ -11724,8 +11724,8 @@
       "upstream_path": "skills/seo-image-gen/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "7344968b31fade43aed3cf9da22377ecd0d01b96ed2cc0a63b14b4202f7a7b1b",
-      "local_git_blob_sha": "fcb40a4861cbe441aa1326ae6985e2803e0a890f",
+      "local_sha256": "7350b3651a3f7a5f0dc4c88562fe2546d61674bd60856834befddd909d7e2f2f",
+      "local_git_blob_sha": "a8839fe97c1e30f7f75da6c4740b3245202f763c",
       "comparison_upstream_blob_sha": "23b00e92b234da94c941fa31dceb93ee924c2d62",
       "comparison_status": "different",
       "first_local_record": {
@@ -11751,7 +11751,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-image-gen/references/cost-tracking.md",
@@ -12122,9 +12122,9 @@
         "path": "skills/claude-seo-extra/seo-local/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-local/SKILL.md",
         "record_status": "committed"
       },
@@ -12138,7 +12138,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/seo-local/references/vertical-and-onpage-checks.md",
@@ -12156,24 +12156,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-local/references/vertical-and-onpage-checks.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-local/references/vertical-and-onpage-checks.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "c2f75f5096e517f85f7e3bad9ef967401ee33dee9d852544463f76c216a3ebbf",
       "local_git_blob_sha": "6b08b0218e38fdd3b5baf2a021c3c2977f06342c",
       "maintenance_status": "active"
@@ -12246,9 +12246,9 @@
         "path": "skills/claude-seo-extra/seo-maps/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-maps/SKILL.md",
         "record_status": "committed"
       },
@@ -12262,7 +12262,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/seo-maps/references/bounded-profile-comparison.md",
@@ -12293,15 +12293,15 @@
         "path": "skills/seo-maps/references/bounded-profile-comparison.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [
         "openseo-core:plugins/openseo/skills/local-seo/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "eff12e23ef83364fed7a345d4f44b286f0225da3232ea1f62648da1cdbcb6e40",
-      "local_git_blob_sha": "d97e5cb1a06b6a0caeff9f77f6cebb6281a0d068",
+      "workingtree_modified": false,
+      "local_sha256": "c3df62d35f604915e134eb5c300dd4e85d65d772f90a7d7705a88d019cfaa505",
+      "local_git_blob_sha": "13e8b2a13de23332465f7bdbbd348b796dbd5b0c",
       "maintenance_status": "active"
     },
     {
@@ -12372,9 +12372,9 @@
         "path": "skills/claude-seo-extra/seo-plan/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-plan/SKILL.md",
         "record_status": "committed"
       },
@@ -12388,7 +12388,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-plan/assets/agency.md",
@@ -12677,16 +12677,16 @@
         "path": "skills/seo-plan/references/competitor-driven-plan.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [
         "openseo-experimental:skills/competitor-strategy/SKILL.md",
         "openseo-experimental:skills/money-pages/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "34f73e449c814958c4caa9c21a2c6793868e44a4fd07399306c44864200de13b",
-      "local_git_blob_sha": "c3b54e8431666904bbc1454cfc7a6cc62767bb9d",
+      "workingtree_modified": false,
+      "local_sha256": "9f6c5633a1e76ece18e57a7203707da60e2831d8d2941b6ae93e80c78d470d5a",
+      "local_git_blob_sha": "1feda629670df2e74707d0829d37c3268ee80814",
       "maintenance_status": "active"
     },
     {
@@ -12714,9 +12714,9 @@
         "path": "skills/claude-seo-extra/seo-sxo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/seo-sxo/SKILL.md",
         "record_status": "committed"
       },
@@ -12730,7 +12730,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-sxo/references/page-type-taxonomy.md",
@@ -12960,8 +12960,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "d0abf0f76907f9ad3c8950388720c3ae79828b4c462d674e30c65107525c9d9a",
-      "local_git_blob_sha": "d28a39787407e9ef9f64a136ecf95720a23fe5eb",
+      "local_sha256": "78da53b50272e89fe7a60467ab5d2462fa4061d534be0062bbdcaab8d25551ac",
+      "local_git_blob_sha": "9ac5db42a1a87abb9ae8842a206c34a8b5a2c8d9",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -12985,7 +12985,7 @@
         "claude-seo:skills/seo/SKILL.md"
       ],
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo/references/backlink-quality.md",
@@ -13582,10 +13582,10 @@
         "openseo-core:plugins/openseo/skills/seo-report/SKILL.md",
         "openseo-experimental:skills/seo-manager-agent/SKILL.md"
       ],
-      "local_sha256": "db44d54b5ecf1c865ff2d13b50904b0f21d8ee209c07e7c676c31dbf09462761",
-      "local_git_blob_sha": "8ffa6973527246000176cb5f13be68a70b28a05d",
+      "local_sha256": "cf0c28aa1a9be409945c26c98ff8b44cf0549b91d1623e221aa966127d9c51cc",
+      "local_git_blob_sha": "386603c42ebbb0b33f8d118cd8ead5cccb5cfa51",
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/site-audit/SKILL.md",
@@ -13600,8 +13600,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "2aede111f11b661a4b311d586c5985243b5bdaca67a7cc33e671381b7706ccaf",
-      "local_git_blob_sha": "6b57735dc88c1a39f266b0f1a55d776037cd7b1a",
+      "local_sha256": "314199747c19ab17b02c03aa6588052cab1610b1a1b7f73180e3d123da55dd00",
+      "local_git_blob_sha": "366100613a487b2bfed9c13a430d153c4eaf0ce5",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -13626,7 +13626,7 @@
         "seomachine:.claude/skills/seo-audit/SKILL.md"
       ],
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-audit/LICENSE.txt",
@@ -13743,15 +13743,15 @@
         "path": "skills/site-audit/references/opportunity-selection.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [
         "openseo-core:plugins/openseo/skills/seo-audit/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "44b65a896c01a76c71dcd5fcc74db70c0fce32dea46d9d49df91cffc4c31fd03",
-      "local_git_blob_sha": "3e225fafd2ae65d197b3f2a73399eed6092f783d",
+      "workingtree_modified": false,
+      "local_sha256": "cb18055da7e012cfc12e3a34f46b9d5eac4a1149968ce3549016eba4467e9681",
+      "local_git_blob_sha": "be92cbc4e5756031ae228f46a16c92812186ed3a",
       "maintenance_status": "active"
     },
     {
@@ -13938,8 +13938,8 @@
       "upstream_path": "skills/seo-sitemap/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "fadbac9b7aa57b3dcb2bcb26d728be71a937fd2820b43896c82115066f9971d2",
-      "local_git_blob_sha": "4fcea0b72565d70e06eac85d13289efbfe423e6f",
+      "local_sha256": "d97b5da96a035a3db15aadd9fc97382d105346db0822b52aaaeb0b5553b96747",
+      "local_git_blob_sha": "db4c727cfc2294426f04d82311f433e5700bf8ee",
       "comparison_upstream_blob_sha": "d437c023a044bd6d3e90ed31fa601137b54c667c",
       "comparison_status": "different",
       "first_local_record": {
@@ -13949,9 +13949,9 @@
         "path": "skills/sitemap/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
         "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
         "path": "skills/sitemap/SKILL.md",
         "record_status": "committed"
       },
@@ -13965,7 +13965,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-technical/LICENSE.txt",
@@ -14022,8 +14022,8 @@
       "upstream_path": "skills/seo-technical/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "02e84087b774c33704fc1c262c64a9850084b944598c1bd9c82a13c2084f55b7",
-      "local_git_blob_sha": "7d67c80534189fca8aee9ae943076547dd6ef502",
+      "local_sha256": "c20aecedde2ec430aefb7fdd5c71fc1f01ca306ee7f0ca74339231fadda3b566",
+      "local_git_blob_sha": "935ce844748e34f4d6848bb0435b1abab957d233",
       "comparison_upstream_blob_sha": "2184128105f866eb04c10d3d2fcd50d079d41f03",
       "comparison_status": "different",
       "first_local_record": {
@@ -14049,7 +14049,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/topic-cluster-planning/SKILL.md",
@@ -14064,8 +14064,8 @@
       "upstream_path": "skills/topic-cluster-planning/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "f8a967c57c8c214d25e35909d32676c667122a74d35224adb39898eeb840ebc8",
-      "local_git_blob_sha": "fdfba35bf7fea702411fe7d4f299360888f4db5e",
+      "local_sha256": "8ba1908b1320b8f4b75adfe10e27064c920f8a7d91f87885a88025f5646c4a6f",
+      "local_git_blob_sha": "f142000fa1025705656eebb81361ed07e99fa70c",
       "comparison_upstream_blob_sha": "6d6997f7289ff4fd03332f63e4b4000671217402",
       "comparison_status": "different",
       "first_local_record": {
@@ -14091,7 +14091,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/topic-cluster-planning/references/cluster-review.md",
@@ -14250,10 +14250,10 @@
       "derived_from": [
         "seomachine:.claude/agents/internal-linker.md"
       ],
-      "local_sha256": "9b6d555e3b0e99e2873550920176890ad53ecdaebcb7b6c3e9964792d4c7c10b",
-      "local_git_blob_sha": "fbdb329ff6e0d2bda4ced379d4be675394c2e6af",
+      "local_sha256": "7f167e82786aa7cf5dc4fa91bb0cc24b71dc222f3d6f87812ac72bde43df6d00",
+      "local_git_blob_sha": "946edb0536850153ec99541623a905091742e9d6",
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/topic-cluster-planning/references/pillar-page-template.md",
@@ -14436,8 +14436,8 @@
       "upstream_path": "skills/write-content/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "6ebf9dd3f192ffa37bf1f69ed601974d0e9ad94ffd53dad2951dc340231c1dcd",
-      "local_git_blob_sha": "6ddaafe02a29fbe8ca515d45f98c96e69e60901e",
+      "local_sha256": "f71c6cb5832981c58e03ad4fd2d86134f6649b9f3587f9beb237e61b44c17342",
+      "local_git_blob_sha": "7e5a5af71b73ceceb08a4cb02271b4daa6b13f8f",
       "comparison_upstream_blob_sha": "35c6c4041ba0a03de482ccc8e439183e6031d681",
       "comparison_status": "different",
       "first_local_record": {
@@ -14463,7 +14463,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/write-content/references/anti-slop-ruleset.md",
@@ -15774,8 +15774,8 @@
       "upstream_path": "skills/write-content/references/quality-scoring.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "2a246ddb3656a2b11dd97ce0bfe107fba52b6b118dc79b3286899d9c7985c4a2",
-      "local_git_blob_sha": "79958065be5f8bc148248f06cc50c6e4f404893a",
+      "local_sha256": "2156b3935fc1f11cbae9cf1b29900eeb26636c3891f960103594e860f7498369",
+      "local_git_blob_sha": "f8bbcf6c7c040c34d6351fb30b46c64431465e53",
       "comparison_upstream_blob_sha": "5d3a3ad5559e4c6f587b1a3a0adda4e175a2bb63",
       "comparison_status": "different",
       "first_local_record": {
@@ -15801,7 +15801,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/write-content/references/seo-optimization-layer.md",
@@ -15816,8 +15816,8 @@
       "upstream_path": "skills/write-content/references/seo-optimization-layer.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "aedbc867691af75b05e4109cccd1753b4d513fb2152fc61797c4c1494445413c",
-      "local_git_blob_sha": "efd02d17270c2b3ae87af9cb40c61af33e446091",
+      "local_sha256": "809ee8cb447e779adbda4d534b4c1bc0827ebb4191c3171a3300f57ef6d780f8",
+      "local_git_blob_sha": "0995757bfebd2dd3a1268f9016ada1093fdb020b",
       "comparison_upstream_blob_sha": "d2fbae1a76183ce15df2388d798adc294340fdda",
       "comparison_status": "different",
       "first_local_record": {
@@ -15843,7 +15843,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "superseo:skills/write-content/references/serp-driven-writing.md",
@@ -15958,13 +15958,13 @@
         "path": "skills/write-content/references/title-craft.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "6fa5bdec1f9a2942ab6af01a00e3ceff280928a42359e5288e663a0ccba7b03a",
-      "local_git_blob_sha": "896e59c0d20f90fa471d6f8884c83c6a5fd76658",
+      "workingtree_modified": false,
+      "local_sha256": "059a796654c9dac2e2597a34344e99d2136384d91c9bea82ade06796097c362d",
+      "local_git_blob_sha": "9f20d14d516b7bb7e027de92449fcd94cf52ebe3",
       "maintenance_status": "active"
     },
     {
@@ -16022,8 +16022,8 @@
       "upstream_path": "skills/write-content/references/writing-pipeline.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "572d6b712adb04023b6d913dec750b0fe9c170a6d3b37ab19b327ad762966374",
-      "local_git_blob_sha": "f72451b5348b07546acf768ea40a80b687e2ae2a",
+      "local_sha256": "d19ceb2e8308ea3b05dcb399aeaf498c69c533c4730f5916e5c1b97e56350fdf",
+      "local_git_blob_sha": "6956e715ca20cb1ecb019f596b47a28121eb4dc0",
       "comparison_upstream_blob_sha": "c8a4c3c70a9526389f1cbf3eacf9f10c9ae4d0c2",
       "comparison_status": "different",
       "first_local_record": {
@@ -16049,7 +16049,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/youtube-seo/SKILL.md",
@@ -16084,9 +16084,9 @@
       "semantic_review": "workbench_youtube_seo_packaging",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "a0ff6e5c23a07d398c3610356adecc832bf95f9858fb4d01653f9e1b6a48aabf",
-      "local_git_blob_sha": "152738dff09daa4bc7f98835764b4f43fbbd6b7c",
+      "workingtree_modified": false,
+      "local_sha256": "8afac885f9f7300c98e8efc8d38b6f0ea3af50bd5685227bab154fd6c093eddd",
+      "local_git_blob_sha": "d1d87330cb50c784c0d933e43469d427377d1f5a",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -16108,7 +16108,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "cb1da938330b2ed4447ff0f6ccfe84e96b37c8c0",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16123,12 +16123,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/ai-prompt-research/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "30ce1af1aab7bfad21dbf3ef42d93f9b38b9ed21905e4d1e8f666748a494f13e",
-      "local_git_blob_sha": "e63b9526b46eb72e0e1dcffa73b93c2f7c3ef86e",
+      "workingtree_modified": false,
+      "local_sha256": "fa2e18bc074e81b539ea8f3f8741320dc0f1250b32098de7c80a80bbca565d25",
+      "local_git_blob_sha": "cb1da938330b2ed4447ff0f6ccfe84e96b37c8c0",
       "maintenance_status": "historical_source"
     },
     {
@@ -16146,7 +16146,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "fcb12e340687d72b759e75e5f2431e5ce1c3a3a3",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16161,12 +16161,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/ai-visibility-audit/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "9694c9aea5af2b488a11267dfd1e250f70ae497bb7a301432565cd1f9ed34c5d",
-      "local_git_blob_sha": "0c5e282c1072521fc539821d59574e8455d0d658",
+      "workingtree_modified": false,
+      "local_sha256": "7b84ed2f8fdac1df191c7fe19bdd6496f8d7cceb9c97347c59a53742997b4dda",
+      "local_git_blob_sha": "fcb12e340687d72b759e75e5f2431e5ce1c3a3a3",
       "maintenance_status": "historical_source"
     },
     {
@@ -16184,7 +16184,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "7c0c1f62b1c554f9270b1adb37c6644fa98a0049",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16199,12 +16199,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/competitive-landscape/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "45c22831e69595402202a617ff61984abccf3028c846ae28883990afdd36d554",
-      "local_git_blob_sha": "1a6b1b77bc7d53d5fcf1b5e46f4fdc67adfeb2a9",
+      "workingtree_modified": false,
+      "local_sha256": "9138f23ee62a8d8f0c1b734b3a56ff68233e99294ef9367d9ad2dba1c9a0749f",
+      "local_git_blob_sha": "7c0c1f62b1c554f9270b1adb37c6644fa98a0049",
       "maintenance_status": "historical_source"
     },
     {
@@ -16222,7 +16222,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "1b2f791922cb7ff162257a8fbd9d5d51961f7761",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16237,12 +16237,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/competitor-analysis/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "2b6cfbd16495bfa2ca7ceb9d556bd59b4eeb60d9bd519503754f571cd2e2a4e7",
-      "local_git_blob_sha": "9f313134baaaaf31a4814b066ad58629c0139cde",
+      "workingtree_modified": false,
+      "local_sha256": "048237244e0ca9eb29b2ec84c4469ba82fb7d1fd4cb4d42917e4b70eb99bc613",
+      "local_git_blob_sha": "1b2f791922cb7ff162257a8fbd9d5d51961f7761",
       "maintenance_status": "historical_source"
     },
     {
@@ -16260,7 +16260,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "abd6ed1852617186ac99d24629579e87482b68c9",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16275,12 +16275,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/keyword-clustering/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "c17b4330ac6db6c1555a04867b0608409b39f489656fe8f6a9cc2efa19bbfab1",
-      "local_git_blob_sha": "14490c81cb7093b8a65235b8523a43838955b61c",
+      "workingtree_modified": false,
+      "local_sha256": "103cf5f714e395392bdc18badc45dfdbd3653e44d6b0685b7befe4a82090f19d",
+      "local_git_blob_sha": "abd6ed1852617186ac99d24629579e87482b68c9",
       "maintenance_status": "historical_source"
     },
     {
@@ -16298,7 +16298,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "28d9db45d66c698314a15e254e697db70c2574d4",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16313,12 +16313,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/keyword-research/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "c85b1c62177415af34ae32209e1b90fc60c1527653c37c6bebed071d30f23ff0",
-      "local_git_blob_sha": "c5685de809a5314aabb08915fb17f6c5dcc2ad62",
+      "workingtree_modified": false,
+      "local_sha256": "d4973d428f94bf335c8ffb567223e8d2014b0be545a78bd3361bfb1fc82a887b",
+      "local_git_blob_sha": "28d9db45d66c698314a15e254e697db70c2574d4",
       "maintenance_status": "historical_source"
     },
     {
@@ -16336,7 +16336,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "eb676eae14b21a130ba9d097f52ddb986166fd31",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16351,12 +16351,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/link-prospecting/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "7640c9464264865f8ff20c79d19169e57f945a65035bc612c91cd1cc37a039f0",
-      "local_git_blob_sha": "536512ef059b63da16bd2148b04e86915a29badc",
+      "workingtree_modified": false,
+      "local_sha256": "60feb4f06a36df5bdf18d263a04a7c155ed85d5e5961950ca05608d4d6e3a8a3",
+      "local_git_blob_sha": "eb676eae14b21a130ba9d097f52ddb986166fd31",
       "maintenance_status": "historical_source"
     },
     {
@@ -16374,7 +16374,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "534762f1684fa1f6457eef622e649d431a30517d",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16389,12 +16389,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/local-seo/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "24b92380ee48ee60133e08b0f2c2672a55515df4fff731d4dc4ad31b3a31d177",
-      "local_git_blob_sha": "40a2f6aac900d228ecf3bac58fbab673a13775ad",
+      "workingtree_modified": false,
+      "local_sha256": "07cfa026e3220c8ab603fb2869f0ab244b500899c7db0e83f8433aca64aa34da",
+      "local_git_blob_sha": "534762f1684fa1f6457eef622e649d431a30517d",
       "maintenance_status": "historical_source"
     },
     {
@@ -16412,7 +16412,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "ce6ac6bfb229ce2f8649b10dd219f80dcb3eb90d",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16427,12 +16427,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/seo-audit/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "5a1df913feaac9edc00fea8e66f99ffcc4af2355184b219ad17a70373a421c94",
-      "local_git_blob_sha": "9bd01f048cd3f03404e89a311ba058fb83df3e1e",
+      "workingtree_modified": false,
+      "local_sha256": "0fd0dcc9a5f8b51c5e13857c2770ec3b794eaebe32339f193549a541c6f46e05",
+      "local_git_blob_sha": "ce6ac6bfb229ce2f8649b10dd219f80dcb3eb90d",
       "maintenance_status": "historical_source"
     },
     {
@@ -16450,7 +16450,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "9e6db0f1fcc482cbf9f94354846837b4d09ff7b9",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16465,12 +16465,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/seo-coach/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "f9ab8c7677e6eefe7fe07c4ea9ec87c7056e00a50b05efb305de1e9036f9d30d",
-      "local_git_blob_sha": "fa129b959b341bc104a65fa6edede6185e41a3d9",
+      "workingtree_modified": false,
+      "local_sha256": "08e276ec7e2409548ecaf1edfb9e1e2af285e6f6ecd1e209c81277d3df43fc44",
+      "local_git_blob_sha": "9e6db0f1fcc482cbf9f94354846837b4d09ff7b9",
       "maintenance_status": "historical_source"
     },
     {
@@ -16488,7 +16488,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "00df9341ef19871d33f96cf4670cc90e7cfc70bd",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16503,12 +16503,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/seo-project-setup/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "d109eda3a35c0cff7eb0a30c6d1602c40a66e040ed027d26e4508d67d84afcac",
-      "local_git_blob_sha": "91bd325e946fad035cc84b827fd8c1ccf8b0f9de",
+      "workingtree_modified": false,
+      "local_sha256": "d11b75e01afb8f25f5e8198c3863a70ad6fa8c774056ef10184b3d8e22e9a073",
+      "local_git_blob_sha": "00df9341ef19871d33f96cf4670cc90e7cfc70bd",
       "maintenance_status": "historical_source"
     },
     {
@@ -16526,7 +16526,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "2df84ff91461cc55b6c8bb98f3ce0f195d2e463d",
       "comparison_upstream_blob_sha": "104bcc09284921c409121d16f652f77ac09a562b",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -16541,12 +16541,12 @@
         "path": "third_party/skill-history/open-seo/plugins/openseo/skills/seo-report/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "e359ffb9a4fb8ef89b5c6a5a569cd18cf39de5971099ef74cc8976aad4f96738",
-      "local_git_blob_sha": "55f377164087715c833e56bc4ca3245dc5c62136",
+      "workingtree_modified": false,
+      "local_sha256": "4b2c0e6d8e6080cce6ee27ace34be16c872df89f093bc824864af95f6befe63f",
+      "local_git_blob_sha": "104bcc09284921c409121d16f652f77ac09a562b",
       "maintenance_status": "historical_source"
     },
     {
@@ -17869,7 +17869,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "9dd4b9ed335d933e8511a263551372458e657799",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -17884,12 +17884,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/chatgpt-business-setup/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "579d7e8954d6bb7071b2cb039c8c1069c194428e8e381d843265e309061f6b1d",
-      "local_git_blob_sha": "68500ad45a40beb3d56a1c42e35b0978323c7886",
+      "workingtree_modified": false,
+      "local_sha256": "3947b40f95f97db2e83f04954aeaeffbd3199b931b0f8f841672397c4b5a7e98",
+      "local_git_blob_sha": "9dd4b9ed335d933e8511a263551372458e657799",
       "maintenance_status": "historical_source"
     },
     {
@@ -17907,7 +17907,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "f717735582fb00df98a257fed9b5a6e6123008ef",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -17922,12 +17922,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/competitor-strategy/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "96a2436ef14104ff65255ce2c0c64b52fe8c68e2b20f91e6299ad8d0b2397d8c",
-      "local_git_blob_sha": "32c6e1cac417df8ec5258c121a0895e5743933a6",
+      "workingtree_modified": false,
+      "local_sha256": "d9c7d84c9b8585bc6caa0337c571bacc72f64095df08e6346d733114c1d08ddd",
+      "local_git_blob_sha": "f717735582fb00df98a257fed9b5a6e6123008ef",
       "maintenance_status": "historical_source"
     },
     {
@@ -17945,7 +17945,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "8b914fa1eadf4e396dad26cc8315905189651450",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -17960,12 +17960,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/customer-keywords/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "9fa41974dacb69e922b8c925a9b54ebe118d63683074bd5bb41f4c570b9c1f9f",
-      "local_git_blob_sha": "ad25c6561763937e3157411328cfc13930735b56",
+      "workingtree_modified": false,
+      "local_sha256": "a301f4efbf9509e736871f4b866aaed44350d12bb4e6798c1e22185073e988fb",
+      "local_git_blob_sha": "8b914fa1eadf4e396dad26cc8315905189651450",
       "maintenance_status": "historical_source"
     },
     {
@@ -17983,7 +17983,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "31924ece148ce5f6a23a9ee75f5644f0382502f6",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -17998,12 +17998,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/free-tool/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "da0cbe5f5e8d5f4f85ceda2811ce4dc7da0bd9dd38a1b05ba2f3c1b69a10e206",
-      "local_git_blob_sha": "8e4c41ec42cf6e3cef5800235b080c28612ced23",
+      "workingtree_modified": false,
+      "local_sha256": "faa710b4c1378e9de6aea6f82fbad194031077622d79103aa7189e81afe15c9c",
+      "local_git_blob_sha": "31924ece148ce5f6a23a9ee75f5644f0382502f6",
       "maintenance_status": "historical_source"
     },
     {
@@ -18021,7 +18021,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "828e33748e3762e8a449e717f2849e7afe6d0b2e",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -18036,12 +18036,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/keyword-gap/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "93062b581fae65c076f0c4b62fe420d9ab03e9b5211a545eda814f8d458501b6",
-      "local_git_blob_sha": "fd29a2fbb4914cb20029653e4b15cc677551d57f",
+      "workingtree_modified": false,
+      "local_sha256": "9d7b599c57f3bba0ca946461f782618e3da77a3ea1f3c3abf0314161095a8519",
+      "local_git_blob_sha": "828e33748e3762e8a449e717f2849e7afe6d0b2e",
       "maintenance_status": "historical_source"
     },
     {
@@ -18059,7 +18059,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "5e51f6d9ae6c63cec58033b6aa8b9d4df51f29f6",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -18074,12 +18074,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/money-pages/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "eac6498170f5ae0acdbea30086318bfc3ee7e2e13592e97a087a36dab48f8aca",
-      "local_git_blob_sha": "cda1eba61bc7b04fffa8bf808999203c8aa50649",
+      "workingtree_modified": false,
+      "local_sha256": "ecae12a2dc528682026830197d2e3e876c441b8837a0e2de6cb8025b187080ed",
+      "local_git_blob_sha": "5e51f6d9ae6c63cec58033b6aa8b9d4df51f29f6",
       "maintenance_status": "historical_source"
     },
     {
@@ -18097,7 +18097,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "c14a7630f726a15375ab64bf9194199f7668b205",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -18112,12 +18112,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/rank-on-ai/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "1ea4a294a92b6b64274c68d2c04a478d5388deb34fb750fb8c3dcd478070bccb",
-      "local_git_blob_sha": "0c488ed5d226a6413859cb75d65f1e5b75d74c11",
+      "workingtree_modified": false,
+      "local_sha256": "bb7e3f3b554a17bdebdc14a16370049835fca0218fbda1737f5a02f2c38ed684",
+      "local_git_blob_sha": "c14a7630f726a15375ab64bf9194199f7668b205",
       "maintenance_status": "historical_source"
     },
     {
@@ -18135,7 +18135,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "a97e8fa9c54bc2a0de8d33007b28c0e32e371b35",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -18150,12 +18150,12 @@
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "98d4120f7d0ad0b84bfb21ff1be7f9378c2ab2ba5038ef5ab6bf9dd6fc146000",
-      "local_git_blob_sha": "eff4200983242447fc3938ff31013bd34de14152",
+      "workingtree_modified": false,
+      "local_sha256": "d3853fe1fcd7d3a7d74000e14d2538f3f3335a0e957db04f00629e5ee252b7fb",
+      "local_git_blob_sha": "a97e8fa9c54bc2a0de8d33007b28c0e32e371b35",
       "maintenance_status": "historical_source"
     },
     {
@@ -18173,7 +18173,7 @@
       "baseline_status": "pinned_source",
       "imported_upstream_commit": "3134e53fc2a77e04eb7d63266ece1777d88757e0",
       "comparison_upstream_blob_sha": "d2dfad19c2560dda47ff4cf82c87d769a7c3dd4d",
-      "comparison_status": "different",
+      "comparison_status": "identical",
       "first_local_record": {
         "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
         "date": "2026-11-16",
@@ -18188,12 +18188,12 @@
         "path": "third_party/skill-history/seo-party-skills/skills/seo-manager-agent/SKILL.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": true,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "historical_source_only",
       "declared_attribution": [],
-      "workingtree_modified": true,
-      "local_sha256": "8a5d45d1eeb6b5c363ad9a00ff23dc5d3562df3a06bb149d19b49bccfaf43c9b",
-      "local_git_blob_sha": "71052057aeee44600a16e37881ce8616575edc30",
+      "workingtree_modified": false,
+      "local_sha256": "901591acea5933b05c6ffc4dbc6354b1912df748615ac00e39c13afb26b05811",
+      "local_git_blob_sha": "d2dfad19c2560dda47ff4cf82c87d769a7c3dd4d",
       "maintenance_status": "historical_source"
     },
     {
