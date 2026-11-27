@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "97bb41c2ce9a8d0f489af418a2d07912fcf0958d",
+  "local_snapshot_commit": "120d48cd5f42519198361e89f6bbe027f0408f37",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -31,10 +31,10 @@
       "identical": 221,
       "workbench_native": 71
     },
-    "dependency_occurrences": 1065,
+    "dependency_occurrences": 1067,
     "dependencies_by_status": {
       "example_reference": 7,
-      "project_context_reference": 130,
+      "project_context_reference": 132,
       "resolved_local": 914,
       "route_or_example": 1,
       "template_reference": 3,
@@ -159,9 +159,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "0660064da4e788f33f4a6463ebb0437bf874fc4f",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
         "date": "2026-11-26",
-        "subject": "feat(skills): upgrade AEO/GEO playbook with prompt discovery and end-to-end loop",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -170,8 +170,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "de132b06c997e4906071c71c023401c24505ceb16ccb787d32e681bc9982dccf",
-      "local_git_blob_sha": "a9fd2f7c6c8e0baf22c32aa1295943299759c29a",
+      "local_sha256": "18a78337ff1550709f409501824ba9b59f64797a56953d7892266e81cf2caf2c",
+      "local_git_blob_sha": "28af4fec0b2c111a9b853be3e85e20dde3a941da",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -202,9 +202,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "0660064da4e788f33f4a6463ebb0437bf874fc4f",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
         "date": "2026-11-26",
-        "subject": "feat(skills): upgrade AEO/GEO playbook with prompt discovery and end-to-end loop",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -385,8 +385,8 @@
         "openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md"
       ],
       "workingtree_modified": true,
-      "local_sha256": "2e63d4a4e8e96545cb6128189dcca927e7b2c143bfb4b96bf78cbbfb25b0da40",
-      "local_git_blob_sha": "3b83591af92aa00d5d7d7a7b008957348a6f111f",
+      "local_sha256": "ee10f762785126dea7bef4c207777ce504605e25b03a62e4da494ba79396d50e",
+      "local_git_blob_sha": "7c86008cf21c54b88e6ad63cc45978efa879c23b",
       "maintenance_status": "active"
     },
     {
@@ -427,8 +427,8 @@
         "openseo-experimental:skills/rank-on-ai/SKILL.md"
       ],
       "workingtree_modified": true,
-      "local_sha256": "ff812ae9a77a1e289c82fa1809b0309c540934fc082cb0226138ac5dbaa94c22",
-      "local_git_blob_sha": "581b27e089f8896a1319b47906754637c28cc761",
+      "local_sha256": "ec3ce71f4ba5aa9a8fd52914a41ecf6b58392c449f49e16855c29b987a976dd6",
+      "local_git_blob_sha": "16d325b8deac9150bcff795de4c54ee3893c4c4d",
       "maintenance_status": "active"
     },
     {
@@ -696,8 +696,8 @@
       "upstream_path": "skills/seo-backlinks/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "36e7f394da71aa41cfa74a6c2084a7d33f882db4247efc7ca4cc60e76ff50573",
-      "local_git_blob_sha": "f96a7b8d9dec4c74c3e172511913d6fd217ca8a8",
+      "local_sha256": "64d5d879f447b23cbc3eeb2da26515694fd86265c3d1b20513b6c741ddc2c0b4",
+      "local_git_blob_sha": "5604f46bfaf3055ea326a2f333368c9d4c9fc5cf",
       "comparison_upstream_blob_sha": "4e7802262ec22f2359115530e0b8fd63c14a3aec",
       "comparison_status": "different",
       "first_local_record": {
@@ -723,7 +723,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "workbench:skills/competitive-landscape/SKILL.md",
@@ -869,9 +869,9 @@
         "path": "skills/seo-machine-pipeline/skills/competitor-alternatives/SKILL.md"
       },
       "last_local_change": {
-        "commit": "2c47136e5ddc4538d487285bf5cff81ecc0ce920",
-        "date": "2026-11-24",
-        "subject": "feat(skills): add triage trees, proof bank, comparison stop rules, and money-page linking",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/competitor-alternatives/SKILL.md",
         "record_status": "committed"
       },
@@ -986,8 +986,8 @@
       "upstream_path": "skills/content-brief/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "de770e4c6b71ff85794e41bea7805f12bc585995594e979be3a4657165aba1b0",
-      "local_git_blob_sha": "5c692f5d1cbbfbd0e9d382702dcb8e033e7ccf05",
+      "local_sha256": "6e863aaecbc4cb0e739e59ce80c5db4bc973913b235ca01b31491e5edd9468bb",
+      "local_git_blob_sha": "3d34fa9058c27bf957335527a509d01b53154236",
       "comparison_upstream_blob_sha": "6431da427cbbedd7107a13fed67f2703e11a1ae4",
       "comparison_status": "different",
       "first_local_record": {
@@ -1079,9 +1079,9 @@
         "path": "skills/seo-machine-pipeline/skills/content-strategy/SKILL.md"
       },
       "last_local_change": {
-        "commit": "8a6799f84cad285262d61aff1ec98cf4e700b49e",
-        "date": "2026-10-29",
-        "subject": "refactor: make the reader method the single prose authority",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/content-strategy/SKILL.md",
         "record_status": "committed"
       },
@@ -1095,7 +1095,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/content-strategy/references/calendar-planning.md",
@@ -1698,9 +1698,9 @@
         "path": "skills/drift/SKILL.md"
       },
       "last_local_change": {
-        "commit": "db7c1959ee5ef3c0b87b67b2b8cd9b3b8659ddef",
-        "date": "2026-10-29",
-        "subject": "refactor: adapt preserved specialist methods to canonical skills",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/drift/SKILL.md",
         "record_status": "committed"
       },
@@ -1714,7 +1714,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-drift/references/comparison-rules.md",
@@ -3468,8 +3468,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "6fe8e1079652c45f10b59f1b0ee7daff096adb5efdd5a01c5d71722e1513e9be",
-      "local_git_blob_sha": "27903045f3cfd8da89e9bb1a11b7346b4b552629",
+      "local_sha256": "f1be6a0f466519a851669a05e0028478597e808c6ec6c2c821a47b12586d7b23",
+      "local_git_blob_sha": "f1901497e99468cb23b7680627884df5ea183e15",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -6685,9 +6685,9 @@
         "path": "skills/seo-machine-pipeline/skills/page-cro/SKILL.md"
       },
       "last_local_change": {
-        "commit": "68b6aff162c9d83d3b7e7b54ff0cbc25dc402d29",
-        "date": "2026-11-24",
-        "subject": "feat(skills): add workbench-native CRO, cannibalization, FDR CTR, and outcome playbooks",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/page-cro/SKILL.md",
         "record_status": "committed"
       },
@@ -6971,9 +6971,9 @@
         "path": "skills/seo-machine-pipeline/skills/paid-ads/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/paid-ads/SKILL.md",
         "record_status": "committed"
       },
@@ -6987,7 +6987,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/paid-ads/references/ad-copy-templates.md",
@@ -7485,9 +7485,9 @@
         "path": "skills/seo-machine-pipeline/skills/programmatic-seo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/programmatic-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -7501,7 +7501,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-programmatic/LICENSE.txt",
@@ -7645,8 +7645,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "9ac55cd5a3a1261deaabc47642472ba92168fc046467c67b0c0a844b2ca27d43",
-      "local_git_blob_sha": "28f9f88ff39f1d23ec5ac23069ea5a1e33e83697",
+      "local_sha256": "c8f10cdfccefba9f9553c159deb06d42d75d01be478a1ea485b80c10191cff9b",
+      "local_git_blob_sha": "0f723ee948f2d162e9f1047cd15f509263e3bbbf",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -8199,9 +8199,9 @@
         "path": "skills/seo-machine-pipeline/skills/schema-markup/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/schema/references/implementation/guide.md",
         "record_status": "committed"
       },
@@ -8215,7 +8215,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/schema-markup/references/schema-examples.md",
@@ -11489,8 +11489,8 @@
       "upstream_path": "skills/seo-geo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "24897d404af6643839eba796becf89be5b65b469edd7acbe6c04b629da0e061a",
-      "local_git_blob_sha": "77a145c05304fd4c5143378a58fe82c454ee4320",
+      "local_sha256": "12cb91a624351e6b9b3962583dd519cefeb86063d9a035cccdabf9971d78d833",
+      "local_git_blob_sha": "7881b0ec32e2b687331c2c7d652818d27fcacac5",
       "comparison_upstream_blob_sha": "b52a0745b06ed05c9e70487143a059a74e6288ab",
       "comparison_status": "different",
       "first_local_record": {
@@ -11615,8 +11615,8 @@
       "upstream_path": "skills/seo-google/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "26bb2bcf68d29cff7b9e474bec3a690781d45f7c68051e7eecf0170e47c8ca13",
-      "local_git_blob_sha": "9185811a5408f406f9a9a7aa47e367d50a2aa88b",
+      "local_sha256": "d13a73cfa4b68621ff4b6dcc9f3eed5799e1ff9e1659204b5aad9b88d449107b",
+      "local_git_blob_sha": "a704b99b2de61fbd809143079f27e899636e4f41",
       "comparison_upstream_blob_sha": "699d3118ef629474b1768e1592cd49da9a60c4b9",
       "comparison_status": "different",
       "first_local_record": {
@@ -11642,7 +11642,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "claude-seo:skills/seo-google/assets/templates/cwv-audit-report.md",
@@ -14356,8 +14356,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "55618788e13897a806f0754f9c8e0a2dab2e48b0c1a4a144ea064fe9fa3b00ac",
-      "local_git_blob_sha": "b51bd0cbd632d750823907fccf931f6623a0a277",
+      "local_sha256": "29d74302a7026bc0ce055b04b9fc586849f83336a5e88c17168b6a2580ac0bfc",
+      "local_git_blob_sha": "d7ba04f077a000eb3a7db9ce39238a73bb23f98f",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -14694,8 +14694,8 @@
       "upstream_path": "skills/seo-sitemap/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "e0d0536763f0e5cef203a78dc6ad75d0b45d68bfeb29f79a0a9a085c15ce7670",
-      "local_git_blob_sha": "96f8b84de2e1685a7fe175e36013854a157b7716",
+      "local_sha256": "c7eb97ec2943e7118e37c0bff324a72deed894fec6956f5e2c6d8da20f6dd337",
+      "local_git_blob_sha": "64a292cac4037509ced0f5ac828b597c2923504c",
       "comparison_upstream_blob_sha": "d437c023a044bd6d3e90ed31fa601137b54c667c",
       "comparison_status": "different",
       "first_local_record": {
@@ -14721,7 +14721,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "seomachine:.claude/skills/social-content/SKILL.md",
@@ -15001,9 +15001,9 @@
         "path": "skills/technical-audit/SKILL.md"
       },
       "last_local_change": {
-        "commit": "2c47136e5ddc4538d487285bf5cff81ecc0ce920",
-        "date": "2026-11-24",
-        "subject": "feat(skills): add triage trees, proof bank, comparison stop rules, and money-page linking",
+        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
+        "date": "2026-11-26",
+        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
         "path": "skills/technical-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -21240,10 +21240,18 @@
     },
     {
       "from_path": "skills/ai-visibility-audit/SKILL.md",
-      "line": 14,
+      "line": 12,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/ai-visibility-audit/SKILL.md",
+      "line": 14,
+      "syntax": "markdown_link",
+      "target": "../seo-geo/SKILL.md",
+      "resolved_path": "skills/seo-geo/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -21257,14 +21265,6 @@
     {
       "from_path": "skills/ai-visibility-audit/SKILL.md",
       "line": 32,
-      "syntax": "markdown_link",
-      "target": "../linkbuilding/SKILL.md",
-      "resolved_path": "skills/linkbuilding/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/ai-visibility-audit/SKILL.md",
-      "line": 36,
       "syntax": "markdown_link",
       "target": "../../docs/skill-upstream-adoptions.json",
       "resolved_path": "docs/skill-upstream-adoptions.json",
@@ -23880,7 +23880,15 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 12,
+      "line": 14,
+      "syntax": "backtick_path",
+      "target": "context/brand-voice.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/project-context/SKILL.md",
+      "line": 15,
       "syntax": "backtick_path",
       "target": "context/brand-voice.md",
       "resolved_path": null,
@@ -23904,7 +23912,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 32,
+      "line": 30,
       "syntax": "markdown_link",
       "target": "../../docs/reference/keyword-context-maintenance.md",
       "resolved_path": "docs/reference/keyword-context-maintenance.md",
@@ -23912,7 +23920,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 34,
+      "line": 32,
       "syntax": "backtick_path",
       "target": "context/target-keywords.md",
       "resolved_path": null,
@@ -23920,7 +23928,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 42,
+      "line": 40,
       "syntax": "backtick_path",
       "target": "strategy/keyword-pool.jsonl",
       "resolved_path": null,
@@ -23928,7 +23936,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 50,
+      "line": 48,
       "syntax": "backtick_path",
       "target": "context/proof/",
       "resolved_path": null,
@@ -23936,7 +23944,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 52,
+      "line": 50,
       "syntax": "backtick_path",
       "target": "context/proof/brand-ssot.md",
       "resolved_path": null,
@@ -23944,7 +23952,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 54,
+      "line": 52,
       "syntax": "backtick_path",
       "target": "context/proof/pages-index.md",
       "resolved_path": null,
@@ -23952,7 +23960,15 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 69,
+      "line": 58,
+      "syntax": "backtick_path",
+      "target": "context/brand-voice.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/project-context/SKILL.md",
+      "line": 66,
       "syntax": "markdown_link",
       "target": "../product-marketing-context/SKILL.md",
       "resolved_path": "skills/product-marketing-context/SKILL.md",
@@ -23960,7 +23976,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 69,
+      "line": 66,
       "syntax": "markdown_link",
       "target": "../../docs/reference/google-integrations.md",
       "resolved_path": "docs/reference/google-integrations.md",
@@ -23968,7 +23984,7 @@
     },
     {
       "from_path": "skills/project-context/SKILL.md",
-      "line": 69,
+      "line": 66,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -25544,7 +25560,7 @@
     },
     {
       "from_path": "skills/seo-geo/SKILL.md",
-      "line": 30,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../reader-experience-review/SKILL.md",
       "resolved_path": "skills/reader-experience-review/SKILL.md",
@@ -25552,7 +25568,7 @@
     },
     {
       "from_path": "skills/seo-geo/SKILL.md",
-      "line": 38,
+      "line": 34,
       "syntax": "markdown_link",
       "target": "references/citation-research.md",
       "resolved_path": "skills/seo-geo/references/citation-research.md",
@@ -25560,7 +25576,7 @@
     },
     {
       "from_path": "skills/seo-geo/SKILL.md",
-      "line": 40,
+      "line": 36,
       "syntax": "markdown_link",
       "target": "../../docs/skill-sources.json",
       "resolved_path": "docs/skill-sources.json",
@@ -25568,7 +25584,7 @@
     },
     {
       "from_path": "skills/seo-geo/SKILL.md",
-      "line": 40,
+      "line": 36,
       "syntax": "markdown_link",
       "target": "../../docs/skill-upstream-adoptions.json",
       "resolved_path": "docs/skill-upstream-adoptions.json",
@@ -26624,7 +26640,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 19,
+      "line": 17,
       "syntax": "markdown_link",
       "target": "../technical-audit/SKILL.md",
       "resolved_path": "skills/technical-audit/SKILL.md",
@@ -26632,7 +26648,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 19,
+      "line": 17,
       "syntax": "markdown_link",
       "target": "../sitemap/SKILL.md",
       "resolved_path": "skills/sitemap/SKILL.md",
@@ -26640,7 +26656,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 19,
+      "line": 17,
       "syntax": "markdown_link",
       "target": "../headless-precheck/SKILL.md",
       "resolved_path": "skills/headless-precheck/SKILL.md",
@@ -26648,7 +26664,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 20,
+      "line": 18,
       "syntax": "markdown_link",
       "target": "../page-audit/SKILL.md",
       "resolved_path": "skills/page-audit/SKILL.md",
@@ -26656,7 +26672,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 20,
+      "line": 18,
       "syntax": "markdown_link",
       "target": "../eeat-audit/SKILL.md",
       "resolved_path": "skills/eeat-audit/SKILL.md",
@@ -26664,7 +26680,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 43,
+      "line": 41,
       "syntax": "markdown_link",
       "target": "references/seo-machine-audit.md",
       "resolved_path": "skills/site-audit/references/seo-machine-audit.md",
@@ -26672,7 +26688,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 44,
+      "line": 42,
       "syntax": "markdown_link",
       "target": "references/claude-seo-audit.md",
       "resolved_path": "skills/site-audit/references/claude-seo-audit.md",
@@ -26680,7 +26696,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 46,
+      "line": 44,
       "syntax": "markdown_link",
       "target": "../../docs/skill-sources.md",
       "resolved_path": "docs/skill-sources.md",
@@ -26688,7 +26704,7 @@
     },
     {
       "from_path": "skills/site-audit/SKILL.md",
-      "line": 48,
+      "line": 46,
       "syntax": "markdown_link",
       "target": "references/opportunity-selection.md",
       "resolved_path": "skills/site-audit/references/opportunity-selection.md",

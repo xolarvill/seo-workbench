@@ -26,7 +26,7 @@ Use current project evidence and the [Workbench operations guide](../seo/referen
 - `<lastmod>` dates are accurate (not all identical)
 - No deprecated tags: `<priority>` and `<changefreq>` are ignored by Google
 - Sitemap referenced in robots.txt
-- Compare crawled pages vs sitemap; flag missing pages
+- Compare crawled pages vs sitemap when full sitemap/crawl coverage is available; treat bounded 5-route default crawls as a sample rather than full-site sitemap completeness
 
 ### Quality Signals
 - Sitemap index file if >50k URLs
@@ -52,9 +52,9 @@ Use current project evidence and the [Workbench operations guide](../seo/referen
 1. Ask for business type (or auto-detect from existing site)
 2. Load industry template from `../seo-plan/assets` directory
 3. Interactive structure planning with user
-4. Apply quality gates:
-   - ⚠️ WARNING at 30+ location pages (require 60%+ unique content)
-   - 🛑 HARD STOP at 50+ location pages (require justification)
+4. Apply quality gates (advisory pilot checks):
+   - ⚠️ Risk flag at 30+ location pages: ensure genuinely unique local content before scaling.
+   - ⚠️ High-risk batch at 50+ location pages: start with a small validated pilot batch and verify indexing/engagement before rolling out the full batch.
 5. Generate valid XML output
 6. Split at 50k URLs with sitemap index
 7. Generate STRUCTURE.md documentation

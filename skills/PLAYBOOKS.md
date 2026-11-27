@@ -35,7 +35,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 1. **Establish a comparable baseline and isolate the largest loss slice**
    - Skill: [gsc-traffic-diagnosis](gsc-traffic-diagnosis/SKILL.md)
    - Command: `./seo --project <id> gsc performance --days 28 --compare --json` (or `./seo --project <id> statistics collect --json` when GA4/Shopify alignment is in scope).
-   - Gate: Check finalized status, equal-length windows, and `context/measurement-regimes.jsonl` before treating any drop as real.
+   - Gate: Check finalized status, equal-length windows, and `context/measurement-regimes.jsonl`; note any regime break or incomplete window in one line, then still diagnose the largest observable movers.
 2. **Branch strictly by observed evidence**
    - Snapshot/release regression suspected → [drift](drift/SKILL.md)
    - Crawling, indexing, template, or mobile/rendering anomaly → [technical-audit](technical-audit/SKILL.md)
@@ -95,7 +95,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 
 1. **Map competitors and verified switching triggers**
    - Skills: [competitive-landscape](competitive-landscape/SKILL.md) → [competitor-alternatives](competitor-alternatives/SKILL.md)
-   - Gates: Verify live competitor pricing/features on the research date; ground switching triggers in independent buyer evidence; include an honest section where the competitor wins; trigger the **Stop Rule** if your product loses on every verified trigger.
+   - Gates: Verify live competitor pricing/features on the research date; ground switching triggers in buyer evidence; include an honest section where the competitor wins; if the competitor wins head-to-head on every feature trigger, flag that honestly and propose a narrower use-case, workflow, or niche angle rather than stopping cold.
 2. **Structure search capture and conversion persuasion**
    - Skills: [seo-competitor-pages](seo-competitor-pages/SKILL.md) (URL structure, comparison markup, hub links) + [copywriting](copywriting/SKILL.md) / [page-cro](page-cro/SKILL.md) (hero positioning, proof, clear next-step CTA).
 3. **Route contextual internal links into the new commercial page**
@@ -118,7 +118,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
    - Skip condition: A frozen, validated observation set for the same topic and market already exists.
 2. **Audit live AI answers, cited sources, and optional competitor matrix**
    - Skills: [ai-visibility-audit](ai-visibility-audit/SKILL.md) + optional [competitive-landscape](competitive-landscape/SKILL.md) (run the same frozen prompt set unchanged across the target and 1–3 named competitors; keep raw rows and never collapse into a 0–100 score).
-   - Gate: Record exact prompt, platform, consumer/API/dataset source, model/session condition, locale, and date. Separate `mentioned`, `recommended`, `caveat`, `own_site_cited`, and `not_observed` (exclude branded prompts from neutral discovery denominators). Read decisive cited pages and classify recurring sources (`owned`, `review/editorial`, `community`, `video`, `competitor`). If no live capture path is available, deliver an observation plan and explicit gaps rather than fabricating citation rates.
+   - Gate: Record exact prompt, platform, consumer/API/dataset source, model/session condition, locale, and date. Separate `mentioned`, `recommended`, `caveat`, `own_site_cited`, and `not_observed` (exclude branded prompts from neutral discovery denominators). Read decisive cited pages and classify recurring sources (`owned`, `review/editorial`, `community`, `video`, `competitor`). If no live capture tool is available, still provide concrete on-site AEO/GEO edits plus a ready-to-run manual prompt test set labeled `pre-observation` (never fabricate citation rates).
    - Diagnosis-only stop: If the request is strictly a visibility baseline or gap audit, stop here (or after Step 3's access diagnosis) with prioritized findings and evidence gaps.
 3. **Diagnose AI access and execute on-site AEO/GEO updates**
    - Diagnose first: [seo-geo](seo-geo/SKILL.md) + [technical-audit](technical-audit/SKILL.md) — check `robots.txt` directives (distinguishing training crawlers, search crawlers, and user-triggered retrieval), verify pricing/specs/policies render in raw HTML (not JS-only or login-gated), and reconcile brand-fact conflicts against official pages. Do not treat a missing `llms.txt` as a defect, and do not add `FAQPage` markup to chase retired Google FAQ rich results.
@@ -200,7 +200,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 **When to use:** Selecting which page-1 URLs genuinely warrant title, meta description, or snippet updates without chasing statistical noise.
 
 1. **Refresh statistical CTR opportunities**
-   - Command: `./seo --project <id> statistics collect --json` and filter Pages `CTR opportunity` / `improve_snippet` rows that **survive Benjamini-Hochberg FDR** with meaningful `recoverable clicks`. Keep unadjusted p-values and adjusted q-values visible; rows failing FDR stay diagnostic only.
+   - Command: `./seo --project <id> statistics collect --json` and prioritize Pages `CTR opportunity` / `improve_snippet` rows that **survive Benjamini-Hochberg FDR** with meaningful `recoverable clicks`. Keep raw p-values and adjusted q-values visible; on smaller sites where few or no rows clear BH-FDR, still propose the top practical snippet/title quick wins clearly tagged `directional (below FDR threshold)` rather than returning an empty sprint.
 2. **Verify live SERP layout**
    - Skill: [keyword-deep-dive](keyword-deep-dive/SKILL.md) (distinguish weak snippet appeal from structural SERP suppression such as AI Overviews, Shopping ads, or local packs).
 3. **Branch by opportunity type**
@@ -209,7 +209,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 4. **Log authorized metadata or snippet updates**
    - Command: `./seo --project <id> changes add --url <url> --type metadata --hypothesis "..." --metric ctr --metric clicks --changed-at YYYY-MM-DD --review-date YYYY-MM-DD --json`
 
-**Stop / done:** Only FDR-qualified, SERP-verified pages receive scoped snippet/metadata proposals with dry-run checks and scheduled review dates.
+**Stop / done:** Only SERP-verified pages (prioritizing FDR-qualified rows, with lower-sample candidates tagged `directional`) receive scoped snippet/metadata proposals with dry-run checks and scheduled review dates.
 
 ---
 

@@ -9,9 +9,7 @@ Coordinate a site-wide diagnosis from the current project's context, page invent
 
 ## Establish scope and evidence
 
-Identify the project, canonical host, markets, page types, business objective and requested review depth. Locate existing context, decisions, page inventories and current audit pointers before requesting inputs or collecting more data.
-
-Record observation dates, source coverage and collection status. Reuse applicable evidence. A representative sample does not establish full-site coverage, and an unobserved page is not evidence of absence or zero traffic.
+Identify the project, canonical host, markets, page types, business objective, and requested review depth. Reuse existing context, inventories, and audit pointers before collecting more data; note briefly when evidence covers only a sample rather than the full site.
 
 ## Build the diagnosis
 

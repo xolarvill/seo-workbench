@@ -35,11 +35,11 @@ Read command-specific help to set an exact window or collection scope. Run netwo
 
 ## Interpret the sources
 
-**CrUX and Lighthouse:** Keep field and lab evidence separate. CrUX defaults to aggregate, mobile and desktop records with 40 history periods, preserving URL-to-origin fallback and `no_data`. Compare effective scope and form factor before interpreting trends. CrUX supplies performance verdicts; Lighthouse helps identify resource, rendering and third-party diagnostics. A missing field record does not become a lab-derived field verdict. See [API concepts](references/pagespeed-crux-api.md) for source background; current collector contracts govern execution.
+**CrUX and Lighthouse:** Keep field and lab evidence clearly labeled: CrUX provides aggregated real-user field verdicts (with 40-week history and URL-to-origin fallback), while Lighthouse provides reproducible lab diagnostics. If CrUX returns `no_data`, note that briefly and still deliver prioritized performance fixes from Lighthouse. See [API concepts](references/pagespeed-crux-api.md).
 
-**Search Console:** Use finalized query/page data for clicks, impressions, CTR and position, with the exact date range and exposed population. Query opportunities such as high-impression pages or queries near the first page require intent and landing-page ownership review. URL Inspection describes Google's indexed version; it is not a live page test. Sitemap status is a separate observation. See [Search Console concepts](references/search-console-api.md).
+**Search Console:** Use finalized query/page data for clicks, impressions, CTR, and position with exact windows. URL Inspection describes Google's indexed version (distinct from a live crawl); sitemap status is a separate observation. See [Search Console concepts](references/search-console-api.md).
 
-**GA4:** Preserve property, date range, channel grouping and metric definitions. Standalone GA4 defaults to two complete processing days before today. Production comparisons use `statistics collect` to align GA4 and Shopify with the finalized GSC end date. Standard commerce funnel coverage is checked across channels; zero organic purchases alone cannot establish broken tracking. See [GA4 concepts](references/ga4-data-api.md).
+**GA4:** Preserve property, date range, and metric definitions (standalone GA4 defaults to 2 complete days prior; `statistics collect` aligns GA4 and Shopify to the finalized GSC end date). Check standard commerce event coverage across all channels before suspecting broken tracking from zero organic purchases. See [GA4 concepts](references/ga4-data-api.md).
 
 ## Optional Google API inputs
 

@@ -31,16 +31,14 @@ Import accepts `--from-file`, `--source`, optional `--captured-at`, and `--compl
 
 Choose the sections needed for the request and supported by the input:
 
-1. **Profile overview:** backlinks, referring domains, follow attributes, domain concentration and comparable snapshot trends. Preserve provider definitions; domain- and page-level counts describe different populations.
-2. **Anchor distribution:** classify branded, URL, generic, exact-match, partial-match and other natural anchors. Examine concentrated or repeated commercial anchors in their source-page context; a percentage alone does not establish manipulation.
-3. **Referring-domain quality:** inspect topic relevance, source-page purpose, editorial placement, geography where observed, and domain concentration. Keep provider rank/spam metrics labeled with provider and scale. TLD or country alone does not establish quality.
-4. **Suspicious-link review:** investigate sitewide placements, link farms, paid patterns, irrelevant mass submissions and concentrated keyword anchors. Read [backlink quality](../seo/references/backlink-quality.md) for investigative patterns; apply project evidence rules to its source heuristics. Verify a representative source page before escalation. Do not invent authority/toxicity scores or auto-generate a disavow action.
-5. **Linked destination pages:** identify link magnets, relevant destinations with little observed coverage, and linked URLs returning real errors. Check destination content and a relevant replacement before proposing a redirect.
-6. **Competitor gaps:** compare source domains within comparable provider coverage. Separate sources shared with competitors, competitor-only observed sources, and target-only observed sources. Rank outreach candidates by topic fit, attainable placement and evidence quality. Missing from a partial export means unobserved.
-7. **New/lost links:** only two complete same-provider snapshots can establish disappearance from that provider's coverage. An unavailable or JavaScript-dependent source page cannot prove link removal. Distinguish provider discovery dates from publication dates.
+1. **Profile overview:** backlinks, referring domains, follow attributes, domain concentration, and snapshot trends (preserve provider scope).
+2. **Anchor distribution:** classify branded, URL, generic, exact-match, and partial-match anchors in their source-page context before flagging manipulation.
+3. **Referring-domain quality:** inspect topic relevance, editorial placement, and geography where observed, keeping provider rank/spam metrics labeled with provider and scale.
+4. **Suspicious-link review:** investigate sitewide placements, link farms, irrelevant mass submissions, and concentrated commercial anchors via [backlink quality](../seo/references/backlink-quality.md). Inspect representative source pages before escalation; never invent authority/toxicity scores or auto-generate disavow actions.
+5. **Linked destination pages:** identify link magnets, under-linked relevant destinations, and broken linked URLs (check destination relevance before redirecting).
+6. **Competitor gaps:** compare source domains within comparable coverage (shared, competitor-only, target-only) and rank outreach candidates by topic fit and attainable placement.
+7. **New/lost links:** treat missing links in partial or JS-dependent captures as unverified rather than confirmed removals; compare complete same-provider snapshots when available.
 
 ## Deliverable and checks
 
-Report source scope, actual observations, prioritized opportunities and a short evidence gap for any requested section that could not be observed. Use source-level metrics rather than a synthetic weighted health score. For each actionable link, retain the source URL, destination URL, observed anchor/rel when available, capture date and reason for action.
-
-Check summary counts against the underlying dataset, preserve provider differences, and separate a failed fetch from an absent link. A reciprocal relationship warrants contextual review rather than an automatic spam finding. Store project reports using the project's report naming convention; use the existing report workflow when a report artifact is requested.
+Report source scope, key observations, prioritized link opportunities, and a brief note on any uncollected section rather than a synthetic weighted score. For actionable links, retain source URL, destination URL, anchor/rel when available, and next step. Store reports under the project's report convention when requested.

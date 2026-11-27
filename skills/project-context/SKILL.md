@@ -9,23 +9,21 @@ Create durable operating context for later SEO skills. Separate verified facts f
 
 ## Brand voice
 
-Before creating `context/brand-voice.md`, consult the user's brand requirements. Read requirements already supplied in the conversation and any user-approved brand guide first. If they do not establish the intended audience/positioning, desired voice and important boundaries, ask the user for the missing requirements and wait for their answer before creating the file. Keep the question focused; request reference examples only when useful. Do not repeat questions the user has already answered.
+Read requirements already supplied in the conversation, any user-approved brand guide, and existing public site copy or context first.
 
-A request to create brand voice authorizes the task but does not by itself specify the voice. Project state, existing website copy and public evidence can inform questions or proposed options; they do not replace the user's requirements. Do not create an inferred file while the required answer is pending or treat silence as permission to choose. Continue independent authorized work if available.
-
-Once the requirements are clear, create the file within the requested scope; a separate approval round is not required unless the user requests one. For existing files, preserve supplied/approved requirements and limit edits to the authorized changes.
+- If clear requirements are supplied, write `context/brand-voice.md` directly with `status: supplied` (or `approved`).
+- If the user asks to create brand voice without specifying every detail, draft a practical V1 `context/brand-voice.md` from existing site copy and project context tagged `status: draft (inferred)`, along with 2–3 focused questions to confirm or adjust—instead of refusing to draft or stalling in a long interview.
+- For existing files, preserve supplied/approved requirements and limit edits to the requested changes.
 
 Write `context/brand-voice.md` with:
 
-- status: approved, supplied, or inferred;
+- status: `approved`, `supplied`, or `draft (inferred)`;
 - positioning and primary audiences;
 - voice traits with concrete do/don't guidance;
 - evidence and claim standards;
 - editorial and localization guardrails.
 
-Keep these as operating context. Future writers use evidence standards to select supported claims, and the [evidence-to-prose method](../reader-experience-review/references/evidence-to-prose.md) to decide which conditions readers need. Brand guardrails and lists of unperformed tests do not become mandatory disclaimers or article slogans.
-
-If the user requests a provisional proposal after discussing their requirements, label inferred choices as a draft and distinguish them from supplied/approved requirements. Do not use an inferred status label to bypass the consultation above or present proposed tone or audience as approved fact.
+Keep these as operating context. Future writers use evidence standards to select supported claims, and the [evidence-to-prose method](../reader-experience-review/references/evidence-to-prose.md) to decide which conditions readers need. Brand guardrails and uncollected checks do not become mandatory disclaimers or article slogans.
 
 ## Target keywords
 
@@ -57,13 +55,12 @@ Keep verified first-party proof strictly separate from working assumptions or `[
 
 ## Completion checks
 
-- Before a new brand-voice file is created, establish the user's requirements from their actual answers or an approved guide; do not substitute site-copy inference or unresolved questions for this prerequisite.
-- Keep verified facts, evidence-backed inference, and unknowns visibly separate.
+- Check that a newly created `context/brand-voice.md` clearly marks whether it is `approved`, `supplied`, or `draft (inferred)`, and keep verified facts separate from working assumptions.
 - Preserve regional differences instead of combining incompatible prices, claims, or product specifications.
-- Check each selected keyword is recorded in current targets with a resolvable decision/research link and one intended page per primary intent, or an explicit unresolved assignment. Check removed targets retain their change history; do not fabricate research, pages or approvals.
+- Check each selected keyword is recorded in current targets with a resolvable decision/research link and one intended page per primary intent, or an explicit unresolved assignment. Check removed targets retain their change history; never fabricate research, pages, or approvals.
 - Save the context in the current project; preserve existing approved documents and their actual paths.
-- Check the saved artifact against the requested scope, record unresolved facts and supporting evidence, and run `./seo --project <id> validate --json` when state or workflow contracts changed. No phase transition or next-step command is required.
+- Check the saved artifact against the requested scope, record unresolved facts briefly, and run `./seo --project <id> validate --json` when state or workflow contracts changed.
 
 ## Minimal project intake
 
-Reuse supplied and approved facts before asking. Fill only the business, current goal, market/language, key assets and constraints needed for the task; do not front-load a complete interview. Brand-voice prerequisites above still apply. Store durable facts in existing context documents and link research rather than duplicating inventories. Use [product-marketing-context](../product-marketing-context/SKILL.md) for positioning; account/property setup follows [Google integrations](../../docs/reference/google-integrations.md) and [Workbench operations](../seo/references/workbench-operations.md), not inferred access.
+Reuse supplied and approved facts before asking. Fill only the business, current goal, market/language, key assets and constraints needed for the task; proceed with explicit assumptions rather than front-loading an interview. Use [product-marketing-context](../product-marketing-context/SKILL.md) for positioning; account/property setup follows [Google integrations](../../docs/reference/google-integrations.md) and [Workbench operations](../seo/references/workbench-operations.md).

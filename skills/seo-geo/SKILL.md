@@ -19,21 +19,17 @@ A direct page review does not require running all three methods.
 
 ## Inspect actual access
 
-Use eligible page, robots and rendered evidence. Record status, final URL, date and access condition. A failed/challenged fetch cannot prove missing content. Distinguish training crawlers, search crawlers and user-triggered retrieval; verify current owning platform documentation before recommending a directive. Do not infer live-search access from a training opt-out or recommend allowing every crawler.
-
-A robots permission does not prove successful retrieval or future citation. A missing llms.txt alone is not a defect, compliance failure or reason to prioritize a change.
+Use eligible page, `robots.txt`, and rendered evidence, noting status, final URL, date, and access condition. Distinguish training crawlers, search crawlers, and user-triggered retrieval when checking directives; do not treat a missing `llms.txt` as a defect or recommend allowing every crawler blindly. If a fetch was challenged or failed, flag it briefly and focus recommendations on confirmed access or supplied page content.
 
 ## Inspect the answer and facts
 
-Read the relevant main content and, when available, the actual prompt/answer and cited alternatives. Check whether the page answers the user's job with accurate, self-contained facts, useful examples, prices/policies where relevant and visible supporting sources. Inspect headings, internal discovery, public availability and rendered dependency only where they affect the job.
+Read the main content and, when available, the prompt/answer and cited alternatives. Check whether the page answers the user's job with accurate, self-contained facts, useful examples, visible pricing/policies, and supporting sources; inspect headings, internal links, and rendered parity where they affect retrieval.
 
-Use [reader-experience-review](../reader-experience-review/SKILL.md) during authorized drafting. Do not enforce a universal answer length, citation percentage, readiness score, schema advantage or fixed passage formula. Original research and tools are candidates when the audience needs them, not compulsory tactics.
-
-For brand-fact consistency, compare dated answers with the owning product/policy pages. Quote conflicting official versions and leave resolution with the owner. No visible citation means provenance unknown, not proven model memory. Profile claiming, account verification and publishing are separate tasks requiring verified platform operations.
+Use [reader-experience-review](../reader-experience-review/SKILL.md) during authorized drafting—do not enforce a universal answer length, citation percentage, readiness score, or fixed passage formula. Compare dated official product/policy pages for brand-fact conflicts and flag mismatches to the owner.
 
 ## Deliver
 
-Give the supported page diagnosis, concrete change, mechanism and uncertainty, with URL/date/platform and eligibility attached. Separate observed access/content issues from visibility hypotheses. If no worthwhile change is established, say so. Do not invent AI demand, ranking, traffic or conversion gains.
+Give the prioritized page diagnosis, concrete edits, and brief uncertainty/scope note (separating confirmed access/content issues from directional visibility hypotheses). Never invent AI demand or citation numbers.
 
 For comparable answer observations retain [citation research](references/citation-research.md) as the shared evidence format; discovery is owned by ai-prompt-research and interpretation by ai-visibility-audit.
 
