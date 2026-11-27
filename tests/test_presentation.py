@@ -64,8 +64,8 @@ def test_presentation_status_blocks_stale_or_unfinalized_data(tmp_path: Path) ->
 
 def test_presentation_is_due_only_on_friday_afternoon(tmp_path: Path) -> None:
     project_dir, _now = _ready_project(tmp_path)
-    assert presentation_due(project_dir, now=datetime(2026, 8, 28, 7, 59, tzinfo=timezone.utc).astimezone()) is False
-    assert presentation_due(project_dir, now=datetime(2026, 8, 28, 8, 0, tzinfo=timezone.utc).astimezone()) is True
+    assert presentation_due(project_dir, now=datetime(2026, 8, 28, 15, 59).astimezone()) is False
+    assert presentation_due(project_dir, now=datetime(2026, 8, 28, 16, 0).astimezone()) is True
 
 
 def test_generate_weekly_presentation_writes_pdf_and_manifest(tmp_path: Path) -> None:

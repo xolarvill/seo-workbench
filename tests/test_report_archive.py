@@ -192,7 +192,16 @@ def test_report_stars_persist_and_return_on_archive_items(tmp_path: Path) -> Non
     assert "reportStars" not in state.load_state(project_dir)
 
 
-def test_list_builds_progress_with_states_and_carry_tracks(tmp_path: Path) -> None:
+def test_list_builds_progress_with_states_and_carry_tracks(tmp_path: Path, monkeypatch) -> None:
+    from datetime import date
+    from seo_workbench import report_archive
+
+    class ArchiveDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 8, 24)
+
+    monkeypatch.setattr(report_archive, "date", ArchiveDate)
     project_dir = tmp_path / "project"
     state.init_state("shopify", "Store", "https://example.com", project_dir=project_dir)
     _write(project_dir, "reports/2026_week_33_work_done.md", """# Store 周报 · 2026 Week 33（08-10 → 08-16）

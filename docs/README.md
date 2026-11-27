@@ -29,8 +29,10 @@ The platform guides contain only platform-specific decisions. Use the shared fou
 - [Project asset library](reference/asset-library.md): binding a project to its Feishu Base material library, downloading attachments, delivering Shopify CDN URLs, and verifying article image fields.
 - [Local UI surface](reference/ui-local-surface.md): the optional local viewer's audit whitelist, credential APIs, Markdown write scope, and read-only Pages boundary.
 - [Google integrations](reference/google-integrations.md): CrUX and read-only GSC configuration, evidence scopes, and status meanings.
+- [Bing Webmaster Tools](reference/bing-integrations.md): Bing Webmaster API credentials, site binding, and search-performance collection.
 - [Clarity integration](reference/clarity-integrations.md): project-scoped MCP connections, behavior queries, private evidence and transient recording links.
 - [Shopify integrations](reference/shopify-integrations.md): Admin API credential setup, granted scopes, rotation, and project isolation.
+- [Feishu / Lark integrations](reference/feishu-integrations.md): direct Open API bot notifications, `lark-cli` gateway profiles, report notifications, review push and reply digests.
 - [Statistical SEO operations](reference/统计学SEO操作手册.md): the minimum operator preparation, daily collection entry point, measurement boundaries, and metric catalog.
 - [Standalone workbench architecture](reference/independent-workbench.md): local setup, project isolation, CLI boundaries, and runtime design.
 - [Skill sources and upstream comparison](skill-sources.md): pinned upstream versions, file-level provenance, local change history, and the update-review procedure.

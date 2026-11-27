@@ -153,6 +153,15 @@ SEO 负责人确认选题后，才进入写作：
 
 只有 GSC 返回已收录时才发送飞书消息。发送失败不会写入“已通知”标记，下次运行可以重试；成功后不会重复发送。同一 URL 长时间未收录会进入 `indexing_issue`，由 SEO 负责人检查 canonical、Sitemap、内容质量和站内链接。
 
+需要把日报、周报或临时报告发到飞书时：
+
+```bash
+./seo --project my-store content notify-report content/reports/20260810-daily.md \
+  --role seo_review --title "Daily SEO report" --profile blog-profile --confirm --json
+```
+
+`notify-report` 与评审推送都要求显式 `--profile` 和 `--confirm`；profile、bot 身份、角色映射与写入边界见[飞书集成与汇报](../reference/feishu-integrations.md)。
+
 ## 6. 每日收工
 
 ```bash
@@ -167,6 +176,6 @@ SEO 负责人确认选题后，才进入写作：
 
 - Workbench 不运行常驻 cron；Shopify 接收排期后负责在指定时间上线。
 - GSC 与飞书检测由操作者或外部调度按日触发。
-- 飞书导入是可选补充，不能替代 Workbench 的选题和人工审批。
+- 飞书工作簿导入链路已移除；飞书用于评审推送、回复摘要和报告通知，不能替代 Workbench 的选题和人工审批，身份与确认门控见[飞书集成与汇报](../reference/feishu-integrations.md)。
 - Keywords 只写本地决策，不发布内容、不修改站点、不执行重定向或索引提交。
 - `discovered → researched → mapped → in_production → live → measured` 由现有 research、Content、Portfolio 和 GSC 事实自动推导，不允许人工改阶段。

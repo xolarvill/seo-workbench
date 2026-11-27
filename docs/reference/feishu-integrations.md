@@ -36,3 +36,62 @@ When a project has direct Feishu credentials + bound session configured (`status
 
 - [Local UI surface](ui-local-surface.md)
 - [Asset library and Feishu Base](asset-library.md)
+
+---
+
+## `lark-cli` gateway profiles, review push & report notifications
+
+Workbench also invokes a configured local `lark-cli` through `seo_workbench/feishu_gateway.py` for four scoped workflows: reading project asset-library Base records and attachments, pushing editorial review threads, generating review reply digests, and dispatching report notifications. Legacy `content import-feishu` / `import-hexcal` workbook import chains are retired. See [asset-library.md](asset-library.md) for Base binding and image workflows.
+
+### Private `profiles.json`
+
+`./seo` loads gateway profiles from ignored `.runtime/profiles.json` (`0600`), or via `--config` / `SEO_WORKBENCH_FEISHU_CONFIG`. Commands requiring a gateway profile expect an explicit `--profile` (no implicit default fallback):
+
+- `lark_cli_profile`: existing `lark-cli` profile managed via `lark-cli auth`.
+- `identity`: `bot` or `user` (asset Base reads run under this bound identity).
+- `recipients`: `chat_id` (`oc_...`) or `open_id` (`ou_...`).
+- `roles`: role-name mapping such as `seo_review` -> target recipient key.
+
+Example structure (placeholders only, kept untracked under `.runtime/profiles.json`):
+
+```json
+{
+  "profiles": {
+    "blog-profile": {
+      "lark_cli_profile": "my-lark-cli-profile",
+      "identity": "bot",
+      "recipients": {
+        "seo_review_group": { "kind": "chat", "chat_id": "oc_xxx" },
+        "seo_owner": { "kind": "user", "open_id": "ou_xxx" }
+      },
+      "roles": {
+        "seo_review": { "recipient": "seo_review_group" },
+        "seo_owner": { "recipient": "seo_owner" }
+      }
+    }
+  }
+}
+```
+
+Report notifications and review pushes send as `bot` (`--as bot`); verify bot chat membership before live sends (`--dry-run` checks request shape only):
+
+```bash
+lark-cli --profile my-lark-cli-profile auth status
+lark-cli --profile my-lark-cli-profile im +chat-list --as bot --format json
+```
+
+### Report notifications & review workflows
+
+```bash
+./seo --project example-store content notify-report content/reports/20260810-daily.md \
+  --role seo_review --title "Daily SEO report" --profile blog-profile --confirm --json
+./seo --project example-store content review-push item-001 \
+  --role seo_review --profile blog-profile --confirm --json
+./seo --project example-store content review-digest --profile blog-profile --json
+./seo --project example-store content status item-001 approved --note "human approved" --json
+```
+
+- `content notify-report`: keeps `report_path` inside the project directory, formats heading/bullets (up to 40 lines), requires `--confirm` and a returned `message_id`, and records audits under `projects/<id>/audits/runs/<UTC>-feishu-notification.json` (`0600`). Reused by `tech-audit run --notify-role ...` and `content index-status --notify-role ...`.
+- `content review-push`: pushes items in `review` status lacking `review_thread_id` (idempotency key `content-review-<item_id>`).
+- `content review-digest`: read-only thread reply summary into `content/reports/` and `.runtime/feishu/review-digests/` (returns `collection_status: no_candidates` if empty; never auto-changes item status).
+- **Boundaries & checks**: Always require `--confirm` on sends; missing profile/role/`message_id` fails cleanly without recording success; on `91403` asset errors follow [asset-library.md](asset-library.md) rather than switching identities. Verify gateway contracts offline via `python -m pytest tests/test_feishu_gateway.py tests/test_feishu_notify.py tests/test_content_review_push.py tests/test_content_review_digest.py -q`.
