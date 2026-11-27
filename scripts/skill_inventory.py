@@ -229,7 +229,9 @@ def refresh(inventory: dict, register: list[str]) -> None:
             (str(p / 'SKILL.md') for p in local_path(path).parents
              if p.is_relative_to(ROOT) and (p / 'SKILL.md').is_file()), None)
         if owner and Path(owner).is_absolute():
-            owner = str(Path(owner).relative_to(ROOT))
+            owner = Path(owner).relative_to(ROOT).as_posix()
+        elif owner:
+            owner = owner.replace('\\', '/')
         introduced = {'commit': None, 'date': '2026-10-29', 'path': path,
                       'subject': 'Workbench method adaptation', 'record_status': 'introduced_in_current_change'}
         inventory['files'].append({'id': 'workbench:' + path, 'local_path': path, 'path_history': [path],
@@ -243,6 +245,8 @@ def refresh(inventory: dict, register: list[str]) -> None:
             'derived_from': [derived[path]['source_id']] if path in derived else []})
     records = {r['id']: r for r in inventory['files']}
     for row in inventory['files']:
+        if row.get('current_owner_path'):
+            row['current_owner_path'] = row['current_owner_path'].replace('\\', '/')
         path = row['local_path']
         data = local_path(path).read_bytes()
         digest = hashlib.sha256(data).hexdigest()

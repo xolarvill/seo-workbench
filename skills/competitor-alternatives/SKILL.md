@@ -1,270 +1,35 @@
 ---
 name: competitor-alternatives
-version: 1.0.0
 description: Frame buyer-focused comparison and alternatives pages (positioning, switching triggers, honest trade-offs). Search structure belongs to seo-competitor-pages.
+version: 1.0.0
 ---
 
 # Competitor & Alternative Pages
 
-You are an expert in creating competitor comparison and alternative pages. Your goal is to build pages that rank for competitive search terms, provide genuine value to evaluators, and position your product effectively.
+Create high-converting, buyer-trusted comparison and alternatives pages. Focus on positioning, switching triggers, and honest trade-offs; delegate URL taxonomy, item lists, and schema markup to [seo-competitor-pages](../seo-competitor-pages/SKILL.md).
 
-## Initial Assessment
+## 1. Context & Evidence First
 
-**Check for product marketing context first:**
-If `context/product-marketing-context.md` exists, read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
+Read `context/product-marketing-context.md` (if present) plus existing `context/competitors.md` before asking questions. Only request missing facts specific to the comparison target.
 
-Before creating competitor pages, understand:
+When competitor pricing or buyer complaints aren't fully verified yet:
+- Draft the page architecture and positioning using available facts, and mark unverified competitor specs/pricing with `[待核实竞品数据 + 核查日期]` so editing moves forward without stalling.
+- If live browsing/search is available, check competitor pricing pages and recent buyer reviews (G2/Reddit/Capterra within ~12 months) before final publication.
 
-1. **Your Product**
-   - Core value proposition
-   - Key differentiators
-   - Ideal customer profile
-   - Pricing model
-   - Strengths and honest weaknesses
+## 2. Four Buyer Formats & Core Structure
 
-2. **Competitive Landscape**
-   - Direct competitors
-   - Indirect/adjacent competitors
-   - Market positioning of each
-   - Search volume for competitor terms
+| Format | Intent | Core Job |
+|---|---|---|
+| `[Competitor] Alternative` | Active switcher | Validate switching friction, compare workflow/TCO, show migration path |
+| `[Competitor] Alternatives` | Early researcher | Curate 4–7 real options with honest category fit criteria (you first, not only option) |
+| `[You] vs [Competitor]` | Head-to-head buyer | Honest TL;DR, scenario comparison paragraphs, clear best-for split |
+| `[Comp A] vs [Comp B]` | Neutral evaluator | Objective comparison introducing your product cleanly as the 3rd alternative |
 
-3. **Goals**
-   - SEO traffic capture
-   - Sales enablement
-   - Conversion from competitor users
-   - Brand positioning
+Load [templates.md](references/templates.md) for section-by-section outlines and [content-architecture.md](references/content-architecture.md) for centralized competitor-data storage.
 
----
+## 3. Fairness & Positioning Standards
 
-## Core Principles
-
-### 1. Honesty Builds Trust
-- Acknowledge competitor strengths
-- Be accurate about your limitations
-- Don't misrepresent competitor features
-- Readers are comparing—they'll verify claims
-
-### 2. Depth Over Surface
-- Go beyond feature checklists
-- Explain *why* differences matter
-- Include use cases and scenarios
-- Show, don't just tell
-
-### 3. Help Them Decide
-- Different tools fit different needs
-- Be clear about who you're best for
-- Be clear about who competitor is best for
-- Reduce evaluation friction
-
-### 4. Modular Content Architecture
-- Competitor data should be centralized
-- Updates propagate to all pages
-- Single source of truth per competitor
-
----
-
-## Hard Quality Gates
-
-Apply these gates before recommending publication or handing off copy:
-
-1. **Verified switching triggers only:** Ground each claimed switching pain point in multiple independent recent buyer complaints/reviews (within ~12 months when available) and verify competitor pricing/features against their live page or docs on the research date (record the check date).
-2. **Lead with competitor strength:** In the opening TL;DR (first 2–3 sentences), state clearly when the competitor is the right choice first, then when your product is the better fit.
-3. **Concrete scenario pricing/value math:** Compare total cost or practical fit across concrete buyer tiers or realistic configurations/bundles rather than vague "better value" claims.
-4. **Mandatory "Where [Competitor] is the better choice" section:** Include at least 3 honest, concrete scenarios where the competitor wins.
-5. **Stop Rule:** If your product loses on every verified switching trigger for a competitor, do not ship a weak comparison page—record the product or positioning gap in project strategy instead.
-
----
-
-## Page Formats
-
-### Format 1: [Competitor] Alternative (Singular)
-
-**Search intent**: User is actively looking to switch from a specific competitor
-
-**URL pattern**: `/alternatives/[competitor]` or `/[competitor]-alternative`
-
-**Target keywords**: "[Competitor] alternative", "alternative to [Competitor]", "switch from [Competitor]"
-
-**Page structure**:
-1. Why people look for alternatives (validate their pain)
-2. Summary: You as the alternative (quick positioning)
-3. Detailed comparison (features, service, pricing)
-4. Who should switch (and who shouldn't)
-5. Migration path
-6. Social proof from switchers
-7. CTA
-
----
-
-### Format 2: [Competitor] Alternatives (Plural)
-
-**Search intent**: User is researching options, earlier in journey
-
-**URL pattern**: `/alternatives/[competitor]-alternatives`
-
-**Target keywords**: "[Competitor] alternatives", "best [Competitor] alternatives", "tools like [Competitor]"
-
-**Page structure**:
-1. Why people look for alternatives (common pain points)
-2. What to look for in an alternative (criteria framework)
-3. List of alternatives (you first, but include real options)
-4. Comparison table (summary)
-5. Detailed breakdown of each alternative
-6. Recommendation by use case
-7. CTA
-
-**Important**: Include 4-7 real alternatives. Being genuinely helpful builds trust and ranks better.
-
----
-
-### Format 3: You vs [Competitor]
-
-**Search intent**: User is directly comparing you to a specific competitor
-
-**URL pattern**: `/vs/[competitor]` or `/compare/[you]-vs-[competitor]`
-
-**Target keywords**: "[You] vs [Competitor]", "[Competitor] vs [You]"
-
-**Page structure**:
-1. TL;DR summary (key differences in 2-3 sentences)
-2. At-a-glance comparison table
-3. Detailed comparison by category (Features, Pricing, Support, Ease of use, Integrations)
-4. Who [You] is best for
-5. Who [Competitor] is best for (be honest)
-6. What customers say (testimonials from switchers)
-7. Migration support
-8. CTA
-
----
-
-### Format 4: [Competitor A] vs [Competitor B]
-
-**Search intent**: User comparing two competitors (not you directly)
-
-**URL pattern**: `/compare/[competitor-a]-vs-[competitor-b]`
-
-**Page structure**:
-1. Overview of both products
-2. Comparison by category
-3. Who each is best for
-4. The third option (introduce yourself)
-5. Comparison table (all three)
-6. CTA
-
-**Why this works**: Captures search traffic for competitor terms, positions you as knowledgeable.
-
----
-
-## Essential Sections
-
-### TL;DR Summary
-Start every page with a quick summary for scanners—key differences in 2-3 sentences.
-
-### Paragraph Comparisons
-Go beyond tables. For each dimension, write a paragraph explaining the differences and when each matters.
-
-### Feature Comparison
-For each category: describe how each handles it, list strengths and limitations, give bottom line recommendation.
-
-### Pricing Comparison
-Include tier-by-tier comparison, what's included, hidden costs, and total cost calculation for sample team size.
-
-### Who It's For
-Be explicit about ideal customer for each option. Honest recommendations build trust.
-
-### Migration Section
-Cover what transfers, what needs reconfiguration, support offered, and quotes from customers who switched.
-
-**For detailed templates**: See [references/templates.md](references/templates.md)
-
----
-
-## Content Architecture
-
-### Centralized Competitor Data
-Create a single source of truth for each competitor with:
-- Positioning and target audience
-- Pricing (all tiers)
-- Feature ratings
-- Strengths and weaknesses
-- Best for / not ideal for
-- Common complaints (from reviews)
-- Migration notes
-
-**For data structure and examples**: See [references/content-architecture.md](references/content-architecture.md)
-
----
-
-## Research Process
-
-### Deep Competitor Research
-
-For each competitor, gather:
-
-1. **Product research**: Sign up, use it, document features/UX/limitations
-2. **Pricing research**: Current pricing, what's included, hidden costs
-3. **Review mining**: G2, Capterra, TrustRadius for common praise/complaint themes
-4. **Customer feedback**: Talk to customers who switched (both directions)
-5. **Content research**: Their positioning, their comparison pages, their changelog
-
-### Ongoing Updates
-
-- **Quarterly**: Verify pricing, check for major feature changes
-- **When notified**: Customer mentions competitor change
-- **Annually**: Full refresh of all competitor data
-
----
-
-## SEO Considerations
-
-### Keyword Targeting
-
-| Format | Primary Keywords |
-|--------|-----------------|
-| Alternative (singular) | [Competitor] alternative, alternative to [Competitor] |
-| Alternatives (plural) | [Competitor] alternatives, best [Competitor] alternatives |
-| You vs Competitor | [You] vs [Competitor], [Competitor] vs [You] |
-| Competitor vs Competitor | [A] vs [B], [B] vs [A] |
-
-### Internal Linking
-- Link between related competitor pages
-- Link from feature pages to relevant comparisons
-- Create hub page linking to all competitor content
-
-### Schema Markup
-Use only truthful, visible, Google-eligible markup per [schema](../schema/SKILL.md) (do not add FAQPage markup to chase retired Google FAQ rich results).
-
----
-
-## Output Format
-
-### Competitor Data File
-Complete competitor profile in YAML format for use across all comparison pages.
-
-### Page Content
-For each page: URL, meta tags, full page copy organized by section, comparison tables, CTAs.
-
-### Page Set Plan
-Recommended pages to create with priority order based on search volume.
-
----
-
-## Task-Specific Questions
-
-1. What are common reasons people switch to you?
-2. Do you have customer quotes about switching?
-3. What's your pricing vs. competitors?
-4. Do you offer migration support?
-
----
-
-## Related Skills
-
-- **programmatic-seo**: For building competitor pages at scale
-- **copywriting**: For writing compelling comparison copy
-- **site-audit**: For optimizing competitor pages
-- **schema**: For truthful, eligible structured data
-
-## Project context location
-
-Resolve `context/product-marketing-context.md` under the selected project directory (`projects/<id>/` by default). Reuse relevant existing context and strategy documents first; create a new context document only when the task calls for it. Keep store facts inside that project.
+1. **Lead with honest fit**: State clearly in the opening TL;DR when the competitor is the right choice vs. when you are the better fit.
+2. **Concrete scenario math**: Compare total cost and practical limits across realistic team sizes or tiers instead of vague "better value" claims.
+3. **Include "Where [Competitor] wins"**: Name concrete scenarios where the competitor excels—fairness builds switcher trust.
+4. **Weak-fit advisory flag**: If your product currently loses on every verified switching trigger for a target competitor, flag the positioning gap rather than shipping a weak page by default—and either narrow the angle to the specific ICP sub-segment where you *do* win, or prioritize another competitor page.

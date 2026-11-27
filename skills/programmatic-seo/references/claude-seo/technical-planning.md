@@ -73,104 +73,79 @@ Design templates that produce unique, valuable pages:
 - **Anchor text**: Use descriptive, varied anchor text. Avoid exact-match keyword repetition
 - Link coverage: connect relevant related pages where they help the reader; check real destinations and avoid per-word quotas
 
-## Thin Content Safeguards
+## Thin Content & Rollout Safeguards
 
-### Quality Gates
+### Quality & Rollout Risk Checks
 
-| Metric | Threshold | Action |
-|--------|-----------|--------|
-| Pages without content review | 100+ | ⚠️ WARNING: require content audit before publishing |
-| Pages without justification | 500+ | 🛑 HARD STOP: require explicit user approval and thin content audit |
-| Unique content per page | <40% | ❌ Flag as thin content (likely penalty risk) |
-| Word count per page | <300 | ⚠️ Flag for review (may lack sufficient value) |
+| Signal | Threshold / Condition | Practical Guidance |
+|--------|-----------------------|--------------------|
+| Pages lacking differentiated data | Template swap with low unique substance | Flag thin-content / scaled-abuse risk; add proprietary specs, insights, or conditional sections before indexing |
+| Large batch without pilot | 100+ new template pages at once | Advise rolling out a smaller pilot batch (e.g., 20–50 representative pages), checking indexation/engagement for 2–4 weeks, and spot-checking ~5–10% of records before full release |
+| Sparse record utility | Page lacks standalone answers or useful data | Judge by whether the page solves an isolated query independently (consolidate or `noindex` empty rows rather than enforcing an arbitrary word-count quota) |
 
 ### Scaled Content Abuse: Enforcement Context (2025-2026)
 
-Google's Scaled Content Abuse policy (introduced March 2024) saw major enforcement escalation in 2025:
+Google's Scaled Content Abuse policy (and 2025 enforcement waves targeting automated low-value template farms) focuses on whether pages exist primarily to manipulate search rather than serve users:
 
-- **June 2025:** Wave of manual actions targeting websites with AI-generated content at scale
-- **August 2025:** SpamBrain spam update enhanced pattern detection for AI-generated link schemes and content farms
-- **Result:** Google reported 45% reduction in low-quality, unoriginal content in search results post-March 2024 enforcement
+- **Substantive uniqueness**: Ensure pages differ in actual data, comparisons, examples, or conditional logic rather than swapping city/keyword strings.
+- **Sample verification**: Spot-check representative generated pages (~5–10% sample) before full rollout.
+- **Progressive rollout**: Release larger sets in measured batches (monitor GSC indexing and impressions before expanding) and warn clearly if launching hundreds of unreviewed pages at once.
+- **Standalone value test**: Each page should pass: "Would this page be worth publishing even if no other similar pages existed?"
+- **Site reputation abuse**: Publishing thin third-party/affiliate templates under an unrelated high-authority domain triggers manual/algorithmic scrutiny.
 
-**Enhanced quality gates for programmatic pages:**
-- **Content differentiation:** ≥30-40% of content must be genuinely unique between any two programmatic pages (not just city/keyword string replacement)
-- **Human review:** Minimum 5-10% sample review of generated pages before publishing
-- **Progressive rollout:** Publish in batches of 50-100 pages. Monitor indexing and rankings for 2-4 weeks before expanding. Never publish 500+ programmatic pages simultaneously without explicit quality review.
-- **Standalone value test:** Each page should pass: "Would this page be worth publishing even if no other similar pages existed?"
-- **Site reputation abuse:** If publishing programmatic content under a high-authority domain (not your own), this may trigger site reputation abuse penalties. Google began enforcing this aggressively in November 2024.
-
-> **Recommendation:** The WARNING gate at `<40% unique content` remains appropriate. Consider a HARD STOP at `<30%` unique content to prevent scaled content abuse risk.
-
-### Safe Programmatic Pages (OK at scale)
-✅ Integration pages (with real setup docs, API details, screenshots)
-✅ Template/tool pages (with downloadable content, usage instructions)
-✅ Glossary pages (200+ word definitions with examples, related terms)
+### Safe Programmatic Pages (Strong Fit)
+✅ Integration pages (real setup docs, API details, screenshots)
+✅ Template/tool pages (downloadable assets, usage instructions)
+✅ Glossary pages (substantive standalone definitions with examples and related terms)
 ✅ Product pages (unique specs, reviews, comparison data)
 ✅ Data-driven pages (unique statistics, charts, analysis per record)
 
-### Penalty Risk (avoid at scale)
+### Penalty Risk (Avoid)
 ❌ Location pages with only city name swapped in identical text
 ❌ "Best [tool] for [industry]" without industry-specific value
 ❌ "[Competitor] alternative" without real comparison data
-❌ AI-generated pages without human review and unique value-add
-❌ Pages where >60% of content is shared template boilerplate
-
-### Uniqueness Calculation
-Unique content % = (words unique to this page) / (total words on page) × 100
-
-Measure against all other pages in the programmatic set. Shared headers, footers, and navigation are excluded from the calculation. Template boilerplate text IS included.
+❌ AI-generated template batches with no unique data source or verification
+❌ Pages dominated by repetitive boilerplate lacking user utility
 
 ## Canonical Strategy
 
-- Every programmatic page must have a self-referencing canonical tag
-- Parameter variations (sort, filter, pagination) canonical to the base URL
-- Paginated series: canonical to page 1 or use rel=next/prev
-- If programmatic pages overlap with manual pages, the manual page is canonical
-- No canonical to a different domain unless intentional cross-domain setup
+- Every programmatic page should carry a self-referencing canonical tag matching its final URL
+- Parameter variations (sort, filter) canonicalize to the base URL when indexation isn't intended
+- Paginated series: keep sequential pages crawlable with self-referencing canonicals (do not rely on `rel=next/prev` as an indexing signal)
+- If programmatic pages overlap with manual pages, prefer one canonical owner
+- Avoid cross-domain canonicals unless intentionally syndicating
 
 ## Sitemap Integration
 
-- Auto-generate sitemap entries for all programmatic pages
-- Split at 50,000 URLs per sitemap file (protocol limit)
-- Use sitemap index if multiple sitemap files needed
-- `<lastmod>` reflects actual data update timestamp (not generation time)
-- Exclude noindexed programmatic pages from sitemap
-- Register sitemap in robots.txt
-- Update sitemap dynamically as new records are added to data source
+- Auto-generate sitemap entries for indexable programmatic pages
+- Split at 50,000 URLs per sitemap file (protocol limit) and use a sitemap index when needed
+- `<lastmod>` reflects actual data update timestamp (not build/generation time)
+- Exclude noindexed programmatic pages from sitemap and reference the sitemap in `robots.txt`
 
 ## Index Bloat Prevention
 
-- **Noindex low-value pages**: Pages that don't meet quality gates
-- **Pagination**: Noindex paginated results beyond page 1 (or use rel=next/prev)
-- **Faceted navigation**: Noindex filtered views, canonical to base category
-- **Crawl budget**: For sites with >10k programmatic pages, monitor crawl stats in Search Console
-- **Thin page consolidation**: Merge records with insufficient data into aggregated pages
-- **Regular audits**: Monthly review of indexed page count vs intended count
+- **Noindex low-value variations**: Pages lacking meaningful data or standalone demand
+- **Pagination**: Ensure reachable paginated links without indexing redundant sorted/filtered views
+- **Faceted navigation**: Canonicalize or block non-valuable parameter permutations from wasting crawl budget on >10k-page sites
+- **Thin page consolidation**: Merge sparse records into stronger category/hub pages
+- **Regular audits**: Compare intended vs. indexed URLs in GSC
 
 ## Output
 
-### Programmatic SEO Score: XX/100
+### Programmatic SEO Assessment
 
-### Assessment Summary
-| Category | Status | Score |
-|----------|--------|-------|
-| Data Quality | ✅/⚠️/❌ | XX/100 |
-| Template Uniqueness | ✅/⚠️/❌ | XX/100 |
-| URL Structure | ✅/⚠️/❌ | XX/100 |
-| Internal Linking | ✅/⚠️/❌ | XX/100 |
-| Thin Content Risk | ✅/⚠️/❌ | XX/100 |
-| Index Management | ✅/⚠️/❌ | XX/100 |
+| Category | Status | Key Findings / Limits |
+|----------|--------|-----------------------|
+| Data Quality | Confirmed Pass / Needs Work / Unobserved | ... |
+| Template Differentiation | Confirmed Pass / Needs Work / Unobserved | ... |
+| URL & Canonical Strategy | Confirmed Pass / Needs Work / Unobserved | ... |
+| Internal Linking | Confirmed Pass / Needs Work / Unobserved | ... |
+| Thin Content & Index Risk | Confirmed Pass / Needs Work / Unobserved | ... |
 
-### Critical Issues (fix immediately)
-### High Priority (fix within 1 week)
-### Medium Priority (fix within 1 month)
-### Low Priority (backlog)
-
-### Recommendations
-- Data source improvements
-- Template modifications
-- URL pattern adjustments
-- Quality gate compliance actions
+### Prioritized Actions (Critical > High > Medium > Low)
+- Data enrichment & deduplication fixes
+- Conditional template logic & boilerplate reduction
+- Canonical, noindex, and pilot rollout adjustments
 
 ## Error Handling
 

@@ -7,7 +7,7 @@
 ## 快速查询
 
 - 查某个技能来自哪里：在下方入口表中找名称，打开固定版本的上游链接。
-- 查 references、assets、许可证等配套文件：在 JSON 的 `files` 中按 `local_path` 查找。当前 451 个受维护文件均有记录；原材料与派生方法保持独立来源身份。
+- 查 references、assets、许可证等配套文件：在 JSON 的 `files` 中按 `local_path` 查找。当前 459 个受维护文件均有记录；原材料与派生方法保持独立来源身份。
 - 查本地何时修改：查看 `first_local_record`、`last_local_change`，再用 Git 读取对应文件差异。
 - 查旧工具路径和断开的引用：在 JSON 的 `dependencies` 中按 `from_path` 或 `target` 查询。后续修复应更新这里的状态。
 - 查升级范围：比较同一来源的 `comparison_ref` 与新提交，按本文后面的步骤审阅。
@@ -46,13 +46,13 @@
 
 | 来源 | 全部文件 | 活跃技能 | 专家原文 | 流程原文 | 与上游相同 | 与上游有差异 |
 |---|---:|---:|---:|---:|---:|---:|
-| superseo | 125 | 11 | 0 | 0 | 87 | 38 |
+| superseo | 125 | 11 | 0 | 0 | 86 | 39 |
 | claude-seo | 141 | 20 | 0 | 0 | 70 | 71 |
 | seomachine | 93 | 12 | 11 | 24 | 63 | 30 |
-| workbench | 71 | 14 | 0 | 0 | 不适用 | 不适用 |
+| workbench | 79 | 14 | 0 | 0 | 不适用 | 不适用 |
 | openseo-core | 12 | 0 | 0 | 0 | 0 | 12 |
 | openseo-experimental | 9 | 0 | 0 | 0 | 0 | 9 |
-| 合计 | **451** | **57** | **11** | **24** | **220** | **160** |
+| 合计 | **459** | **57** | **11** | **24** | **219** | **161** |
 
 原有 364 个文件的来源 ID 全部保留。新增组合入口和适配参考分别登记为 Workbench 文件，并通过 composed_from 或 derived_from 关联原记录；历史专家与流程原文保留在 third_party/skill-history。
 
@@ -86,7 +86,7 @@ JSON 覆盖 skills/ 和 third_party/skill-history/ 的受维护文件，不含�
 
 ## 引用关系与适配线索
 
-当前登记 1063 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
+当前登记 1069 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
 
 | 状态 | 解释 |
 |---|---|
@@ -296,7 +296,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [third_party/skill-history/seomachine/commands/scrub.md](../third_party/skill-history/seomachine/commands/scrub.md) | [.claude/commands/scrub.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/commands/scrub.md) | 相同 | `f0116d2` |
 | [third_party/skill-history/seomachine/commands/write.md](../third_party/skill-history/seomachine/commands/write.md) | [.claude/commands/write.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/commands/write.md) | 相同 | `f0116d2` |
 
-### workbench / reference（53）
+### workbench / reference（61）
 
 | 当前文件 | 固定版本中的上游路径／派生来源 | 内容比对 | 本地首次记录 |
 |---|---|---|---|
@@ -309,6 +309,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/content-strategy/references/trend-research.md](../skills/content-strategy/references/trend-research.md) | seomachine:.claude/commands/research-trending.md | 本地方法 | `08d0679` |
 | [skills/content-strategy/references/work-priorities.md](../skills/content-strategy/references/work-priorities.md) | seomachine:.claude/commands/priorities.md | 本地方法 | `08d0679` |
 | [skills/copy-editing/references/article-editing.md](../skills/copy-editing/references/article-editing.md) | seomachine:.claude/agents/editor.md | 本地方法 | `08d0679` |
+| [skills/copy-editing/references/seven-sweeps.md](../skills/copy-editing/references/seven-sweeps.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/copywriting/references/headline-options.md](../skills/copywriting/references/headline-options.md) | seomachine:.claude/agents/headline-generator.md | 本地方法 | `08d0679` |
 | [skills/copywriting/references/landing-page-draft.md](../skills/copywriting/references/landing-page-draft.md) | seomachine:.claude/commands/landing-write.md | 本地方法 | `08d0679` |
 | [skills/copywriting/references/landing-page-handoff.md](../skills/copywriting/references/landing-page-handoff.md) | seomachine:.claude/commands/landing-publish.md | 本地方法 | `08d0679` |
@@ -319,6 +320,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/gsc-traffic-diagnosis/references/regex-cases.json](../skills/gsc-traffic-diagnosis/references/regex-cases.json) | Workbench 本地方法 | 本地方法 | `ab97e37` |
 | [skills/gsc-traffic-diagnosis/references/regex-cookbook.md](../skills/gsc-traffic-diagnosis/references/regex-cookbook.md) | Workbench 本地方法 | 本地方法 | `ab97e37` |
 | [skills/gsc-traffic-diagnosis/references/source-notes.md](../skills/gsc-traffic-diagnosis/references/source-notes.md) | Workbench 本地方法 | 本地方法 | `ab97e37` |
+| [skills/images/references/file-optimization-and-serp.md](../skills/images/references/file-optimization-and-serp.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/improve-content/references/optimization-workflow.md](../skills/improve-content/references/optimization-workflow.md) | seomachine:.claude/commands/optimize.md | 本地方法 | `08d0679` |
 | [skills/improve-content/references/refresh-workflow.md](../skills/improve-content/references/refresh-workflow.md) | seomachine:.claude/commands/rewrite.md | 本地方法 | `08d0679` |
 | [skills/improve-content/references/seo-editing.md](../skills/improve-content/references/seo-editing.md) | seomachine:.claude/agents/seo-optimizer.md | 本地方法 | `08d0679` |
@@ -329,16 +331,22 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/page-audit/references/content-assessment.md](../skills/page-audit/references/content-assessment.md) | seomachine:.claude/agents/content-analyzer.md | 本地方法 | `08d0679` |
 | [skills/page-audit/references/existing-page-review.md](../skills/page-audit/references/existing-page-review.md) | seomachine:.claude/commands/analyze-existing.md | 本地方法 | `08d0679` |
 | [skills/page-audit/references/metadata-writing.md](../skills/page-audit/references/metadata-writing.md) | seomachine:.claude/agents/meta-creator.md | 本地方法 | `08d0679` |
+| [skills/page-audit/references/seven-dimensions.md](../skills/page-audit/references/seven-dimensions.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/page-cro/references/conversion-analysis.md](../skills/page-cro/references/conversion-analysis.md) | seomachine:.claude/agents/cro-analyst.md | 本地方法 | `08d0679` |
 | [skills/page-cro/references/landing-audit.md](../skills/page-cro/references/landing-audit.md) | seomachine:.claude/commands/landing-audit.md | 本地方法 | `08d0679` |
 | [skills/page-cro/references/landing-competitor-review.md](../skills/page-cro/references/landing-competitor-review.md) | seomachine:.claude/commands/landing-competitor.md | 本地方法 | `08d0679` |
 | [skills/page-cro/references/landing-page-review.md](../skills/page-cro/references/landing-page-review.md) | seomachine:.claude/agents/landing-page-optimizer.md | 本地方法 | `08d0679` |
 | [skills/page-cro/references/landing-research.md](../skills/page-cro/references/landing-research.md) | seomachine:.claude/commands/landing-research.md | 本地方法 | `08d0679` |
+| [skills/product-marketing-context/references/context-template.md](../skills/product-marketing-context/references/context-template.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/reader-experience-review/references/calibration.md](../skills/reader-experience-review/references/calibration.md) | Workbench 本地方法 | 本地方法 | `aff4dea` |
 | [skills/reader-experience-review/references/evidence-to-prose.md](../skills/reader-experience-review/references/evidence-to-prose.md) | Workbench 本地方法 | 本地方法 | `166260f` |
 | [skills/schema/references/search-eligibility.md](../skills/schema/references/search-eligibility.md) | Workbench 本地方法 | 本地方法 | `51376ad` |
 | [skills/semantic-gap-analysis/references/research-gap-workflow.md](../skills/semantic-gap-analysis/references/research-gap-workflow.md) | seomachine:.claude/commands/research-gaps.md | 本地方法 | `08d0679` |
+| [skills/seo-dataforseo/references/api-families.md](../skills/seo-dataforseo/references/api-families.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/seo-ecommerce/references/product-page-checklist.md](../skills/seo-ecommerce/references/product-page-checklist.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/seo-geo/references/citation-research.md](../skills/seo-geo/references/citation-research.md) | seomachine:.claude/commands/research-ai-citations.md | 本地方法 | `08d0679` |
+| [skills/seo-hreflang/references/implementation-methods.md](../skills/seo-hreflang/references/implementation-methods.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/seo-local/references/vertical-and-onpage-checks.md](../skills/seo-local/references/vertical-and-onpage-checks.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/seo-maps/references/bounded-profile-comparison.md](../skills/seo-maps/references/bounded-profile-comparison.md) | openseo-core:plugins/openseo/skills/local-seo/SKILL.md | 本地方法 | `072873b` |
 | [skills/seo-plan/references/competitor-driven-plan.md](../skills/seo-plan/references/competitor-driven-plan.md) | openseo-experimental:skills/competitor-strategy/SKILL.md；openseo-experimental:skills/money-pages/SKILL.md | 本地方法 | `072873b` |
 | [skills/seo/references/workbench-operations.md](../skills/seo/references/workbench-operations.md) | openseo-core:plugins/openseo/skills/seo-report/SKILL.md；openseo-experimental:skills/seo-manager-agent/SKILL.md | 本地方法 | `b4c5142` |
@@ -637,7 +645,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/keyword-deep-dive/references/serp-volatility-heuristics.md](../skills/keyword-deep-dive/references/serp-volatility-heuristics.md) | [skills/keyword-deep-dive/references/serp-volatility-heuristics.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/keyword-deep-dive/references/serp-volatility-heuristics.md) | 相同 | `05a9340` |
 | [skills/keyword-deep-dive/references/zero-click-and-aio-impact.md](../skills/keyword-deep-dive/references/zero-click-and-aio-impact.md) | [skills/keyword-deep-dive/references/zero-click-and-aio-impact.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/keyword-deep-dive/references/zero-click-and-aio-impact.md) | 相同 | `05a9340` |
 | [skills/linkbuilding/references/anchor-text-safety-guide.md](../skills/linkbuilding/references/anchor-text-safety-guide.md) | [skills/linkbuilding/references/anchor-text-safety-guide.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/anchor-text-safety-guide.md) | 相同 | `45c60ef` |
-| [skills/linkbuilding/references/link-velocity-redflags.md](../skills/linkbuilding/references/link-velocity-redflags.md) | [skills/linkbuilding/references/link-velocity-redflags.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/link-velocity-redflags.md) | 相同 | `45c60ef` |
+| [skills/linkbuilding/references/link-velocity-redflags.md](../skills/linkbuilding/references/link-velocity-redflags.md) | [skills/linkbuilding/references/link-velocity-redflags.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/link-velocity-redflags.md) | 有差异 | `45c60ef` |
 | [skills/linkbuilding/references/phase-classification-tree.md](../skills/linkbuilding/references/phase-classification-tree.md) | [skills/linkbuilding/references/phase-classification-tree.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/phase-classification-tree.md) | 相同 | `45c60ef` |
 | [skills/linkbuilding/references/tactics/citations-directories.md](../skills/linkbuilding/references/tactics/citations-directories.md) | [skills/linkbuilding/references/tactics/citations-directories.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/tactics/citations-directories.md) | 相同 | `45c60ef` |
 | [skills/linkbuilding/references/tactics/competitor-backlink-gap.md](../skills/linkbuilding/references/tactics/competitor-backlink-gap.md) | [skills/linkbuilding/references/tactics/competitor-backlink-gap.md](https://github.com/inhouseseo/superseo-skills/blob/9cf22cc065a294bf0077ea6af6b4ea0eb7f89cdc/skills/linkbuilding/references/tactics/competitor-backlink-gap.md) | 相同 | `45c60ef` |

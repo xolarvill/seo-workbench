@@ -54,12 +54,12 @@ Use current project evidence and the [Workbench operations guide](../seo/referen
    - ⚠️ High-risk batch at 50+ location pages: start with a small validated pilot batch and verify indexing/engagement before rolling out the full batch.
 5. Generate valid XML output
 6. Split at 50k URLs with sitemap index
-7. Generate STRUCTURE.md documentation
+7. Summarize the URL hierarchy and coverage plan in the project artifact or report
 
 ### Safe Programmatic Pages (OK at scale)
 ✅ Integration pages (with real setup docs)
 ✅ Template/tool pages (with downloadable content)
-✅ Glossary pages (200+ word definitions)
+✅ Glossary pages (substantive standalone definitions with examples)
 ✅ Product pages (unique specs, reviews)
 ✅ User profile pages (user-generated content)
 
@@ -107,11 +107,10 @@ Use current project evidence and the [Workbench operations guide](../seo/referen
 ## Output
 
 ### For Analysis
-- `VALIDATION-REPORT.md`: analysis results
-- Issues list with severity
-- Recommendations
+- Project report summary: crawl/sitemap validation results
+- Issues list with severity and bounded-sample caveat (when full crawl is absent)
+- Prioritized cleanup recommendations
 
 ### For Generation
 - `sitemap.xml` (or split files with index)
-- `STRUCTURE.md`: site architecture documentation
-- URL count and organization summary
+- URL count and architecture summary inside the project report/strategy artifact

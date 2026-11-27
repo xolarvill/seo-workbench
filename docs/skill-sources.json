@@ -2,42 +2,42 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "5e2441e3b480b42da1e375af62b40db8419d8b7b",
+  "local_snapshot_commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
   "summary": {
-    "tracked_files": 451,
+    "tracked_files": 459,
     "by_source": {
       "claude-seo": 141,
       "openseo-core": 12,
       "openseo-experimental": 9,
       "seomachine": 93,
       "superseo": 125,
-      "workbench": 71
+      "workbench": 79
     },
     "by_kind": {
       "agent_metadata": 1,
       "asset": 9,
       "index": 3,
       "license": 19,
-      "reference": 315,
+      "reference": 323,
       "retired_skill": 12,
       "skill": 57,
       "specialist_reference": 11,
       "workflow_reference": 24
     },
     "by_comparison_status": {
-      "different": 160,
-      "identical": 220,
-      "workbench_native": 71
+      "different": 161,
+      "identical": 219,
+      "workbench_native": 79
     },
-    "dependency_occurrences": 1063,
+    "dependency_occurrences": 1069,
     "dependencies_by_status": {
       "example_reference": 7,
       "missing_literal_target": 5,
-      "project_context_reference": 134,
-      "resolved_local": 903,
+      "project_context_reference": 127,
+      "resolved_local": 916,
       "route_or_example": 1,
       "template_reference": 3,
       "upstream_runtime_reference": 10
@@ -204,9 +204,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "5e2441e3b480b42da1e375af62b40db8419d8b7b",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills): archive 12 non-SEO skills and rewrite retained marketing skills",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -220,7 +220,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -374,9 +374,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/ai-prompt-research/SKILL.md",
         "record_status": "committed"
       },
@@ -414,9 +414,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/ai-visibility-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -709,9 +709,9 @@
         "path": "skills/backlinks/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/backlinks/SKILL.md",
         "record_status": "committed"
       },
@@ -750,9 +750,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/competitive-landscape/SKILL.md",
         "record_status": "committed"
       },
@@ -860,8 +860,8 @@
       "upstream_path": ".claude/skills/competitor-alternatives/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "46a2cba5354c6fdd8ce53c974bc1b90a6a18efc28aec4342483e83d206f5ebca",
-      "local_git_blob_sha": "e090eed0ed3850e5ff38a58a140ad9085d7cc4fe",
+      "local_sha256": "d287c3147f1d7e4ee1b550528bfd8c2c024643695b1221c761b6f86a04cec60e",
+      "local_git_blob_sha": "f15ad9049ebab1871feaf889bffb40fd09fa2942",
       "comparison_upstream_blob_sha": "45151617175fe5276180dbe7915c3c7db855927b",
       "comparison_status": "different",
       "first_local_record": {
@@ -871,9 +871,9 @@
         "path": "skills/seo-machine-pipeline/skills/competitor-alternatives/SKILL.md"
       },
       "last_local_change": {
-        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
-        "date": "2026-11-26",
-        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/competitor-alternatives/SKILL.md",
         "record_status": "committed"
       },
@@ -999,9 +999,9 @@
         "path": "skills/content-brief/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/content-brief/SKILL.md",
         "record_status": "committed"
       },
@@ -1314,8 +1314,8 @@
       "upstream_path": ".claude/skills/copy-editing/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "b6f456c92fe1cf08603307ec56bd5ccea84364116c67ac00ccb51a70092f39ae",
-      "local_git_blob_sha": "ad54b71754bc0ac9b5711fe2ed9e631ac31132d8",
+      "local_sha256": "bead02886c93325699f473ef97ab931cc9d86f5efe72f9a5a5d5a5f14f9aaf9d",
+      "local_git_blob_sha": "8f511c0582c1a7f095eba38a47f90c9586a148da",
       "comparison_upstream_blob_sha": "6d6227f7f5243512d6f06c14c3db8372a84cb92e",
       "comparison_status": "different",
       "first_local_record": {
@@ -1325,9 +1325,9 @@
         "path": "skills/seo-machine-pipeline/skills/copy-editing/SKILL.md"
       },
       "last_local_change": {
-        "commit": "8a6799f84cad285262d61aff1ec98cf4e700b49e",
-        "date": "2026-10-29",
-        "subject": "refactor: make the reader method the single prose authority",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/copy-editing/SKILL.md",
         "record_status": "committed"
       },
@@ -1425,6 +1425,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": false
+    },
+    {
+      "id": "workbench:skills/copy-editing/references/seven-sweeps.md",
+      "local_path": "skills/copy-editing/references/seven-sweeps.md",
+      "path_history": [
+        "skills/copy-editing/references/seven-sweeps.md"
+      ],
+      "kind": "reference",
+      "capability": "copy-editing",
+      "current_owner_path": "skills/copy-editing/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/copy-editing/references/seven-sweeps.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/copy-editing/references/seven-sweeps.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "796cf57d0fe3b4a4629557ebb1fd43633d2606d47a7f6c23cf7252826745d15c",
+      "local_git_blob_sha": "63d18db7776d294f37f87e8dfa9184a430dfd484",
+      "maintenance_status": "active"
     },
     {
       "id": "seomachine:.claude/skills/copywriting/SKILL.md",
@@ -1741,9 +1779,9 @@
         "path": "skills/drift/SKILL.md"
       },
       "last_local_change": {
-        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
-        "date": "2026-11-26",
-        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/drift/SKILL.md",
         "record_status": "committed"
       },
@@ -1945,9 +1983,9 @@
         "path": "skills/eeat-audit/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/eeat-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -2449,9 +2487,9 @@
         "path": "skills/expert-interview/SKILL.md"
       },
       "last_local_change": {
-        "commit": "80573d2d5f0020a7847019166b070949e448c87d",
-        "date": "2026-10-29",
-        "subject": "refactor: unify writing methods around reader tasks and evidence",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/expert-interview/SKILL.md",
         "record_status": "committed"
       },
@@ -2732,8 +2770,8 @@
       "upstream_path": "skills/featured-snippet-optimizer/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "18fadcc4f4f11c4c37ffe916a38111da98eb108de9ebb979ea4f309f60be4096",
-      "local_git_blob_sha": "0c2ff0a984004764a5117277124cbd6848427cdb",
+      "local_sha256": "bb90acb9596f0b8d77a9c91cd093f475f2809a16d37ceae363d0e5cc01db6f97",
+      "local_git_blob_sha": "11488cae8684d08a13b15e083108f3f75c50427d",
       "comparison_upstream_blob_sha": "5db11d23ca8eea0e478a2cacc9b7afd379f2eba5",
       "comparison_status": "different",
       "first_local_record": {
@@ -2743,9 +2781,9 @@
         "path": "skills/featured-snippet-optimizer/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/featured-snippet-optimizer/SKILL.md",
         "record_status": "committed"
       },
@@ -3069,8 +3107,8 @@
       "upstream_path": ".claude/skills/free-tool-strategy/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "826962f9f427e90a108af360537663ff8a260f7ad5695c9994784929f5e217db",
-      "local_git_blob_sha": "01a208721a0c322377b2f55914da624f6c8c9118",
+      "local_sha256": "c35a1c2eeace0fd7d629a687d506d4c340fb823f053c17811ea37ac117238d18",
+      "local_git_blob_sha": "424490e10fe81372c766431ab78b4c097ec4c257",
       "comparison_upstream_blob_sha": "ec78ca60b34a5dd768fe18f814804e9aefd08ea8",
       "comparison_status": "different",
       "first_local_record": {
@@ -3080,9 +3118,9 @@
         "path": "skills/seo-machine-pipeline/skills/free-tool-strategy/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/free-tool-strategy/SKILL.md",
         "record_status": "committed"
       },
@@ -3106,7 +3144,7 @@
       ],
       "kind": "reference",
       "capability": "free-tool-strategy",
-      "current_owner_path": "skills\\free-tool-strategy\\SKILL.md",
+      "current_owner_path": "skills/free-tool-strategy/SKILL.md",
       "source_id": "workbench",
       "upstream_path": null,
       "baseline_status": "workbench_native",
@@ -3195,8 +3233,8 @@
       "upstream_path": ".claude/skills/growth-lead/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "a56f856a91aa64deead058c76a3180f19b3839fca6c0ed23f239d8ea49850eb6",
-      "local_git_blob_sha": "b75a81b6eeb96f975ded939257862881a853262e",
+      "local_sha256": "e9c83468ee1127702ad042cc182859d79de5276ee10faafcab2b3727a6ad7514",
+      "local_git_blob_sha": "20a491e49fa8630acf8579a6927917daafa75ade",
       "comparison_upstream_blob_sha": "b352dbcacc91eaab7baa56247f2c1e52f14ce3ee",
       "comparison_status": "different",
       "first_local_record": {
@@ -3206,9 +3244,9 @@
         "path": "skills/seo-machine-pipeline/skills/growth-lead-SKILL.md"
       },
       "last_local_change": {
-        "commit": "49574dd69db83563582b57993c2c0fa21869b11d",
-        "date": "2026-10-29",
-        "subject": "refactor: unify local skills under canonical capability entrypoints",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/growth-lead/SKILL.md",
         "record_status": "committed"
       },
@@ -3493,8 +3531,8 @@
       "upstream_path": "skills/seo-images/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "2661cd14d76da18fb3052486a0eba2479c50ba28ed4e67eef307c740e0525f98",
-      "local_git_blob_sha": "63b56f296da35b4093b29e26e591b95c38793bf0",
+      "local_sha256": "ab0057757bd540607dd0ccb6335c1f19d9f24ed39e734b7ba900bac4ecec89e8",
+      "local_git_blob_sha": "8bef22a34b7508b08d62551d2afd96f911a989fb",
       "comparison_upstream_blob_sha": "b4a584ac50628ded815c6418fb55d6b4da60a563",
       "comparison_status": "different",
       "first_local_record": {
@@ -3504,9 +3542,9 @@
         "path": "skills/images/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/images/SKILL.md",
         "record_status": "committed"
       },
@@ -3521,6 +3559,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": true
+    },
+    {
+      "id": "workbench:skills/images/references/file-optimization-and-serp.md",
+      "local_path": "skills/images/references/file-optimization-and-serp.md",
+      "path_history": [
+        "skills/images/references/file-optimization-and-serp.md"
+      ],
+      "kind": "reference",
+      "capability": "images",
+      "current_owner_path": "skills/images/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/images/references/file-optimization-and-serp.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/images/references/file-optimization-and-serp.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "b8b7c38766ebbe774628334d6a7788e2a73e1fa13fd25f52d9a398d388037da5",
+      "local_git_blob_sha": "61c188d9f6cac41422db6c49f9623f68748bfd32",
+      "maintenance_status": "active"
     },
     {
       "id": "superseo:skills/improve-content/SKILL.md",
@@ -3546,9 +3622,9 @@
         "path": "skills/improve-content/SKILL.md"
       },
       "last_local_change": {
-        "commit": "47b0408262fd4ba7d4e55720be93dfe6268e6638",
-        "date": "2026-11-11",
-        "subject": "docs: add title craft for article titles",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/improve-content/SKILL.md",
         "record_status": "committed"
       },
@@ -4758,9 +4834,9 @@
         "path": "skills/keyword-deep-dive/SKILL.md"
       },
       "last_local_change": {
-        "commit": "11deeabee81b6ce9385346fe8800f5bd631ce7de",
-        "date": "2026-11-10",
-        "subject": "docs: split documentation into guides, reference, and history",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/keyword-deep-dive/SKILL.md",
         "record_status": "committed"
       },
@@ -5171,9 +5247,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/keyword-research/SKILL.md",
         "record_status": "committed"
       },
@@ -5203,8 +5279,8 @@
       "upstream_path": "skills/linkbuilding/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "a425b4e8e1d950def46188b9c01778bc13dd54d27cd2c6b1e9ae90ed5a592c5b",
-      "local_git_blob_sha": "6dff43ddf4f70ec607c9e860d2d0856d8d9c7f62",
+      "local_sha256": "d9dd12a4a760203e6ae5ef37a562ed1f97ab8fe6e51ebbb1ead6299d7e77e856",
+      "local_git_blob_sha": "e6a8888a9f7df9be6a4f31ed71effda0b0734bff",
       "comparison_upstream_blob_sha": "849210a3092ee2078ee6ef5e8afebcc01f23c3d3",
       "comparison_status": "different",
       "first_local_record": {
@@ -5214,9 +5290,9 @@
         "path": "skills/linkbuilding/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/linkbuilding/SKILL.md",
         "record_status": "committed"
       },
@@ -5287,10 +5363,10 @@
       "upstream_path": "skills/linkbuilding/references/link-velocity-redflags.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "ef37b7be72852518849dd61dfc75f196b1281b9152e784eac0c6fcc3f5c19dcc",
-      "local_git_blob_sha": "60adba83b2ba14c501b7b06e6460af1d6053ddd4",
+      "local_sha256": "64203ca24d543896d6f5bde3ed8949bf1ab2cc3d967074787ac5980717c2d976",
+      "local_git_blob_sha": "d71f489da4c9398fad976264c07c6737d0f9f692",
       "comparison_upstream_blob_sha": "60adba83b2ba14c501b7b06e6460af1d6053ddd4",
-      "comparison_status": "identical",
+      "comparison_status": "different",
       "first_local_record": {
         "commit": "45c60efc8bb1f7495f236ae11779db77b7e3750e",
         "date": "2026-06-26",
@@ -5304,7 +5380,7 @@
         "path": "skills/linkbuilding/references/link-velocity-redflags.md",
         "record_status": "committed"
       },
-      "content_changed_since_first_local_record": false,
+      "content_changed_since_first_local_record": true,
       "semantic_review": "not_assessed_by_inventory",
       "declared_attribution": [],
       "original_kind": "reference",
@@ -5314,7 +5390,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "workbench:skills/linkbuilding/references/page-prospecting.md",
@@ -5324,7 +5400,7 @@
       ],
       "kind": "reference",
       "capability": "linkbuilding",
-      "current_owner_path": "skills\\linkbuilding\\SKILL.md",
+      "current_owner_path": "skills/linkbuilding/SKILL.md",
       "source_id": "workbench",
       "upstream_path": null,
       "baseline_status": "workbench_native",
@@ -5790,8 +5866,8 @@
       "upstream_path": ".claude/skills/marketing-ideas/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "1522431badf84682720a95d6337d0778612c5c7097b5e04a8922a2bfc1eb8f7e",
-      "local_git_blob_sha": "b7f3e87e379b70c4148087b257b77e27265dda5f",
+      "local_sha256": "67e12370f1b28cb7c6d653ed5acb4644a5ed86a99a9ef9fcbf8ebfb8d709db21",
+      "local_git_blob_sha": "7e7c075f85282deeddfc3daa82e251c8302ffbd4",
       "comparison_upstream_blob_sha": "4a066c532507b927e6dd159683390a532dcc1fa9",
       "comparison_status": "different",
       "first_local_record": {
@@ -5801,9 +5877,9 @@
         "path": "skills/seo-machine-pipeline/skills/marketing-ideas/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/marketing-ideas/SKILL.md",
         "record_status": "committed"
       },
@@ -5875,8 +5951,8 @@
       "upstream_path": "skills/page-audit/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "0913ee3ae2d131cfdc5fa1a2fda0185a1ce0afc1d318984267fca1105b334e9e",
-      "local_git_blob_sha": "6bc25a11a58abd2b5965905f88222ca113bd3dd6",
+      "local_sha256": "cb36f580e1fb701a12b1bb2694c897f123c6bfa99f60575aac6c78fedfaf8dda",
+      "local_git_blob_sha": "d0bd98430557285689de4d8bd356570eb32a2d40",
       "comparison_upstream_blob_sha": "36cb5361f578eeccc5559e9d4fb15a30ba7fe231",
       "comparison_status": "different",
       "first_local_record": {
@@ -5902,7 +5978,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "claude-seo:skills/seo-page/LICENSE.txt",
@@ -6279,6 +6355,44 @@
       "workingtree_modified": false
     },
     {
+      "id": "workbench:skills/page-audit/references/seven-dimensions.md",
+      "local_path": "skills/page-audit/references/seven-dimensions.md",
+      "path_history": [
+        "skills/page-audit/references/seven-dimensions.md"
+      ],
+      "kind": "reference",
+      "capability": "page-audit",
+      "current_owner_path": "skills/page-audit/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/page-audit/references/seven-dimensions.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/page-audit/references/seven-dimensions.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "b15f6c0c5602ed5d373f1f88e0ce510c4beaaa112621a78bf1af0b0911f4676f",
+      "local_git_blob_sha": "b56ae488ac8758956087839f7a75a364f71f741b",
+      "maintenance_status": "active"
+    },
+    {
       "id": "seomachine:.claude/skills/page-cro/SKILL.md",
       "local_path": "skills/page-cro/SKILL.md",
       "path_history": [
@@ -6578,8 +6692,8 @@
       "upstream_path": ".claude/skills/product-marketing-context/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "6cef08868987478ecf6e543ed93058651e15010c87a5e97a5520f0278930af03",
-      "local_git_blob_sha": "dcdea3f5b0bca9f830df6ef06d12ea8ed6c30f10",
+      "local_sha256": "5e877fb93e28c92f4e10fc8e0ee5f8cf54af2aa55060efee828b1e6948996edd",
+      "local_git_blob_sha": "e7de7adcf2d8f85495ff76398fcb67f9b190d312",
       "comparison_upstream_blob_sha": "e72d88246fe56b05836ac422d02c0b488b0ae9bf",
       "comparison_status": "different",
       "first_local_record": {
@@ -6589,9 +6703,9 @@
         "path": "skills/seo-machine-pipeline/skills/product-marketing-context/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/product-marketing-context/SKILL.md",
         "record_status": "committed"
       },
@@ -6611,6 +6725,44 @@
       ]
     },
     {
+      "id": "workbench:skills/product-marketing-context/references/context-template.md",
+      "local_path": "skills/product-marketing-context/references/context-template.md",
+      "path_history": [
+        "skills/product-marketing-context/references/context-template.md"
+      ],
+      "kind": "reference",
+      "capability": "product-marketing-context",
+      "current_owner_path": "skills/product-marketing-context/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/product-marketing-context/references/context-template.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/product-marketing-context/references/context-template.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "ca9191c7ba87fb6ab6ebd75af3c4cd188e10e1512118c1a9e05e4cb77d12b372",
+      "local_git_blob_sha": "17a9cba3fe7b45a6f6db17297330ef1239bfccf6",
+      "maintenance_status": "active"
+    },
+    {
       "id": "seomachine:.claude/skills/programmatic-seo/SKILL.md",
       "local_path": "skills/programmatic-seo/SKILL.md",
       "path_history": [
@@ -6624,8 +6776,8 @@
       "upstream_path": ".claude/skills/programmatic-seo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "e491fb001bd186038609e9bf9c24bcd847402a24eda5d5ab81a5264d8448ec2d",
-      "local_git_blob_sha": "5c07c0a407d700e602b7c50c7d554a9c3740186e",
+      "local_sha256": "b24a0060c68b5ff3c0a193f5e28d5a904e705761e9a1e9ee463f1dbb3ce89e03",
+      "local_git_blob_sha": "a73077c6d47803dfef96161ad13cc284537ca944",
       "comparison_upstream_blob_sha": "ee562e844c72444bf9a143bf7c92344f353f5dca",
       "comparison_status": "different",
       "first_local_record": {
@@ -6635,9 +6787,9 @@
         "path": "skills/seo-machine-pipeline/skills/programmatic-seo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
-        "date": "2026-11-26",
-        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/programmatic-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -6710,8 +6862,8 @@
       "upstream_path": "skills/seo-programmatic/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "a2498a1d7a2b8e05accdf650a828e90a4ad60074c8322429a6e32c97e1676c06",
-      "local_git_blob_sha": "85e8404d7497b19ff3ddddbf72a950173de5ed3b",
+      "local_sha256": "530c5920f70d93c20d1f09fe3490cc7d12fbef5f25f433bf8f2441bf4e9db5ae",
+      "local_git_blob_sha": "e0f929d3fc4c1f8f11b1b80b443ba54ab5254251",
       "comparison_upstream_blob_sha": "c2791a5ccd4a6cc0b47fd13f40a4f5cb8f3381bb",
       "comparison_status": "different",
       "first_local_record": {
@@ -6737,7 +6889,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "seomachine:.claude/skills/programmatic-seo/references/playbooks.md",
@@ -6806,9 +6958,9 @@
         "path": "skills/project-context/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/project-context/SKILL.md",
         "record_status": "committed"
       },
@@ -6893,9 +7045,9 @@
         "path": "skills/reader-experience-review/SKILL.md"
       },
       "last_local_change": {
-        "commit": "4d2e8a3429c1d45a8b984eab5c7b34c0c6331c05",
-        "date": "2026-10-29",
-        "subject": "fix: keep diagnostic guardrails out of routine recommendation prose",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/reader-experience-review/SKILL.md",
         "record_status": "committed"
       },
@@ -7056,9 +7208,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -7128,8 +7280,8 @@
       "upstream_path": "skills/seo-schema/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "98562842a0db3d73b2cc2786df02a93982d42dca0f2d5678c41a7fb91b83b258",
-      "local_git_blob_sha": "32870962b913d35717538222206c85621be5a172",
+      "local_sha256": "8c02501806b1c4dfd3dd05daf20d9aa1e88fe79bd55fb08c2259b7db0de29a09",
+      "local_git_blob_sha": "e7ae391f7e5aaaea160de573b0a1d207ba89c8ac",
       "comparison_upstream_blob_sha": "ce2747efaa221516e4bca54587c510fae33f70ca",
       "comparison_status": "different",
       "first_local_record": {
@@ -7155,7 +7307,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "seomachine:.claude/skills/schema-markup/SKILL.md",
@@ -7305,9 +7457,9 @@
         "path": "skills/semantic-gap-analysis/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/semantic-gap-analysis/SKILL.md",
         "record_status": "committed"
       },
@@ -7545,8 +7697,8 @@
       "upstream_path": "skills/seo-cluster/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "13ea705d601aeb7deeb43431552a4bf0b022c4bec4ad317283f52f83fb97c989",
-      "local_git_blob_sha": "8356064c127808d540dc62391cfd2b8a28246eee",
+      "local_sha256": "ae4ec5f2e47031c5353a153a96e108a9e595956136b431b4206bbeaa98f1afb4",
+      "local_git_blob_sha": "8ed1402f6ffc3c26f466b713883693572976553c",
       "comparison_upstream_blob_sha": "7286d5054bb3443c0da39f412f805b089e9429bf",
       "comparison_status": "different",
       "first_local_record": {
@@ -7556,9 +7708,9 @@
         "path": "skills/claude-seo-extra/seo-cluster/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-cluster/SKILL.md",
         "record_status": "committed"
       },
@@ -7763,8 +7915,8 @@
       "upstream_path": "skills/seo-competitor-pages/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "f7acb41b739dac8fb48e20fb78ab598c862bd661241a766c2963fcc412b4c559",
-      "local_git_blob_sha": "9d8455c4a3a10ce56018c4be269b06cfd57b5d78",
+      "local_sha256": "9d12f28db38f4f5ae653deb4049fcf36a45aec8399728283cb0fc63ae63c42f8",
+      "local_git_blob_sha": "50cbb960ec9af14a79091923076751bd356a9786",
       "comparison_upstream_blob_sha": "47fddaf7d1c9bfe1509cd3777ae6485d4c8755db",
       "comparison_status": "different",
       "first_local_record": {
@@ -7774,9 +7926,9 @@
         "path": "skills/claude-seo-extra/seo-competitor-pages/SKILL.md"
       },
       "last_local_change": {
-        "commit": "49574dd69db83563582b57993c2c0fa21869b11d",
-        "date": "2026-10-29",
-        "subject": "refactor: unify local skills under canonical capability entrypoints",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-competitor-pages/SKILL.md",
         "record_status": "committed"
       },
@@ -7849,8 +8001,8 @@
       "upstream_path": "skills/seo-content/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "f6f3af012ddf657017f9e231f5d96ef67aa9903917847d3a5a85ec6d51a300db",
-      "local_git_blob_sha": "6fd2703ce72afc22d494b28cb98ed36d13643fcb",
+      "local_sha256": "e9abe1dd68dcce7c8545f2a73c6ccf56fde5217bb240768c9a1aa142d9267379",
+      "local_git_blob_sha": "016f3a72b7861e0d7655a4dd57433c524a717ae4",
       "comparison_upstream_blob_sha": "be86bd23b85c7bffa157bacd8761caa45157d94d",
       "comparison_status": "different",
       "first_local_record": {
@@ -7860,9 +8012,9 @@
         "path": "skills/claude-seo-extra/seo-content/SKILL.md"
       },
       "last_local_change": {
-        "commit": "8a6799f84cad285262d61aff1ec98cf4e700b49e",
-        "date": "2026-10-29",
-        "subject": "refactor: make the reader method the single prose authority",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-content/SKILL.md",
         "record_status": "committed"
       },
@@ -7935,8 +8087,8 @@
       "upstream_path": "skills/seo-dataforseo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "12d13cafb1c2fc209929b58d7cc88342653ba4eb26eea75597eb1c54f5e77ba5",
-      "local_git_blob_sha": "28e769db9229591d6a5cd166a65b7131f023d5b8",
+      "local_sha256": "9f83a927d81f8466d0157604136e45cf7a65b3da38cacec09e0a3d127156aaf2",
+      "local_git_blob_sha": "572434871a172d6e2bd54f3ef84d87015fb88980",
       "comparison_upstream_blob_sha": "02cd0515e669c22481c1ab22f7dfd11972338d91",
       "comparison_status": "different",
       "first_local_record": {
@@ -7946,9 +8098,9 @@
         "path": "skills/claude-seo-extra/seo-dataforseo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-dataforseo/SKILL.md",
         "record_status": "committed"
       },
@@ -7963,6 +8115,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": true
+    },
+    {
+      "id": "workbench:skills/seo-dataforseo/references/api-families.md",
+      "local_path": "skills/seo-dataforseo/references/api-families.md",
+      "path_history": [
+        "skills/seo-dataforseo/references/api-families.md"
+      ],
+      "kind": "reference",
+      "capability": "seo-dataforseo",
+      "current_owner_path": "skills/seo-dataforseo/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-dataforseo/references/api-families.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-dataforseo/references/api-families.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "48fa54217ca40edee8c397b5eb3b89a66f1dd87e4cc1d96d19f0f7a92de1a4af",
+      "local_git_blob_sha": "eccf665419dee69b0379c63bbaaea1720db225bc",
+      "maintenance_status": "active"
     },
     {
       "id": "claude-seo:skills/seo-dataforseo/references/cost-tiers.md",
@@ -8064,8 +8254,8 @@
       "upstream_path": "skills/seo-ecommerce/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "afefc01ac794959970f756ec5e4c3bafee243c127ce5bc965471a643d96d9196",
-      "local_git_blob_sha": "fb8c02432839eb8f6447948ba08a6bf2dac57ca7",
+      "local_sha256": "f3e5d8b13d7359ef36b59603e891a7d890438d8e6fe8a16e9e9bcc31353e94f8",
+      "local_git_blob_sha": "2abb2b87258e9961c4ca53fec8c4e72e712129ad",
       "comparison_upstream_blob_sha": "6ffd57c239d2346f2ed482f88634136a5136da33",
       "comparison_status": "different",
       "first_local_record": {
@@ -8075,9 +8265,9 @@
         "path": "skills/claude-seo-extra/seo-ecommerce/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-ecommerce/SKILL.md",
         "record_status": "committed"
       },
@@ -8137,6 +8327,44 @@
       "workingtree_modified": false
     },
     {
+      "id": "workbench:skills/seo-ecommerce/references/product-page-checklist.md",
+      "local_path": "skills/seo-ecommerce/references/product-page-checklist.md",
+      "path_history": [
+        "skills/seo-ecommerce/references/product-page-checklist.md"
+      ],
+      "kind": "reference",
+      "capability": "seo-ecommerce",
+      "current_owner_path": "skills/seo-ecommerce/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-ecommerce/references/product-page-checklist.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-ecommerce/references/product-page-checklist.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "1f37177db08cb2417e8287472a6b9b87a4516944852835f976d69355f730df16",
+      "local_git_blob_sha": "bfce895b9526839d4ffe6a14b13b2793f6953e21",
+      "maintenance_status": "active"
+    },
+    {
       "id": "claude-seo:skills/seo-flow/SKILL.md",
       "local_path": "skills/seo-flow/SKILL.md",
       "path_history": [
@@ -8161,9 +8389,9 @@
         "path": "skills/claude-seo-extra/seo-flow/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-flow/SKILL.md",
         "record_status": "committed"
       },
@@ -10483,9 +10711,9 @@
         "path": "skills/claude-seo-extra/seo-geo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-geo/SKILL.md",
         "record_status": "committed"
       },
@@ -10609,9 +10837,9 @@
         "path": "skills/claude-seo-extra/seo-google/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-google/SKILL.md",
         "record_status": "committed"
       },
@@ -11243,8 +11471,8 @@
       "upstream_path": "skills/seo-hreflang/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "4019e76cdb8d4a2692584de1aa6846c70225136f146b8f82213dc33834aa8d3c",
-      "local_git_blob_sha": "84d81411ed89ed21f0cfb342a531ac887b9d2ca5",
+      "local_sha256": "66b518b632f76f11917002c62190f424c296186e61d7085c12484a3c43876c8e",
+      "local_git_blob_sha": "7a7b1cf14aeb9499d2eb4339ed9ca5d652d9f329",
       "comparison_upstream_blob_sha": "fa076784d9a8a795e24d080823e35b11c5a84136",
       "comparison_status": "different",
       "first_local_record": {
@@ -11254,9 +11482,9 @@
         "path": "skills/claude-seo-extra/seo-hreflang/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-hreflang/SKILL.md",
         "record_status": "committed"
       },
@@ -11357,6 +11585,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": false
+    },
+    {
+      "id": "workbench:skills/seo-hreflang/references/implementation-methods.md",
+      "local_path": "skills/seo-hreflang/references/implementation-methods.md",
+      "path_history": [
+        "skills/seo-hreflang/references/implementation-methods.md"
+      ],
+      "kind": "reference",
+      "capability": "seo-hreflang",
+      "current_owner_path": "skills/seo-hreflang/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-hreflang/references/implementation-methods.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-hreflang/references/implementation-methods.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "e3ff559ba11a9c77fda878c4c0883d74650f7db9725400301291e195dd573617",
+      "local_git_blob_sha": "3f2e381667d5e6bb8b88469d61ad7a52e9a0259f",
+      "maintenance_status": "active"
     },
     {
       "id": "claude-seo:skills/seo-hreflang/references/locale-formats.md",
@@ -11469,9 +11735,9 @@
         "path": "skills/claude-seo-extra/seo-image-gen/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-image-gen/SKILL.md",
         "record_status": "committed"
       },
@@ -11845,8 +12111,8 @@
       "upstream_path": "skills/seo-local/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "36a9c011a597341e0caff01279e80ec3d56008c48088613035b04fde8f143c76",
-      "local_git_blob_sha": "96b0ae4d7c4da2853a858bff32402f4998e22a82",
+      "local_sha256": "55edcb1113aa701b7edf802fd0bb153f12bd7f3f14279cfc298f957b0e157de9",
+      "local_git_blob_sha": "8a712bcf0b9226214b8fb3b2463aa0edd0c9b4d7",
       "comparison_upstream_blob_sha": "2bbd3e88a0f2770c1d94f8c488f39723eac73250",
       "comparison_status": "different",
       "first_local_record": {
@@ -11856,9 +12122,9 @@
         "path": "skills/claude-seo-extra/seo-local/SKILL.md"
       },
       "last_local_change": {
-        "commit": "80573d2d5f0020a7847019166b070949e448c87d",
-        "date": "2026-10-29",
-        "subject": "refactor: unify writing methods around reader tasks and evidence",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-local/SKILL.md",
         "record_status": "committed"
       },
@@ -11873,6 +12139,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": true
+    },
+    {
+      "id": "workbench:skills/seo-local/references/vertical-and-onpage-checks.md",
+      "local_path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+      "path_history": [
+        "skills/seo-local/references/vertical-and-onpage-checks.md"
+      ],
+      "kind": "reference",
+      "capability": "seo-local",
+      "current_owner_path": "skills/seo-local/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "c2f75f5096e517f85f7e3bad9ef967401ee33dee9d852544463f76c216a3ebbf",
+      "local_git_blob_sha": "6b08b0218e38fdd3b5baf2a021c3c2977f06342c",
+      "maintenance_status": "active"
     },
     {
       "id": "claude-seo:skills/seo-maps/LICENSE.txt",
@@ -11931,8 +12235,8 @@
       "upstream_path": "skills/seo-maps/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "ce8af24350c201f34da180cf9723bb182034f6ed4f4eae639c1ffa5d587eb265",
-      "local_git_blob_sha": "2027e515e0f24c45d9a0e1c23e20d1df0d6449ea",
+      "local_sha256": "fdf3ceb93f3aef78b882a6318309dee0a1433e4700968d234a7da326a6d79b25",
+      "local_git_blob_sha": "753e196af4c13e93cf250b76f1a63783783f7672",
       "comparison_upstream_blob_sha": "e78d1cfac500448195a39638375ffbf614f2052a",
       "comparison_status": "different",
       "first_local_record": {
@@ -11942,9 +12246,9 @@
         "path": "skills/claude-seo-extra/seo-maps/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-maps/SKILL.md",
         "record_status": "committed"
       },
@@ -11968,7 +12272,7 @@
       ],
       "kind": "reference",
       "capability": "seo-maps",
-      "current_owner_path": "skills\\seo-maps\\SKILL.md",
+      "current_owner_path": "skills/seo-maps/SKILL.md",
       "source_id": "workbench",
       "upstream_path": null,
       "baseline_status": "workbench_native",
@@ -12057,8 +12361,8 @@
       "upstream_path": "skills/seo-plan/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "7daafcbf6276291ab0eb50f1e79b696031591cad9bfb4d1beb03d2fd1b96b79b",
-      "local_git_blob_sha": "13e341d76e618668adfdb88aa1ea28c247f76cf0",
+      "local_sha256": "dae6ba66f3667ce4a1329a546cca07a816b7f9af729c4375e266e676383191f3",
+      "local_git_blob_sha": "5d72dea7f7751cd6b0399e385350bd27bb1d3378",
       "comparison_upstream_blob_sha": "f2a6729652575082b7d603d5beab9e8602cd5e3a",
       "comparison_status": "different",
       "first_local_record": {
@@ -12068,9 +12372,9 @@
         "path": "skills/claude-seo-extra/seo-plan/SKILL.md"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-plan/SKILL.md",
         "record_status": "committed"
       },
@@ -12352,7 +12656,7 @@
       ],
       "kind": "reference",
       "capability": "seo-plan",
-      "current_owner_path": "skills\\seo-plan\\SKILL.md",
+      "current_owner_path": "skills/seo-plan/SKILL.md",
       "source_id": "workbench",
       "upstream_path": null,
       "baseline_status": "workbench_native",
@@ -12399,8 +12703,8 @@
       "upstream_path": "skills/seo-sxo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "8ee9f344b5b7db7ef913331c579562218ff1a3bb6142a1f4cdc10480a9a43583",
-      "local_git_blob_sha": "f71b66249173cf8eaf957c1a4c3c2c44155876d6",
+      "local_sha256": "c137f0e28018cceccf3e7ce68a5955342c1c3eed0df5b706c24f7d68f7b10f8f",
+      "local_git_blob_sha": "721e4b60d5a18a5794271b769af6176ce959be42",
       "comparison_upstream_blob_sha": "731b7bc107b90eb392e8217f313e3bf64f37301c",
       "comparison_status": "different",
       "first_local_record": {
@@ -12410,9 +12714,9 @@
         "path": "skills/claude-seo-extra/seo-sxo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/seo-sxo/SKILL.md",
         "record_status": "committed"
       },
@@ -13308,9 +13612,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/site-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -13418,7 +13722,7 @@
       ],
       "kind": "reference",
       "capability": "site-audit",
-      "current_owner_path": "skills\\site-audit\\SKILL.md",
+      "current_owner_path": "skills/site-audit/SKILL.md",
       "source_id": "workbench",
       "upstream_path": null,
       "baseline_status": "workbench_native",
@@ -13634,8 +13938,8 @@
       "upstream_path": "skills/seo-sitemap/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "7d5fbaf772bba8082365a52c9e1b7e8a017b2e4538475370473b5588a2b08a2d",
-      "local_git_blob_sha": "d96c0ab5268f72ad6dd092df411cafe7a6e051ec",
+      "local_sha256": "fadbac9b7aa57b3dcb2bcb26d728be71a937fd2820b43896c82115066f9971d2",
+      "local_git_blob_sha": "4fcea0b72565d70e06eac85d13289efbfe423e6f",
       "comparison_upstream_blob_sha": "d437c023a044bd6d3e90ed31fa601137b54c667c",
       "comparison_status": "different",
       "first_local_record": {
@@ -13645,9 +13949,9 @@
         "path": "skills/sitemap/SKILL.md"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/sitemap/SKILL.md",
         "record_status": "committed"
       },
@@ -13729,9 +14033,9 @@
         "path": "skills/technical-audit/SKILL.md"
       },
       "last_local_change": {
-        "commit": "9af13e1fad01dd0b65268645758d5a0b11282192",
-        "date": "2026-11-26",
-        "subject": "fix(skills,cli): repair broken CLI snippets, stale paths, and high-severity conflicts",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/technical-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -13771,9 +14075,9 @@
         "path": "skills/topic-cluster-planning/SKILL.md"
       },
       "last_local_change": {
-        "commit": "3f17dbb3e1811fda2ab4bec2fe00847d09a3cc70",
-        "date": "2026-10-29",
-        "subject": "feat: adopt selected upstream skill methods and policy corrections",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/topic-cluster-planning/SKILL.md",
         "record_status": "committed"
       },
@@ -14143,9 +14447,9 @@
         "path": "skills/write-content/SKILL.md"
       },
       "last_local_change": {
-        "commit": "47b0408262fd4ba7d4e55720be93dfe6268e6638",
-        "date": "2026-11-11",
-        "subject": "docs: add title craft for article titles",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/write-content/SKILL.md",
         "record_status": "committed"
       },
@@ -15770,9 +16074,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "5e2441e3b480b42da1e375af62b40db8419d8b7b",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
         "date": "2026-11-27",
-        "subject": "refactor(skills): archive 12 non-SEO skills and rewrite retained marketing skills",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
         "path": "skills/youtube-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -17840,10 +18144,10 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
-        "path": "third_party/skill-history/seo-party-skills/skills/reverse-engineer-seo/SKILL.md",
+        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
+        "date": "2026-11-27",
+        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
       "content_changed_since_first_local_record": true,
@@ -21545,7 +21849,15 @@
     },
     {
       "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 14,
+      "line": 9,
+      "syntax": "markdown_link",
+      "target": "../seo-competitor-pages/SKILL.md",
+      "resolved_path": "skills/seo-competitor-pages/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/competitor-alternatives/SKILL.md",
+      "line": 13,
       "syntax": "backtick_path",
       "target": "context/product-marketing-context.md",
       "resolved_path": null,
@@ -21553,7 +21865,15 @@
     },
     {
       "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 178,
+      "line": 13,
+      "syntax": "backtick_path",
+      "target": "context/competitors.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/competitor-alternatives/SKILL.md",
+      "line": 28,
       "syntax": "markdown_link",
       "target": "references/templates.md",
       "resolved_path": "skills/competitor-alternatives/references/templates.md",
@@ -21561,35 +21881,11 @@
     },
     {
       "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 194,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "references/content-architecture.md",
       "resolved_path": "skills/competitor-alternatives/references/content-architecture.md",
       "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 235,
-      "syntax": "markdown_link",
-      "target": "../schema/SKILL.md",
-      "resolved_path": "skills/schema/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 270,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/competitor-alternatives/SKILL.md",
-      "line": 270,
-      "syntax": "backtick_path",
-      "target": "projects/<id>/",
-      "resolved_path": null,
-      "status": "project_context_reference"
     },
     {
       "from_path": "skills/competitor-alternatives/references/content-architecture.md",
@@ -21889,7 +22185,7 @@
     },
     {
       "from_path": "skills/copy-editing/SKILL.md",
-      "line": 11,
+      "line": 13,
       "syntax": "markdown_link",
       "target": "../reader-experience-review/SKILL.md",
       "resolved_path": "skills/reader-experience-review/SKILL.md",
@@ -21897,23 +22193,15 @@
     },
     {
       "from_path": "skills/copy-editing/SKILL.md",
-      "line": 18,
+      "line": 14,
       "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
+      "target": "projects/<id>/context/product-marketing-context.md",
       "resolved_path": null,
       "status": "project_context_reference"
     },
     {
       "from_path": "skills/copy-editing/SKILL.md",
-      "line": 359,
-      "syntax": "markdown_link",
-      "target": "references/plain-english-alternatives.md",
-      "resolved_path": "skills/copy-editing/references/plain-english-alternatives.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/copy-editing/SKILL.md",
-      "line": 394,
+      "line": 20,
       "syntax": "markdown_link",
       "target": "references/article-editing.md",
       "resolved_path": "skills/copy-editing/references/article-editing.md",
@@ -21921,19 +22209,43 @@
     },
     {
       "from_path": "skills/copy-editing/SKILL.md",
-      "line": 398,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
+      "line": 21,
+      "syntax": "markdown_link",
+      "target": "references/seven-sweeps.md",
+      "resolved_path": "skills/copy-editing/references/seven-sweeps.md",
+      "status": "resolved_local"
     },
     {
       "from_path": "skills/copy-editing/SKILL.md",
-      "line": 398,
-      "syntax": "backtick_path",
-      "target": "projects/<id>/",
-      "resolved_path": null,
-      "status": "project_context_reference"
+      "line": 22,
+      "syntax": "markdown_link",
+      "target": "references/plain-english-alternatives.md",
+      "resolved_path": "skills/copy-editing/references/plain-english-alternatives.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/copy-editing/SKILL.md",
+      "line": 28,
+      "syntax": "markdown_link",
+      "target": "../copywriting/SKILL.md",
+      "resolved_path": "skills/copywriting/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/copy-editing/SKILL.md",
+      "line": 28,
+      "syntax": "markdown_link",
+      "target": "../page-cro/SKILL.md",
+      "resolved_path": "skills/page-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/copy-editing/SKILL.md",
+      "line": 28,
+      "syntax": "markdown_link",
+      "target": "../ab-test-setup/SKILL.md",
+      "resolved_path": "skills/ab-test-setup/SKILL.md",
+      "status": "resolved_local"
     },
     {
       "from_path": "skills/copy-editing/references/article-editing.md",
@@ -22401,18 +22713,58 @@
     },
     {
       "from_path": "skills/featured-snippet-optimizer/SKILL.md",
-      "line": 152,
-      "syntax": "backtick_path",
-      "target": "references/content-types",
-      "resolved_path": "skills/featured-snippet-optimizer/references/content-types",
+      "line": 12,
+      "syntax": "markdown_link",
+      "target": "references/aio-vs-snippet-decision.md",
+      "resolved_path": "skills/featured-snippet-optimizer/references/aio-vs-snippet-decision.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/featured-snippet-optimizer/SKILL.md",
-      "line": 159,
+      "line": 18,
+      "syntax": "markdown_link",
+      "target": "references/query-format-matching-expanded.md",
+      "resolved_path": "skills/featured-snippet-optimizer/references/query-format-matching-expanded.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "references/structured-data-snippets.md",
+      "resolved_path": "skills/featured-snippet-optimizer/references/structured-data-snippets.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../improve-content/SKILL.md",
+      "resolved_path": "skills/improve-content/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "line": 24,
+      "syntax": "markdown_link",
+      "target": "references/snippet-format-templates.md",
+      "resolved_path": "skills/featured-snippet-optimizer/references/snippet-format-templates.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "line": 24,
       "syntax": "markdown_link",
       "target": "../write-content/references/fact-checking.md",
       "resolved_path": "skills/write-content/references/fact-checking.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/featured-snippet-optimizer/SKILL.md",
+      "line": 24,
+      "syntax": "backtick_path",
+      "target": "references/content-types/",
+      "resolved_path": "skills/featured-snippet-optimizer/references/content-types",
       "status": "resolved_local"
     },
     {
@@ -22481,15 +22833,15 @@
     },
     {
       "from_path": "skills/free-tool-strategy/SKILL.md",
-      "line": 14,
+      "line": 13,
       "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
+      "target": "projects/<id>/context/product-marketing-context.md",
       "resolved_path": null,
       "status": "project_context_reference"
     },
     {
       "from_path": "skills/free-tool-strategy/SKILL.md",
-      "line": 59,
+      "line": 23,
       "syntax": "markdown_link",
       "target": "references/tool-types.md",
       "resolved_path": "skills/free-tool-strategy/references/tool-types.md",
@@ -22497,26 +22849,34 @@
     },
     {
       "from_path": "skills/free-tool-strategy/SKILL.md",
-      "line": 181,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/free-tool-strategy/SKILL.md",
-      "line": 181,
-      "syntax": "backtick_path",
-      "target": "projects/<id>/",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/free-tool-strategy/SKILL.md",
-      "line": 185,
+      "line": 24,
       "syntax": "markdown_link",
       "target": "references/search-validated-spec.md",
       "resolved_path": "skills/free-tool-strategy/references/search-validated-spec.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/free-tool-strategy/SKILL.md",
+      "line": 25,
+      "syntax": "markdown_link",
+      "target": "../page-cro/SKILL.md",
+      "resolved_path": "skills/page-cro/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/free-tool-strategy/SKILL.md",
+      "line": 25,
+      "syntax": "markdown_link",
+      "target": "../site-audit/SKILL.md",
+      "resolved_path": "skills/site-audit/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/free-tool-strategy/SKILL.md",
+      "line": 25,
+      "syntax": "markdown_link",
+      "target": "../analytics-tracking/SKILL.md",
+      "resolved_path": "skills/analytics-tracking/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -22649,7 +23009,7 @@
     },
     {
       "from_path": "skills/images/SKILL.md",
-      "line": 17,
+      "line": 15,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -22657,10 +23017,10 @@
     },
     {
       "from_path": "skills/images/SKILL.md",
-      "line": 212,
+      "line": 33,
       "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
+      "target": "references/file-optimization-and-serp.md",
+      "resolved_path": "skills/images/references/file-optimization-and-serp.md",
       "status": "resolved_local"
     },
     {
@@ -23057,23 +23417,23 @@
     },
     {
       "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 8,
-      "syntax": "backtick_path",
-      "target": "references/tactics",
-      "resolved_path": "skills/linkbuilding/references/tactics",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 41,
-      "syntax": "backtick_path",
+      "line": 18,
+      "syntax": "markdown_link",
       "target": "references/phase-classification-tree.md",
       "resolved_path": "skills/linkbuilding/references/phase-classification-tree.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 45,
+      "line": 18,
+      "syntax": "markdown_link",
+      "target": "references/page-prospecting.md",
+      "resolved_path": "skills/linkbuilding/references/page-prospecting.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/linkbuilding/SKILL.md",
+      "line": 18,
       "syntax": "backtick_path",
       "target": "references/tactics/<slug>.md",
       "resolved_path": null,
@@ -23081,42 +23441,18 @@
     },
     {
       "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 77,
-      "syntax": "backtick_path",
-      "target": "references/anchor-text-safety-guide.md",
-      "resolved_path": "skills/linkbuilding/references/anchor-text-safety-guide.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 95,
-      "syntax": "backtick_path",
+      "line": 23,
+      "syntax": "markdown_link",
       "target": "references/link-velocity-redflags.md",
       "resolved_path": "skills/linkbuilding/references/link-velocity-redflags.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 111,
-      "syntax": "backtick_path",
-      "target": "references/tactics",
-      "resolved_path": "skills/linkbuilding/references/tactics",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 121,
+      "line": 24,
       "syntax": "markdown_link",
       "target": "../write-content/references/fact-checking.md",
       "resolved_path": "skills/write-content/references/fact-checking.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/linkbuilding/SKILL.md",
-      "line": 125,
-      "syntax": "markdown_link",
-      "target": "references/page-prospecting.md",
-      "resolved_path": "skills/linkbuilding/references/page-prospecting.md",
       "status": "resolved_local"
     },
     {
@@ -23129,15 +23465,15 @@
     },
     {
       "from_path": "skills/marketing-ideas/SKILL.md",
-      "line": 14,
+      "line": 13,
       "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
+      "target": "projects/<id>/context/product-marketing-context.md",
       "resolved_path": null,
       "status": "project_context_reference"
     },
     {
       "from_path": "skills/marketing-ideas/SKILL.md",
-      "line": 46,
+      "line": 15,
       "syntax": "markdown_link",
       "target": "references/ideas-by-category.md",
       "resolved_path": "skills/marketing-ideas/references/ideas-by-category.md",
@@ -23145,23 +23481,47 @@
     },
     {
       "from_path": "skills/marketing-ideas/SKILL.md",
-      "line": 170,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../programmatic-seo/SKILL.md",
+      "resolved_path": "skills/programmatic-seo/SKILL.md",
+      "status": "resolved_local"
     },
     {
       "from_path": "skills/marketing-ideas/SKILL.md",
-      "line": 170,
-      "syntax": "backtick_path",
-      "target": "projects/<id>/",
-      "resolved_path": null,
-      "status": "project_context_reference"
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../competitor-alternatives/SKILL.md",
+      "resolved_path": "skills/competitor-alternatives/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/marketing-ideas/SKILL.md",
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../free-tool-strategy/SKILL.md",
+      "resolved_path": "skills/free-tool-strategy/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/marketing-ideas/SKILL.md",
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../content-strategy/SKILL.md",
+      "resolved_path": "skills/content-strategy/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/marketing-ideas/SKILL.md",
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../growth-lead/SKILL.md",
+      "resolved_path": "skills/growth-lead/SKILL.md",
+      "status": "resolved_local"
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 10,
+      "line": 12,
       "syntax": "markdown_link",
       "target": "references/metadata-writing.md",
       "resolved_path": "skills/page-audit/references/metadata-writing.md",
@@ -23169,7 +23529,7 @@
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 12,
+      "line": 13,
       "syntax": "markdown_link",
       "target": "references/claude-seo/single-page-checks.md",
       "resolved_path": "skills/page-audit/references/claude-seo/single-page-checks.md",
@@ -23179,13 +23539,13 @@
       "from_path": "skills/page-audit/SKILL.md",
       "line": 14,
       "syntax": "markdown_link",
-      "target": "../site-audit/SKILL.md",
-      "resolved_path": "skills/site-audit/SKILL.md",
+      "target": "references/existing-page-review.md",
+      "resolved_path": "skills/page-audit/references/existing-page-review.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 297,
+      "line": 15,
       "syntax": "markdown_link",
       "target": "references/content-assessment.md",
       "resolved_path": "skills/page-audit/references/content-assessment.md",
@@ -23193,26 +23553,34 @@
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 298,
+      "line": 16,
       "syntax": "markdown_link",
-      "target": "references/metadata-writing.md",
-      "resolved_path": "skills/page-audit/references/metadata-writing.md",
+      "target": "references/seven-dimensions.md",
+      "resolved_path": "skills/page-audit/references/seven-dimensions.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 299,
+      "line": 16,
       "syntax": "markdown_link",
-      "target": "references/existing-page-review.md",
-      "resolved_path": "skills/page-audit/references/existing-page-review.md",
+      "target": "../site-audit/SKILL.md",
+      "resolved_path": "skills/site-audit/SKILL.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/page-audit/SKILL.md",
-      "line": 303,
+      "line": 21,
       "syntax": "markdown_link",
       "target": "../write-content/references/fact-checking.md",
       "resolved_path": "skills/write-content/references/fact-checking.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/page-audit/SKILL.md",
+      "line": 22,
+      "syntax": "markdown_link",
+      "target": "references/seven-dimensions.md",
+      "resolved_path": "skills/page-audit/references/seven-dimensions.md",
       "status": "resolved_local"
     },
     {
@@ -23465,7 +23833,15 @@
     },
     {
       "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 11,
+      "line": 9,
+      "syntax": "backtick_path",
+      "target": "projects/<id>/context/product-marketing-context.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/product-marketing-context/SKILL.md",
+      "line": 13,
       "syntax": "backtick_path",
       "target": "context/product-marketing-context.md",
       "resolved_path": null,
@@ -23473,55 +23849,63 @@
     },
     {
       "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 17,
+      "line": 13,
       "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
+      "target": "context/",
       "resolved_path": null,
       "status": "project_context_reference"
     },
     {
       "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 130,
+      "line": 15,
       "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
+      "target": "context/",
       "resolved_path": null,
       "status": "project_context_reference"
     },
     {
       "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 229,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
+      "line": 16,
+      "syntax": "markdown_link",
+      "target": "references/context-template.md",
+      "resolved_path": "skills/product-marketing-context/references/context-template.md",
+      "status": "resolved_local"
     },
     {
       "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 244,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 244,
-      "syntax": "backtick_path",
-      "target": "projects/<id>/",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/product-marketing-context/SKILL.md",
-      "line": 248,
+      "line": 18,
       "syntax": "markdown_link",
       "target": "../project-context/SKILL.md",
       "resolved_path": "skills/project-context/SKILL.md",
       "status": "resolved_local"
     },
     {
+      "from_path": "skills/product-marketing-context/references/context-template.md",
+      "line": 3,
+      "syntax": "backtick_path",
+      "target": "projects/<id>/context/product-marketing-context.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
       "from_path": "skills/programmatic-seo/SKILL.md",
       "line": 13,
+      "syntax": "backtick_path",
+      "target": "context/product-marketing-context.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/programmatic-seo/SKILL.md",
+      "line": 23,
+      "syntax": "markdown_link",
+      "target": "references/playbooks.md",
+      "resolved_path": "skills/programmatic-seo/references/playbooks.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/programmatic-seo/SKILL.md",
+      "line": 27,
       "syntax": "markdown_link",
       "target": "references/claude-seo/technical-planning.md",
       "resolved_path": "skills/programmatic-seo/references/claude-seo/technical-planning.md",
@@ -23529,7 +23913,7 @@
     },
     {
       "from_path": "skills/programmatic-seo/SKILL.md",
-      "line": 13,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../site-audit/SKILL.md",
       "resolved_path": "skills/site-audit/SKILL.md",
@@ -23537,7 +23921,7 @@
     },
     {
       "from_path": "skills/programmatic-seo/SKILL.md",
-      "line": 13,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../schema/SKILL.md",
       "resolved_path": "skills/schema/SKILL.md",
@@ -23545,18 +23929,10 @@
     },
     {
       "from_path": "skills/programmatic-seo/SKILL.md",
-      "line": 21,
-      "syntax": "backtick_path",
-      "target": "context/product-marketing-context.md",
-      "resolved_path": null,
-      "status": "project_context_reference"
-    },
-    {
-      "from_path": "skills/programmatic-seo/SKILL.md",
-      "line": 93,
+      "line": 28,
       "syntax": "markdown_link",
-      "target": "references/playbooks.md",
-      "resolved_path": "skills/programmatic-seo/references/playbooks.md",
+      "target": "../competitor-alternatives/SKILL.md",
+      "resolved_path": "skills/competitor-alternatives/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -23793,7 +24169,7 @@
     },
     {
       "from_path": "skills/schema/SKILL.md",
-      "line": 49,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "references/search-eligibility.md",
       "resolved_path": "skills/schema/references/search-eligibility.md",
@@ -23801,7 +24177,7 @@
     },
     {
       "from_path": "skills/schema/SKILL.md",
-      "line": 51,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../seo/references/schema-types.md",
       "resolved_path": "skills/seo/references/schema-types.md",
@@ -23873,7 +24249,7 @@
     },
     {
       "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 21,
+      "line": 22,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -23881,31 +24257,7 @@
     },
     {
       "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 51,
-      "syntax": "backtick_path",
-      "target": "references/serp-overlap-methodology.md",
-      "resolved_path": "skills/seo-cluster/references/serp-overlap-methodology.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 96,
-      "syntax": "backtick_path",
-      "target": "references/hub-spoke-architecture.md",
-      "resolved_path": "skills/seo-cluster/references/hub-spoke-architecture.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 167,
-      "syntax": "markdown_link",
-      "target": "references/execution-workflow.md",
-      "resolved_path": "skills/seo-cluster/references/execution-workflow.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 233,
+      "line": 22,
       "syntax": "markdown_link",
       "target": "../keyword-research/SKILL.md",
       "resolved_path": "skills/keyword-research/SKILL.md",
@@ -23913,10 +24265,34 @@
     },
     {
       "from_path": "skills/seo-cluster/SKILL.md",
-      "line": 233,
+      "line": 22,
       "syntax": "markdown_link",
       "target": "../topic-cluster-planning/SKILL.md",
       "resolved_path": "skills/topic-cluster-planning/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-cluster/SKILL.md",
+      "line": 26,
+      "syntax": "markdown_link",
+      "target": "references/serp-overlap-methodology.md",
+      "resolved_path": "skills/seo-cluster/references/serp-overlap-methodology.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-cluster/SKILL.md",
+      "line": 27,
+      "syntax": "markdown_link",
+      "target": "references/hub-spoke-architecture.md",
+      "resolved_path": "skills/seo-cluster/references/hub-spoke-architecture.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-cluster/SKILL.md",
+      "line": 28,
+      "syntax": "markdown_link",
+      "target": "references/execution-workflow.md",
+      "resolved_path": "skills/seo-cluster/references/execution-workflow.md",
       "status": "resolved_local"
     },
     {
@@ -23928,8 +24304,32 @@
       "status": "resolved_local"
     },
     {
+      "from_path": "skills/seo-competitor-pages/SKILL.md",
+      "line": 16,
+      "syntax": "markdown_link",
+      "target": "../competitor-alternatives/SKILL.md",
+      "resolved_path": "skills/competitor-alternatives/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-competitor-pages/SKILL.md",
+      "line": 25,
+      "syntax": "markdown_link",
+      "target": "../schema/SKILL.md",
+      "resolved_path": "skills/schema/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
       "from_path": "skills/seo-content/SKILL.md",
-      "line": 17,
+      "line": 15,
+      "syntax": "markdown_link",
+      "target": "../seo/references/workbench-operations.md",
+      "resolved_path": "skills/seo/references/workbench-operations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-content/SKILL.md",
+      "line": 15,
       "syntax": "markdown_link",
       "target": "../reader-experience-review/SKILL.md",
       "resolved_path": "skills/reader-experience-review/SKILL.md",
@@ -23939,29 +24339,13 @@
       "from_path": "skills/seo-content/SKILL.md",
       "line": 19,
       "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-content/SKILL.md",
-      "line": 35,
-      "syntax": "markdown_link",
       "target": "../seo/references/eeat-framework.md",
       "resolved_path": "skills/seo/references/eeat-framework.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-content/SKILL.md",
-      "line": 70,
-      "syntax": "markdown_link",
-      "target": "../reader-experience-review/SKILL.md",
-      "resolved_path": "skills/reader-experience-review/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-content/SKILL.md",
-      "line": 133,
+      "line": 27,
       "syntax": "markdown_link",
       "target": "../write-content/references/geo-optimization.md",
       "resolved_path": "skills/write-content/references/geo-optimization.md",
@@ -23969,7 +24353,7 @@
     },
     {
       "from_path": "skills/seo-content/SKILL.md",
-      "line": 135,
+      "line": 27,
       "syntax": "markdown_link",
       "target": "../schema/references/search-eligibility.md",
       "resolved_path": "skills/schema/references/search-eligibility.md",
@@ -23977,15 +24361,7 @@
     },
     {
       "from_path": "skills/seo-content/SKILL.md",
-      "line": 164,
-      "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-content/SKILL.md",
-      "line": 176,
+      "line": 32,
       "syntax": "markdown_link",
       "target": "../seo-flow/SKILL.md",
       "resolved_path": "skills/seo-flow/SKILL.md",
@@ -24009,18 +24385,26 @@
     },
     {
       "from_path": "skills/seo-dataforseo/SKILL.md",
-      "line": 27,
+      "line": 32,
       "syntax": "markdown_link",
-      "target": "references/tool-catalog.md",
-      "resolved_path": "skills/seo-dataforseo/references/tool-catalog.md",
+      "target": "references/cost-tiers.md",
+      "resolved_path": "skills/seo-dataforseo/references/cost-tiers.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-dataforseo/SKILL.md",
-      "line": 33,
+      "line": 32,
       "syntax": "markdown_link",
-      "target": "references/cost-tiers.md",
-      "resolved_path": "skills/seo-dataforseo/references/cost-tiers.md",
+      "target": "references/api-families.md",
+      "resolved_path": "skills/seo-dataforseo/references/api-families.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-dataforseo/SKILL.md",
+      "line": 32,
+      "syntax": "markdown_link",
+      "target": "references/tool-catalog.md",
+      "resolved_path": "skills/seo-dataforseo/references/tool-catalog.md",
       "status": "resolved_local"
     },
     {
@@ -24033,7 +24417,7 @@
     },
     {
       "from_path": "skills/seo-ecommerce/SKILL.md",
-      "line": 26,
+      "line": 23,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -24041,10 +24425,58 @@
     },
     {
       "from_path": "skills/seo-ecommerce/SKILL.md",
-      "line": 126,
+      "line": 29,
+      "syntax": "markdown_link",
+      "target": "references/product-page-checklist.md",
+      "resolved_path": "skills/seo-ecommerce/references/product-page-checklist.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 31,
       "syntax": "markdown_link",
       "target": "references/marketplace-endpoints.md",
       "resolved_path": "skills/seo-ecommerce/references/marketplace-endpoints.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../schema/SKILL.md",
+      "resolved_path": "skills/schema/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../images/SKILL.md",
+      "resolved_path": "skills/images/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../seo-content/SKILL.md",
+      "resolved_path": "skills/seo-content/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../technical-audit/SKILL.md",
+      "resolved_path": "skills/technical-audit/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../seo-google/SKILL.md",
+      "resolved_path": "skills/seo-google/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -24053,6 +24485,14 @@
       "syntax": "markdown_link",
       "target": "../../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-ecommerce/references/product-page-checklist.md",
+      "line": 18,
+      "syntax": "markdown_link",
+      "target": "../../schema/SKILL.md",
+      "resolved_path": "skills/schema/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -25393,7 +25833,7 @@
     },
     {
       "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 19,
+      "line": 15,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -25401,56 +25841,32 @@
     },
     {
       "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 196,
-      "syntax": "backtick_path",
-      "target": "references/cultural-profiles.md",
-      "resolved_path": "skills/seo-hreflang/references/cultural-profiles.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 211,
+      "line": 30,
       "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
+      "target": "references/implementation-methods.md",
+      "resolved_path": "skills/seo-hreflang/references/implementation-methods.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 215,
-      "syntax": "backtick_path",
-      "target": "references/content-parity.md",
-      "resolved_path": "skills/seo-hreflang/references/content-parity.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 229,
-      "syntax": "backtick_path",
-      "target": "references/locale-formats.md",
-      "resolved_path": "skills/seo-hreflang/references/locale-formats.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 241,
-      "syntax": "backtick_path",
+      "line": 31,
+      "syntax": "markdown_link",
       "target": "references/cultural-profiles.md",
       "resolved_path": "skills/seo-hreflang/references/cultural-profiles.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 242,
-      "syntax": "backtick_path",
+      "line": 32,
+      "syntax": "markdown_link",
       "target": "references/locale-formats.md",
       "resolved_path": "skills/seo-hreflang/references/locale-formats.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-hreflang/SKILL.md",
-      "line": 243,
-      "syntax": "backtick_path",
+      "line": 33,
+      "syntax": "markdown_link",
       "target": "references/content-parity.md",
       "resolved_path": "skills/seo-hreflang/references/content-parity.md",
       "status": "resolved_local"
@@ -25529,7 +25945,23 @@
     },
     {
       "from_path": "skills/seo-local/SKILL.md",
-      "line": 59,
+      "line": 15,
+      "syntax": "markdown_link",
+      "target": "../seo-maps/SKILL.md",
+      "resolved_path": "skills/seo-maps/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-local/SKILL.md",
+      "line": 19,
+      "syntax": "markdown_link",
+      "target": "references/vertical-and-onpage-checks.md",
+      "resolved_path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-local/SKILL.md",
+      "line": 19,
       "syntax": "markdown_link",
       "target": "../seo/references/local-schema-types.md",
       "resolved_path": "skills/seo/references/local-schema-types.md",
@@ -25537,47 +25969,7 @@
     },
     {
       "from_path": "skills/seo-local/SKILL.md",
-      "line": 163,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 179,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 186,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 223,
-      "syntax": "markdown_link",
-      "target": "../seo-geo/SKILL.md",
-      "resolved_path": "skills/seo-geo/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 233,
-      "syntax": "markdown_link",
-      "target": "../seo-geo/SKILL.md",
-      "resolved_path": "skills/seo-geo/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 240,
+      "line": 24,
       "syntax": "markdown_link",
       "target": "../seo/references/local-seo-signals.md",
       "resolved_path": "skills/seo/references/local-seo-signals.md",
@@ -25585,194 +25977,146 @@
     },
     {
       "from_path": "skills/seo-local/SKILL.md",
-      "line": 241,
+      "line": 28,
       "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
+      "target": "../seo-maps/SKILL.md",
+      "resolved_path": "skills/seo-maps/SKILL.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-local/SKILL.md",
-      "line": 294,
-      "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-local/SKILL.md",
-      "line": 308,
-      "syntax": "markdown_link",
-      "target": "../seo-flow/SKILL.md",
-      "resolved_path": "skills/seo-flow/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 21,
-      "syntax": "markdown_link",
-      "target": "../seo-local/SKILL.md",
-      "resolved_path": "skills/seo-local/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 44,
-      "syntax": "markdown_link",
-      "target": "../seo/references/workbench-operations.md",
-      "resolved_path": "skills/seo/references/workbench-operations.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 58,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-free-apis.md",
-      "resolved_path": "skills/seo/references/maps-free-apis.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 59,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-api-endpoints.md",
-      "resolved_path": "skills/seo/references/maps-api-endpoints.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 69,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-geo-grid.md",
-      "resolved_path": "skills/seo/references/maps-geo-grid.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 70,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-api-endpoints.md",
-      "resolved_path": "skills/seo/references/maps-api-endpoints.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 95,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-gbp-checklist.md",
-      "resolved_path": "skills/seo/references/maps-gbp-checklist.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 118,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-seo-signals.md",
-      "resolved_path": "skills/seo/references/local-seo-signals.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 148,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-free-apis.md",
-      "resolved_path": "skills/seo/references/maps-free-apis.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 186,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 204,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-api-endpoints.md",
-      "resolved_path": "skills/seo/references/maps-api-endpoints.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 205,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-free-apis.md",
-      "resolved_path": "skills/seo/references/maps-free-apis.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 206,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-geo-grid.md",
-      "resolved_path": "skills/seo/references/maps-geo-grid.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 207,
-      "syntax": "markdown_link",
-      "target": "../seo/references/maps-gbp-checklist.md",
-      "resolved_path": "skills/seo/references/maps-gbp-checklist.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 208,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-seo-signals.md",
-      "resolved_path": "skills/seo/references/local-seo-signals.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 209,
-      "syntax": "markdown_link",
-      "target": "../seo/references/local-schema-types.md",
-      "resolved_path": "skills/seo/references/local-schema-types.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 233,
-      "syntax": "markdown_link",
-      "target": "../seo-local/SKILL.md",
-      "resolved_path": "skills/seo-local/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 234,
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../seo-geo/SKILL.md",
       "resolved_path": "skills/seo-geo/SKILL.md",
       "status": "resolved_local"
     },
     {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 235,
+      "from_path": "skills/seo-local/SKILL.md",
+      "line": 28,
       "syntax": "markdown_link",
       "target": "../schema/SKILL.md",
       "resolved_path": "skills/schema/SKILL.md",
       "status": "resolved_local"
     },
     {
-      "from_path": "skills/seo-maps/SKILL.md",
-      "line": 236,
+      "from_path": "skills/seo-local/SKILL.md",
+      "line": 28,
       "syntax": "markdown_link",
-      "target": "../seo-dataforseo/SKILL.md",
-      "resolved_path": "skills/seo-dataforseo/SKILL.md",
+      "target": "../seo-flow/SKILL.md",
+      "resolved_path": "skills/seo-flow/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+      "line": 3,
+      "syntax": "markdown_link",
+      "target": "../../seo/references/local-seo-signals.md",
+      "resolved_path": "skills/seo/references/local-seo-signals.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-local/references/vertical-and-onpage-checks.md",
+      "line": 3,
+      "syntax": "markdown_link",
+      "target": "../../seo/references/local-schema-types.md",
+      "resolved_path": "skills/seo/references/local-schema-types.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-maps/SKILL.md",
-      "line": 253,
+      "line": 15,
+      "syntax": "markdown_link",
+      "target": "../seo-local/SKILL.md",
+      "resolved_path": "skills/seo-local/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 21,
+      "syntax": "markdown_link",
+      "target": "../seo/references/workbench-operations.md",
+      "resolved_path": "skills/seo/references/workbench-operations.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 29,
+      "syntax": "markdown_link",
+      "target": "../seo/references/maps-geo-grid.md",
+      "resolved_path": "skills/seo/references/maps-geo-grid.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 29,
+      "syntax": "markdown_link",
+      "target": "../seo/references/maps-api-endpoints.md",
+      "resolved_path": "skills/seo/references/maps-api-endpoints.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 30,
+      "syntax": "markdown_link",
+      "target": "../seo/references/maps-gbp-checklist.md",
+      "resolved_path": "skills/seo/references/maps-gbp-checklist.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 31,
       "syntax": "markdown_link",
       "target": "references/bounded-profile-comparison.md",
       "resolved_path": "skills/seo-maps/references/bounded-profile-comparison.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 32,
+      "syntax": "markdown_link",
+      "target": "../seo/references/local-seo-signals.md",
+      "resolved_path": "skills/seo/references/local-seo-signals.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 33,
+      "syntax": "markdown_link",
+      "target": "../seo/references/maps-free-apis.md",
+      "resolved_path": "skills/seo/references/maps-free-apis.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 34,
+      "syntax": "markdown_link",
+      "target": "../seo/references/local-schema-types.md",
+      "resolved_path": "skills/seo/references/local-schema-types.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../seo-local/SKILL.md",
+      "resolved_path": "skills/seo-local/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../seo-geo/SKILL.md",
+      "resolved_path": "skills/seo-geo/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-maps/SKILL.md",
+      "line": 38,
+      "syntax": "markdown_link",
+      "target": "../schema/SKILL.md",
+      "resolved_path": "skills/schema/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -25801,15 +26145,7 @@
     },
     {
       "from_path": "skills/seo-plan/SKILL.md",
-      "line": 29,
-      "syntax": "markdown_link",
-      "target": "../competitive-landscape/SKILL.md",
-      "resolved_path": "skills/competitive-landscape/SKILL.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-plan/SKILL.md",
-      "line": 114,
+      "line": 15,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -25817,11 +26153,35 @@
     },
     {
       "from_path": "skills/seo-plan/SKILL.md",
-      "line": 126,
+      "line": 20,
+      "syntax": "markdown_link",
+      "target": "../competitive-landscape/SKILL.md",
+      "resolved_path": "skills/competitive-landscape/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-plan/SKILL.md",
+      "line": 20,
       "syntax": "markdown_link",
       "target": "references/competitor-driven-plan.md",
       "resolved_path": "skills/seo-plan/references/competitor-driven-plan.md",
       "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-plan/SKILL.md",
+      "line": 24,
+      "syntax": "backtick_path",
+      "target": "assets/",
+      "resolved_path": "skills/seo-plan/assets",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/seo-plan/SKILL.md",
+      "line": 31,
+      "syntax": "backtick_path",
+      "target": "strategy/",
+      "resolved_path": null,
+      "status": "project_context_reference"
     },
     {
       "from_path": "skills/seo-plan/assets/ecommerce.md",
@@ -25905,7 +26265,7 @@
     },
     {
       "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 31,
+      "line": 20,
       "syntax": "markdown_link",
       "target": "../seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -25913,40 +26273,32 @@
     },
     {
       "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 45,
-      "syntax": "backtick_path",
+      "line": 26,
+      "syntax": "markdown_link",
       "target": "references/page-type-taxonomy.md",
       "resolved_path": "skills/seo-sxo/references/page-type-taxonomy.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 84,
-      "syntax": "backtick_path",
-      "target": "references/page-type-taxonomy.md",
-      "resolved_path": "skills/seo-sxo/references/page-type-taxonomy.md",
-      "status": "resolved_local"
-    },
-    {
-      "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 91,
-      "syntax": "backtick_path",
+      "line": 27,
+      "syntax": "markdown_link",
       "target": "references/user-story-framework.md",
       "resolved_path": "skills/seo-sxo/references/user-story-framework.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 129,
-      "syntax": "backtick_path",
+      "line": 28,
+      "syntax": "markdown_link",
       "target": "references/persona-scoring.md",
       "resolved_path": "skills/seo-sxo/references/persona-scoring.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/seo-sxo/SKILL.md",
-      "line": 147,
-      "syntax": "backtick_path",
+      "line": 28,
+      "syntax": "markdown_link",
       "target": "references/wireframe-templates.md",
       "resolved_path": "skills/seo-sxo/references/wireframe-templates.md",
       "status": "resolved_local"
