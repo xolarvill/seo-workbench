@@ -70,6 +70,8 @@ current,2026-08-02,2026-08-29,https://example.com/page,140,7,900
 
 Pages 中的单 URL 复盘通过现有后台任务队列执行，不占用 HTTP 请求。多 URL 变更使用 CLI 和显式 GSC 产物复盘。
 
+向用户口头／对话汇报评价结果时，先给一句方向性总结，再将去重后的页面与变更直接按 **正向起量（Positive）**、**负向回落（Negative）**、**持平／样本不足／合成噪声（Flat / Too Early / Noisy）** 与 **未通过阻塞（Failed / Blocked）** 四桶呈现紧凑的前后读数（跨断点或批次重叠用一行说明）；完整逐条表、批次 ID 与台账动作细节留在 outcome 报告中并在末尾附链接。
+
 ## 5. 用 Pages 经营全站页面
 
 ```bash

@@ -51,4 +51,5 @@ Load the reference before substantive work or contract changes in that area; ski
 ## Chat replies
 
 - Lead with the answer, group concisely by theme (decisions, artifact links, verification, remaining gaps), and skip rigid templates or raw collection logs. Avoid repeating compliance disclaimers when no causal claim or guarantee was made.
+- When reporting SEO change evaluations in chat, lead with a one-line directional takeaway and group deduplicated URLs/changes directly into **Positive / Gaining Traction**, **Negative / Declining**, **Flat / Too Early / Noisy**, and **Failed / Blocked** with compact `before → after` numbers (plus one short caveat line for regime breaks or overlapping edits). Keep batch IDs, ledger mechanics, and full per-change tables in the outcome report and link it at the end.
 - Include a `技能使用` line only when a local skill actually shaped the work (name each skill and what it supplied); omit otherwise and never invent usage.
