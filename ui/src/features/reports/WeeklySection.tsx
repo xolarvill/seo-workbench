@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, ChevronDown, ChevronRight, FileText, Filter, FolderPlus, Loader2, Star } from "lucide-react";
+import { AlertTriangle, CalendarClock, ChevronDown, ChevronRight, FileText, Filter, FolderPlus, Loader2, Repeat, Star } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -308,68 +308,84 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
               </div>
             </aside>
 
-            <div className={styles.desk}>
+            <div className={styles.desk} data-weekly-desk-scroll>
               {!archive ? <p className={styles.loading}>Loading weekly archive…</p> : (
                 <>
                   <section className={styles.attention} aria-label="Report follow-ups">
-                    <div className={styles.attentionBlock}>
-                      <div className={styles.attentionHead}><CalendarClock aria-hidden="true" size={14} /><h3>Follow-ups</h3></div>
-                      {followUpPartition.currentCount === 0 && followUpPartition.historicalOverdue.length === 0 ? (
-                        <span className={styles.empty}>No follow-up dates tracked yet.</span>
-                      ) : (
-                        <>
-                          {followUpPartition.currentCount === 0 ? (
-                            <span className={styles.empty}>No pending follow-ups in latest week.</span>
-                          ) : (
-                            <div className={styles.followColumns}>
-                              {followUpPartition.currentOverdue.length ? (
-                                <div className={styles.followGroup}>
-                                  <h4 className={styles.groupOverdue}><AlertTriangle aria-hidden="true" size={12} />Overdue</h4>
-                                  <ul className={styles.followList}>{followUpPartition.currentOverdue.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
-                                </div>
-                              ) : null}
-                              {followUpPartition.currentUpcoming.length ? (
-                                <div className={styles.followGroup}>
-                                  <h4 className={styles.groupUpcoming}>This week</h4>
-                                  <ul className={styles.followList}>{followUpPartition.currentUpcoming.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
-                                </div>
-                              ) : null}
-                              {followUpPartition.currentFuture.length ? (
-                                <div className={styles.followGroup}>
-                                  <h4>Upcoming</h4>
-                                  <ul className={styles.followList}>{followUpPartition.currentFuture.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
-                                </div>
-                              ) : null}
-                            </div>
-                          )}
+                    <div className={styles.attentionRow}>
+                      <div className={styles.attentionLabel}>
+                        <CalendarClock aria-hidden="true" size={14} />
+                        <h3>Follow-ups</h3>
+                      </div>
+                      <div className={styles.attentionContent}>
+                        <div className={styles.followSummaryBar}>
+                          <div className={styles.followSummaryMain}>
+                            {followUpPartition.currentCount === 0 && followUpPartition.historicalOverdue.length === 0 ? (
+                              <span className={styles.empty}>No follow-up dates tracked yet.</span>
+                            ) : followUpPartition.currentCount === 0 ? (
+                              <span className={styles.empty}>No pending follow-ups in latest week.</span>
+                            ) : (
+                              <div className={styles.followColumns}>
+                                {followUpPartition.currentOverdue.length ? (
+                                  <div className={styles.followGroup}>
+                                    <h4 className={styles.groupOverdue}><AlertTriangle aria-hidden="true" size={12} />Overdue</h4>
+                                    <ul className={styles.followList}>{followUpPartition.currentOverdue.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
+                                  </div>
+                                ) : null}
+                                {followUpPartition.currentUpcoming.length ? (
+                                  <div className={styles.followGroup}>
+                                    <h4 className={styles.groupUpcoming}>This week</h4>
+                                    <ul className={styles.followList}>{followUpPartition.currentUpcoming.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
+                                  </div>
+                                ) : null}
+                                {followUpPartition.currentFuture.length ? (
+                                  <div className={styles.followGroup}>
+                                    <h4>Upcoming</h4>
+                                    <ul className={styles.followList}>{followUpPartition.currentFuture.map((follow) => <FollowUpRow key={`${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />)}</ul>
+                                  </div>
+                                ) : null}
+                              </div>
+                            )}
+                          </div>
                           {followUpPartition.historicalOverdue.length ? (
-                            <div className={styles.historyWrap}>
-                              <button
-                                type="button"
-                                className={styles.historyToggle}
-                                aria-expanded={historyOpen}
-                                onClick={() => setHistoryOpen((open) => !open)}
-                              >
-                                {historyOpen ? <ChevronDown aria-hidden="true" size={13} /> : <ChevronRight aria-hidden="true" size={13} />}
-                                <span>历史周未闭环参考 ({followUpPartition.historicalOverdue.length})</span>
-                              </button>
-                              {historyOpen ? (
-                                <ul className={styles.followList}>
-                                  {followUpPartition.historicalOverdue.map((follow) => (
-                                    <FollowUpRow key={`hist-${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />
-                                  ))}
-                                </ul>
-                              ) : null}
-                            </div>
+                            <button
+                              type="button"
+                              className={styles.historyToggle}
+                              aria-expanded={historyOpen}
+                              onClick={() => setHistoryOpen((open) => !open)}
+                            >
+                              {historyOpen ? <ChevronDown aria-hidden="true" size={13} /> : <ChevronRight aria-hidden="true" size={13} />}
+                              <span>历史周未闭环参考 ({followUpPartition.historicalOverdue.length})</span>
+                            </button>
                           ) : null}
-                        </>
-                      )}
+                        </div>
+
+                        {historyOpen && followUpPartition.historicalOverdue.length ? (
+                          <ul className={styles.historyList}>
+                            {followUpPartition.historicalOverdue.map((follow) => (
+                              <FollowUpRow key={`hist-${follow.path}-${follow.date}-${follow.text}`} follow={follow} onOpenFile={onOpenFile} />
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
                     </div>
-                    <div className={styles.attentionBlock}>
-                      <div className={styles.attentionHead}><h3>Still open</h3></div>
-                      {archive.progress.carried_over_tracks.length === 0 ? <span className={styles.empty}>Nothing carried across multiple weeks.</span> : (
-                        <ul className={styles.trackList}>{archive.progress.carried_over_tracks.map((track) => <TrackRow key={track.task} track={track} onOpenFile={onOpenFile} />)}</ul>
-                      )}
+
+                    <div className={styles.attentionRow}>
+                      <div className={styles.attentionLabel}>
+                        <Repeat aria-hidden="true" size={14} />
+                        <h3>Still open</h3>
+                      </div>
+                      <div className={styles.attentionContent}>
+                        {archive.progress.carried_over_tracks.length === 0 ? (
+                          <span className={styles.empty}>Nothing carried across multiple weeks.</span>
+                        ) : (
+                          <ul className={styles.trackList}>
+                            {archive.progress.carried_over_tracks.map((track) => (
+                              <TrackRow key={track.task} track={track} onOpenFile={onOpenFile} />
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </div>
                   </section>
 

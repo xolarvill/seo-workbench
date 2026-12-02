@@ -105,6 +105,17 @@ describe("WeeklyEditor", () => {
     );
 
     expect(await screen.findByText("待办任务")).toBeTruthy();
+    // Mode switcher was removed; raw Markdown opens via icon button
+    expect(screen.queryByRole("button", { name: "Structured" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Split" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open raw Markdown" }));
+    expect(onOpenFile).toHaveBeenCalledWith(WEEK.path);
+
+    // Sticky section nav tracks active pill on click
+    const workNav = screen.getByRole("button", { name: /实质工作/ });
+    fireEvent.click(workNav);
+    expect(workNav.getAttribute("data-active")).toBe("true");
+
     // Completed task subtasks are collapsed by default
     expect(screen.queryByText("已完成子项")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /1 项子要点/ }));
@@ -121,6 +132,22 @@ describe("WeeklyEditor", () => {
       ),
     );
 
+    // Inline task editing uses a multi-line textarea and Meta+Enter commits
+    const editButtons = screen.getAllByRole("button", { name: "Edit task" });
+    fireEvent.click(editButtons[editButtons.length - 1]);
+    const editTextarea = screen.getByRole("textbox", { name: "Edit task text" });
+    expect(editTextarea.tagName).toBe("TEXTAREA");
+    fireEvent.change(editTextarea, { target: { value: "**待办任务（已更新）**" } });
+    fireEvent.keyDown(editTextarea, { key: "Enter", metaKey: true });
+    await waitFor(() =>
+      expect(saveMarkdown).toHaveBeenCalledWith(
+        "hexcal",
+        WEEK.path,
+        expect.stringContaining("- [x] **待办任务（已更新）**"),
+        "rev-2",
+      ),
+    );
+
     fireEvent.change(screen.getByRole("textbox", { name: "Add overview task" }), { target: { value: "新增检查项" } });
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Add overview task" }), { key: "Enter" });
     await waitFor(() =>
@@ -128,7 +155,7 @@ describe("WeeklyEditor", () => {
         "hexcal",
         WEEK.path,
         expect.stringContaining("- [ ] 新增检查项"),
-        "rev-2",
+        "rev-3",
       ),
     );
 
