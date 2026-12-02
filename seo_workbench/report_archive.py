@@ -14,14 +14,18 @@ REPORT_CATEGORIES = ("tech", "content", "ops", "decision", "outcome")
 WEEKLY_TEMPLATE = state.ROOT / "templates" / "weekly_work_done.md"
 RANGE_PATTERN = re.compile(r"（(?P<start>\d{2}-\d{2}) → (?P<end>\d{2}-\d{2})）")
 FOLLOW_UP_PATTERN = re.compile(r"\d{4}[-/]\d{1,2}[-/]\d{1,2}")
-CHECKBOX = re.compile(r"^- \[(?P<checked>[ xX])\] ")
-
-
-RANGE_PATTERN = re.compile(r"（(?P<start>\d{2}-\d{2}) → (?P<end>\d{2}-\d{2})）")
-FOLLOW_UP_PATTERN = re.compile(r"\d{4}[-/]\d{1,2}[-/]\d{1,2}")
+SHORT_FOLLOW_UP_PATTERN = re.compile(
+    r"后续[：:]\s*[^；。\n]*?(?P<month>0?[1-9]|1[0-2])[-/](?P<day>0?[1-9]|[12]\d|3[01])(?![-\d])"
+)
 CHECKBOX = re.compile(r"^- \[(?P<checked>[ xX])\] ")
 INHERITED_PATTERN = re.compile(r"（承接自 Week (\d+)）")
 TASK_BOLD = re.compile(r"\*\*(.+?)\*\*")
+LINK_PATTERN = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+CODE_SPAN_PATTERN = re.compile(r"`([^`]+)`")
+BOLD_PATTERN = re.compile(r"(?:\*\*|__)(.+?)(?:\*\*|__)")
+ITALIC_PATTERN = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+ESCAPED_PUNCT_PATTERN = re.compile(r"\\([\\`*_[\]$])")
+SUBREPORT_REF_PATTERN = re.compile(r"(?:reports/)?(\d{8}_[a-z]+_[^)\s`\"'<>]+\.md)")
 
 
 def list_report_archive(
@@ -170,16 +174,30 @@ def _weekly_summary(path: Path, year: int, week: int, *, starred: bool = False) 
     carry_over = 0
     follow_ups: list[dict[str, str]] = []
     inherited: list[int] = []
+    title = ""
     section = ""
     for line in text.splitlines():
+        if not title:
+            h1 = re.match(r"^#\s+(.+)$", line)
+            if h1:
+                title = _strip_inline_markdown(h1.group(1))
         heading = re.match(r"^##\s+(\S+)", line)
         if heading:
             section = heading.group(1)
             continue
         if _is_carry_over_section(section) and line.startswith("- ") and not line.startswith("> "):
-            follow_up = FOLLOW_UP_PATTERN.search(line)
-            if follow_up:
-                follow_ups.append({"date": follow_up.group(0), "text": re.sub(r"^\[[ xX]\]\s*", "", line[2:]).strip()})
+            follow_date = _extract_follow_up_date(line, year, week)
+            if follow_date:
+                raw_text = re.sub(r"^\[[ xX]\]\s*", "", line[2:]).strip()
+                follow_title, follow_detail, clean_text = _split_follow_up_parts(raw_text)
+                follow_ups.append(
+                    {
+                        "date": follow_date,
+                        "text": clean_text,
+                        "title": follow_title,
+                        "detail": follow_detail,
+                    }
+                )
         checkbox = CHECKBOX.match(line)
         if checkbox:
             if _is_carry_over_section(section):
@@ -194,11 +212,13 @@ def _weekly_summary(path: Path, year: int, week: int, *, starred: bool = False) 
             continue
     start, end = _week_range(year, week)
     heading_range = RANGE_PATTERN.search(text)
+    linked_reports = _extract_linked_reports(text)
     return {
         "path": f"reports/{path.name}",
         "year": year,
         "week": week,
         "name": path.name,
+        "title": title or f"{year} Week {week:02d}",
         "start": heading_range.group("start") if heading_range else start,
         "end": heading_range.group("end") if heading_range else end,
         "modified_at": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
@@ -208,6 +228,7 @@ def _weekly_summary(path: Path, year: int, week: int, *, starred: bool = False) 
         "carry_over": carry_over,
         "inherited_from": sorted(set(inherited)),
         "follow_ups": follow_ups,
+        "linked_reports": linked_reports,
         "starred": starred,
     }
 
@@ -219,6 +240,7 @@ def _subreport_summary(path: Path, report_date: str, category: str, topic: str, 
         "date": report_date,
         "category": category,
         "topic": topic,
+        "title": _extract_h1_title(path, topic),
         "modified_at": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
         "size": stat.st_size,
         "starred": starred,
@@ -275,7 +297,7 @@ def _filter_sub_reports(
             continue
         if month is not None and int(report["date"][4:6]) != month:
             continue
-        if needle and needle not in f"{report['topic']} {report['category']} {report['path']}".lower():
+        if needle and needle not in f"{report.get('title', '')} {report['topic']} {report['category']} {report['path']}".lower():
             continue
         filtered.append(report)
     return filtered
@@ -285,14 +307,18 @@ def _build_progress(weekly: list[dict[str, Any]]) -> dict[str, Any]:
     """Aggregate follow-up due dates and carried-over tracks across weeks.
 
     follow_ups are sorted by due date with a state projection (overdue /
-    upcoming within 7 days / future). carried_over_tracks group the same
-    task name appearing in two or more weekly archives' 遗留工作 sections
-    (normalized task name matching; wording changes split tracks).
+    upcoming within 7 days / future) and an is_latest flag for the newest
+    weekly archive. carried_over_tracks group the same task name appearing
+    in two or more weekly archives' 遗留工作 sections while retaining a
+    readable display label.
     """
     follow_ups: list[dict[str, Any]] = []
     tracks: dict[str, list[dict[str, Any]]] = {}
+    track_labels: dict[str, str] = {}
+    latest_key = (weekly[0]["year"], weekly[0]["week"]) if weekly else None
     today = date.today()
     for item in weekly:
+        is_latest = (item["year"], item["week"]) == latest_key
         for follow_up in item.get("follow_ups", []):
             entry = {
                 **follow_up,
@@ -300,14 +326,23 @@ def _build_progress(weekly: list[dict[str, Any]]) -> dict[str, Any]:
                 "week": item["week"],
                 "path": item["path"],
                 "state": _follow_up_state(follow_up["date"], today),
+                "is_latest": is_latest,
             }
             follow_ups.append(entry)
-            task = _task_name(follow_up["text"])
+            raw_label = str(follow_up.get("title") or _raw_task_label(follow_up["text"])).strip()
+            task = _normalize(raw_label)
             if task:
                 tracks.setdefault(task, []).append({"year": item["year"], "week": item["week"], "path": item["path"]})
+                if task not in track_labels and raw_label:
+                    track_labels[task] = raw_label
     follow_ups.sort(key=lambda entry: _parse_follow_date(entry["date"]))
     carried_over_tracks = [
-        {"task": task, "entries": sorted(entries, key=lambda entry: (entry["year"], entry["week"])), "spans": len(entries)}
+        {
+            "task": task,
+            "label": track_labels.get(task, task),
+            "entries": sorted(entries, key=lambda entry: (entry["year"], entry["week"])),
+            "spans": len(entries),
+        }
         for task, entries in tracks.items()
         if len(entries) >= 2
     ]
@@ -315,9 +350,89 @@ def _build_progress(weekly: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "follow_ups": follow_ups,
         "overdue": sum(1 for entry in follow_ups if entry["state"] == "overdue"),
+        "latest_overdue": sum(1 for entry in follow_ups if entry["is_latest"] and entry["state"] == "overdue"),
+        "historical_overdue": sum(1 for entry in follow_ups if not entry["is_latest"] and entry["state"] == "overdue"),
         "upcoming": sum(1 for entry in follow_ups if entry["state"] == "upcoming"),
         "carried_over_tracks": carried_over_tracks,
     }
+
+
+def _strip_inline_markdown(text: str) -> str:
+    cleaned = LINK_PATTERN.sub(lambda match: match.group(1), text)
+    cleaned = CODE_SPAN_PATTERN.sub(lambda match: match.group(1), cleaned)
+    for _ in range(3):
+        updated = BOLD_PATTERN.sub(lambda match: match.group(1), cleaned)
+        updated = ITALIC_PATTERN.sub(lambda match: match.group(1), updated)
+        if updated == cleaned:
+            break
+        cleaned = updated
+    cleaned = ESCAPED_PUNCT_PATTERN.sub(lambda match: match.group(1), cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _extract_follow_up_date(line: str, year: int, week: int) -> str | None:
+    full_date = FOLLOW_UP_PATTERN.search(line)
+    if full_date:
+        return full_date.group(0)
+    short = SHORT_FOLLOW_UP_PATTERN.search(line)
+    if not short:
+        return None
+    month = int(short.group("month"))
+    day = int(short.group("day"))
+    resolved_year = year + 1 if week >= 48 and month == 1 else year
+    try:
+        return date(resolved_year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
+def _split_follow_up_parts(raw_text: str) -> tuple[str, str, str]:
+    clean_text = _strip_inline_markdown(raw_text)
+    bold = TASK_BOLD.match(raw_text)
+    if bold:
+        title = _strip_inline_markdown(bold.group(1))
+        rest = raw_text[bold.end() :].lstrip()
+        if rest.startswith(("：", ":")):
+            rest = rest[1:].lstrip()
+        detail = _strip_inline_markdown(rest)
+        return title, detail, clean_text
+    if "：" in raw_text or ":" in raw_text:
+        head, tail = re.split(r"[：:]", raw_text, maxsplit=1)
+        return _strip_inline_markdown(head), _strip_inline_markdown(tail), clean_text
+    return clean_text, "", clean_text
+
+
+def _extract_h1_title(path: Path, fallback_topic: str) -> str:
+    try:
+        with path.open(encoding="utf-8") as handle:
+            for _, line in zip(range(30), handle):
+                match = re.match(r"^#\s+(.+)$", line)
+                if match:
+                    cleaned = _strip_inline_markdown(match.group(1))
+                    if cleaned:
+                        return cleaned
+    except (OSError, UnicodeDecodeError):
+        pass
+    return fallback_topic.replace("-", " ").strip()
+
+
+def _extract_linked_reports(text: str) -> list[str]:
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for match in SUBREPORT_REF_PATTERN.finditer(text):
+        canonical = f"reports/{match.group(1)}"
+        if canonical not in seen:
+            seen.add(canonical)
+            ordered.append(canonical)
+    return ordered
+
+
+def _raw_task_label(text: str) -> str:
+    bold = TASK_BOLD.search(text)
+    if bold:
+        return _strip_inline_markdown(bold.group(1))
+    prefix = re.split(r"[：:]", text, maxsplit=1)[0]
+    return _strip_inline_markdown(prefix)
 
 
 def _follow_up_state(raw: str, today: date) -> str:
@@ -341,11 +456,7 @@ def _parse_follow_date(raw: str) -> date:
 
 
 def _task_name(text: str) -> str:
-    bold = TASK_BOLD.search(text)
-    if bold:
-        return _normalize(bold.group(1))
-    prefix = re.split(r"[：:]", text, maxsplit=1)[0]
-    return _normalize(prefix)
+    return _normalize(_raw_task_label(text))
 
 
 def _normalize(value: str) -> str:

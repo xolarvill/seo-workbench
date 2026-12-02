@@ -205,6 +205,7 @@ export type WeeklyReportSummary = {
   year: number;
   week: number;
   name: string;
+  title?: string;
   start: string;
   end: string;
   modified_at: string;
@@ -213,7 +214,8 @@ export type WeeklyReportSummary = {
   total: number;
   carry_over: number;
   inherited_from: number[];
-  follow_ups: Array<{ date: string; text: string }>;
+  follow_ups: Array<{ date: string; text: string; title?: string; detail?: string }>;
+  linked_reports?: string[];
   starred: boolean;
 };
 
@@ -222,6 +224,7 @@ export type SubReportSummary = {
   date: string;
   category: string;
   topic: string;
+  title?: string;
   modified_at: string;
   size: number;
   starred: boolean;
@@ -230,14 +233,18 @@ export type SubReportSummary = {
 export type ReportFollowUp = {
   date: string;
   text: string;
+  title?: string;
+  detail?: string;
   year: number;
   week: number;
   path: string;
   state: "overdue" | "upcoming" | "future" | "unknown";
+  is_latest?: boolean;
 };
 
 export type CarriedOverTrack = {
   task: string;
+  label?: string;
   entries: Array<{ year: number; week: number; path: string }>;
   spans: number;
 };
@@ -245,6 +252,8 @@ export type CarriedOverTrack = {
 export type ReportProgress = {
   follow_ups: ReportFollowUp[];
   overdue: number;
+  latest_overdue?: number;
+  historical_overdue?: number;
   upcoming: number;
   carried_over_tracks: CarriedOverTrack[];
 };

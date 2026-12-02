@@ -229,5 +229,68 @@ def test_list_builds_progress_with_states_and_carry_tracks(tmp_path: Path, monke
     tracks = progress["carried_over_tracks"]
     assert len(tracks) == 1
     assert tracks[0]["task"] == "cablehub变更效果评估"
+    assert tracks[0]["label"] == "Cable Hub 变更效果评估"
     assert tracks[0]["spans"] == 2
     assert [entry["week"] for entry in tracks[0]["entries"]] == [33, 34]
+    assert progress["latest_overdue"] == 0
+    assert progress["historical_overdue"] == 1
+
+
+def test_list_cleans_markdown_parses_mmdd_and_extracts_titles_and_links(tmp_path: Path, monkeypatch) -> None:
+    from datetime import date
+    from seo_workbench import report_archive
+
+    class ArchiveDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 2)
+
+    monkeypatch.setattr(report_archive, "date", ArchiveDate)
+    project_dir = tmp_path / "project"
+    state.init_state("shopify", "Store", "https://example.com", project_dir=project_dir)
+    _write(
+        project_dir,
+        "reports/2026_week_49_work_done.md",
+        """# Store 周报 · 2026 Week 49（11-30 → 12-06）
+
+## 速览
+
+- [x] 完成项目
+
+## 实质工作
+
+### 1. 基线检查（11-30）
+
+- 详情：[基线报告](20261130_ops_baseline-check.md)
+
+## 遗留工作
+
+- [ ] **【待审批】[`06-policy.md`](../content/drafts/06-policy.md) 同步**：待审批；后续：12-14 复核
+- [ ] **跨年事项**：待排期；后续：01-05 跟进
+""",
+    )
+    _write(
+        project_dir,
+        "reports/20261130_ops_baseline-check.md",
+        "# Hexcal **基线检查**与 `GEO` 路线图\n\n正文内容\n",
+    )
+
+    payload = list_report_archive(project_dir)
+    weekly = payload["weekly"][0]
+    assert weekly["title"] == "Store 周报 · 2026 Week 49（11-30 → 12-06）"
+    assert weekly["linked_reports"] == ["reports/20261130_ops_baseline-check.md"]
+    assert [f["date"] for f in weekly["follow_ups"]] == ["2026-12-14", "2027-01-05"]
+    assert weekly["follow_ups"][0]["title"] == "【待审批】06-policy.md 同步"
+    assert weekly["follow_ups"][0]["detail"] == "待审批；后续：12-14 复核"
+    assert "**" not in weekly["follow_ups"][0]["text"]
+    assert "`" not in weekly["follow_ups"][0]["text"]
+
+    sub = payload["sub_reports"][0]
+    assert sub["title"] == "Hexcal 基线检查与 GEO 路线图"
+    assert len(list_report_archive(project_dir, query="基线检查")["sub_reports"]) == 1
+
+    progress = payload["progress"]
+    assert all(entry["is_latest"] is True for entry in progress["follow_ups"])
+    assert progress["latest_overdue"] == 0
+    assert progress["historical_overdue"] == 0
+    assert progress["upcoming"] == 0
