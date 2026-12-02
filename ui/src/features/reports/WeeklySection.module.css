@@ -30,8 +30,8 @@
 .loading { margin: 18px 0; color: var(--muted); font: 12px var(--font-mono); }
 .empty { color: var(--muted); font-size: 12px; line-height: 1.5; }
 
-.attention { display: flex; flex-direction: column; border: 1px solid var(--separator); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
-.attentionRow { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding: 11px 16px; border-bottom: 1px solid var(--separator); }
+.attention { display: flex; flex-direction: column; border: 0; border-radius: var(--radius-card); background: var(--surface-soft); overflow: hidden; }
+.attentionRow { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding: 11px 16px; border-bottom: 1px solid rgba(16, 24, 40, 0.06); }
 .attentionRow:last-child { border-bottom: 0; }
 .attentionLabel { display: flex; align-items: center; gap: 6px; min-height: 24px; color: var(--ink-muted); }
 .attentionLabel > svg { flex: none; color: var(--primary); }
@@ -44,60 +44,27 @@
 .followGroup h4 { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 5px; color: var(--muted); font: 600 10px var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
 .followGroup h4.groupOverdue { color: var(--danger); }
 .followGroup h4.groupUpcoming { color: var(--warning-dark); }
-.followList, .historyList { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.historyList { padding-top: 6px; border-top: 1px dashed var(--separator); }
-.followUpOpen { width: 100%; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 5px 8px; border: 1px solid var(--separator); border-radius: 6px; color: var(--ink); background: var(--surface-soft); cursor: pointer; text-align: left; transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out); }
+.followList, .historyList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.historyList { padding-top: 6px; border-top: 1px solid rgba(16, 24, 40, 0.06); }
+.followUpOpen { width: 100%; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 5px 8px; border: 0; border-radius: 6px; color: var(--ink); background: transparent; cursor: pointer; text-align: left; transition: background-color 120ms var(--ease-out); }
 .followUpOpen time { color: var(--muted); font: 10px var(--font-mono); white-space: nowrap; }
 .followUpBody { min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
 .followUpBody strong { flex: 0 1 auto; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .followUpDetail { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
 .followUpOpen small { color: var(--muted-soft); font: 10px var(--font-mono); white-space: nowrap; }
-.followUpOpen:hover { border-color: var(--primary); background: var(--primary-wash); }
+.followUpOpen:hover { background: var(--surface); }
 .followUpOpen:hover time { color: var(--primary); }
 
-.historyToggle { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 24px; padding: 0 9px; border: 1px solid var(--separator); border-radius: 999px; color: var(--ink-muted); background: var(--surface-soft); font-size: 11.5px; font-weight: 500; cursor: pointer; }
-.historyToggle:hover { border-color: var(--separator-strong); color: var(--ink); background: var(--surface); }
+.historyToggle { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 24px; padding: 0 9px; border: 0; border-radius: 999px; color: var(--ink-muted); background: transparent; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
+.historyToggle:hover { color: var(--ink); background: var(--surface); }
 
-.trackList { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
-.trackRow { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 10px; border: 1px solid var(--separator); border-radius: 6px; background: var(--surface-soft); }
+.trackList { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.trackRow { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 2px 4px; border: 0; border-radius: 6px; background: transparent; }
 .trackTask { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .trackSpans { color: var(--danger); font: 600 10px var(--font-mono); white-space: nowrap; }
 .trackWeeks { display: inline-flex; gap: 4px; flex: none; }
-.trackWeeks button { padding: 1px 6px; border: 1px solid var(--separator-strong); border-radius: 4px; color: var(--ink); background: var(--surface); font: 600 10px var(--font-mono); cursor: pointer; }
-.trackWeeks button:hover { border-color: var(--primary); color: var(--primary); }
-
-.dossier { padding-bottom: 0; display: flex; flex-direction: column; gap: 16px; }
-.hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-top: 4px; }
-.heroTitle { display: grid; gap: 3px; min-width: 0; }
-.kicker { color: var(--primary); font: 600 10px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-.hero h2 { margin: 0; color: var(--ink); font: 600 26px/1.1 var(--font-serif); letter-spacing: -.015em; }
-.heroDisplay { margin: 0; color: var(--ink); font: 600 26px/1.1 var(--font-serif); letter-spacing: -.015em; }
-.heroYear { margin-right: 4px; color: var(--muted); font-size: 15px; font-weight: 500; }
-.dateRange { margin: 0; color: var(--muted); font: 11px var(--font-mono); }
-.openReport { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--primary); border-radius: 7px; color: #fff; background: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; }
-.openReport:hover { background: var(--primary-dark); }
-
-.weekFollowUps { padding: 12px 14px; border: 1px solid var(--separator); border-radius: var(--radius-card); background: var(--surface); }
-.weekFollowUps h3 { margin: 0 0 8px; color: var(--muted); font: 600 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
-.weekFollowUps ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.weekFollowUps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 3px 0; font-size: 12.5px; line-height: 1.5; }
-.weekFollowUps time { color: var(--ink-muted); font: 11px var(--font-mono); }
-.weekFollowUps span { color: var(--ink); }
-
-.weekRecords { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--separator); border-radius: var(--radius-card); background: var(--surface); }
-.weekRecordsHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.weekRecordsHead h3 { display: inline-flex; align-items: baseline; gap: 6px; margin: 0; color: var(--ink); font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
-.weekRecordsHead h3 small { color: var(--muted); font: 600 10px var(--font-mono); }
-.viewAllLink { border: 0; padding: 0; color: var(--primary); background: transparent; font-size: 12px; font-weight: 500; cursor: pointer; }
-.viewAllLink:hover { color: var(--primary-dark); text-decoration: underline; }
-.weekRecordsList { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.weekRecordRow { border-bottom: 1px solid var(--separator); }
-.weekRecordRow:last-child { border-bottom: 0; }
-.weekRecordOpen { width: 100%; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 6px; border: 0; border-radius: 6px; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
-.weekRecordOpen:hover { background: var(--primary-wash); }
-.weekRecordBadge { padding: 2px 7px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); font: 600 10px var(--font-mono); }
-.weekRecordTitle { overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.weekRecordOpen time { color: var(--muted); font: 11px var(--font-mono); white-space: nowrap; }
+.trackWeeks button { padding: 1px 6px; border: 0; border-radius: 4px; color: var(--ink); background: var(--surface); font: 600 10px var(--font-mono); cursor: pointer; }
+.trackWeeks button:hover { background: var(--primary-wash); color: var(--primary); }
 
 .emptyMain { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 260px; padding: 24px; color: var(--muted); text-align: center; }
 .emptyMain strong { color: var(--ink); font-size: 13px; }
