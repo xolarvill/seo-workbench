@@ -1,0 +1,971 @@
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Columns2,
+  Edit3,
+  FileText,
+  LayoutList,
+  Plus,
+  RefreshCw,
+  Save,
+  Star,
+  TextCursorInput,
+  Trash2,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { ApiError, fetchMarkdown, saveMarkdown } from "../../api/client";
+import type { MarkdownFile, SubReportSummary, WeeklyReportSummary } from "../../api/types";
+import { CodeMirrorEditor } from "../editor/CodeMirrorEditor";
+import { resolveLocalMarkdownLink } from "../editor/markdownLinks";
+import { MarkdownPreview } from "../editor/MarkdownPreview";
+import { InlineMarkdown } from "./InlineMarkdown";
+import { SUBREPORT_CATEGORY_LABELS } from "./SubReportLibrary";
+import {
+  addCarryOverEntry,
+  addOverviewTask,
+  addWorkEntry,
+  deleteOverviewTask,
+  parseWeeklyMarkdown,
+  removeCarryOverEntry,
+  toggleOverviewTask,
+  updateCarryOverEntry,
+  updateOtherSection,
+  updateOverviewTaskText,
+  updateWorkEntry,
+  type CarryOverEntry,
+  type OverviewTask,
+  type WorkEntry,
+} from "./weeklyMarkdown";
+import styles from "./WeeklyEditor.module.css";
+
+type EditorMode = "structured" | "source" | "split";
+type Conflict = { disk: MarkdownFile; local: string };
+
+type Props = {
+  projectId: string;
+  week: WeeklyReportSummary;
+  subReports: SubReportSummary[];
+  starred: boolean;
+  onToggleStar: (path: string, next: boolean, previous: boolean) => Promise<void>;
+  onOpenFile: (path: string) => void;
+  onSaved?: () => void;
+  onViewAllSubReports: () => void;
+};
+
+function weekNumber(week: WeeklyReportSummary) {
+  return String(week.week).padStart(2, "0");
+}
+
+function subReportLabel(path: string, byPath: Map<string, SubReportSummary>): string {
+  const match = byPath.get(path);
+  if (match?.title) return match.title;
+  const filename = path.split("/").pop() || path;
+  return filename.replace(/^\d{8}_[a-z]+_/, "").replace(/\.md$/i, "").replace(/-/g, " ");
+}
+
+function OverviewTaskNode({
+  task,
+  depth,
+  documentPath,
+  expandCompletedChildren,
+  onToggle,
+  onEditText,
+  onAddSubtask,
+  onDelete,
+  onOpenFile,
+}: {
+  task: OverviewTask;
+  depth: number;
+  documentPath: string;
+  expandCompletedChildren: boolean;
+  onToggle: (lineIndex: number) => void;
+  onEditText: (lineIndex: number, text: string) => void;
+  onAddSubtask: (parentLineIndex: number, text: string) => void;
+  onDelete: (lineIndex: number) => void;
+  onOpenFile: (path: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(task.text);
+  const [addingChild, setAddingChild] = useState(false);
+  const [childDraft, setChildDraft] = useState("");
+  const [childrenOpen, setChildrenOpen] = useState(() => !task.checked || expandCompletedChildren);
+
+  useEffect(() => {
+    setDraft(task.text);
+  }, [task.text]);
+
+  useEffect(() => {
+    if (!task.checked || expandCompletedChildren) {
+      setChildrenOpen(true);
+    } else if (depth === 0) {
+      setChildrenOpen(false);
+    }
+  }, [expandCompletedChildren, task.checked, depth]);
+
+  const commitEdit = () => {
+    if (draft.trim() && draft.trim() !== task.text) {
+      onEditText(task.lineIndex, draft.trim());
+    }
+    setEditing(false);
+  };
+
+  const commitChild = () => {
+    if (!childDraft.trim()) return;
+    onAddSubtask(task.lineIndex, childDraft.trim());
+    setChildDraft("");
+    setAddingChild(false);
+    setChildrenOpen(true);
+  };
+
+  return (
+    <li className={styles.taskItem} data-checked={task.checked ? "true" : undefined}>
+      <div className={styles.taskRow}>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={task.checked}
+          aria-label={`Toggle task: ${task.text}`}
+          className={styles.checkbox}
+          onClick={() => onToggle(task.lineIndex)}
+        >
+          {task.checked ? <Check aria-hidden="true" size={12} strokeWidth={3} /> : null}
+        </button>
+
+        {editing ? (
+          <div className={styles.inlineEdit}>
+            <input
+              aria-label="Edit task text"
+              value={draft}
+              autoFocus
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") commitEdit();
+                if (event.key === "Escape") { setDraft(task.text); setEditing(false); }
+              }}
+            />
+            <button type="button" className={styles.inlineSave} onClick={commitEdit}>Save</button>
+            <button type="button" className={styles.inlineCancel} onClick={() => { setDraft(task.text); setEditing(false); }}>Cancel</button>
+          </div>
+        ) : (
+          <div className={styles.taskTextWrap}>
+            <span className={styles.taskText}>
+              <InlineMarkdown text={task.text} documentPath={documentPath} onOpenFile={onOpenFile} />
+            </span>
+            {task.children.length > 0 && !childrenOpen ? (
+              <button type="button" className={styles.subtaskPill} onClick={() => setChildrenOpen(true)}>
+                <ChevronRight aria-hidden="true" size={12} />
+                <span>{task.children.length} 项子要点</span>
+              </button>
+            ) : null}
+            {task.children.length > 0 && childrenOpen && task.checked ? (
+              <button type="button" className={styles.subtaskPill} onClick={() => setChildrenOpen(false)}>
+                <ChevronDown aria-hidden="true" size={12} />
+                <span>收起</span>
+              </button>
+            ) : null}
+          </div>
+        )}
+
+        {!editing ? (
+          <div className={styles.rowActions}>
+            <button type="button" title="Edit task" aria-label="Edit task" onClick={() => setEditing(true)}>
+              <Edit3 aria-hidden="true" size={13} />
+            </button>
+            <button type="button" title="Add subtask" aria-label="Add subtask" onClick={() => { setAddingChild(true); setChildrenOpen(true); }}>
+              <Plus aria-hidden="true" size={13} />
+            </button>
+            <button type="button" title="Delete task" aria-label="Delete task" onClick={() => onDelete(task.lineIndex)}>
+              <Trash2 aria-hidden="true" size={13} />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {addingChild ? (
+        <div className={styles.childAddRow}>
+          <input
+            aria-label="New subtask"
+            placeholder="输入子要点…"
+            value={childDraft}
+            autoFocus
+            onChange={(event) => setChildDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") commitChild();
+              if (event.key === "Escape") { setChildDraft(""); setAddingChild(false); }
+            }}
+          />
+          <button type="button" className={styles.inlineSave} onClick={commitChild}>Add</button>
+          <button type="button" className={styles.inlineCancel} onClick={() => { setChildDraft(""); setAddingChild(false); }}>Cancel</button>
+        </div>
+      ) : null}
+
+      {task.children.length > 0 && childrenOpen ? (
+        <ul className={styles.subtaskList}>
+          {task.children.map((child) => (
+            <OverviewTaskNode
+              key={child.lineIndex}
+              task={child}
+              depth={depth + 1}
+              documentPath={documentPath}
+              expandCompletedChildren={expandCompletedChildren}
+              onToggle={onToggle}
+              onEditText={onEditText}
+              onAddSubtask={onAddSubtask}
+              onDelete={onDelete}
+              onOpenFile={onOpenFile}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+function WorkEntryCard({
+  entry,
+  index,
+  expanded,
+  onToggleExpand,
+  documentPath,
+  projectId,
+  subReportByPath,
+  onOpenFile,
+  onSaveEntry,
+}: {
+  entry: WorkEntry;
+  index: number;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  documentPath: string;
+  projectId: string;
+  subReportByPath: Map<string, SubReportSummary>;
+  onOpenFile: (path: string) => void;
+  onSaveEntry: (entry: WorkEntry, update: { title: string; date: string; bodyMarkdown: string }) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(entry.title);
+  const [dateDraft, setDateDraft] = useState(entry.date);
+  const [bodyDraft, setBodyDraft] = useState(entry.bodyMarkdown);
+
+  useEffect(() => {
+    setTitleDraft(entry.title);
+    setDateDraft(entry.date);
+    setBodyDraft(entry.bodyMarkdown);
+  }, [entry.title, entry.date, entry.bodyMarkdown]);
+
+  const badgeNo = entry.number || String(index + 1);
+
+  const commit = () => {
+    if (!titleDraft.trim()) return;
+    onSaveEntry(entry, { title: titleDraft.trim(), date: dateDraft.trim(), bodyMarkdown: bodyDraft });
+    setEditing(false);
+  };
+
+  return (
+    <article className={styles.workCard} data-expanded={expanded || editing ? "true" : undefined}>
+      <div className={styles.workHead}>
+        <button type="button" className={styles.workToggle} aria-expanded={expanded || editing} onClick={onToggleExpand}>
+          <span className={styles.workNo}>{badgeNo.padStart(2, "0")}</span>
+          <span className={styles.workTitle}>{entry.title}</span>
+          {entry.date ? <time className={styles.workDate}>{entry.date}</time> : null}
+          {expanded || editing ? <ChevronDown aria-hidden="true" size={15} /> : <ChevronRight aria-hidden="true" size={15} />}
+        </button>
+        <button
+          type="button"
+          className={styles.cardEditBtn}
+          aria-label={`Edit work section ${entry.title}`}
+          onClick={() => {
+            setEditing((v) => !v);
+            if (!expanded) onToggleExpand();
+          }}
+        >
+          <Edit3 aria-hidden="true" size={13} />
+          <span>{editing ? "Close" : "Edit"}</span>
+        </button>
+      </div>
+
+      {entry.linkedSubReports.length > 0 && !editing ? (
+        <div className={styles.linkedPills}>
+          {entry.linkedSubReports.map((relPath) => (
+            <button key={relPath} type="button" className={styles.linkedPill} onClick={() => onOpenFile(relPath)}>
+              <FileText aria-hidden="true" size={12} />
+              <span>{subReportLabel(relPath, subReportByPath)}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {editing ? (
+        <div className={styles.workEditForm}>
+          <div className={styles.workEditFields}>
+            <label>
+              <span>Title</span>
+              <input value={titleDraft} onChange={(event) => setTitleDraft(event.target.value)} />
+            </label>
+            <label>
+              <span>Date</span>
+              <input value={dateDraft} placeholder="MM-DD" onChange={(event) => setDateDraft(event.target.value)} />
+            </label>
+          </div>
+          <label className={styles.workBodyField}>
+            <span>Markdown content</span>
+            <textarea rows={8} value={bodyDraft} onChange={(event) => setBodyDraft(event.target.value)} />
+          </label>
+          <div className={styles.formActions}>
+            <button type="button" className={styles.primarySmall} onClick={commit}>Save section</button>
+            <button type="button" className={styles.inlineCancel} onClick={() => { setTitleDraft(entry.title); setDateDraft(entry.date); setBodyDraft(entry.bodyMarkdown); setEditing(false); }}>Cancel</button>
+          </div>
+        </div>
+      ) : expanded ? (
+        <div className={styles.workBody}>
+          <MarkdownPreview
+            content={entry.bodyMarkdown}
+            documentPath={documentPath}
+            projectId={projectId}
+            onLocalLink={(href) => {
+              const target = resolveLocalMarkdownLink(href, documentPath);
+              if (!target) return false;
+              onOpenFile(target);
+              return true;
+            }}
+          />
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+function CarryOverCard({
+  entry,
+  documentPath,
+  onOpenFile,
+  onSave,
+  onRemove,
+}: {
+  entry: CarryOverEntry;
+  documentPath: string;
+  onOpenFile: (path: string) => void;
+  onSave: (lineIndex: number, fields: { title: string; reason: string; followUpDate: string; followUpAction: string }) => void;
+  onRemove: (lineIndex: number) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(entry.title);
+  const [reasonDraft, setReasonDraft] = useState(entry.reason);
+  const [dateDraft, setDateDraft] = useState(entry.followUpDate);
+  const [actionDraft, setActionDraft] = useState(entry.followUpAction);
+
+  useEffect(() => {
+    setTitleDraft(entry.title);
+    setReasonDraft(entry.reason);
+    setDateDraft(entry.followUpDate);
+    setActionDraft(entry.followUpAction);
+  }, [entry.title, entry.reason, entry.followUpDate, entry.followUpAction]);
+
+  const commit = () => {
+    if (!titleDraft.trim()) return;
+    onSave(entry.lineIndex, {
+      title: titleDraft.trim(),
+      reason: reasonDraft.trim(),
+      followUpDate: dateDraft.trim(),
+      followUpAction: actionDraft.trim(),
+    });
+    setEditing(false);
+  };
+
+  return (
+    <li className={styles.carryCard}>
+      {editing ? (
+        <div className={styles.carryForm}>
+          <div className={styles.carryGrid}>
+            <label>
+              <span>任务名</span>
+              <input value={titleDraft} onChange={(event) => setTitleDraft(event.target.value)} />
+            </label>
+            <label>
+              <span>后续日期</span>
+              <input value={dateDraft} placeholder="YYYY-MM-DD or MM-DD" onChange={(event) => setDateDraft(event.target.value)} />
+            </label>
+          </div>
+          <label>
+            <span>原因 / 现状</span>
+            <input value={reasonDraft} onChange={(event) => setReasonDraft(event.target.value)} />
+          </label>
+          <label>
+            <span>后续动作</span>
+            <input value={actionDraft} onChange={(event) => setActionDraft(event.target.value)} />
+          </label>
+          <div className={styles.formActions}>
+            <button type="button" className={styles.primarySmall} onClick={commit}>Save item</button>
+            <button type="button" className={styles.inlineCancel} onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.carryRow}>
+          <div className={styles.carryMain}>
+            <div className={styles.carryTitleLine}>
+              <strong><InlineMarkdown text={entry.title} documentPath={documentPath} onOpenFile={onOpenFile} /></strong>
+              {entry.followUpDate || entry.followUpAction ? (
+                <span className={styles.followBadge}>
+                  后续 {entry.followUpDate}{entry.followUpAction ? ` · ${entry.followUpAction}` : ""}
+                </span>
+              ) : null}
+            </div>
+            {entry.reason ? (
+              <p className={styles.carryReason}>
+                <InlineMarkdown text={entry.reason} documentPath={documentPath} onOpenFile={onOpenFile} />
+              </p>
+            ) : null}
+            {entry.children.length > 0 ? (
+              <ul className={styles.carryChildren}>
+                {entry.children.map((child) => (
+                  <li key={child.lineIndex}>
+                    <InlineMarkdown text={child.rawText} documentPath={documentPath} onOpenFile={onOpenFile} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className={styles.carryActions}>
+            <button type="button" aria-label={`Edit carry-over ${entry.title}`} onClick={() => setEditing(true)}>
+              <Edit3 aria-hidden="true" size={13} />
+            </button>
+            <button type="button" className={styles.removeCarryBtn} title="移出遗留" onClick={() => onRemove(entry.lineIndex)}>
+              移出遗留
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function WeeklyEditor({
+  projectId,
+  week,
+  subReports,
+  starred,
+  onToggleStar,
+  onOpenFile,
+  onSaved,
+  onViewAllSubReports,
+}: Props) {
+  const [file, setFile] = useState<MarkdownFile | null>(null);
+  const [content, setContent] = useState("");
+  const [mode, setMode] = useState<EditorMode>("structured");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<Conflict | null>(null);
+  const [expandCompletedChildren, setExpandCompletedChildren] = useState(false);
+  const [expandedWorkIds, setExpandedWorkIds] = useState<Record<string, boolean>>({});
+  const [newTaskText, setNewTaskText] = useState("");
+  const [addingWork, setAddingWork] = useState(false);
+  const [newWorkTitle, setNewWorkTitle] = useState("");
+  const [newWorkDate, setNewWorkDate] = useState("");
+  const [newWorkBody, setNewWorkBody] = useState("");
+  const [addingCarry, setAddingCarry] = useState(false);
+  const [newCarryTitle, setNewCarryTitle] = useState("");
+  const [newCarryReason, setNewCarryReason] = useState("");
+  const [newCarryDate, setNewCarryDate] = useState("");
+  const [newCarryAction, setNewCarryAction] = useState("");
+  const [editingOther, setEditingOther] = useState(false);
+  const [otherDraft, setOtherDraft] = useState("");
+
+  const revisionRef = useRef<string>("");
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const overviewRef = useRef<HTMLElement>(null);
+  const workRef = useRef<HTMLElement>(null);
+  const carryRef = useRef<HTMLElement>(null);
+  const otherRef = useRef<HTMLElement>(null);
+  const recordsRef = useRef<HTMLElement>(null);
+
+  const load = useCallback(async () => {
+    setFile(null);
+    setError(null);
+    setConflict(null);
+    try {
+      const loaded = await fetchMarkdown(projectId, week.path);
+      setFile(loaded);
+      setContent(loaded.content);
+      revisionRef.current = loaded.revision;
+      setSaveState("idle");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to load weekly report");
+    }
+  }, [projectId, week.path]);
+
+  useEffect(() => {
+    setExpandedWorkIds({});
+    setAddingWork(false);
+    setAddingCarry(false);
+    setEditingOther(false);
+    void load();
+  }, [load]);
+
+  const parsed = useMemo(() => parseWeeklyMarkdown(content), [content]);
+  const subReportByPath = useMemo(() => new Map(subReports.map((r) => [r.path, r])), [subReports]);
+
+  useEffect(() => {
+    setOtherDraft(parsed.otherSection?.bodyMarkdown || "");
+  }, [parsed.otherSection?.bodyMarkdown]);
+
+  const dirty = file ? content !== file.content : false;
+
+  const persistContent = useCallback((nextContent: string) => {
+    setContent(nextContent);
+    setError(null);
+    saveChainRef.current = saveChainRef.current.then(async () => {
+      if (!revisionRef.current) return;
+      setSaveState("saving");
+      try {
+        const saved = await saveMarkdown(projectId, week.path, nextContent, revisionRef.current);
+        revisionRef.current = saved.revision;
+        setFile((current) => (current ? { ...current, content: nextContent, revision: saved.revision, modified_at: saved.modified_at } : current));
+        setSaveState("saved");
+        setConflict(null);
+        onSaved?.();
+      } catch (reason) {
+        if (reason instanceof ApiError && reason.status === 409) {
+          const disk = await fetchMarkdown(projectId, week.path);
+          revisionRef.current = disk.revision;
+          setConflict({ disk, local: nextContent });
+          setSaveState("idle");
+        } else {
+          setError(reason instanceof Error ? reason.message : "Unable to save weekly report");
+          setSaveState("idle");
+        }
+      }
+    });
+  }, [onSaved, projectId, week.path]);
+
+  const saveSourceMode = useCallback(() => {
+    if (!dirty) return;
+    persistContent(content);
+  }, [content, dirty, persistContent]);
+
+  const allWorkExpanded = parsed.workEntries.length > 0 && parsed.workEntries.every((entry, idx) => expandedWorkIds[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3));
+
+  const toggleAllWork = () => {
+    const target = !allWorkExpanded;
+    const next: Record<string, boolean> = {};
+    parsed.workEntries.forEach((entry) => { next[entry.id] = target; });
+    setExpandedWorkIds(next);
+  };
+
+  const jumpTo = (ref: React.RefObject<HTMLElement | null>) => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const commitNewTask = () => {
+    if (!newTaskText.trim()) return;
+    const next = addOverviewTask(content, newTaskText.trim());
+    setNewTaskText("");
+    persistContent(next);
+  };
+
+  const commitNewWork = () => {
+    if (!newWorkTitle.trim()) return;
+    const next = addWorkEntry(content, { title: newWorkTitle.trim(), date: newWorkDate.trim(), bodyMarkdown: newWorkBody });
+    setNewWorkTitle("");
+    setNewWorkDate("");
+    setNewWorkBody("");
+    setAddingWork(false);
+    persistContent(next);
+  };
+
+  const commitNewCarry = () => {
+    if (!newCarryTitle.trim()) return;
+    const next = addCarryOverEntry(content, {
+      title: newCarryTitle.trim(),
+      reason: newCarryReason.trim(),
+      followUpDate: newCarryDate.trim(),
+      followUpAction: newCarryAction.trim(),
+    });
+    setNewCarryTitle("");
+    setNewCarryReason("");
+    setNewCarryDate("");
+    setNewCarryAction("");
+    setAddingCarry(false);
+    persistContent(next);
+  };
+
+  return (
+    <article className={styles.editor} aria-labelledby="weekly-selected-heading">
+      <header className={styles.hero}>
+        <div className={styles.heroTitle}>
+          <span className={styles.kicker}>Work archive</span>
+          <h2 id="weekly-selected-heading"><span className={styles.heroYear}>{week.year}</span> Week {weekNumber(week)}</h2>
+          <p className={styles.heroDisplay} aria-hidden="true"><span className={styles.heroYear}>{week.year}</span> Week {weekNumber(week)}</p>
+          <p className={styles.metaLine}>
+            <span>{week.start} → {week.end}</span>
+            <small>·</small>
+            <span>速览 {parsed.overviewStats.checked}/{parsed.overviewStats.total}</span>
+            <small>·</small>
+            <span>实质工作 {parsed.workEntries.length}</span>
+            <small>·</small>
+            <span>遗留 {parsed.carryOver.length}</span>
+          </p>
+        </div>
+
+        <div className={styles.heroControls}>
+          <div className={styles.modeSwitch} role="group" aria-label="Weekly editor view">
+            <button type="button" aria-pressed={mode === "structured"} onClick={() => setMode("structured")}>
+              <LayoutList aria-hidden="true" size={14} /><span>Structured</span>
+            </button>
+            <button type="button" aria-pressed={mode === "source"} onClick={() => setMode("source")}>
+              <TextCursorInput aria-hidden="true" size={14} /><span>Markdown</span>
+            </button>
+            <button type="button" aria-pressed={mode === "split"} onClick={() => setMode("split")}>
+              <Columns2 aria-hidden="true" size={14} /><span>Split</span>
+            </button>
+          </div>
+
+          {mode !== "structured" ? (
+            <button type="button" className={styles.saveBtn} disabled={!dirty || saveState === "saving"} onClick={saveSourceMode}>
+              <Save aria-hidden="true" size={14} />
+              <span>{saveState === "saving" ? "Saving…" : dirty ? "Save" : "Saved"}</span>
+            </button>
+          ) : (
+            <span className={styles.saveStatus} aria-live="polite">
+              {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : ""}
+            </span>
+          )}
+
+          <button
+            type="button"
+            className={styles.starBtn}
+            aria-label={starred ? "Remove report star" : "Star report"}
+            aria-pressed={starred}
+            onClick={() => void onToggleStar(week.path, !starred, starred)}
+          >
+            <Star aria-hidden="true" size={15} fill={starred ? "currentColor" : "none"} />
+          </button>
+        </div>
+      </header>
+
+      {error ? <div className={styles.error} role="alert">{error}</div> : null}
+
+      {conflict ? (
+        <div className={styles.conflict} role="alert">
+          <strong>This file changed outside the editor.</strong>
+          <span>Compare changes or reload the latest disk version before saving over it.</span>
+          <button type="button" onClick={() => setMode("split")}>Compare in Split</button>
+          <button type="button" onClick={() => {
+            setFile(conflict.disk);
+            setContent(conflict.disk.content);
+            revisionRef.current = conflict.disk.revision;
+            setConflict(null);
+            setSaveState("saved");
+          }}>
+            <RefreshCw aria-hidden="true" size={13} /> Reload disk version
+          </button>
+          <button type="button" onClick={() => setConflict(null)}>Keep local</button>
+        </div>
+      ) : null}
+
+      {!file ? (
+        <p className={styles.loading}>Loading weekly report…</p>
+      ) : mode === "structured" ? (
+        <>
+          <nav className={styles.jumpBar} aria-label="Weekly sections">
+            <button type="button" onClick={() => jumpTo(overviewRef)}>速览 <b>{parsed.overviewStats.checked}/{parsed.overviewStats.total}</b></button>
+            <button type="button" onClick={() => jumpTo(workRef)}>实质工作 <b>{parsed.workEntries.length}</b></button>
+            <button type="button" onClick={() => jumpTo(carryRef)}>遗留工作 <b>{parsed.carryOver.length}</b></button>
+            {parsed.otherSection ? <button type="button" onClick={() => jumpTo(otherRef)}>其他</button> : null}
+            {subReports.length > 0 ? <button type="button" onClick={() => jumpTo(recordsRef)}>本周子报告 <b>{subReports.length}</b></button> : null}
+          </nav>
+
+          {/* 1. 速览 */}
+          <section ref={overviewRef} className={styles.sectionCard} aria-label="速览">
+            <div className={styles.sectionHead}>
+              <div>
+                <h3>速览</h3>
+                <span className={styles.sectionMeta}>{parsed.overviewStats.checked} of {parsed.overviewStats.total} completed</span>
+              </div>
+              {parsed.overviewStats.subtaskCount > 0 ? (
+                <button type="button" className={styles.ghostBtn} onClick={() => setExpandCompletedChildren((v) => !v)}>
+                  {expandCompletedChildren ? "收起已完成子项" : "展开已完成子项"}
+                </button>
+              ) : null}
+            </div>
+
+            {parsed.overview.length === 0 ? (
+              <p className={styles.empty}>暂无速览条目，可在下方直接新增。</p>
+            ) : (
+              <ul className={styles.taskList}>
+                {parsed.overview.map((task) => (
+                  <OverviewTaskNode
+                    key={task.lineIndex}
+                    task={task}
+                    depth={0}
+                    documentPath={week.path}
+                    expandCompletedChildren={expandCompletedChildren}
+                    onToggle={(lineIndex) => persistContent(toggleOverviewTask(content, lineIndex))}
+                    onEditText={(lineIndex, text) => persistContent(updateOverviewTaskText(content, lineIndex, text))}
+                    onAddSubtask={(parentLine, text) => persistContent(addOverviewTask(content, text, parentLine))}
+                    onDelete={(lineIndex) => persistContent(deleteOverviewTask(content, lineIndex))}
+                    onOpenFile={onOpenFile}
+                  />
+                ))}
+              </ul>
+            )}
+
+            <div className={styles.addRow}>
+              <input
+                aria-label="Add overview task"
+                placeholder="新增速览任务（回车添加）…"
+                value={newTaskText}
+                onChange={(event) => setNewTaskText(event.target.value)}
+                onKeyDown={(event) => { if (event.key === "Enter") commitNewTask(); }}
+              />
+              <button type="button" className={styles.ghostBtn} disabled={!newTaskText.trim()} onClick={commitNewTask}>
+                <Plus aria-hidden="true" size={14} /><span>添加</span>
+              </button>
+            </div>
+          </section>
+
+          {/* 2. 实质工作 */}
+          <section ref={workRef} className={styles.sectionCard} aria-label="实质工作">
+            <div className={styles.sectionHead}>
+              <div>
+                <h3>实质工作</h3>
+                <span className={styles.sectionMeta}>{parsed.workEntries.length} sections</span>
+              </div>
+              <div className={styles.sectionActions}>
+                {parsed.workEntries.length > 0 ? (
+                  <button type="button" className={styles.ghostBtn} onClick={toggleAllWork}>
+                    {allWorkExpanded ? "全部收起" : "展开全部"}
+                  </button>
+                ) : null}
+                <button type="button" className={styles.ghostBtn} onClick={() => setAddingWork((v) => !v)}>
+                  <Plus aria-hidden="true" size={14} /><span>新增事项</span>
+                </button>
+              </div>
+            </div>
+
+            {addingWork ? (
+              <div className={styles.workAddBox}>
+                <div className={styles.workEditFields}>
+                  <label>
+                    <span>事项标题</span>
+                    <input value={newWorkTitle} placeholder="例如：集合页 Schema 线上验收" onChange={(event) => setNewWorkTitle(event.target.value)} />
+                  </label>
+                  <label>
+                    <span>日期</span>
+                    <input value={newWorkDate} placeholder="MM-DD" onChange={(event) => setNewWorkDate(event.target.value)} />
+                  </label>
+                </div>
+                <label className={styles.workBodyField}>
+                  <span>要点 Markdown</span>
+                  <textarea rows={5} value={newWorkBody} placeholder="- 要点 1&#10;- 详情：[报告](reports/...)" onChange={(event) => setNewWorkBody(event.target.value)} />
+                </label>
+                <div className={styles.formActions}>
+                  <button type="button" className={styles.primarySmall} onClick={commitNewWork}>添加事项</button>
+                  <button type="button" className={styles.inlineCancel} onClick={() => setAddingWork(false)}>Cancel</button>
+                </div>
+              </div>
+            ) : null}
+
+            {parsed.workEntries.length === 0 && !parsed.workLeadMarkdown ? (
+              <p className={styles.empty}>暂无实质工作记录。</p>
+            ) : (
+              <div className={styles.workList}>
+                {parsed.workEntries.map((entry, idx) => (
+                  <WorkEntryCard
+                    key={entry.id}
+                    entry={entry}
+                    index={idx}
+                    expanded={expandedWorkIds[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)}
+                    onToggleExpand={() => setExpandedWorkIds((cur) => ({ ...cur, [entry.id]: !(cur[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)) }))}
+                    documentPath={week.path}
+                    projectId={projectId}
+                    subReportByPath={subReportByPath}
+                    onOpenFile={onOpenFile}
+                    onSaveEntry={(target, update) => persistContent(updateWorkEntry(content, target, update))}
+                  />
+                ))}
+                {parsed.workEntries.length === 0 && parsed.workLeadMarkdown ? (
+                  <div className={styles.workBody}>
+                    <MarkdownPreview
+                      content={parsed.workLeadMarkdown}
+                      documentPath={week.path}
+                      projectId={projectId}
+                      onLocalLink={(href) => {
+                        const target = resolveLocalMarkdownLink(href, week.path);
+                        if (!target) return false;
+                        onOpenFile(target);
+                        return true;
+                      }}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </section>
+
+          {/* 3. 遗留工作 */}
+          <section ref={carryRef} className={styles.sectionCard} aria-label="遗留工作">
+            <div className={styles.sectionHead}>
+              <div>
+                <h3>遗留工作</h3>
+                <span className={styles.sectionMeta}>{parsed.carryOver.length} carried items</span>
+              </div>
+              <button type="button" className={styles.ghostBtn} onClick={() => setAddingCarry((v) => !v)}>
+                <Plus aria-hidden="true" size={14} /><span>添加遗留项</span>
+              </button>
+            </div>
+
+            {addingCarry ? (
+              <div className={styles.carryForm}>
+                <div className={styles.carryGrid}>
+                  <label>
+                    <span>任务名</span>
+                    <input value={newCarryTitle} placeholder="例如：PR #122 线上验收" onChange={(event) => setNewCarryTitle(event.target.value)} />
+                  </label>
+                  <label>
+                    <span>后续日期</span>
+                    <input value={newCarryDate} placeholder="YYYY-MM-DD or MM-DD" onChange={(event) => setNewCarryDate(event.target.value)} />
+                  </label>
+                </div>
+                <label>
+                  <span>原因 / 现状</span>
+                  <input value={newCarryReason} placeholder="为何本周内无法完成" onChange={(event) => setNewCarryReason(event.target.value)} />
+                </label>
+                <label>
+                  <span>后续动作</span>
+                  <input value={newCarryAction} placeholder="例如：按 finalized 数据复核" onChange={(event) => setNewCarryAction(event.target.value)} />
+                </label>
+                <div className={styles.formActions}>
+                  <button type="button" className={styles.primarySmall} onClick={commitNewCarry}>确认添加</button>
+                  <button type="button" className={styles.inlineCancel} onClick={() => setAddingCarry(false)}>Cancel</button>
+                </div>
+              </div>
+            ) : null}
+
+            {parsed.carryOver.length === 0 ? (
+              <p className={styles.empty}>本周暂无遗留工作。</p>
+            ) : (
+              <ul className={styles.carryList}>
+                {parsed.carryOver.map((entry) => (
+                  <CarryOverCard
+                    key={entry.lineIndex}
+                    entry={entry}
+                    documentPath={week.path}
+                    onOpenFile={onOpenFile}
+                    onSave={(lineIndex, fields) => persistContent(updateCarryOverEntry(content, lineIndex, fields))}
+                    onRemove={(lineIndex) => persistContent(removeCarryOverEntry(content, lineIndex))}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* 4. 其他 + Custom sections */}
+          {(parsed.otherSection || parsed.customSections.length > 0) ? (
+            <section ref={otherRef} className={styles.sectionCard} aria-label="其他">
+              <div className={styles.sectionHead}>
+                <div>
+                  <h3>其他</h3>
+                </div>
+                {parsed.otherSection ? (
+                  <button type="button" className={styles.ghostBtn} onClick={() => setEditingOther((v) => !v)}>
+                    <Edit3 aria-hidden="true" size={13} /><span>{editingOther ? "Close" : "Edit"}</span>
+                  </button>
+                ) : null}
+              </div>
+
+              {editingOther ? (
+                <div className={styles.workEditForm}>
+                  <textarea rows={5} value={otherDraft} onChange={(event) => setOtherDraft(event.target.value)} />
+                  <div className={styles.formActions}>
+                    <button type="button" className={styles.primarySmall} onClick={() => { persistContent(updateOtherSection(content, otherDraft)); setEditingOther(false); }}>Save</button>
+                    <button type="button" className={styles.inlineCancel} onClick={() => { setOtherDraft(parsed.otherSection?.bodyMarkdown || ""); setEditingOther(false); }}>Cancel</button>
+                  </div>
+                </div>
+              ) : parsed.otherSection?.bodyMarkdown ? (
+                <div className={styles.otherBody}>
+                  <MarkdownPreview
+                    content={parsed.otherSection.bodyMarkdown}
+                    documentPath={week.path}
+                    projectId={projectId}
+                    onLocalLink={(href) => {
+                      const target = resolveLocalMarkdownLink(href, week.path);
+                      if (!target) return false;
+                      onOpenFile(target);
+                      return true;
+                    }}
+                  />
+                </div>
+              ) : null}
+
+              {parsed.customSections.map((sec) => (
+                <div key={sec.heading} className={styles.customBlock}>
+                  <h4>{sec.heading}</h4>
+                  <MarkdownPreview
+                    content={sec.bodyMarkdown}
+                    documentPath={week.path}
+                    projectId={projectId}
+                    onLocalLink={(href) => {
+                      const target = resolveLocalMarkdownLink(href, week.path);
+                      if (!target) return false;
+                      onOpenFile(target);
+                      return true;
+                    }}
+                  />
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {/* 5. 本周子报告 */}
+          {subReports.length > 0 ? (
+            <section ref={recordsRef} className={styles.sectionCard} aria-label="This week sub-reports">
+              <div className={styles.sectionHead}>
+                <div>
+                  <h3>本周关联子报告</h3>
+                  <span className={styles.sectionMeta}>{subReports.length} records</span>
+                </div>
+                <button type="button" className={styles.viewAllLink} onClick={onViewAllSubReports}>
+                  View all sub-reports
+                </button>
+              </div>
+              <ul className={styles.weekRecordsList}>
+                {subReports.map((report) => (
+                  <li key={report.path} className={styles.weekRecordRow}>
+                    <button type="button" className={styles.weekRecordOpen} onClick={() => onOpenFile(report.path)}>
+                      <span className={styles.weekRecordBadge}>{SUBREPORT_CATEGORY_LABELS[report.category] || report.category}</span>
+                      <span className={styles.weekRecordTitle}>{report.title || report.topic}</span>
+                      <time>{report.date.slice(0, 4)}-{report.date.slice(4, 6)}-{report.date.slice(6, 8)}</time>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      ) : (
+        <div className={`${styles.rawWrap} ${mode === "split" ? styles.rawSplit : ""}`}>
+          <div className={styles.rawSource}>
+            <CodeMirrorEditor value={content} onChange={setContent} onSave={saveSourceMode} fontSize={13} />
+          </div>
+          {mode === "split" ? (
+            <div className={styles.rawPreview}>
+              <MarkdownPreview
+                content={conflict ? conflict.disk.content : content}
+                documentPath={week.path}
+                projectId={projectId}
+                onLocalLink={(href) => {
+                  const target = resolveLocalMarkdownLink(href, week.path);
+                  if (!target) return false;
+                  onOpenFile(target);
+                  return true;
+                }}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
+    </article>
+  );
+}

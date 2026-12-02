@@ -7,6 +7,7 @@ import type { CarriedOverTrack, ContentJobAction, Job, ReportFollowUp, SubReport
 import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip } from "../../components/WorkbenchChrome";
 import { useDebouncedValue, useReportArchive } from "../../hooks/useWorkbenchData";
 import { SUBREPORT_CATEGORY_LABELS, SUBREPORT_CATEGORY_ORDER, SubReportLibrary } from "./SubReportLibrary";
+import { WeeklyEditor } from "./WeeklyEditor";
 import styles from "./WeeklySection.module.css";
 
 type Props = {
@@ -87,6 +88,7 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [localRefresh, setLocalRefresh] = useState(0);
   const reduce = useReducedMotion();
   const debouncedQuery = useDebouncedValue(query, 250);
   const params = useMemo(() => ({
@@ -95,7 +97,7 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
     year: year ? Number(year) : undefined,
     month: month ? Number(month) : undefined,
   }), [debouncedQuery, category, year, month]);
-  const { archive, error: loadError } = useReportArchive(projectId, refreshKey, params);
+  const { archive, error: loadError } = useReportArchive(projectId, refreshKey + localRefresh, params);
   const running = jobs.some((job) => job.status === "running" || job.status === "queued");
 
   useEffect(() => {
@@ -372,49 +374,16 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
                   </section>
 
                   {selectedWeek ? (
-                    <article className={styles.dossier} aria-labelledby="weekly-selected-heading">
-                      <header className={styles.hero}>
-                        <div className={styles.heroTitle}>
-                          <span className={styles.kicker}>Work archive</span>
-                          <h2 id="weekly-selected-heading"><span className={styles.heroYear}>{selectedWeek.year}</span> Week {weekNumber(selectedWeek)}</h2>
-                          <p className={styles.heroDisplay} aria-hidden="true"><span className={styles.heroYear}>{selectedWeek.year}</span> Week {weekNumber(selectedWeek)}</p>
-                          <p className={styles.dateRange}>{selectedWeek.start} → {selectedWeek.end}</p>
-                        </div>
-                        <button type="button" className={styles.openReport} onClick={() => onOpenFile(selectedWeek.path)}><FileText aria-hidden="true" size={15} />Open report</button>
-                      </header>
-                      {selectedWeek.follow_ups.length ? (
-                        <section className={styles.weekFollowUps} aria-label="Selected week follow-ups">
-                          <h3>Follow-ups in this week</h3>
-                          <ul>
-                            {selectedWeek.follow_ups.map((follow) => (
-                              <li key={`${selectedWeek.path}-${follow.date}-${follow.text}`}>
-                                <time>{follow.date}</time>
-                                <span>{follow.title ? <><strong>{follow.title}</strong>{follow.detail ? ` — ${follow.detail}` : ""}</> : follow.text}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      ) : null}
-                      {weekSubReports.length ? (
-                        <section className={styles.weekRecords} aria-label="This week sub-reports">
-                          <div className={styles.weekRecordsHead}>
-                            <h3>This week&apos;s sub-reports <small>{weekSubReports.length}</small></h3>
-                            <button type="button" className={styles.viewAllLink} onClick={() => setActiveTab("library")}>View all sub-reports</button>
-                          </div>
-                          <ul className={styles.weekRecordsList}>
-                            {weekSubReports.map((report) => (
-                              <li key={report.path} className={styles.weekRecordRow}>
-                                <button type="button" className={styles.weekRecordOpen} onClick={() => onOpenFile(report.path)}>
-                                  <span className={styles.weekRecordBadge}>{SUBREPORT_CATEGORY_LABELS[report.category] || report.category}</span>
-                                  <span className={styles.weekRecordTitle}>{report.title || report.topic}</span>
-                                  <time>{report.date.slice(0, 4)}-{report.date.slice(4, 6)}-{report.date.slice(6, 8)}</time>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      ) : null}
-                    </article>
+                    <WeeklyEditor
+                      projectId={projectId}
+                      week={selectedWeek}
+                      subReports={weekSubReports}
+                      starred={isStarred(selectedWeek.path, selectedWeek.starred)}
+                      onToggleStar={toggleStar}
+                      onOpenFile={onOpenFile}
+                      onSaved={() => setLocalRefresh((v) => v + 1)}
+                      onViewAllSubReports={() => setActiveTab("library")}
+                    />
                   ) : (
                     <div className={styles.emptyMain}><FileText aria-hidden="true" size={22} /><strong>No week to preview.</strong><span>{filtering ? "Clear the filters to see the work archive." : "Scaffold a weekly report to begin the archive."}</span></div>
                   )}

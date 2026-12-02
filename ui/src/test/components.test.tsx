@@ -709,13 +709,13 @@ describe("workbench frontend", () => {
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
   });
 
-  it("renders reports weekly with the work archive, sub-reports tab, and scaffolds the next week", async () => {
+  it("renders reports weekly with the work archive, inline editor, sub-reports tab, and scaffolds the next week", async () => {
     const run = vi.fn().mockResolvedValue(undefined);
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={run} />);
     expect(screen.getByRole("heading", { name: "Weekly" })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "2026 Week 34" })).toBeTruthy();
     expect(screen.getByText("速览 2/3 · 遗留 1")).toBeTruthy();
-    expect(screen.getByText("Theme Fix Handoff")).toBeTruthy();
+    expect(await screen.findByText("Theme Fix Handoff")).toBeTruthy();
     expect(screen.queryByText("Scaffold the next week and carry over unfinished work")).toBeNull();
 
     fireEvent.click(screen.getByRole("tab", { name: /Sub-reports/ }));
