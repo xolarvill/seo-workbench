@@ -4,7 +4,7 @@
 
 /* Archive rail */
 .rail { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-right: 1px solid var(--separator); }
-.railHead { display: flex; flex: 0 0 auto; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--separator); background: var(--surface); }
+.railHead { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 8px; height: 44px; padding: 0 14px; border-bottom: 1px solid var(--separator); background: var(--surface); }
 .railHead > span { color: var(--ink); font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
 .railScroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 8px 14px; }
 .railEmpty { margin: 14px 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -26,7 +26,8 @@
 .starButton:hover { color: var(--warning-dark); background: var(--warning-wash); }
 
 /* Reading desk */
-.desk { min-width: 0; min-height: 0; overflow: auto; padding: 18px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+.desk { min-width: 0; min-height: 0; overflow: auto; padding: 0 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+.desk > :first-child { margin-top: 18px; }
 .railSkeleton { display: flex; flex-direction: column; gap: 10px; padding: 10px 8px; }
 .loadingRow { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: 12px var(--font-mono); }
 .skeletonBars { display: flex; flex-direction: column; gap: 8px; }

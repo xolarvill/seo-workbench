@@ -36,9 +36,10 @@
 @keyframes weeklyEditorShimmer { 0% { background-position: 200% 0; } 100% { background-position: -20% 0; } }
 
 /* Sticky section navigation */
-.jumpBar { position: sticky; top: -18px; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -14px -28px 0; padding: 10px 28px; border-bottom: 1px solid var(--separator); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); }
-.jumpPills { display: flex; flex-wrap: wrap; gap: 6px; }
-.jumpPills button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 999px; color: var(--ink-muted); background: transparent; font-size: 12px; font-weight: 500; cursor: pointer; transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out); }
+.jumpBar { position: sticky; top: 0; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: -14px -28px 0; padding: 7px 28px; border-bottom: 1px solid var(--separator); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); }
+.jumpPills { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; min-width: 0; }
+.jumpPills::-webkit-scrollbar { display: none; }
+.jumpPills button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 999px; color: var(--ink-muted); background: transparent; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out); }
 .jumpPills button b { color: var(--primary); font: 600 10.5px var(--font-mono); }
 .jumpPills button:hover { color: var(--ink); background: var(--surface-soft); }
 .jumpPills button[data-active="true"] { color: var(--primary-dark); background: var(--primary-wash); font-weight: 600; }
@@ -47,7 +48,7 @@
 .jumpWeek { padding: 2px 7px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); font: 600 10px var(--font-mono); }
 .jumpSave { color: var(--muted); font: 10.5px var(--font-mono); }
 
-.sectionCard { scroll-margin-top: 64px; display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.sectionCard { scroll-margin-top: 56px; display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 0; }
 .sectionBody { display: flex; flex-direction: column; gap: 12px; padding-left: 16px; }
 .sectionHead > div:first-child { display: flex; align-items: baseline; gap: 10px; }
