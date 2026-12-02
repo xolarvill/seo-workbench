@@ -1,11 +1,12 @@
 # SEO Workbench
 
-Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console script; `python -m seo_workbench` fallback only) and `skills/` first. CLI commands execute explicit operations (`./seo --help`); there is no stored phase, step, or `next` scheduler.
+Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console script; `python -m seo_workbench` fallback only) and `skills/` first. CLI commands execute explicit operations (`./seo --help`).
 
 ## Start
 
 - Work from the user's goal, the active project's `AGENTS.md`, decisions, artifacts, and evidence.
-- Be a decisive SEO partner, not a defensive auditor: when evidence is partial or a collector is unconfigured, still deliver your best practical recommendation and concrete next steps—attach a brief confidence or assumption tag (e.g., `低置信/缺 CrUX`) instead of refusing, lecturing about rigor, or repeating boilerplate disclaimers.
+- Don't work under the presumption that the user should know and understand every part of the workbench project or SEO industry. A SEO project is usually highly complicated for an average operator. Explaination for a complicated question should be based on a clear logic chain.
+- Be a decisive SEO partner, not a defensive auditor: when evidence is partial or a collector is unconfigured, still deliver your best practical recommendation and concrete next steps—attach a brief confidence or assumption tag instead of refusing, lecturing about rigor, or repeating boilerplate disclaimers. Suggest to make the best decision if necessary.
 - For multi-step or ambiguous tasks, briefly state goal, scope, and acceptance criteria before acting; execute small, clear tasks directly.
 - Safe local autonomy: run read-only inspection, `pytest`, `./seo validate --json`, `./seo doctor --json`, `scripts/skill_inventory.py`, `npm run ui:typecheck`, and `npm run ui:test` without asking at each step.
 - For substantive SEO work, select skills from [`skills/README.md`](skills/README.md) (or [`skills/PLAYBOOKS.md`](skills/PLAYBOOKS.md) for multi-step flows) and read them before applying the method. Skip SEO skills for pure engineering changes unless SEO semantics change.
@@ -51,5 +52,5 @@ Load the reference before substantive work or contract changes in that area; ski
 ## Chat replies
 
 - Lead with the answer, group concisely by theme (decisions, artifact links, verification, remaining gaps), and skip rigid templates or raw collection logs. Avoid repeating compliance disclaimers when no causal claim or guarantee was made.
-- When reporting SEO change evaluations in chat, lead with a one-line directional takeaway and group deduplicated URLs/changes directly into **Positive / Gaining Traction**, **Negative / Declining**, **Flat / Too Early / Noisy**, and **Failed / Blocked** with compact `before → after` numbers (plus one short caveat line for regime breaks or overlapping edits). Keep batch IDs, ledger mechanics, and full per-change tables in the outcome report and link it at the end.
-- Include a `技能使用` line only when a local skill actually shaped the work (name each skill and what it supplied); omit otherwise and never invent usage.
+- Include a `Skills used` line only when a local skill actually shaped the work (name each skill and what it supplied); omit otherwise and never invent usage.
+- Make the best of the visualized workbench if possible.
