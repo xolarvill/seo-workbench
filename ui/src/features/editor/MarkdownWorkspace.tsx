@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { ApiError, fetchMarkdown, saveMarkdown, updateReportStar } from "../../api/client";
 import type { MarkdownFile } from "../../api/types";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
+import { resolveLocalMarkdownLink } from "./markdownLinks";
 import { MarkdownPreview } from "./MarkdownPreview";
 import styles from "./MarkdownWorkspace.module.css";
 
@@ -25,7 +26,7 @@ function storedFontSize(frame: boolean): number {
   return frame ? 14 : 17;
 }
 
-export default function MarkdownWorkspace({ projectId, path, onBack, frame = false }: { projectId: string; path: string; onBack: () => void; frame?: boolean }) {
+export default function MarkdownWorkspace({ projectId, path, onBack, onOpenFile, frame = false }: { projectId: string; path: string; onBack: () => void; onOpenFile?: (path: string) => void; frame?: boolean }) {
   const [file, setFile] = useState<MarkdownFile | null>(null);
   const [content, setContent] = useState("");
   const [mode, setMode] = useState<EditorMode>("preview");
@@ -115,7 +116,19 @@ export default function MarkdownWorkspace({ projectId, path, onBack, frame = fal
       ) : null}
       <div className={`${styles.editorGrid} ${styles[mode]}`}>
         {mode !== "preview" ? <div className={styles.sourcePane}><CodeMirrorEditor value={content} onChange={setContent} onSave={() => void save()} fontSize={fontSize} /></div> : null}
-        {mode !== "source" ? <MarkdownPreview content={conflict && mode === "split" ? conflict.disk.content : content} documentPath={path} projectId={projectId} /> : null}
+        {mode !== "source" ? (
+          <MarkdownPreview
+            content={conflict && mode === "split" ? conflict.disk.content : content}
+            documentPath={path}
+            projectId={projectId}
+            onLocalLink={onOpenFile ? (href) => {
+              const target = resolveLocalMarkdownLink(href, path);
+              if (!target) return false;
+              onOpenFile(target);
+              return true;
+            } : undefined}
+          />
+        ) : null}
       </div>
     </section>
   );

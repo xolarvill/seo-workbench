@@ -7,9 +7,10 @@ type Props = {
   projectId: string;
   path: string;
   onClose: () => void;
+  onOpenFile?: (path: string) => void;
 };
 
-export default function MarkdownOverlay({ projectId, path, onClose }: Props) {
+export default function MarkdownOverlay({ projectId, path, onClose, onOpenFile }: Props) {
   const handleKey = useCallback((event: KeyboardEvent) => {
     if (event.key === "Escape") onClose();
   }, [onClose]);
@@ -33,7 +34,7 @@ export default function MarkdownOverlay({ projectId, path, onClose }: Props) {
         aria-label={`Markdown preview and editor for ${path}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <MarkdownWorkspace projectId={projectId} path={path} onBack={onClose} frame />
+        <MarkdownWorkspace projectId={projectId} path={path} onBack={onClose} onOpenFile={onOpenFile} frame />
       </section>
     </div>
   );

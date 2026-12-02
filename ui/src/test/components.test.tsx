@@ -141,6 +141,7 @@ const reportArchive: ReportArchive = {
       year: 2026,
       week: 34,
       name: "2026_week_34_work_done.md",
+      title: "Store 周报 · 2026 Week 34（08-17 → 08-23）",
       start: "08-17",
       end: "08-23",
       modified_at: "2026-08-18T00:00:00Z",
@@ -149,27 +150,30 @@ const reportArchive: ReportArchive = {
       total: 3,
       carry_over: 1,
       inherited_from: [33],
-      follow_ups: [{ date: "2026-09-11", text: "Cable Hub 变更效果评估" }],
+      follow_ups: [{ date: "2026-09-11", text: "Cable Hub 变更效果评估", title: "Cable Hub 变更效果评估", detail: "待评估" }],
+      linked_reports: ["reports/20260817_tech_theme-fix-handoff.md"],
       starred: false,
     },
   ],
   sub_reports: [
-    { path: "reports/20260817_tech_theme-fix-handoff.md", date: "20260817", category: "tech", topic: "theme-fix-handoff", modified_at: "2026-08-17T00:00:00Z", size: 800, starred: false },
+    { path: "reports/20260817_tech_theme-fix-handoff.md", date: "20260817", category: "tech", topic: "theme-fix-handoff", title: "Theme Fix Handoff", modified_at: "2026-08-17T00:00:00Z", size: 800, starred: false },
   ],
   categories: {
-    tech: [{ path: "reports/20260817_tech_theme-fix-handoff.md", date: "20260817", category: "tech", topic: "theme-fix-handoff", modified_at: "2026-08-17T00:00:00Z", size: 800, starred: false }],
+    tech: [{ path: "reports/20260817_tech_theme-fix-handoff.md", date: "20260817", category: "tech", topic: "theme-fix-handoff", title: "Theme Fix Handoff", modified_at: "2026-08-17T00:00:00Z", size: 800, starred: false }],
   },
   latest_week: { year: 2026, week: 34 },
   filters: { query: "", category: "", year: null, month: null },
   progress: {
     follow_ups: [
-      { date: "2026-08-01", text: "旧遗留项", year: 2026, week: 33, path: "reports/2026_week_33_work_done.md", state: "overdue" },
-      { date: "2026-09-11", text: "Cable Hub 变更效果评估", year: 2026, week: 34, path: "reports/2026_week_34_work_done.md", state: "future" },
+      { date: "2026-08-01", text: "旧遗留项", title: "旧遗留项", detail: "待复核", year: 2026, week: 33, path: "reports/2026_week_33_work_done.md", state: "overdue", is_latest: false },
+      { date: "2026-09-11", text: "Cable Hub 变更效果评估", title: "Cable Hub 变更效果评估", detail: "待评估", year: 2026, week: 34, path: "reports/2026_week_34_work_done.md", state: "future", is_latest: true },
     ],
     overdue: 1,
+    latest_overdue: 0,
+    historical_overdue: 1,
     upcoming: 0,
     carried_over_tracks: [
-      { task: "Cable Hub 变更效果评估", entries: [{ year: 2026, week: 33, path: "reports/2026_week_33_work_done.md" }, { year: 2026, week: 34, path: "reports/2026_week_34_work_done.md" }], spans: 2 },
+      { task: "cablehub变更效果评估", label: "Cable Hub 变更效果评估", entries: [{ year: 2026, week: 33, path: "reports/2026_week_33_work_done.md" }, { year: 2026, week: 34, path: "reports/2026_week_34_work_done.md" }], spans: 2 },
     ],
   },
 };
@@ -705,15 +709,19 @@ describe("workbench frontend", () => {
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
   });
 
-  it("renders reports weekly with the work archive and scaffolds the next week", async () => {
+  it("renders reports weekly with the work archive, sub-reports tab, and scaffolds the next week", async () => {
     const run = vi.fn().mockResolvedValue(undefined);
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={run} />);
     expect(screen.getByRole("heading", { name: "Weekly" })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "2026 Week 34" })).toBeTruthy();
     expect(screen.getByText("速览 2/3 · 遗留 1")).toBeTruthy();
-    expect(screen.getByText("theme-fix-handoff")).toBeTruthy();
+    expect(screen.getByText("Theme Fix Handoff")).toBeTruthy();
     expect(screen.queryByText("Scaffold the next week and carry over unfinished work")).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Sub-reports/ }));
     expect(screen.getByRole("heading", { name: "Decision & outcome records" })).toBeTruthy();
+    expect(screen.getByText("Theme Fix Handoff")).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: /New weekly report/ }));
     await waitFor(() => expect(run).toHaveBeenCalledWith({ action: "reports-new" }));
   });
@@ -727,13 +735,15 @@ describe("workbench frontend", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Show starred reports" }));
     expect(screen.getByRole("heading", { name: "2026 Week 34" })).toBeTruthy();
-    expect(screen.queryByText("theme-fix-handoff")).toBeNull();
+    expect(screen.queryByText("Theme Fix Handoff")).toBeNull();
   });
 
-  it("renders weekly progress groups and carried-over tracks", async () => {
+  it("renders weekly progress groups, collapsible historical overdue, and carried-over tracks", async () => {
     render(<ReportsPage projectId="shop" jobs={[]} refreshKey={0} section="weekly" onOpenFile={vi.fn()} onRunContentAction={vi.fn()} />);
     expect((await screen.findAllByText("Follow-ups")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Overdue").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Upcoming").length).toBeGreaterThan(0);
+    expect(screen.queryByText("旧遗留项")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /历史周未闭环参考 \(1\)/ }));
     expect(screen.getByText("旧遗留项")).toBeTruthy();
     expect(screen.getByText("Still open")).toBeTruthy();
     expect(screen.getByText("顺延 2 周")).toBeTruthy();

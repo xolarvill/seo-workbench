@@ -295,7 +295,7 @@ export function App() {
       ) : <div className="error-screen" role="alert">{error || "Project workspace is unavailable."}</div>}
       {selectedFile && (fileView(selectedFile) === null || fileView(selectedFile) === activeView) ? (
         <Suspense fallback={null}>
-          <MarkdownOverlay projectId={selectedProject} path={selectedFile} onClose={() => setSelectedFile(null)} />
+          <MarkdownOverlay projectId={selectedProject} path={selectedFile} onClose={() => setSelectedFile(null)} onOpenFile={openFile} />
         </Suspense>
       ) : null}
       <ActionPanel
