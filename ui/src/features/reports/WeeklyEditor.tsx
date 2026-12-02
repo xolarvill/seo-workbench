@@ -5,6 +5,7 @@ import {
   Edit3,
   FileCode2,
   FileText,
+  Loader2,
   Plus,
   RefreshCw,
   Star,
@@ -721,7 +722,21 @@ export function WeeklyEditor({
       ) : null}
 
       {!file ? (
-        <p className={styles.loading}>Loading weekly report…</p>
+        <div className={styles.loadingState} role="status">
+          <div className={styles.loadingLabel}>
+            <Loader2 aria-hidden="true" size={14} className={styles.spinIcon} />
+            <span>Loading weekly report…</span>
+          </div>
+          <div className={styles.skeletonPills} aria-hidden="true">
+            <span /><span /><span /><span />
+          </div>
+          <div className={styles.skeletonRows} aria-hidden="true">
+            <span className={styles.skeletonWide} />
+            <span className={styles.skeletonMed} />
+            <span className={styles.skeletonWide} />
+            <span className={styles.skeletonShort} />
+          </div>
+        </div>
       ) : (
         <>
           <nav className={styles.jumpBar} aria-label="Weekly sections">
@@ -768,44 +783,46 @@ export function WeeklyEditor({
               ) : null}
             </div>
 
-            {parsed.overview.length === 0 ? (
-              <p className={styles.empty}>暂无速览条目，可在下方直接新增。</p>
-            ) : (
-              <ul className={styles.taskList}>
-                {parsed.overview.map((task) => (
-                  <OverviewTaskNode
-                    key={task.lineIndex}
-                    task={task}
-                    depth={0}
-                    documentPath={week.path}
-                    expandCompletedChildren={expandCompletedChildren}
-                    onToggle={(lineIndex) => persistContent(toggleOverviewTask(content, lineIndex))}
-                    onEditText={(lineIndex, text) => persistContent(updateOverviewTaskText(content, lineIndex, text))}
-                    onAddSubtask={(parentLine, text) => persistContent(addOverviewTask(content, text, parentLine))}
-                    onDelete={(lineIndex) => persistContent(deleteOverviewTask(content, lineIndex))}
-                    onOpenFile={onOpenFile}
-                  />
-                ))}
-              </ul>
-            )}
+            <div className={styles.sectionBody}>
+              {parsed.overview.length === 0 ? (
+                <p className={styles.empty}>暂无速览条目，可在下方直接新增。</p>
+              ) : (
+                <ul className={styles.taskList}>
+                  {parsed.overview.map((task) => (
+                    <OverviewTaskNode
+                      key={task.lineIndex}
+                      task={task}
+                      depth={0}
+                      documentPath={week.path}
+                      expandCompletedChildren={expandCompletedChildren}
+                      onToggle={(lineIndex) => persistContent(toggleOverviewTask(content, lineIndex))}
+                      onEditText={(lineIndex, text) => persistContent(updateOverviewTaskText(content, lineIndex, text))}
+                      onAddSubtask={(parentLine, text) => persistContent(addOverviewTask(content, text, parentLine))}
+                      onDelete={(lineIndex) => persistContent(deleteOverviewTask(content, lineIndex))}
+                      onOpenFile={onOpenFile}
+                    />
+                  ))}
+                </ul>
+              )}
 
-            <div className={styles.addBox}>
-              <textarea
-                aria-label="Add overview task"
-                rows={2}
-                placeholder="新增速览任务（Enter 添加，Shift+Enter 换行）…"
-                value={newTaskText}
-                onChange={(event) => setNewTaskText(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    commitNewTask();
-                  }
-                }}
-              />
-              <button type="button" className={styles.ghostBtn} disabled={!newTaskText.trim()} onClick={commitNewTask}>
-                <Plus aria-hidden="true" size={14} /><span>添加</span>
-              </button>
+              <div className={styles.addBox}>
+                <textarea
+                  aria-label="Add overview task"
+                  rows={2}
+                  placeholder="新增速览任务（Enter 添加，Shift+Enter 换行）…"
+                  value={newTaskText}
+                  onChange={(event) => setNewTaskText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      commitNewTask();
+                    }
+                  }}
+                />
+                <button type="button" className={styles.ghostBtn} disabled={!newTaskText.trim()} onClick={commitNewTask}>
+                  <Plus aria-hidden="true" size={14} /><span>添加</span>
+                </button>
+              </div>
             </div>
           </section>
 
@@ -828,64 +845,66 @@ export function WeeklyEditor({
               </div>
             </div>
 
-            {addingWork ? (
-              <div className={styles.workAddBox}>
-                <div className={styles.workEditFields}>
-                  <label>
-                    <span>事项标题</span>
-                    <input value={newWorkTitle} placeholder="例如：集合页 Schema 线上验收" onChange={(event) => setNewWorkTitle(event.target.value)} />
+            <div className={styles.sectionBody}>
+              {addingWork ? (
+                <div className={styles.workAddBox}>
+                  <div className={styles.workEditFields}>
+                    <label>
+                      <span>事项标题</span>
+                      <input value={newWorkTitle} placeholder="例如：集合页 Schema 线上验收" onChange={(event) => setNewWorkTitle(event.target.value)} />
+                    </label>
+                    <label>
+                      <span>日期</span>
+                      <input value={newWorkDate} placeholder="MM-DD" onChange={(event) => setNewWorkDate(event.target.value)} />
+                    </label>
+                  </div>
+                  <label className={styles.workBodyField}>
+                    <span>要点 Markdown</span>
+                    <textarea rows={5} value={newWorkBody} placeholder="- 要点 1&#10;- 详情：[报告](reports/...)" onChange={(event) => setNewWorkBody(event.target.value)} />
                   </label>
-                  <label>
-                    <span>日期</span>
-                    <input value={newWorkDate} placeholder="MM-DD" onChange={(event) => setNewWorkDate(event.target.value)} />
-                  </label>
+                  <div className={styles.formActions}>
+                    <button type="button" className={styles.primarySmall} onClick={commitNewWork}>添加事项</button>
+                    <button type="button" className={styles.inlineCancel} onClick={() => setAddingWork(false)}>Cancel</button>
+                  </div>
                 </div>
-                <label className={styles.workBodyField}>
-                  <span>要点 Markdown</span>
-                  <textarea rows={5} value={newWorkBody} placeholder="- 要点 1&#10;- 详情：[报告](reports/...)" onChange={(event) => setNewWorkBody(event.target.value)} />
-                </label>
-                <div className={styles.formActions}>
-                  <button type="button" className={styles.primarySmall} onClick={commitNewWork}>添加事项</button>
-                  <button type="button" className={styles.inlineCancel} onClick={() => setAddingWork(false)}>Cancel</button>
-                </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            {parsed.workEntries.length === 0 && !parsed.workLeadMarkdown ? (
-              <p className={styles.empty}>暂无实质工作记录。</p>
-            ) : (
-              <div className={styles.workList}>
-                {parsed.workEntries.map((entry, idx) => (
-                  <WorkEntryCard
-                    key={entry.id}
-                    entry={entry}
-                    index={idx}
-                    expanded={expandedWorkIds[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)}
-                    onToggleExpand={() => setExpandedWorkIds((cur) => ({ ...cur, [entry.id]: !(cur[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)) }))}
-                    documentPath={week.path}
-                    projectId={projectId}
-                    subReportByPath={subReportByPath}
-                    onOpenFile={onOpenFile}
-                    onSaveEntry={(target, update) => persistContent(updateWorkEntry(content, target, update))}
-                  />
-                ))}
-                {parsed.workEntries.length === 0 && parsed.workLeadMarkdown ? (
-                  <div className={styles.workBody}>
-                    <MarkdownPreview
-                      content={parsed.workLeadMarkdown}
+              {parsed.workEntries.length === 0 && !parsed.workLeadMarkdown ? (
+                <p className={styles.empty}>暂无实质工作记录。</p>
+              ) : (
+                <div className={styles.workList}>
+                  {parsed.workEntries.map((entry, idx) => (
+                    <WorkEntryCard
+                      key={entry.id}
+                      entry={entry}
+                      index={idx}
+                      expanded={expandedWorkIds[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)}
+                      onToggleExpand={() => setExpandedWorkIds((cur) => ({ ...cur, [entry.id]: !(cur[entry.id] ?? (idx < 2 || parsed.workEntries.length <= 3)) }))}
                       documentPath={week.path}
                       projectId={projectId}
-                      onLocalLink={(href) => {
-                        const target = resolveLocalMarkdownLink(href, week.path);
-                        if (!target) return false;
-                        onOpenFile(target);
-                        return true;
-                      }}
+                      subReportByPath={subReportByPath}
+                      onOpenFile={onOpenFile}
+                      onSaveEntry={(target, update) => persistContent(updateWorkEntry(content, target, update))}
                     />
-                  </div>
-                ) : null}
-              </div>
-            )}
+                  ))}
+                  {parsed.workEntries.length === 0 && parsed.workLeadMarkdown ? (
+                    <div className={styles.workBody}>
+                      <MarkdownPreview
+                        content={parsed.workLeadMarkdown}
+                        documentPath={week.path}
+                        projectId={projectId}
+                        onLocalLink={(href) => {
+                          const target = resolveLocalMarkdownLink(href, week.path);
+                          if (!target) return false;
+                          onOpenFile(target);
+                          return true;
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
           </section>
 
           {/* 3. 遗留工作 */}
@@ -900,59 +919,61 @@ export function WeeklyEditor({
               </button>
             </div>
 
-            {addingCarry ? (
-              <div
-                className={styles.carryForm}
-                onKeyDown={(event) => {
-                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-                    event.preventDefault();
-                    commitNewCarry();
-                  }
-                  if (event.key === "Escape") setAddingCarry(false);
-                }}
-              >
-                <div className={styles.carryGrid}>
+            <div className={styles.sectionBody}>
+              {addingCarry ? (
+                <div
+                  className={styles.carryForm}
+                  onKeyDown={(event) => {
+                    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                      event.preventDefault();
+                      commitNewCarry();
+                    }
+                    if (event.key === "Escape") setAddingCarry(false);
+                  }}
+                >
+                  <div className={styles.carryGrid}>
+                    <label>
+                      <span>任务名</span>
+                      <input value={newCarryTitle} placeholder="例如：PR #122 线上验收" onChange={(event) => setNewCarryTitle(event.target.value)} />
+                    </label>
+                    <label>
+                      <span>后续日期</span>
+                      <input value={newCarryDate} placeholder="YYYY-MM-DD or MM-DD" onChange={(event) => setNewCarryDate(event.target.value)} />
+                    </label>
+                  </div>
                   <label>
-                    <span>任务名</span>
-                    <input value={newCarryTitle} placeholder="例如：PR #122 线上验收" onChange={(event) => setNewCarryTitle(event.target.value)} />
+                    <span>原因 / 现状</span>
+                    <textarea rows={3} value={newCarryReason} placeholder="为何本周内无法完成" onChange={(event) => setNewCarryReason(event.target.value)} />
                   </label>
                   <label>
-                    <span>后续日期</span>
-                    <input value={newCarryDate} placeholder="YYYY-MM-DD or MM-DD" onChange={(event) => setNewCarryDate(event.target.value)} />
+                    <span>后续动作</span>
+                    <textarea rows={2} value={newCarryAction} placeholder="例如：按 finalized 数据复核" onChange={(event) => setNewCarryAction(event.target.value)} />
                   </label>
+                  <div className={styles.formActions}>
+                    <button type="button" className={styles.primarySmall} onClick={commitNewCarry}>确认添加</button>
+                    <button type="button" className={styles.inlineCancel} onClick={() => setAddingCarry(false)}>Cancel</button>
+                    <span className={styles.keyHint}>⌘↵ 添加 · Esc 取消</span>
+                  </div>
                 </div>
-                <label>
-                  <span>原因 / 现状</span>
-                  <textarea rows={3} value={newCarryReason} placeholder="为何本周内无法完成" onChange={(event) => setNewCarryReason(event.target.value)} />
-                </label>
-                <label>
-                  <span>后续动作</span>
-                  <textarea rows={2} value={newCarryAction} placeholder="例如：按 finalized 数据复核" onChange={(event) => setNewCarryAction(event.target.value)} />
-                </label>
-                <div className={styles.formActions}>
-                  <button type="button" className={styles.primarySmall} onClick={commitNewCarry}>确认添加</button>
-                  <button type="button" className={styles.inlineCancel} onClick={() => setAddingCarry(false)}>Cancel</button>
-                  <span className={styles.keyHint}>⌘↵ 添加 · Esc 取消</span>
-                </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            {parsed.carryOver.length === 0 ? (
-              <p className={styles.empty}>本周暂无遗留工作。</p>
-            ) : (
-              <ul className={styles.carryList}>
-                {parsed.carryOver.map((entry) => (
-                  <CarryOverCard
-                    key={entry.lineIndex}
-                    entry={entry}
-                    documentPath={week.path}
-                    onOpenFile={onOpenFile}
-                    onSave={(lineIndex, fields) => persistContent(updateCarryOverEntry(content, lineIndex, fields))}
-                    onRemove={(lineIndex) => persistContent(removeCarryOverEntry(content, lineIndex))}
-                  />
-                ))}
-              </ul>
-            )}
+              {parsed.carryOver.length === 0 ? (
+                <p className={styles.empty}>本周暂无遗留工作。</p>
+              ) : (
+                <ul className={styles.carryList}>
+                  {parsed.carryOver.map((entry) => (
+                    <CarryOverCard
+                      key={entry.lineIndex}
+                      entry={entry}
+                      documentPath={week.path}
+                      onOpenFile={onOpenFile}
+                      onSave={(lineIndex, fields) => persistContent(updateCarryOverEntry(content, lineIndex, fields))}
+                      onRemove={(lineIndex) => persistContent(removeCarryOverEntry(content, lineIndex))}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
           </section>
 
           {/* 4. 其他 + Custom sections */}
@@ -969,46 +990,48 @@ export function WeeklyEditor({
                 ) : null}
               </div>
 
-              {editingOther ? (
-                <div className={styles.workEditForm}>
-                  <textarea rows={5} value={otherDraft} onChange={(event) => setOtherDraft(event.target.value)} />
-                  <div className={styles.formActions}>
-                    <button type="button" className={styles.primarySmall} onClick={() => { persistContent(updateOtherSection(content, otherDraft)); setEditingOther(false); }}>Save</button>
-                    <button type="button" className={styles.inlineCancel} onClick={() => { setOtherDraft(parsed.otherSection?.bodyMarkdown || ""); setEditingOther(false); }}>Cancel</button>
+              <div className={styles.sectionBody}>
+                {editingOther ? (
+                  <div className={styles.workEditForm}>
+                    <textarea rows={5} value={otherDraft} onChange={(event) => setOtherDraft(event.target.value)} />
+                    <div className={styles.formActions}>
+                      <button type="button" className={styles.primarySmall} onClick={() => { persistContent(updateOtherSection(content, otherDraft)); setEditingOther(false); }}>Save</button>
+                      <button type="button" className={styles.inlineCancel} onClick={() => { setOtherDraft(parsed.otherSection?.bodyMarkdown || ""); setEditingOther(false); }}>Cancel</button>
+                    </div>
                   </div>
-                </div>
-              ) : parsed.otherSection?.bodyMarkdown ? (
-                <div className={styles.otherBody}>
-                  <MarkdownPreview
-                    content={parsed.otherSection.bodyMarkdown}
-                    documentPath={week.path}
-                    projectId={projectId}
-                    onLocalLink={(href) => {
-                      const target = resolveLocalMarkdownLink(href, week.path);
-                      if (!target) return false;
-                      onOpenFile(target);
-                      return true;
-                    }}
-                  />
-                </div>
-              ) : null}
+                ) : parsed.otherSection?.bodyMarkdown ? (
+                  <div className={styles.otherBody}>
+                    <MarkdownPreview
+                      content={parsed.otherSection.bodyMarkdown}
+                      documentPath={week.path}
+                      projectId={projectId}
+                      onLocalLink={(href) => {
+                        const target = resolveLocalMarkdownLink(href, week.path);
+                        if (!target) return false;
+                        onOpenFile(target);
+                        return true;
+                      }}
+                    />
+                  </div>
+                ) : null}
 
-              {parsed.customSections.map((sec) => (
-                <div key={sec.heading} className={styles.customBlock}>
-                  <h4>{sec.heading}</h4>
-                  <MarkdownPreview
-                    content={sec.bodyMarkdown}
-                    documentPath={week.path}
-                    projectId={projectId}
-                    onLocalLink={(href) => {
-                      const target = resolveLocalMarkdownLink(href, week.path);
-                      if (!target) return false;
-                      onOpenFile(target);
-                      return true;
-                    }}
-                  />
-                </div>
-              ))}
+                {parsed.customSections.map((sec) => (
+                  <div key={sec.heading} className={styles.customBlock}>
+                    <h4>{sec.heading}</h4>
+                    <MarkdownPreview
+                      content={sec.bodyMarkdown}
+                      documentPath={week.path}
+                      projectId={projectId}
+                      onLocalLink={(href) => {
+                        const target = resolveLocalMarkdownLink(href, week.path);
+                        if (!target) return false;
+                        onOpenFile(target);
+                        return true;
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
             </section>
           ) : null}
 
@@ -1024,17 +1047,19 @@ export function WeeklyEditor({
                   View all sub-reports
                 </button>
               </div>
-              <ul className={styles.weekRecordsList}>
-                {subReports.map((report) => (
-                  <li key={report.path} className={styles.weekRecordRow}>
-                    <button type="button" className={styles.weekRecordOpen} onClick={() => onOpenFile(report.path)}>
-                      <span className={styles.weekRecordBadge}>{SUBREPORT_CATEGORY_LABELS[report.category] || report.category}</span>
-                      <span className={styles.weekRecordTitle}>{report.title || report.topic}</span>
-                      <time>{report.date.slice(0, 4)}-{report.date.slice(4, 6)}-{report.date.slice(6, 8)}</time>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div className={styles.sectionBody}>
+                <ul className={styles.weekRecordsList}>
+                  {subReports.map((report) => (
+                    <li key={report.path} className={styles.weekRecordRow}>
+                      <button type="button" className={styles.weekRecordOpen} onClick={() => onOpenFile(report.path)}>
+                        <span className={styles.weekRecordBadge}>{SUBREPORT_CATEGORY_LABELS[report.category] || report.category}</span>
+                        <span className={styles.weekRecordTitle}>{report.title || report.topic}</span>
+                        <time>{report.date.slice(0, 4)}-{report.date.slice(4, 6)}-{report.date.slice(6, 8)}</time>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           ) : null}
         </>

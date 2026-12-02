@@ -27,7 +27,20 @@
 
 /* Reading desk */
 .desk { min-width: 0; min-height: 0; overflow: auto; padding: 18px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
-.loading { margin: 18px 0; color: var(--muted); font: 12px var(--font-mono); }
+.railSkeleton { display: flex; flex-direction: column; gap: 10px; padding: 10px 8px; }
+.loadingRow { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: 12px var(--font-mono); }
+.skeletonBars { display: flex; flex-direction: column; gap: 8px; }
+.skeletonBars span { display: block; height: 34px; border-radius: 8px; background: linear-gradient(100deg, var(--surface-soft) 20%, #f8fbff 42%, var(--surface-soft) 64%); background-size: 220% 100%; animation: weeklyShimmer 1.35s linear infinite; }
+.deskSkeleton { display: flex; flex-direction: column; gap: 22px; padding: 4px 0; }
+.deskSkeletonStrip { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--surface-soft); }
+.deskSkeletonBody { display: flex; flex-direction: column; gap: 14px; padding-left: 16px; }
+.deskSkeletonStrip span, .deskSkeletonBody span { display: block; height: 14px; border-radius: var(--radius-4); background: linear-gradient(100deg, var(--surface-soft) 20%, #f8fbff 42%, var(--surface-soft) 64%); background-size: 220% 100%; animation: weeklyShimmer 1.35s linear infinite; }
+.deskSkeletonStrip span { background: linear-gradient(100deg, #e9edf3 20%, #f7f9fc 42%, #e9edf3 64%); background-size: 220% 100%; }
+.skTitle { width: 220px; height: 24px !important; margin-bottom: 4px; }
+.skWide { width: 80%; }
+.skMed { width: 58%; }
+.skShort { width: 34%; }
+@keyframes weeklyShimmer { 0% { background-position: 200% 0; } 100% { background-position: -20% 0; } }
 .empty { color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 .attention { display: flex; flex-direction: column; border: 0; border-radius: var(--radius-card); background: var(--surface-soft); overflow: hidden; }

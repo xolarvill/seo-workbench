@@ -21,7 +21,19 @@
 .conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 0; border-radius: var(--radius-6); color: var(--ink); background: var(--warning-wash); font-size: 12px; }
 .conflict span { color: var(--ink-muted); }
 .conflict button { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-4); background: var(--surface); font-size: 12px; cursor: pointer; }
-.loading { margin: 20px 0; color: var(--muted); font: 12px var(--font-mono); }
+.loadingState { display: flex; flex-direction: column; gap: 18px; padding: 12px 0; }
+.loadingLabel { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font: 12px var(--font-mono); }
+.spinIcon { color: var(--primary); animation: weeklyEditorSpin 0.8s linear infinite; }
+.skeletonPills { display: flex; gap: 8px; }
+.skeletonPills span { width: 76px; height: 28px; border-radius: 999px; background: linear-gradient(100deg, var(--surface-soft) 20%, #f8fbff 42%, var(--surface-soft) 64%); background-size: 220% 100%; animation: weeklyEditorShimmer 1.35s linear infinite; }
+.skeletonRows { display: flex; flex-direction: column; gap: 12px; padding-left: 16px; }
+.skeletonRows span { display: block; height: 14px; border-radius: var(--radius-4); background: linear-gradient(100deg, var(--surface-soft) 20%, #f8fbff 42%, var(--surface-soft) 64%); background-size: 220% 100%; animation: weeklyEditorShimmer 1.35s linear infinite; }
+.skeletonWide { width: 82%; }
+.skeletonMed { width: 64%; }
+.skeletonShort { width: 45%; }
+
+@keyframes weeklyEditorSpin { to { transform: rotate(360deg); } }
+@keyframes weeklyEditorShimmer { 0% { background-position: 200% 0; } 100% { background-position: -20% 0; } }
 
 /* Sticky section navigation */
 .jumpBar { position: sticky; top: -18px; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -14px -28px 0; padding: 10px 28px; border-bottom: 1px solid var(--separator); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); }
@@ -35,8 +47,9 @@
 .jumpWeek { padding: 2px 7px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); font: 600 10px var(--font-mono); }
 .jumpSave { color: var(--muted); font: 10.5px var(--font-mono); }
 
-.sectionCard { scroll-margin-top: 64px; display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--separator); }
+.sectionCard { scroll-margin-top: 64px; display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 0; }
+.sectionBody { display: flex; flex-direction: column; gap: 12px; padding-left: 16px; }
 .sectionHead > div:first-child { display: flex; align-items: baseline; gap: 10px; }
 .sectionHead h3 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
 .sectionMeta { color: var(--muted); font: 11px var(--font-mono); }
@@ -84,9 +97,8 @@
 .addBox textarea { min-height: 56px; max-height: 160px; }
 
 /* 实质工作 */
-.workList { display: flex; flex-direction: column; gap: 0; }
-.workCard { border: 0; border-bottom: 1px solid var(--separator); border-radius: 0; padding: 8px 0; background: transparent; }
-.workCard:last-child { border-bottom: 0; }
+.workList { display: flex; flex-direction: column; gap: 8px; }
+.workCard { border: 0; border-radius: 0; padding: 2px 0; background: transparent; }
 .workHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: transparent; transition: background-color 120ms var(--ease-out); }
 .workHead:hover { background: var(--surface-soft); }
 .workToggle { display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; padding: 2px 0; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
@@ -116,9 +128,9 @@
 .formActions { display: flex; align-items: center; gap: 8px; }
 
 /* 遗留工作 */
-.carryList { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
-.carryCard { padding: 12px 6px; border: 0; border-bottom: 1px solid var(--separator); border-radius: 0; background: transparent; }
-.carryCard:last-child { border-bottom: 0; }
+.carryList { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.carryCard { padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; transition: background-color 120ms var(--ease-out); }
+.carryCard:hover { background: var(--surface-soft); }
 .carryRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
 .carryMain { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .carryTitleLine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -137,14 +149,13 @@
 
 /* 其他 & 子报告 */
 .otherBody :global(article), .customBlock :global(article) { padding: 0 !important; font-size: 13px; line-height: 1.65; font-family: var(--font-ui); }
-.customBlock { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--separator); }
+.customBlock { margin-top: 6px; padding-top: 4px; }
 .customBlock h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 .viewAllLink { border: 0; padding: 0; color: var(--primary); background: transparent; font-size: 12px; font-weight: 500; cursor: pointer; }
 .viewAllLink:hover { color: var(--primary-dark); text-decoration: underline; }
-.weekRecordsList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.weekRecordRow { border-bottom: 1px solid var(--separator); }
-.weekRecordRow:last-child { border-bottom: 0; }
+.weekRecordsList { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.weekRecordRow { border: 0; }
 .weekRecordOpen { width: 100%; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 6px; border: 0; border-radius: 6px; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .weekRecordOpen:hover { background: var(--primary-wash); }
 .weekRecordBadge { padding: 2px 7px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); font: 600 10px var(--font-mono); }

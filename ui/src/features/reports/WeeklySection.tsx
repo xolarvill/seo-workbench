@@ -284,7 +284,17 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
                 <span>Archive</span>
               </div>
               <div className={styles.railScroll}>
-                {!archive ? <p className={styles.railEmpty}>Loading weekly archive…</p> : null}
+                {!archive ? (
+                  <div className={styles.railSkeleton} role="status" aria-label="Loading weekly archive">
+                    <span className={styles.loadingRow}>
+                      <Loader2 aria-hidden="true" size={13} className={styles.spinning} />
+                      <span>Loading weekly archive…</span>
+                    </span>
+                    <div className={styles.skeletonBars} aria-hidden="true">
+                      <span /><span /><span /><span /><span />
+                    </div>
+                  </div>
+                ) : null}
                 {archive && visibleWeekly.length === 0 ? <p className={styles.railEmpty}>{filtering ? "No weeks match the current filters." : "No weekly reports yet."}</p> : null}
                 {weeksByYear.map(([groupYear, weeks]) => (
                   <div className={styles.yearGroup} key={groupYear}>
@@ -309,7 +319,24 @@ export function WeeklySection({ projectId, jobs, refreshKey, onOpenFile, onRunCo
             </aside>
 
             <div className={styles.desk} data-weekly-desk-scroll>
-              {!archive ? <p className={styles.loading}>Loading weekly archive…</p> : (
+              {!archive ? (
+                <div className={styles.deskSkeleton} role="status">
+                  <div className={styles.loadingRow}>
+                    <Loader2 aria-hidden="true" size={14} className={styles.spinning} />
+                    <span>Loading weekly archive…</span>
+                  </div>
+                  <div className={styles.deskSkeletonStrip} aria-hidden="true">
+                    <span className={styles.skShort} />
+                    <span className={styles.skMed} />
+                  </div>
+                  <div className={styles.deskSkeletonBody} aria-hidden="true">
+                    <span className={styles.skTitle} />
+                    <span className={styles.skWide} />
+                    <span className={styles.skMed} />
+                    <span className={styles.skWide} />
+                  </div>
+                </div>
+              ) : (
                 <>
                   <section className={styles.attention} aria-label="Report follow-ups">
                     <div className={styles.attentionRow}>

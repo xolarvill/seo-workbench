@@ -160,7 +160,30 @@ body h2:not([data-content-heading]) {
   background: var(--canvas);
 }
 
-.loading-screen span { font: 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.loading-screen span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font: 12px var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  animation: workbenchPulse 1.6s ease-in-out infinite;
+}
+
+.loading-screen span::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--separator);
+  border-top-color: var(--primary);
+  animation: workbenchSpin 0.75s linear infinite;
+}
+
+@keyframes workbenchSpin { to { transform: rotate(360deg); } }
+@keyframes workbenchPulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+
 .error-screen { color: var(--danger); }
 
 .viewport-gate {
