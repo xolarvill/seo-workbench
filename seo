@@ -4,6 +4,10 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 CLI="${PROJECT_ROOT}/.venv/bin/seo-workbench"
 
+if [[ ! -x "${CLI}" && -x "${PROJECT_ROOT}/.venv/Scripts/seo-workbench.exe" ]]; then
+  CLI="${PROJECT_ROOT}/.venv/Scripts/seo-workbench.exe"
+fi
+
 if [[ ! -x "${CLI}" ]]; then
   printf 'seo-workbench is not installed. Follow %s/docs/reference/setup.md first.\n' "${PROJECT_ROOT}" >&2
   exit 1
