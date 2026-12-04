@@ -11,11 +11,13 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 - Safe local autonomy: run read-only inspection, `pytest`, `./seo validate --json`, `./seo doctor --json`, `scripts/skill_inventory.py`, `npm run ui:typecheck`, and `npm run ui:test` without asking at each step.
 - For substantive SEO work, select skills from [`skills/README.md`](skills/README.md) (or [`skills/PLAYBOOKS.md`](skills/PLAYBOOKS.md) for multi-step flows) and read them before applying the method. Skip SEO skills for pure engineering changes unless SEO semantics change.
 - Reuse sufficiently current research, and keep durable decisions, evidence pointers, and gaps in the task artifact.
+- When a project has a site repo, its git history is the source of ship dates. The workbench `changes` ledger is the timeline, not a retrospective summary written later.
 - Precedence: the user's current instruction > `AGENTS.md` > `docs/` > examples inside `skills/`. Put new domain invariants in `docs/reference/` first; promote here only if they change every action.
 
 ## Definition of done
 
 - Done means you re-ran the real path and can show the output—a clean diff or "should work" is not done.
+- Shipped changes: every change that can affect search or the user journey—content, metadata, internal links, redirects, performance assets, navigation, indexing—gets a `changes add` record in the same task. Use the commit's ship date and put the commit/PR in `--note`. Before reporting done, compare `changes list --json` with the task's commits and backfill any gap.
 - Collectors and statistics: re-run on a real project and show `collection_status`, gate results, written file, and timestamp.
 - Contracts, CLI, state, or skill mappings: run the changed path end to end, show JSON output, affected test summary line, and `./seo --project <id> validate --json` (use `doctor --json` for setup/missing-evidence debugging).
 - UI: run `npm run ui:typecheck` and `npm run ui:test`; verify the rendered surface with a clean console when browser access is available.

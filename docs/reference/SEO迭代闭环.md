@@ -23,6 +23,10 @@
 
 支持的搜索指标是 `clicks`、`impressions`、`ctr`、`position`；可选业务指标包括 `organic_sessions`、`key_events`、`conversions`、GA4 Organic Search 商业漏斗、`organic_revenue` 以及 Shopify 全渠道 `revenue` / `orders`。`key_events` 是 GA4 属性中已配置为 key event 的事件计数，不等同于购买或外部导入的 `conversions`。变更台账位于 `strategy/seo-changes.jsonl`。
 
+**哪些改动要记**：内容发布/重写、标题/摘要/OG/结构化数据、站内链接与导航、重定向、图片/性能、robots/sitemap/canonical/indexing、GTM/GA4 等测量口径变化，以及会改变用户路径的页面结构改动。纯文档、测试、构建脚本和内部预览工具不记。
+
+**提交即记录**：在站点仓库 commit 后同一任务内写入，`--changed-at` 用 commit 日期，`--note` 保留 commit/PR。不要把记录推迟到复盘；历史缺口按 commit 日期回填，一组 commit 合并成一条时在 note 列出范围。开工复查时先用站点仓库 `git log` 对照台账，确认上一批没有漏记。属性在改动后才建立时，前窗不存在；记为 `reviewed` 并在 note 说明无可比前窗，不要制造假的到期复盘。
+
 ## 3. 可选：采集或导入聚合业务信号
 
 GA4 与 Shopify 项目可分别采集只读、页面级聚合数据，再写入同一业务信号产物：
