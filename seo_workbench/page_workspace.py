@@ -587,12 +587,14 @@ def _source_status(project_dir: Path, portfolio: dict[str, Any]) -> dict[str, An
     embedded = portfolio.get("source_status") if isinstance(portfolio.get("source_status"), dict) else {}
     gsc = embedded.get("gsc") if isinstance(embedded.get("gsc"), dict) else None
     technical = embedded.get("technical") if isinstance(embedded.get("technical"), dict) else None
+    sitemap = embedded.get("sitemap") if isinstance(embedded.get("sitemap"), dict) else None
     business = embedded.get("business") if isinstance(embedded.get("business"), dict) else None
     statistics_history = embedded.get("statistics_history") if isinstance(embedded.get("statistics_history"), dict) else None
     sources = {
         "portfolio": _status(portfolio, "not_collected"),
         "gsc": dict(gsc) if gsc is not None else _status(_load_optional(project_dir, "audits/gsc/search-analytics/latest.json"), "not_collected"),
         "technical": dict(technical) if technical is not None else _status(_load_optional(project_dir, "audits/tech-audit/latest.json"), "not_collected"),
+        "sitemap": dict(sitemap) if sitemap is not None else _status(_load_optional(project_dir, "audits/pages/sitemap/latest.json"), "not_collected"),
         "ga4": _status(_load_optional(project_dir, "audits/ga4/latest.json"), "not_collected"),
         "business": dict(business) if business is not None else _status(_load_optional(project_dir, "audits/business-signals/latest.json"), "not_collected"),
         "statistics_history": dict(statistics_history) if statistics_history is not None else {"status": "not_collected"},
@@ -601,6 +603,7 @@ def _source_status(project_dir: Path, portfolio: dict[str, Any]) -> dict[str, An
     dependencies = {
         "gsc": state.safe_project_path(project_dir, "audits/gsc/search-analytics/latest.json"),
         "technical": state.safe_project_path(project_dir, "audits/tech-audit/latest.json"),
+        "sitemap": state.safe_project_path(project_dir, "audits/pages/sitemap/latest.json"),
         "business": state.safe_project_path(project_dir, "audits/business-signals/latest.json"),
         "statistics_history": state.safe_project_path(project_dir, "audits/statistics/history/coverage.json"),
     }

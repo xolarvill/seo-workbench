@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Database, Filter, RefreshCw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Database, Filter, Globe, RefreshCw, Search } from "lucide-react";
 
 import { createSeoChange, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
@@ -17,10 +17,12 @@ type Props = {
   projectId: string;
   refreshKey: number;
   refreshing: boolean;
+  syncingSitemap?: boolean;
   initialGroup?: string;
   initialSource?: string;
   initialQuery?: string;
   onRefresh: () => Promise<void>;
+  onSyncSitemap?: () => Promise<void>;
   onUpdated: () => void;
 };
 
@@ -53,9 +55,10 @@ const stageMeta = {
 
 const NOT_OBSERVED_HELP = "Not observed means this evidence source did not provide a value. It does not prove that the page is missing or not indexed.";
 const sourceHelp: Record<string, string> = {
-  portfolio: "Combines the latest GSC pages, technical audit inventory, and live content URLs into one local page view. It is not a live crawl.",
+  portfolio: "Combines the latest GSC pages, technical audit inventory, sitemap, and live content URLs into one local page view. It is not a live crawl.",
   gsc: "Read-only Google Search Console evidence, including page/query performance and indexing samples.",
   technical: "The latest deterministic crawl and SEO issue inventory. Partial means the audit did not complete cleanly.",
+  sitemap: "Page URLs collected from the site's sitemap (or a local sitemap file). Absence from the sitemap does not prove a page is missing or not indexed.",
   ga4: "Read-only Google Analytics 4 landing-page sessions, engaged sessions, and key events split by acquisition channel.",
   business: "Merged business signals: GA4 organic/engaged sessions and key events plus all-channel Shopify product revenue/orders, keyed by URL.",
   statistics_history: "Private date-by-page history used for uncertainty, trend, engagement, and GSC-to-GA4 consistency checks.",
@@ -331,7 +334,7 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
   );
 }
 
-export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialGroup = "now", initialSource = "", initialQuery = "", onRefresh, onUpdated }: Props) {
+export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", onRefresh, onSyncSitemap, onUpdated }: Props) {
   const [dataset, setDataset] = useState<PageDataset>("actions");
   const [group, setGroup] = useState(initialGroup);
   const [query, setQuery] = useState(initialQuery);
@@ -346,6 +349,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
   const [detail, setDetail] = useState<PageDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [refreshPending, setRefreshPending] = useState(false);
+  const [sitemapPending, setSitemapPending] = useState(false);
   const debouncedQuery = useDebouncedValue(query);
 
   useEffect(() => {
@@ -405,8 +409,22 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
       setRefreshPending(false);
     }
   };
+  const runSitemapSync = async () => {
+    if (!onSyncSitemap) return;
+    setSitemapPending(true);
+    setError(null);
+    try {
+      await onSyncSitemap();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSitemapPending(false);
+    }
+  };
   const refreshBusy = refreshing || refreshPending;
+  const sitemapBusy = syncingSitemap || sitemapPending;
   const sourceEntries = Object.entries(data?.sources || {});
+  const noSnapshot = data?.sources.portfolio?.status === "not_collected";
   const sourcesNeedingRefresh = sourceEntries.filter(([, item]) => item.needs_refresh).length;
   const collectedSources = sourceEntries.filter(([, item]) => item.status !== "not_collected").length;
   const evidenceLabel = !sourceEntries.length ? "none" : sourcesNeedingRefresh ? `${sourcesNeedingRefresh} need refresh` : `${collectedSources}/${sourceEntries.length} observed`;
@@ -454,7 +472,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
             <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
               <div className={chrome.fields}>
                 {dataset === "actions" ? <label className={chrome.field}><span>Stage</span><select value={group} onChange={(event) => { setGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
-                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
+                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content", "sitemap"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
                 {dataset === "pages" ? <><label className={chrome.field}><span>Type</span><select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}><option value="">All</option>{["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label className={chrome.field}><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label></> : null}
                 {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Status</span><input value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} placeholder="Any status" /></label> : null}
               </div>
@@ -464,9 +482,10 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
               <div className={chrome.evidenceList}>
                 {sourceEntries.length ? sourceEntries.map(([name, item]) => <div key={name} title={item.refresh_reasons?.join(". ")}><span className={chrome.sourceName}>{name}<HelpTooltip label={`${name} evidence`}>{sourceHelp[name] || "Evidence freshness for this Pages source."}</HelpTooltip></span><StatusPill value={item.needs_refresh ? "needs refresh" : item.status} context="evidence" /></div>) : <div><span>No source evidence observed yet.</span></div>}
               </div>
-              <p className={chrome.popoverNote}>{evidenceLabel === "none" ? "No evidence sources observed." : evidenceLabel}. Refresh analysis rebuilds this view from local evidence only; no crawl or GSC collection.</p>
+              <p className={chrome.popoverNote}>{evidenceLabel === "none" ? "No evidence sources observed." : evidenceLabel}. Refresh analysis rebuilds this view from local evidence only; no crawl or GSC collection. Sync sitemap reads the site sitemap and refreshes the page list.</p>
             </GhostPopover>
-            <GhostIconButton label="Refresh analysis" disabled={refreshBusy} onClick={() => void runRefresh()}><RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} /></GhostIconButton>
+            {onSyncSitemap ? <GhostIconButton label="Sync sitemap into Pages" disabled={refreshBusy || sitemapBusy} onClick={() => void runSitemapSync()}><Globe aria-hidden="true" size={15} className={sitemapBusy ? styles.spinning : undefined} /></GhostIconButton> : null}
+            <GhostIconButton label="Refresh analysis" disabled={refreshBusy || sitemapBusy} onClick={() => void runRefresh()}><RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} /></GhostIconButton>
           </div>
         </>}
         footer={<>
@@ -493,7 +512,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, initialG
               </span>
             </th>;
           })}</tr></thead><tbody>{loading && !data ? <ProgressiveSkeletonRows columns={tableColumns} /> : data?.rows.map((row) => <tr key={row.row_key} tabIndex={0} onClick={() => openRow(row)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openRow(row); } }}>{columns.map((column) => <td className={column.id === "url" ? styles.urlColumn : undefined} key={column.id} title={stringify(row[column.id], 400)}>{cellValue(row, column)}</td>)}</tr>)}</tbody></table>
-          {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>No work matches this view.</strong><span>{dataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span></div> : null}
+          {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>{noSnapshot ? "No Pages snapshot yet." : "No work matches this view."}</strong><span>{noSnapshot ? "Refresh analysis merges local GSC, content and audit evidence. Sync sitemap reads the live sitemap and seeds the page list." : dataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span></div> : null}
         </div>
       </WorkbenchFrame>
       {detailLoading ? <div className={styles.detailLoading} role="status">Loading details…</div> : null}

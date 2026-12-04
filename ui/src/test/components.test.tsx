@@ -506,6 +506,13 @@ describe("workbench frontend", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
+  it("syncs the site sitemap into Pages", async () => {
+    const sync = vi.fn().mockResolvedValue(undefined);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onSyncSitemap={sync} onUpdated={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sync sitemap into Pages" }));
+    expect(sync).toHaveBeenCalledOnce();
+  });
+
   it("toggles Pages filters and persists visible columns", async () => {
     window.localStorage?.removeItem("pages-columns:shop:actions");
     const { container } = render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onUpdated={vi.fn()} />);

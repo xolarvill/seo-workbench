@@ -21,6 +21,7 @@ Editor writes are limited to `context/`, `strategy/`, `content/`, `audits/`, and
 ## Pages workspace
 
 - Pages actions are read-time projections of portfolio, content operations, technical issues, and SEO changes. Do not add a generic task database or duplicate domain status.
+- Pages has two explicit local rebuild paths: `Refresh analysis` merges existing local evidence, and `Sync sitemap` collects the site sitemap into `audits/pages/sitemap/latest.json` before rebuilding the snapshot. Both read-only paths keep GSC-less pages visible as `Not observed` rather than inventing metrics.
 - Grouped technical actions are read-only and drill down by rule and page template; status, owner, and notes are updated on individual issue fingerprints.
 - Pages may update existing local ledgers only. Never publish, redirect, recrawl, push notifications, or mutate the site from Pages; those actions stay in the existing workspaces and confirmation paths.
 

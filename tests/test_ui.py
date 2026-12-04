@@ -1240,6 +1240,7 @@ def test_ui_runs_only_whitelisted_project_jobs(tmp_path: Path, monkeypatch) -> N
 def test_ui_technical_audit_crawls_subdomains() -> None:
     assert ACTION_COMMANDS["tech-audit"] == ("tech-audit", "run", "--include-subdomains", "--json")
     assert ACTION_COMMANDS["pages-refresh"] == ("pages", "refresh", "--json")
+    assert ACTION_COMMANDS["pages-sitemap"] == ("pages", "sitemap", "collect", "--refresh", "--json")
     assert ACTION_COMMANDS["statistics-collect"] == ("statistics", "collect", "--json")
 
 

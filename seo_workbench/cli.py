@@ -5,6 +5,7 @@ import json
 import os
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
 from seo_workbench import dataforseo, state
 from seo_workbench.audit_diff import AUDIT_KINDS, create_diff
@@ -37,6 +38,7 @@ from seo_workbench.content_indexing import (
 from seo_workbench.content_ops import build_content_ops
 from seo_workbench.content_pipeline import VALID_CONTENT_STATUSES, set_queue_status, sync_pipeline_status
 from seo_workbench.content_portfolio import analyze_content_portfolio
+from seo_workbench.pages_sitemap import collect_pages_sitemap
 from seo_workbench.content_quality import run_content_qc
 from seo_workbench.content_publish import publish_dry_run, publish_item
 from seo_workbench.metadata_ops import update_article_summary, update_collection_seo, update_product_seo
@@ -854,6 +856,48 @@ def cmd_content_portfolio(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pages_sitemap(args: argparse.Namespace) -> int:
+    report, path = collect_pages_sitemap(
+        args.project_dir,
+        url=args.url or "",
+        from_file=args.from_file,
+        max_urls=args.max_urls,
+    )
+    portfolio_path: Path | None = None
+    portfolio_report: dict[str, Any] | None = None
+    if args.refresh:
+        portfolio_report, portfolio_path = analyze_content_portfolio(args.project_dir)
+    if args.json_output:
+        payload: dict[str, Any] = {
+            "ok": True,
+            "path": str(path),
+            "schema_version": report.get("schema_version"),
+            "collection_status": report.get("collection_status"),
+            "generated_at": report.get("generated_at"),
+            "source": report.get("source"),
+            "count": report.get("count"),
+            "sitemaps": report.get("sitemaps"),
+            "errors": report.get("errors"),
+            "warnings": report.get("warnings"),
+            "truncated": report.get("truncated"),
+            "mutation_performed": False,
+        }
+        if portfolio_report is not None:
+            payload["portfolio"] = {
+                "path": str(portfolio_path),
+                "collection_status": portfolio_report.get("collection_status"),
+                "count": portfolio_report.get("count"),
+                "counts": portfolio_report.get("counts"),
+                "source_status": portfolio_report.get("source_status"),
+            }
+        print_json(payload)
+        return 0
+    print(path)
+    if portfolio_path is not None:
+        print(portfolio_path)
+    return 0
+
+
 def cmd_content_qc(args: argparse.Namespace) -> int:
     report, path = run_content_qc(args.project_dir, args.item_id)
     if args.json_output:
@@ -1665,6 +1709,15 @@ def build_parser() -> argparse.ArgumentParser:
     pages_refresh.add_argument("--business-json", type=Path, help="Explicit business-signals artifact path")
     pages_refresh.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     pages_refresh.set_defaults(func=cmd_content_portfolio)
+    pages_sitemap = subcmd(pages_sub, "sitemap", "Sitemap-backed Pages page inventory")
+    pages_sitemap_sub = pages_sitemap.add_subparsers(dest="pages_sitemap_command", required=True)
+    pages_sitemap_collect = subcmd(pages_sitemap_sub, "collect", "Collect a site sitemap into the Pages page inventory")
+    pages_sitemap_collect.add_argument("--url", help="Explicit sitemap or sitemap-index URL")
+    pages_sitemap_collect.add_argument("--from-file", type=Path, help="Local sitemap XML or gzip file")
+    pages_sitemap_collect.add_argument("--max-urls", type=int, default=5_000, help="Maximum page URLs to keep (default: 5000)")
+    pages_sitemap_collect.add_argument("--refresh", action="store_true", help="Rebuild the Pages snapshot after collecting")
+    pages_sitemap_collect.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    pages_sitemap_collect.set_defaults(func=cmd_pages_sitemap)
 
     content = subcmd(sub, "content", "Content queue, briefs, assets, QC, and Shopify publishing")
     content_sub = content.add_subparsers(dest="content_command", required=True)

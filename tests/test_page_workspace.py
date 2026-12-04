@@ -342,3 +342,29 @@ def test_page_workspace_reads_v1_portfolio_as_content_evidence(tmp_path: Path) -
 
     assert result["rows"][0]["sources"] == {"content": True}
     assert result["rows"][0]["page_type"] == "article"
+
+
+def test_page_workspace_tracks_sitemap_inventory_freshness(tmp_path: Path) -> None:
+    project_dir = _project(tmp_path)
+    portfolio_modified = (project_dir / "audits/content-portfolio/latest.json").stat().st_mtime_ns
+    sitemap_path = project_dir / "audits/pages/sitemap/latest.json"
+    sitemap_path.parent.mkdir(parents=True)
+    sitemap_path.write_text(
+        json.dumps(
+            {
+                "schema_version": "pages-sitemap-v1",
+                "collection_status": "ok",
+                "generated_at": NOW.isoformat(),
+                "count": 1,
+                "entries": [{"url": "https://example.com/blogs/articles/new"}],
+            }
+        )
+    )
+    os.utime(sitemap_path, ns=(portfolio_modified + 1_000_000, portfolio_modified + 1_000_000))
+
+    view = query_page_workspace(project_dir, PageWorkspaceQuery(dataset="pages", sort="url"))
+
+    assert view["sources"]["sitemap"]["status"] == "ok"
+    assert view["sources"]["sitemap"]["changed_since_refresh"] is True
+    assert view["sources"]["portfolio"]["status"] == "needs_refresh"
+    assert "sitemap evidence is newer than the page analysis" in view["sources"]["portfolio"]["refresh_reasons"]

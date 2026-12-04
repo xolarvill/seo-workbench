@@ -229,6 +229,7 @@ def test_content_portfolio_unifies_gsc_content_and_same_site_technical_pages(tmp
         "gsc_previous": True,
         "technical": True,
         "content": True,
+        "sitemap": False,
         "business": False,
     }
     assert rows[TECH_ONLY]["page_type"] == "product"

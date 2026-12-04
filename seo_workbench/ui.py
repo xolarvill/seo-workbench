@@ -523,6 +523,7 @@ ACTION_COMMANDS: dict[str, tuple[str, ...]] = {
     "business-signals": ("business-signals", "collect", "--json"),
     "audit-diff": ("audit-diff", "--json"),
     "pages-refresh": ("pages", "refresh", "--json"),
+    "pages-sitemap": ("pages", "sitemap", "collect", "--refresh", "--json"),
     "statistics-collect": ("statistics", "collect", "--json"),
     "presentation-weekly": ("reports", "presentation", "generate", "--json"),
 }

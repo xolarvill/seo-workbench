@@ -11,6 +11,7 @@ from seo_workbench import state
 from seo_workbench.business_signals import METRICS as BUSINESS_METRICS
 from seo_workbench.measurement_regimes import comparison_breaks
 from seo_workbench.longitudinal_statistics import build_longitudinal_statistics
+from seo_workbench.pages_sitemap import load_pages_sitemap
 from seo_workbench.search_statistics import (
     build_search_statistics,
     commercial_value_statistics,
@@ -102,6 +103,7 @@ def analyze_content_portfolio(
     technical_path = state.safe_project_path(project_dir, "audits/tech-audit/latest.json")
     technical_snapshot = load_tech_snapshot(project_dir, technical_path)
     technical = _technical_pages(project_dir, project_url)
+    sitemap, sitemap_report, sitemap_path = load_pages_sitemap(project_dir, project_url)
     previous_metrics = _gsc_metrics_by_url(previous.get("rows", []), project_url)
     current_metrics = _gsc_metrics_by_url(current.get("rows", []), project_url)
     business_source = business_path or state.safe_project_path(project_dir, "audits/business-signals/latest.json")
@@ -112,7 +114,7 @@ def analyze_content_portfolio(
         and _business_matches_gsc(business_report, previous, current)
         and not regime_breaks["business"]
     )
-    urls = set(content) | set(technical) | set(previous_metrics) | set(current_metrics)
+    urls = set(content) | set(technical) | set(sitemap) | set(previous_metrics) | set(current_metrics)
     if business_comparable:
         urls.update(_business_urls(business_report, project_url))
     queries, conflicts = _query_evidence(
@@ -166,6 +168,7 @@ def analyze_content_portfolio(
     for url in urls:
         item = content.get(url, {})
         tech = technical.get(url, {})
+        sitemap_entry = sitemap.get(url, {})
         before = previous_metrics.get(url)
         after = current_metrics.get(url)
         previous_business = business.get(url, {}).get("previous", {})
@@ -215,8 +218,10 @@ def analyze_content_portfolio(
                     "gsc_previous": url in previous_metrics,
                     "technical": url in technical,
                     "content": url in content,
+                    "sitemap": url in sitemap,
                     "business": url in business,
                 },
+                "sitemap": _compact_sitemap(sitemap_entry),
                 "business_currency": business_report.get("currency", "") if url in business else "",
                 "content_item": _compact_content(item),
                 "technical": tech,
@@ -265,6 +270,7 @@ def analyze_content_portfolio(
         "source_status": {
             "gsc": _source_status(gsc),
             "technical": _source_status(technical_snapshot),
+            "sitemap": _source_status(sitemap_report),
             "business": business_status,
             "statistics_history": {
                 "status": (
@@ -279,6 +285,7 @@ def analyze_content_portfolio(
         "source": {
             "gsc_path": str(source_path),
             "technical_path": str(technical_path),
+            "sitemap_path": str(sitemap_path) if sitemap_report else "",
             "business_path": str(business_source) if business_source.is_file() else "",
             "business_comparable": business_comparable,
             "statistics_history_path": str(
@@ -361,6 +368,14 @@ def _compact_content(item: dict[str, Any]) -> dict[str, Any]:
     return {
         key: item.get(key)
         for key in ("id", "status", "title", "slug", "live_url", "scheduled_at", "target_keyword")
+        if item.get(key) not in (None, "")
+    }
+
+
+def _compact_sitemap(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: item.get(key)
+        for key in ("lastmod", "changefreq", "priority", "sitemap_url")
         if item.get(key) not in (None, "")
     }
 

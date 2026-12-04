@@ -79,11 +79,18 @@ Pages 中的单 URL 复盘通过现有后台任务队列执行，不占用 HTTP 
 ## 5. 用 Pages 经营全站页面
 
 ```bash
+./seo --project <id> pages sitemap collect --json
+./seo --project <id> pages sitemap collect --from-file sitemap.xml --json
+./seo --project <id> pages sitemap collect --refresh --json
 ./seo --project <id> pages refresh --json
 ./seo --project <id> ui
 ```
 
-`pages refresh` 将 GSC 前后窗口、最新技术审计和已有线上内容 URL 合并为同站页面资产表。命令行 JSON 只返回数量、来源状态与产物路径；页面明细通过 Pages 分页查看，避免把整站数据打印到终端。`content portfolio` 保留为调用同一实现的兼容命令。GSC 出现不等于已确认收录，爬虫没发现也不等于页面不存在；缺失证据会标记为 `not_observed`，不会补成 0。
+`pages sitemap collect` 建立独立的 sitemap 页面清单，写入 `audits/pages/sitemap/latest.json`。默认依次使用最新 GSC sitemap 列表、`robots.txt` 的 `Sitemap:` 指令和站点 `/sitemap.xml`；也可以用 `--url` 指定 sitemap 或 sitemap index，或用 `--from-file` 导入本地 XML/gzip。索引会递归读取同站子 sitemap，只保留当前项目 host（及允许的子域）的 URL。`--refresh` 在采集后立即重建 Pages 快照；UI 的 `Sync sitemap` 执行同一组合。
+
+`pages refresh` 将 GSC 前后窗口、最新技术审计、sitemap 清单和已有线上内容 URL 合并为同站页面资产表。sitemap 只证明 URL 被站点声明，不等于已收录，也不证明 GSC 有曝光；只有 sitemap 证据的页面显示 `wait_for_data` 和 `Not observed`，不会补成 0。命令行 JSON 只返回数量、来源状态与产物路径；页面明细通过 Pages 分页查看，避免把整站数据打印到终端。`content portfolio` 保留为调用同一实现的兼容命令。GSC 出现不等于已确认收录，爬虫没发现也不等于页面不存在；缺失证据会标记为 `not_observed`，不会补成 0。
+
+Pages 为空通常有两个原因：从未运行过 `pages refresh`（没有 `audits/content-portfolio/latest.json`），或本地只有 sitemap 而没有 GSC/技术审计/内容队列。前者在 UI 会显示 `No Pages snapshot yet`，运行 `Refresh analysis` 即可；后者先运行 `pages sitemap collect --refresh`，或在 Pages 点击 `Sync sitemap`。来源面板会显示 sitemap 的新鲜度，sitemap 文件比快照新时提示 `needs refresh`。
 
 Pages 默认打开 `Actions → Now`：
 
