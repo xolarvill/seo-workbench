@@ -26,7 +26,7 @@ profile 复用 Feishu profile 结构，只保留素材所需的部分：
 
 ## 一次文章配图
 
-先在项目 pipeline 里明确 `product_anchor` 与 `feature_image_refs / inline_image_refs`。`feature` 对应 Shopify 博客的 Image 字段，正文 `<img>` 不会自动填充它。
+先在项目内容队列里明确 `product_anchor` 与 `feature_image_refs / inline_image_refs`。`feature` 对应 Shopify 博客的 Image 字段，正文 `<img>` 不会自动填充它。
 
 ```bash
 ./seo --project <id> content asset-candidates <item_id> --json
@@ -38,7 +38,7 @@ profile 复用 Feishu profile 结构，只保留素材所需的部分：
 ./seo --project <id> content apply-assets <item_id> --json
 ```
 
-候选与下载是读取；上传会创建 Shopify 文件；apply 只改本地 pipeline。修改 Shopify 文章是独立动作，按当前任务授权执行，apply 的本地成功不等于后台已保存。
+候选与下载是读取；上传会创建 Shopify 文件；apply 只改本地内容队列。修改 Shopify 文章是独立动作，按当前任务授权执行，apply 的本地成功不等于后台已保存。
 
 选图规则：候选按商品锚点、素材评级与 Blog 复用计数过滤；封面优先横向全景或工作台场景、主体清楚；正文图解释对应段落，封面与正文不反复用同一素材；caption/alt 描述实际画面，未核实的代际不写成新一代产品，商品图或客户布置不当作本次实测；选中素材必须来自候选或登记过的历史缓存，保存 table + record ID 与来源，不编造引用。
 
@@ -54,7 +54,7 @@ profile 复用 Feishu profile 结构，只保留素材所需的部分：
 
 ## Manifest 与验收
 
-`content/assets/<item_id>.json` 是本篇素材交付记录，至少保存 `rid / source_table / role / local_path / url / alt`，按实际步骤补 CDN ID、状态、尺寸、来源 manifest 与缓存标记。写稿 payload 的 `feature_image_rid` 要与 pipeline refs 一致，避免下次导入清掉选图引用。
+`content/assets/<item_id>.json` 是本篇素材交付记录，至少保存 `rid / source_table / role / local_path / url / alt`，按实际步骤补 CDN ID、状态、尺寸、来源 manifest 与缓存标记。写稿 payload 的 `feature_image_rid` 要与内容队列 refs 一致，避免下次导入清掉选图引用。
 
 Shopify 保存后回读文章 `image { url altText width height }`。草稿封面修改只提交 image，核对正文、tags、title/meta、handle 未被覆盖、`isPublished / publishedAt` 未变化；后台 draft 验收与公开主题验收分别记录。
 

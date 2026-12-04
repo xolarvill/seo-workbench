@@ -1938,7 +1938,7 @@ def build_parser() -> argparse.ArgumentParser:
     business_signals_collect.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     business_signals_collect.set_defaults(func=cmd_business_signals_collect)
 
-    statistics = subcmd(sub, "statistics", "Aligned production statistics pipeline and measurement regimes")
+    statistics = subcmd(sub, "statistics", "Aligned production statistics collection and measurement regimes")
     statistics_sub = statistics.add_subparsers(dest="statistics_command", required=True)
     statistics_collect = subcmd(statistics_sub, "collect", "Align GSC, GA4, and Shopify windows, append history, and refresh Portfolio")
     statistics_collect.add_argument("--days", type=int, default=28, help="Comparison window length in days (default: 28)")
