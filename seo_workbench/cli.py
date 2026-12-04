@@ -139,10 +139,10 @@ def cmd_ui(args: argparse.Namespace) -> int:
         if missing and missing != "seo_workbench.ui":
             raise RuntimeError(
                 f"UI dependencies are missing in the active environment ({missing}); "
-                "re-run ./setup.sh, or: uv sync --frozen --python 3.11 "
+                "follow docs/reference/setup.md, or run: uv sync --frozen --python 3.11 "
                 "--extra ui (add --extra rendered --extra technology --extra google as needed)"
             ) from exc
-        raise RuntimeError("UI support is not installed; run ./setup.sh") from exc
+        raise RuntimeError("UI support is not installed; follow docs/reference/setup.md") from exc
     return run_ui(
         port=args.port,
         open_browser=not args.no_open,

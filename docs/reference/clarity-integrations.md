@@ -6,7 +6,7 @@ belong to the selected project. There is no global authenticated Clarity connect
 
 ## Setup
 
-`./setup.sh` installs the locked Node dependencies. At runtime `clarity_runtime.py` checks `SEO_WORKBENCH_NODE`, `.runtime/bin/node`, and `PATH` for a working Node `>= 24` executable. `npm run clarity:self-test` checks actual stdio initialization, tool discovery, a missing-auth tool response and shutdown without accessing a Clarity account.
+Local setup ([docs/reference/setup.md](setup.md), `npm ci`) installs the locked Node dependencies. At runtime `clarity_runtime.py` checks `SEO_WORKBENCH_NODE`, `.runtime/bin/node`, and `PATH` for a working Node `>= 24` executable. `npm run clarity:self-test` checks actual stdio initialization, tool discovery, a missing-auth tool response and shutdown without accessing a Clarity account.
 `./seo --project example-store doctor --json` reports missing optional support as a warning.
 
 Obtain a Data Export token from the target Clarity project's Settings → Data Export.
@@ -192,7 +192,7 @@ This integration reads existing data; it does not install tracking or change con
 ```
 
 Disconnect deletes only this brand's credential file. Existing private evidence remains.
-Reconfigure to recover. Missing runtime requires `./setup.sh`; unsupported tool schema
+Reconfigure to recover. Missing runtime requires completing [docs/reference/setup.md](setup.md); unsupported tool schema
 fails explicitly instead of switching to an undocumented HTTP API. Removing the optional
 entry points does not require migrating any existing source data.
 

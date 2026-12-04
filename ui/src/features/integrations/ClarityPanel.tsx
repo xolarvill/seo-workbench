@@ -178,7 +178,7 @@ export function ClarityPanel({ projectId, onUpdated }: ClarityPanelProps) {
       {notice ? <p role="status" className={styles.notice}><Check aria-hidden="true" size={16} /><span>{notice}</span></p> : null}
       {integration && !integration.runtime_ready ? (
         <div className={styles.inlineNotice} data-tone="warning">
-          <span>{integration.runtime_detail || "Clarity MCP runtime is not ready. Run ./setup.sh to install dependencies (Node 24+)."}</span>
+          <span>{integration.runtime_detail || "Clarity MCP runtime is not ready. See docs/reference/setup.md to install dependencies (Node 24+ and npm ci)."}</span>
         </div>
       ) : null}
 

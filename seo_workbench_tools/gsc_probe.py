@@ -86,7 +86,7 @@ def _load_google_auth() -> tuple[Any, Any, Any]:
         from google.oauth2 import credentials as user_credentials
         from google.oauth2 import service_account
     except ImportError as exc:
-        raise RuntimeError("Google authentication support is missing; run ./setup.sh") from exc
+        raise RuntimeError("Google authentication support is missing; see docs/reference/setup.md (uv sync --all-extras)") from exc
     return AuthRequest, user_credentials, service_account
 
 
@@ -118,7 +118,7 @@ def authenticate(
     try:
         from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError as exc:
-        raise RuntimeError("Google OAuth support is missing; run ./setup.sh") from exc
+        raise RuntimeError("Google OAuth support is missing; see docs/reference/setup.md (uv sync --all-extras)") from exc
     source = client_secret.expanduser().resolve() if client_secret else Path()
     try:
         client_payload = json.loads(source.read_text(encoding="utf-8"))

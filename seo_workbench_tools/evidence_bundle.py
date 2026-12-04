@@ -409,7 +409,7 @@ def collect(
             warnings.extend(performance_report.get("warnings", []))
         except Exception as exc:
             errors.append({"scope": "performance", "url": url, "error": str(exc)})
-            warnings.append({"scope": "performance", "message": "performance evidence unavailable; run ./setup.sh and verify Lighthouse"})
+            warnings.append({"scope": "performance", "message": "performance evidence unavailable; see docs/reference/setup.md and verify Lighthouse"})
 
     bundle["headless_audit"] = build_headless_audit(bundle, rendered_report, project_type)
     bundle["collection_status"] = collection_status(bundle)

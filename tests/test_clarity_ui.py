@@ -33,7 +33,7 @@ def test_clarity_credentials_never_return_secrets(tmp_path, monkeypatch):
 
 def test_clarity_rejects_save_when_runtime_unavailable(tmp_path, monkeypatch):
     web, _project = client(tmp_path)
-    monkeypatch.setattr(clarity, "runtime_status", lambda: {"runtime_ready": False, "runtime_detail": "Node >=24 runtime unavailable; run ./setup.sh"})
+    monkeypatch.setattr(clarity, "runtime_status", lambda: {"runtime_ready": False, "runtime_detail": "Node >=24 runtime unavailable; see docs/reference/setup.md"})
     with web:
         res = web.put("/api/v1/projects/store/integrations/clarity/credentials", json={"token": "private-token-123456", "project_id": "abc123", "timezone": "UTC"})
         assert res.status_code == 400

@@ -78,7 +78,7 @@ def node_command() -> str:
         match = re.match(r"^(\d+)\.(\d+)", completed.stdout.strip())
         if completed.returncode == 0 and match and (int(match.group(1)), int(match.group(2))) >= (22, 19):
             return str(candidate)
-    raise RuntimeError("Node >=22.19 is required for Lighthouse; run ./setup.sh")
+    raise RuntimeError("Node >=22.19 is required for Lighthouse; see docs/reference/setup.md")
 
 
 def preflight_target(url: str, timeout: float, allow_private: bool) -> dict[str, Any]:

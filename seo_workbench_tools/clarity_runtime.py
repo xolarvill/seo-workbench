@@ -60,9 +60,9 @@ def runtime_status() -> dict[str, Any]:
     runtime_detail = None
     if not runtime_ready:
         if node is None:
-            runtime_detail = "Node >=24 runtime unavailable; run ./setup.sh"
+            runtime_detail = "Node >=24 runtime unavailable; see docs/reference/setup.md"
         else:
-            runtime_detail = "Clarity MCP packages missing or mismatched; run ./setup.sh"
+            runtime_detail = "Clarity MCP packages missing or mismatched; see docs/reference/setup.md"
     return {
         "runtime_ready": runtime_ready,
         "server_version": installed["@microsoft/clarity-mcp-server"],

@@ -5,7 +5,6 @@
 ## 1. 开工检查
 
 ```bash
-./setup.sh --check
 ./seo --project my-store validate --json
 ./seo --project my-store doctor --json
 ./seo --project my-store ui

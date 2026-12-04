@@ -5,7 +5,7 @@ PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 CLI="${PROJECT_ROOT}/.venv/bin/seo-workbench"
 
 if [[ ! -x "${CLI}" ]]; then
-  printf 'seo-workbench is not installed. Run %s/setup.sh first.\n' "${PROJECT_ROOT}" >&2
+  printf 'seo-workbench is not installed. Follow %s/docs/reference/setup.md first.\n' "${PROJECT_ROOT}" >&2
   exit 1
 fi
 

@@ -4,7 +4,7 @@ SEO Workbench uses the official CrUX, Search Console, and Google Analytics Data 
 
 ## Setup boundary
 
-`./setup.sh` installs and verifies `google-auth` and `google-auth-oauthlib`, creates private runtime directories, and checks that the local environment can load them. It cannot create Google Cloud credentials or grant Search Console access.
+Local setup ([docs/reference/setup.md](setup.md)) installs and verifies `google-auth` and `google-auth-oauthlib`, creates private runtime directories, and checks that the local environment can load them. It cannot create Google Cloud credentials or grant Search Console access.
 
 All credential material is stored below `.runtime/google/` with private file permissions. Per-project property bindings are stored at `projects/<id>/.runtime/integrations/google.json`. These paths, CrUX artifacts, and GSC artifacts are ignored even for `projects/default`.
 

@@ -35,6 +35,7 @@ Load the reference before substantive work or contract changes in that area; ski
 
 | Task | Reference | Key boundary |
 |---|---|---|
+| First-time setup & project onboarding | [`docs/reference/setup.md`](docs/reference/setup.md) | Inspect with `doctor --json` before installing; confirm before installing system packages or paid/auth integrations |
 | Keyword, topic, or page ownership | [`docs/reference/keyword-context-maintenance.md`](docs/reference/keyword-context-maintenance.md), `context/target-keywords.md` | Keep one primary register instead of silently dropping past targets |
 | Competitive landscape or comparison | [`skills/competitive-landscape/SKILL.md`](skills/competitive-landscape/SKILL.md), `context/competitors.md` | Never invent authority/traffic numbers or collapse comparison to a single score |
 | Reader-facing prose | [`skills/reader-experience-review/SKILL.md`](skills/reader-experience-review/SKILL.md) | Use one expression policy; skip extra style passes |

@@ -85,7 +85,7 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
     clarity_detail = (
         f"runtime ready ({clarity_runtime['node_version']})"
         if clarity_runtime["runtime_ready"]
-        else (clarity_runtime.get("runtime_detail") or "optional; run ./setup.sh")
+        else (clarity_runtime.get("runtime_detail") or "optional; see docs/reference/setup.md")
     )
     checks.append(_check("clarity_mcp_runtime", clarity_runtime["runtime_ready"], clarity_detail, "warning"))
     version_ok = sys.version_info[:2] == (3, 11)
@@ -101,9 +101,9 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
     checks.append(_check("project_file", project_manifest.exists(), str(project_manifest)))
 
     ui_modules = all(_module_available(name) for name in ("fastapi", "uvicorn", "watchfiles"))
-    checks.append(_check("ui_python_support", ui_modules, "installed" if ui_modules else "not installed; run ./setup.sh", "info"))
+    checks.append(_check("ui_python_support", ui_modules, "installed" if ui_modules else "not installed; see docs/reference/setup.md", "info"))
     ui_index = state.ROOT / "ui/dist/index.html"
-    checks.append(_check("ui_frontend_assets", ui_index.is_file(), str(ui_index) if ui_index.is_file() else "not built; run ./setup.sh", "info"))
+    checks.append(_check("ui_frontend_assets", ui_index.is_file(), str(ui_index) if ui_index.is_file() else "not built; run npm run ui:build (see docs/reference/setup.md)", "info"))
     ui_active, ui_detail = _ui_session_detail(state.ROOT / ".runtime/ui/session.json")
     checks.append(_check("ui_session", ui_active, ui_detail, "info"))
 
@@ -147,7 +147,7 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         _check(
             "wappalyzer_balanced",
             wappalyzer,
-            "installed" if wappalyzer else "not installed; run ./setup.sh or use technology --scan-mode fast",
+            "installed" if wappalyzer else "not installed; see docs/reference/setup.md or use technology --scan-mode fast",
             "warning",
         )
     )
@@ -185,7 +185,7 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         _check(
             "google_auth_support",
             google_auth and google_oauth,
-            "installed" if google_auth and google_oauth else "not installed; run ./setup.sh",
+            "installed" if google_auth and google_oauth else "not installed; see docs/reference/setup.md",
             "info",
         )
     )
@@ -326,7 +326,7 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         lighthouse_version = state.read_json(lighthouse_package).get("version", "unknown")
         lighthouse_ok = lighthouse_version == "13.4.0"
     else:
-        lighthouse_version = "not installed; run ./setup.sh"
+        lighthouse_version = "not installed; see docs/reference/setup.md"
         lighthouse_ok = False
     checks.append(_check("lighthouse_13_4_0", lighthouse_ok, lighthouse_version, "warning"))
     try:

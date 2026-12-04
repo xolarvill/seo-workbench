@@ -321,7 +321,7 @@ def _collect_balanced(urls: list[str], timeout: float, allow_private: bool) -> d
     try:
         from wappalyzer import Wappalyzer
     except ImportError as exc:
-        raise RuntimeError("balanced technology detection is unavailable; run ./setup.sh or use --scan-mode fast") from exc
+        raise RuntimeError("balanced technology detection is unavailable; see docs/reference/setup.md or use --scan-mode fast") from exc
     from seo_workbench_tools.network_boundary import guarded_proxy, inspect_target
 
     for url in urls:

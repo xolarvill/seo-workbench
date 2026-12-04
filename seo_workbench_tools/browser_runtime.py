@@ -55,7 +55,7 @@ def browser_executable(driver=None) -> str:
             return str(path)
     except (ImportError, OSError, ValueError, KeyError, StopIteration):
         pass
-    raise RuntimeError("Matching Playwright Chromium is missing; run ./setup.sh --local-browser, or explicitly set CHROME_PATH")
+    raise RuntimeError("Matching Playwright Chromium is missing; install project-local Chromium per docs/reference/setup.md, or explicitly set CHROME_PATH")
 
 
 @contextmanager

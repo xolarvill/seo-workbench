@@ -243,7 +243,6 @@ UI 打开时，agent 仍然使用相同的 `./seo --project ...` 命令和项目
 ## 环境和安全检查
 
 ```bash
-./setup.sh --check
 ./seo --project my-site doctor --json
 ./seo --project my-site validate --json
 ```

@@ -77,7 +77,7 @@ def register(app, jobs, projects_root, project_resolver, require_local, hub=None
         value = await body(request, Credential)
         runtime = clarity.runtime_status()
         if not runtime["runtime_ready"]:
-            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; run ./setup.sh or install Node 24+")
+            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; see docs/reference/setup.md (requires Node 24+ and npm ci)")
         try:
             result = await asyncio.to_thread(clarity.configure, target, value.token.get_secret_value(), value.project_id, value.timezone)
             publish_update(project_id)
@@ -90,7 +90,7 @@ def register(app, jobs, projects_root, project_resolver, require_local, hub=None
         target = project(project_id, request)
         runtime = clarity.runtime_status()
         if not runtime["runtime_ready"]:
-            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; run ./setup.sh or install Node 24+")
+            raise HTTPException(400, runtime.get("runtime_detail") or "Clarity MCP runtime is not ready; see docs/reference/setup.md (requires Node 24+ and npm ci)")
         try:
             result = await asyncio.to_thread(clarity.verify_connection, target)
             publish_update(project_id)

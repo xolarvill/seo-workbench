@@ -2,7 +2,7 @@
 
 Workbench uses the Chromium revision shipped for the installed Playwright.
 The resolver recognizes both the matching headless shell and full Chromium.
-Install with `./setup.sh --local-browser` when neither is available. Browser
+Install project-local Playwright Chromium per [docs/reference/setup.md](setup.md) (`PLAYWRIGHT_BROWSERS_PATH=.runtime/playwright` and `playwright install chromium`) when neither is available. Browser
 paths are prepared before starting the driver. There is no silent fallback to
 the user's daily Chrome application. `CHROME_PATH` remains an explicit override
 for an executable chosen by the operator; its compatibility is the operator's

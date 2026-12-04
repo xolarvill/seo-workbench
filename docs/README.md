@@ -26,6 +26,7 @@ The platform guides contain only platform-specific decisions. Use the shared fou
 
 ## Operations and architecture
 
+- [Agent setup and onboarding](reference/setup.md): prerequisite checks, project-local runtime installation, Day-1 baseline collection, and UI startup.
 - [Project asset library](reference/asset-library.md): binding a project to its Feishu Base material library, downloading attachments, delivering Shopify CDN URLs, and verifying article image fields.
 - [Local UI surface](reference/ui-local-surface.md): the optional local viewer's audit whitelist, credential APIs, Markdown write scope, and read-only Pages boundary.
 - [Google integrations](reference/google-integrations.md): CrUX and read-only GSC configuration, evidence scopes, and status meanings.
