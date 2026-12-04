@@ -12,18 +12,23 @@
 
 [What It Does](#what-it-does) · [Quick Start](#quick-start) · [Documentation](#documentation)
 
+English | [简体中文](README.zh-CN.md)
+
 </div>
 
-Keep your site audits, keywords, content plans, and SEO results in simple local folders on your machine. Manage everything visually in your browser, or let an AI coding agent like Claude Code or Codex run the exact same workspace—moving your SEO forward week by week.
+SEO is a long-term, multi-track job. SEO Workbench keeps your site audits, keywords, content plans, and results in simple local folders on your machine—so you can manage everything visually in your browser, or let an AI coding agent like Claude Code or Codex run the exact same workspace, moving your SEO forward week by week.
 
 ## What It Does
 
 - **Site & Technical Health** — Catch broken links, metadata issues, and crawl problems, and inspect your site's tech stack.
-- **Speed & Search Insights** — Pull Lighthouse checks, Chrome real-user speed (CrUX), Google Search Console, and Bing Webmaster data.
+- **User Experience Pin Down** — Pull Lighthouse checks, Chrome real-user speed (CrUX), Microsoft Clarity heatmaps/recordings, and readability checks.
+- **Search Insights** — Pull search performance, index status, and query data from Google Search Console and Bing Webmaster Tools.
 - **Keywords & Content** — Organize target keywords, track pages, and move blog posts from topic to draft to publish.
+- **Link Building** — Track backlink profiles, spot competitor link gaps, reclaim broken 404 links, and plan outreach.
+- **AI Search & Citation** — Audit how your brand appears in ChatGPT, Perplexity, and AI Overviews, and optimize pages for AI crawlability and citations.
 - **Change & Result Tracking** — Log every SEO change you make and check later whether clicks, conversions, or revenue improved.
 - **Weekly Workflow** — Stay on track with one living weekly report where unfinished tasks carry forward automatically.
-- **Optional Connections** — Plug in Google Search Console, CrUX, Bing, Microsoft Clarity, Shopify, Feishu/Lark, or DataForSEO whenever you're ready.
+- **Work Integrations** — Connect natively with Feishu/Lark, or plug into Slack, Notion, and other team tools through your agent whenever you're ready.
 
 ## Quick Start
 
