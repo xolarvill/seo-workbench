@@ -15,7 +15,13 @@ const view: KeywordViewResponse = {
   pagination: { offset: 0, limit: 50, total: 2 },
   summary: { total: 12664, queue: 169, queue_stages: { needs_decision: 162, researched: 1, demand_check: 3, mapped: 3 }, unmanaged: 12658, unmapped: 2, decisions: { unreviewed: 2 }, stages: { needs_decision: 12661, researched: 1, demand_check: 2, handed_off: 1 } },
   facets: { decision: ["unreviewed"], stage: ["needs_decision", "researched", "demand_check"], intent: ["commercial"], source: ["gsc", "semrush_manual"], mapping: ["unmapped"] },
-  sources: { gsc: { path: "audits/gsc/search-analytics/latest.json", count: 2, collection_status: "ok", generated_at: "2026-08-18T00:00:00Z" }, dataforseo: { path: "audits/keywords/dataforseo/latest.json", count: 1, collection_status: "complete", generated_at: "2026-08-19T00:00:00Z" } },
+  sources: {
+    keyword_pool: { path: "strategy/keyword-pool.jsonl", count: 0 },
+    gsc: { path: "audits/gsc/search-analytics/latest.json", count: 2, collection_status: "ok", generated_at: "2026-08-18T00:00:00Z" },
+    dataforseo: { path: "audits/keywords/dataforseo/latest.json", count: 1, collection_status: "complete", generated_at: "2026-08-19T00:00:00Z" },
+    portfolio: { path: "audits/content-portfolio/latest.json", count: 2, collection_status: "ok", generated_at: "2026-08-18T00:00:00Z" },
+    research: { path: "strategy/keyword-dives", count: 1 },
+  },
   options: { clusters: [{ id: "desk", label: "Desk" }], content_items: [{ id: "post-1", label: "Desk guide", status: "planned" }] },
   revision: "a".repeat(64),
 };
@@ -72,6 +78,46 @@ describe("keyword workbench", () => {
     expect(screen.getByText("2 selected")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Select all 2 filtered" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("limit=1000"))).toBe(true));
+  });
+
+  it("explains how the pool is built and opens the strategic register", async () => {
+    const openFile = vi.fn();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(view)));
+    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={openFile} />);
+
+    expect(await screen.findByText(/How this pool is built/)).toBeTruthy();
+    expect(screen.getByText(/Strategic targets are maintained in/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "context/target-keywords.md" }));
+    expect(openFile).toHaveBeenCalledWith("context/target-keywords.md");
+  });
+
+  it("labels each keyword evidence source with what it contributes", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(view)));
+    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText("desk shelf")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: "Keyword evidence sources" }));
+    expect(screen.getByText("Saved decisions")).toBeTruthy();
+    expect(screen.getByText("GSC queries")).toBeTruthy();
+    expect(screen.getByText("Market data")).toBeTruthy();
+    expect(screen.getByText("Research dives")).toBeTruthy();
+    expect(screen.getByText(/2 queries/)).toBeTruthy();
+  });
+
+  it("offers the observed-query set when the decision queue is empty", async () => {
+    const empty = {
+      ...view,
+      rows: [],
+      pagination: { offset: 0, limit: 50, total: 0 },
+      summary: { ...view.summary, total: 69, queue: 0 },
+    };
+    const fetchMock = vi.fn().mockResolvedValue(response(empty));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
+
+    expect(await screen.findByText("Decision queue is clear.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "View all 69 observed queries" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true));
   });
 
   it("shows owner column and per-state next-step actions", async () => {
