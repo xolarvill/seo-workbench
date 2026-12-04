@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BellRing,
+  BookOpenText,
   CalendarClock,
   CalendarDays,
   Check,
@@ -12,9 +13,11 @@ import {
   GitCommitVertical,
   House,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Link2,
   ListChecks,
+  ListFilter,
   PanelLeftClose,
   PanelLeftOpen,
   PanelsTopLeft,
@@ -46,6 +49,7 @@ const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
 export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
 export type AuditSection = "overview" | "automation" | "url-inventory" | "crawl-comparison" | "redirects" | "sitemaps" | "logs";
+export type KeywordSection = "pool" | "clusters" | "research";
 export type ContentSection = "brief" | "produce";
 export type ReportSection = "weekly" | "presentation" | "notify";
 export type ConnectionSection = "core" | "optional";
@@ -58,6 +62,8 @@ type AppShellProps = {
   onNavigate: (view: ViewName) => void;
   activeAuditSection?: AuditSection;
   onAuditSectionChange?: (section: AuditSection) => void;
+  activeKeywordSection?: KeywordSection;
+  onKeywordSectionChange?: (section: KeywordSection) => void;
   activeContentSection?: ContentSection;
   onContentSectionChange?: (section: ContentSection) => void;
   activeReportSection?: ReportSection;
@@ -87,6 +93,12 @@ const auditSections: NavSection[] = [
   { id: "overview", label: "Summary", icon: LayoutDashboard },
   { id: "automation", label: "Schedule", icon: CalendarClock },
   { id: "url-inventory", label: "URL inventory", icon: ListChecks },
+];
+
+const keywordSections: NavSection[] = [
+  { id: "pool", label: "Query pool", icon: ListFilter },
+  { id: "clusters", label: "Clusters", icon: Layers },
+  { id: "research", label: "Research", icon: BookOpenText },
 ];
 
 const reportSections: NavSection[] = [
@@ -230,6 +242,8 @@ export function AppShell({
   onNavigate,
   activeAuditSection = "overview",
   onAuditSectionChange,
+  activeKeywordSection = "pool",
+  onKeywordSectionChange,
   activeContentSection = "brief",
   onContentSectionChange,
   activeReportSection = "weekly",
@@ -246,6 +260,7 @@ export function AppShell({
   const [query, setQuery] = useState("");
   const project = projects.find((item) => item.id === selectedProject);
   const expandable: Partial<Record<ViewName, { activeSection: string; sections: ReadonlyArray<NavSection>; subnavLabel: string; onSectionChange: (section: string) => void }>> = {
+    keywords: { activeSection: activeKeywordSection, sections: keywordSections, subnavLabel: "Keyword sections", onSectionChange: (section) => onKeywordSectionChange?.(section as KeywordSection) },
     audits: { activeSection: activeAuditSection, sections: auditSections, subnavLabel: "Audit sections", onSectionChange: (section) => onAuditSectionChange?.(section as AuditSection) },
     content: { activeSection: activeContentSection, sections: contentSections, subnavLabel: "Content sections", onSectionChange: (section) => onContentSectionChange?.(section as ContentSection) },
     reports: { activeSection: activeReportSection, sections: reportSections, subnavLabel: "Report sections", onSectionChange: (section) => onReportSectionChange?.(section as ReportSection) },

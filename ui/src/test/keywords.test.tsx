@@ -54,7 +54,7 @@ describe("keyword workbench", () => {
     render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Keywords" })).toBeTruthy());
-    expect(screen.getByRole("tab", { name: /Query pool/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("Query pool")).toBeTruthy();
     expect(screen.getByLabelText("Help: Query pool")).toBeTruthy();
     const pipeline = within(screen.getByLabelText("Keyword pipeline summary"));
     expect(pipeline.getAllByRole("button").map((button) => button.querySelector("b")?.textContent)).toEqual(["162", "0", "6", "1"]);
@@ -172,10 +172,7 @@ describe("keyword workbench", () => {
     };
     const fetchMock = vi.fn().mockImplementation((url: string) => Promise.resolve(response(String(url).includes("dataset=topics") ? topicView : view)));
     vi.stubGlobal("fetch", fetchMock);
-    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
-    await waitFor(() => expect(screen.getByText("desk shelf")).toBeTruthy());
-
-    fireEvent.click(screen.getByRole("tab", { name: /Clusters/ }));
+    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="clusters" onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
     await waitFor(() => expect(screen.getByText("target conflict")).toBeTruthy());
     expect(screen.getByLabelText("Help: Clusters")).toBeTruthy();
     expect(screen.getByText("ownership conflict")).toBeTruthy();

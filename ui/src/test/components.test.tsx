@@ -372,6 +372,16 @@ describe("workbench frontend", () => {
     expect(section).toHaveBeenCalledWith("core");
   });
 
+  it("renders expandable keyword subnavigation", () => {
+    const navigate = vi.fn();
+    const section = vi.fn();
+    render(<AppShell projects={[project]} selectedProject="shop" activeView="keywords" activeKeywordSection="clusters" onKeywordSectionChange={section} onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
+    expect(screen.getByRole("button", { name: "Clusters" }).getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: "Research" }));
+    expect(navigate).toHaveBeenCalledWith("keywords");
+    expect(section).toHaveBeenCalledWith("research");
+  });
+
   it("renders Content sections with the shared expandable subnavigation", () => {
     const navigate = vi.fn();
     const section = vi.fn();

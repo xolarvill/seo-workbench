@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Bot, Database, ExternalLink, Filter, RefreshCw, Search } from "lucide-react";
 
 import { ApiError, collectKeywordDataForSeo, fetchKeywordHandoff, fetchKeywordView, openCodex, updateKeywords, type KeywordViewParams } from "../../api/client";
 import type { KeywordDataset, KeywordDecision, KeywordPatch, KeywordRow, KeywordViewResponse } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
+import type { KeywordSection } from "../../components/AppShell";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
 import { TableHover } from "../../components/TableHover";
-import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip } from "../../components/WorkbenchChrome";
+import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, chrome, type FilterChip } from "../../components/WorkbenchChrome";
 import { Pagination, pageLabel } from "../../components/WorkbenchControls";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
@@ -20,6 +21,8 @@ type Props = {
   refreshKey: number;
   refreshing: boolean;
   initialQuery?: string;
+  section?: KeywordSection;
+  onSectionChange?: (section: KeywordSection) => void;
   onRefresh: () => Promise<void>;
   onOpenFile: (path: string) => void;
 };
@@ -27,11 +30,7 @@ type Props = {
 type EditableField = keyof KeywordPatch;
 type Scope = "" | "queue" | "map";
 
-const tabs: Array<{ id: KeywordDataset; label: string }> = [
-  { id: "keywords", label: "Query pool" },
-  { id: "topics", label: "Clusters" },
-  { id: "research", label: "Research" },
-];
+const sectionDataset: Record<KeywordSection, KeywordDataset> = { pool: "keywords", clusters: "topics", research: "research" };
 const datasetLabels: Record<KeywordDataset, string> = { keywords: "query pool", topics: "clusters", research: "research rows" };
 const skeletonColumns: Record<KeywordDataset, SkeletonColumn[]> = {
   keywords: ["select", "keyword", "decision", "stage", "owner", "volume", "cpc", "competition", "score", "intent", "impressions", "position", "next"].map((id) => ({ id })),
@@ -243,8 +242,11 @@ function KeywordDrawer({ row, data, busy, onClose, onSave, onHandoff, onCollectM
     </Drawer>;
 }
 
-export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initialQuery = "", onRefresh, onOpenFile }: Props) {
-  const [dataset, setDataset] = useState<KeywordDataset>("keywords");
+export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initialQuery = "", section, onSectionChange, onRefresh, onOpenFile }: Props) {
+  const [localSection, setLocalSection] = useState<KeywordSection>("pool");
+  const activeSection = section ?? localSection;
+  const dataset = sectionDataset[activeSection];
+  const pendingStage = useRef<string | null>(null);
   const [scope, setScope] = useState<Scope>("queue");
   const [query, setQuery] = useState(initialQuery);
   const [decision, setDecision] = useState("");
@@ -271,13 +273,26 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
     setOffset(0);
   }, [projectId, initialQuery]);
 
+  useEffect(() => {
+    const stageAfterChange = pendingStage.current;
+    pendingStage.current = null;
+    setOffset(0);
+    setSelected(new Set());
+    setDetail(null);
+    setDecision("");
+    setMapping("");
+    setStage(stageAfterChange ?? "");
+    setSort(dataset === "topics" ? "impressions" : dataset === "research" ? "research_updated_at" : "priority_score");
+    setDirection("desc");
+  }, [dataset]);
+
   const params = useMemo<KeywordViewParams>(() => ({ dataset, q: debouncedQuery, decision, stage, intent, source, mapping, scope, sort, direction, limit: pageSize, offset }), [dataset, debouncedQuery, decision, stage, intent, source, mapping, scope, sort, direction, pageSize, offset]);
   const { data, error, loading, setError } = useViewData(projectId, params, `${refreshKey}:${localRefresh}`, fetchKeywordView);
 
-  const changeDataset = (next: KeywordDataset) => {
-    setDataset(next); setOffset(0); setSelected(new Set()); setDetail(null); setDecision(""); setMapping(""); setStage("");
-    setSort(next === "topics" ? "impressions" : next === "research" ? "research_updated_at" : "priority_score");
-    setDirection("desc");
+  const changeSection = (next: KeywordSection) => {
+    if (next === activeSection) return;
+    if (onSectionChange) onSectionChange(next);
+    else setLocalSection(next);
   };
   const changeScope = (next: Scope) => {
     setScope(next); setOffset(0); setSelected(new Set()); setDetail(null); setDecision(""); setMapping(""); setStage(""); setSort("priority_score"); setDirection("desc");
@@ -354,7 +369,13 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
     { label: "Research", count: queueStages.researched ?? 0, hint: "deep dives ready", stage: "researched" },
   ] : [];
   const funnelClick = (stageValue: string) => {
-    setDataset("keywords"); setScope("queue"); setDecision(""); setMapping(""); setStage(stageValue); setOffset(0);
+    setScope("queue");
+    if (activeSection !== "pool") {
+      pendingStage.current = stageValue;
+      changeSection("pool");
+      return;
+    }
+    setDecision(""); setMapping(""); setStage(stageValue); setOffset(0);
   };
   const activeFilters = [decision, stage, intent, source, mapping].filter(Boolean).length;
   const clearFilters = () => { setDecision(""); setStage(""); setIntent(""); setSource(""); setMapping(""); setOffset(0); };
@@ -397,7 +418,7 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
       above={<>{poolNotice}{viewNotice}{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
       bar={<>
         <div className={chrome.left}>
-          <WorkbenchTabs label="Keyword workspace views" value={dataset} items={tabs} onChange={changeDataset} />
+          <span className={chrome.barTitle}>{tabHelp[dataset].label}</span>
           <HelpTooltip label={tabHelp[dataset].label}>{tabHelp[dataset].text}</HelpTooltip>
           {dataset === "keywords" ? <><span className={chrome.divider} /><div className={chrome.scope} aria-label="Keyword workspace scope">
             <button type="button" className={chrome.scopeButton} data-active={scope === "queue" ? "true" : undefined} aria-pressed={scope === "queue"} onClick={() => changeScope("queue")}>Decision queue<b>{queueTotal ?? "—"}</b></button>
