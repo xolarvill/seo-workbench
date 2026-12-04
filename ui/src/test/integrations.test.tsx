@@ -214,6 +214,7 @@ describe("SEO integrations page", () => {
   it("preserves the Clarity query across evidence watcher refreshes", async () => {
     const { rerender } = render(<IntegrationsPage projectId="store" refreshKey={0} onRunAction={vi.fn()} />);
     fireEvent.click(await screen.findByRole("button", { name: /^Configure Clarity/ }));
+    expect(screen.queryByRole("link", { name: "Open Brave Search URL submission in a new tab" })).toBeNull();
     const question = await screen.findByLabelText("Clarity question");
     fireEvent.change(question, { target: { value: "Mobile sessions" } });
     rerender(<IntegrationsPage projectId="store" refreshKey={1} onRunAction={vi.fn()} />);
@@ -524,6 +525,10 @@ describe("SEO integrations page", () => {
     const adsLink = await screen.findByRole("link", { name: "Open Google Ads in a new tab" });
     expect(adsLink.getAttribute("href")).toBe("https://ads.google.com/");
     expect(adsLink.getAttribute("target")).toBe("_blank");
+    const braveLink = screen.getByRole("link", { name: "Open Brave Search URL submission in a new tab" });
+    expect(braveLink.getAttribute("href")).toBe("https://search.brave.com/submit-url");
+    expect(braveLink.getAttribute("target")).toBe("_blank");
+    expect(braveLink.getAttribute("rel")).toBe("noreferrer");
     fireEvent.click(await screen.findByRole("button", { name: /^Configure DataForSEO/ }));
     expect(screen.queryByRole("button", { name: /^Configure Clarity/ })).toBeNull();
     expect(await screen.findByRole("heading", { name: "DataForSEO" })).toBeTruthy();
@@ -569,6 +574,7 @@ describe("SEO integrations page", () => {
 
     expect(await screen.findByRole("button", { name: /^Configure DataForSEO/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Google Ads in a new tab" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open Brave Search URL submission in a new tab" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: /^Configure Feishu \/ Lark/ }));
 
     expect(await screen.findByRole("heading", { name: "Feishu / Lark" })).toBeTruthy();

@@ -12,6 +12,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import adsLogo from "../../assets/brands/ads.svg";
 import bingLogo from "../../assets/brands/bing.png";
+import braveLogo from "../../assets/brands/brave.svg";
 import chromeLogo from "../../assets/brands/chrome.svg";
 import clarityLogo from "../../assets/brands/clarity.png";
 import dataForSeoLogo from "../../assets/brands/dataforseo.png";
@@ -91,6 +92,34 @@ type ProviderEntry = {
   logo: string;
   planned?: boolean;
 };
+
+type ExternalLinkEntry = {
+  href: string;
+  ariaLabel: string;
+  label: string;
+  subtitle: string;
+  meta: string;
+  logo: string;
+};
+
+const optionalExternalLinks: ExternalLinkEntry[] = [
+  {
+    href: "https://ads.google.com/",
+    ariaLabel: "Open Google Ads in a new tab",
+    label: "Google Ads",
+    subtitle: "Keyword and campaign data",
+    meta: "ads.google.com",
+    logo: adsLogo,
+  },
+  {
+    href: "https://search.brave.com/submit-url",
+    ariaLabel: "Open Brave Search URL submission in a new tab",
+    label: "Brave Search",
+    subtitle: "Manual URL submission",
+    meta: "search.brave.com/submit-url",
+    logo: braveLogo,
+  },
+];
 
 function BrandMark({ src, size }: { src: string; size: number }) {
   return <img className={styles.brandMark} src={src} alt="" width={size} height={size} decoding="async" />;
@@ -518,29 +547,32 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
             }}
           />
         ))}
-        {section === "optional" ? (
-          <a
-            className={cn(styles.card, styles.cardLink)}
-            href="https://ads.google.com/"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Open Google Ads in a new tab"
-            style={{ animationDelay: `${providers.length * 40}ms` }}
-          >
-            <span className={styles.cardTop}>
-              <span className={styles.cardIcon}><BrandMark src={adsLogo} size={20} /></span>
-              <ExternalLink className={styles.cardExternal} aria-hidden="true" size={15} />
-            </span>
-            <span className={styles.cardText}>
-              <strong className={styles.cardTitle}>Google Ads</strong>
-              <span className={styles.cardSubtitle}>Keyword and campaign data</span>
-              <span className={styles.cardMeta}>ads.google.com</span>
-            </span>
-            <span className={styles.cardFoot}>
-              <span className={styles.cardAction}><span>Open</span><ArrowUpRight aria-hidden="true" size={14} /></span>
-            </span>
-          </a>
-        ) : null}
+        {section === "optional"
+          ? optionalExternalLinks.map((link, index) => (
+              <a
+                key={link.href}
+                className={cn(styles.card, styles.cardLink)}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={link.ariaLabel}
+                style={{ animationDelay: `${(providers.length + index) * 40}ms` }}
+              >
+                <span className={styles.cardTop}>
+                  <span className={styles.cardIcon}><BrandMark src={link.logo} size={20} /></span>
+                  <ExternalLink className={styles.cardExternal} aria-hidden="true" size={15} />
+                </span>
+                <span className={styles.cardText}>
+                  <strong className={styles.cardTitle}>{link.label}</strong>
+                  <span className={styles.cardSubtitle}>{link.subtitle}</span>
+                  <span className={styles.cardMeta}>{link.meta}</span>
+                </span>
+                <span className={styles.cardFoot}>
+                  <span className={styles.cardAction}><span>Open</span><ArrowUpRight aria-hidden="true" size={14} /></span>
+                </span>
+              </a>
+            ))
+          : null}
       </div>
 
       <Sheet
