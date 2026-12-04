@@ -13,7 +13,7 @@ from seo_workbench.locks import lock_path, project_lock
 from seo_workbench.seo_changes import list_changes, record_change
 from seo_workbench.tech_issues import list_issue_register, sync_issue_register
 from seo_workbench.ui import ACTION_COMMANDS, BrowserCapture, EventHub, _safe_job_output, create_app
-from seo_workbench.doctor import run_doctor
+from seo_workbench.doctor import _ui_session_detail, run_doctor
 from seo_workbench.tech_audit import set_schedule
 from seo_workbench_tools import crux_probe, ga4_probe, gsc_probe
 
@@ -1559,3 +1559,48 @@ def test_ui_job_output_is_bounded_and_redacts_common_secret_fields() -> None:
     assert "super-secret" not in safe
     assert len(_safe_job_output("x" * 70_000).encode("utf-8")) <= 64 * 1024
     assert len(_safe_job_output("测" * 30_000).encode("utf-8")) <= 64 * 1024
+
+
+def test_ui_session_detection_probes_the_health_endpoint(tmp_path: Path) -> None:
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import threading
+
+    class HealthHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path != "/api/v1/health":
+                self.send_response(404)
+                self.end_headers()
+                return
+            body = json.dumps({"ok": True, "protocol_version": "1"}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            return
+
+    server = HTTPServer(("127.0.0.1", 0), HealthHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    session = tmp_path / "session.json"
+    try:
+        port = server.server_address[1]
+        session.write_text(
+            json.dumps({"protocol_version": "1", "base_url": f"http://127.0.0.1:{port}"}),
+            encoding="utf-8",
+        )
+        assert _ui_session_detail(session) == (True, f"active at http://127.0.0.1:{port}")
+
+        session.write_text(
+            json.dumps({"protocol_version": "2", "base_url": f"http://127.0.0.1:{port}"}),
+            encoding="utf-8",
+        )
+        assert _ui_session_detail(session) == (False, "stale UI session manifest")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    assert _ui_session_detail(session) == (False, "stale UI session manifest")

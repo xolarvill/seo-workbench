@@ -9,6 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
+from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from seo_workbench import state
 from seo_workbench.validation import validate_project
@@ -64,17 +67,17 @@ def _ui_session_detail(session_path: Path) -> tuple[bool, str]:
         return False, "UI is not running"
     try:
         session = state.read_json(session_path)
-        pid = int(session.get("pid", 0))
-        if pid <= 0:
+        base_url = str(session.get("base_url", "")).rstrip("/")
+        parts = urlsplit(base_url)
+        if parts.scheme != "http" or parts.hostname not in {"127.0.0.1", "localhost"}:
             return False, "invalid UI session manifest"
-        os.kill(pid, 0)
-        return True, f"active at {session.get('base_url', 'local address')}"
-    except ProcessLookupError:
+        with urlopen(f"{base_url}/api/v1/health", timeout=2) as response:
+            health = json.loads(response.read(8192).decode("utf-8"))
+        if health.get("protocol_version") != session.get("protocol_version"):
+            return False, "stale UI session manifest"
+        return True, f"active at {base_url}"
+    except (AttributeError, OSError, URLError, ValueError, TypeError):
         return False, "stale UI session manifest"
-    except PermissionError:
-        return True, "UI process exists"
-    except (OSError, SystemError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        return False, f"invalid UI session manifest: {exc}"
 
 
 def run_doctor(project_dir: Path) -> dict[str, Any]:
