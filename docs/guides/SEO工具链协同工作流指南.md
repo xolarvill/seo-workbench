@@ -168,8 +168,8 @@ GSC 中尚未进入关键词池的 query 先显示为只读候选。Query 保留
 
 日常操作顺序：
 
-1. 在 **Opportunity Pool** 筛选 `unreviewed`，结合 priority 与 GSC impressions 决定 prioritize、hold 或 drop。
-2. 在单行抽屉或批量栏设置现有 cluster、同域 URL/站内路径和现有 Content ID。抽屉将 Strategy 与 Query evidence 分区，分别展示 exact-query 和 Cluster 聚合，避免把观察值当成人工字段。**Topic Map** 每个 Cluster 只显示一行，用于发现未归属、多个计划目标、多个 Content item、同一 query 多 URL 竞争和缺少内容承接的簇。
+1. 在 **Query pool** 筛选 `unreviewed`，结合 priority 与 GSC impressions 决定 prioritize、hold 或 drop。
+2. 在单行抽屉或批量栏设置现有 cluster、同域 URL/站内路径和现有 Content ID。抽屉将 Strategy 与 Query evidence 分区，分别展示 exact-query 和 Cluster 聚合，避免把观察值当成人工字段。**Clusters** 每个 Cluster 只显示一行，用于发现未归属、多个计划目标、多个 Content item、同一 query 多 URL 竞争和缺少内容承接的簇。
 3. 在 **Research** 打开已有 deep-dive。缺少文档时使用 **Agent deep dive**；UI 复制基于 `skills/keyword-deep-dive/SKILL.md` 的请求并打开 Codex，不预先创建空 Markdown。商业/交易意图写入稳定的 `strategy/keyword-dives/product-<slug>.md`，其他意图写入 `info-<slug>.md`。
 4. 从关键词进入 Content 生产，上线后从目标 URL 进入 Pages；Pages 的 top query 和 ownership conflict 也能返回 Keywords。
 5. 用现有 **Refresh statistics** 采集 GSC/GA4/Shopify 聚合证据，再查看 measured 阶段。Workbench 不保存第二份关键词指标。

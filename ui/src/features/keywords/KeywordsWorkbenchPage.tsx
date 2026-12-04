@@ -28,11 +28,11 @@ type EditableField = keyof KeywordPatch;
 type Scope = "" | "queue" | "map";
 
 const tabs: Array<{ id: KeywordDataset; label: string }> = [
-  { id: "keywords", label: "Opportunity Pool" },
-  { id: "topics", label: "Topic Map" },
+  { id: "keywords", label: "Query pool" },
+  { id: "topics", label: "Clusters" },
   { id: "research", label: "Research" },
 ];
-const datasetLabels: Record<KeywordDataset, string> = { keywords: "keywords", topics: "topics", research: "research rows" };
+const datasetLabels: Record<KeywordDataset, string> = { keywords: "query pool", topics: "clusters", research: "research rows" };
 const skeletonColumns: Record<KeywordDataset, SkeletonColumn[]> = {
   keywords: ["select", "keyword", "decision", "stage", "owner", "volume", "cpc", "competition", "score", "intent", "impressions", "position", "next"].map((id) => ({ id })),
   topics: ["cluster", "keywords", "targets", "content", "impressions", "flags"].map((id) => ({ id })),
@@ -59,8 +59,8 @@ const stageLabels: Record<string, string> = {
 };
 
 const tabHelp: Record<KeywordDataset, { label: string; text: ReactNode }> = {
-  keywords: { label: "Opportunity Pool", text: <><strong>Operational query decisions over observed search demand.</strong><ul><li>Rows combine GSC observed queries, saved keyword-pool decisions, and content target keywords; market columns require DataForSEO.</li><li>Decision queue: rows that need your judgment now (saved decisions, ownership conflicts, or high priority).</li><li>All: every observed GSC query, read-only — evidence, not to-dos.</li><li>Strategic targets live in context/target-keywords.md and are not auto-imported here.</li></ul></> },
-  topics: { label: "Topic Map", text: <><strong>Cluster view: inspect owner gaps and conflicts at the query-family level.</strong><ul><li>Multiple URLs ranking for the same query = ownership conflict (cannibalization).</li><li>unassigned / missing content = possible candidate gap.</li></ul></> },
+  keywords: { label: "Query pool", text: <><strong>Operational query decisions over observed search demand.</strong><ul><li>Rows combine GSC observed queries, saved keyword-pool decisions, and content target keywords; market columns require DataForSEO.</li><li>Decision queue: rows that need your judgment now (saved decisions, ownership conflicts, or high priority).</li><li>All: every observed GSC query, read-only — evidence, not to-dos.</li><li>Strategic targets live in context/target-keywords.md and are not auto-imported here.</li></ul></> },
+  topics: { label: "Clusters", text: <><strong>Query families, not a visual map: one row per cluster of related queries.</strong><ul><li>Each row groups observed queries and saved decisions, then shows their target URLs and content items.</li><li>Multiple URLs ranking for the same query = ownership conflict (cannibalization).</li><li>Unassigned / missing content = possible candidate gap.</li><li>Use this to spot grouping and ownership problems; use Pages for per-URL coverage.</li></ul></> },
   research: { label: "Research", text: <><strong>Deep-dive outputs for researched keywords.</strong><ul><li>Artifacts: strategy/keyword-dives/*.md (SERP top 10, intent, competitors, 90-day plan).</li><li>Research precedes the content brief (handoff to Content workbench).</li></ul></> },
 };
 
@@ -379,13 +379,22 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
       Strategic targets are maintained in <button type="button" className={styles.textButton} onClick={() => onOpenFile("context/target-keywords.md")}>context/target-keywords.md</button> and are not imported into this pool.
     </p>
   ) : null;
+  const viewNotice = dataset === "topics" && data ? (
+    <p className={styles.poolNotice}>
+      <strong>Query families, not a visual map:</strong> {data.pagination.total} cluster{data.pagination.total === 1 ? "" : "s"} group observed queries and saved decisions. Flags mark ownership, target, or content conflicts. For per-URL coverage, use <a href="#/pages">Pages</a>.
+    </p>
+  ) : dataset === "research" && data ? (
+    <p className={styles.poolNotice}>
+      <strong>Research artifacts:</strong> rows are keywords with a dive in strategy/keyword-dives/ or a prioritize decision. “Not collected” means no dive exists yet, not that demand is zero.
+    </p>
+  ) : null;
   return <section className={styles.page} aria-labelledby="keywords-heading" aria-busy={loading}>
     <h1 id="keywords-heading" className="srOnly">Keywords</h1>
     <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label={datasetLabels[dataset]} total={data?.pagination.total} notice={message || undefined} />
     <WorkbenchFrame
       busy={loading}
       chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-      above={<>{poolNotice}{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
+      above={<>{poolNotice}{viewNotice}{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
       bar={<>
         <div className={chrome.left}>
           <WorkbenchTabs label="Keyword workspace views" value={dataset} items={tabs} onChange={changeDataset} />

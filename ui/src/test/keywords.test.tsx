@@ -39,7 +39,7 @@ describe("keyword workbench", () => {
     vi.stubGlobal("fetch", vi.fn().mockReturnValue(pending));
     const { container } = render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Loading keywords"));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Loading query pool"));
     expect(container.querySelectorAll("tbody tr")).toHaveLength(7);
     resolve(response(view));
     await waitFor(() => expect(screen.getByText("desk shelf")).toBeTruthy());
@@ -54,8 +54,8 @@ describe("keyword workbench", () => {
     render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Keywords" })).toBeTruthy());
-    expect(screen.getByRole("tab", { name: /Opportunity Pool/ }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByLabelText("Help: Opportunity Pool")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Query pool/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByLabelText("Help: Query pool")).toBeTruthy();
     const pipeline = within(screen.getByLabelText("Keyword pipeline summary"));
     expect(pipeline.getAllByRole("button").map((button) => button.querySelector("b")?.textContent)).toEqual(["162", "0", "6", "1"]);
     expect(pipeline.getByText("Decide").textContent).toContain("162");
@@ -175,9 +175,9 @@ describe("keyword workbench", () => {
     render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
     await waitFor(() => expect(screen.getByText("desk shelf")).toBeTruthy());
 
-    fireEvent.click(screen.getByRole("tab", { name: /Topic Map/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Clusters/ }));
     await waitFor(() => expect(screen.getByText("target conflict")).toBeTruthy());
-    expect(screen.getByLabelText("Help: Topic Map")).toBeTruthy();
+    expect(screen.getByLabelText("Help: Clusters")).toBeTruthy();
     expect(screen.getByText("ownership conflict")).toBeTruthy();
     expect(screen.getByText("2 keywords · 2 observed queries")).toBeTruthy();
   });

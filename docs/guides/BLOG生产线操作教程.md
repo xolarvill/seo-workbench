@@ -20,13 +20,13 @@
 
 ## 2. 由 Workbench 产生 idea
 
-先在 UI 打开 **Keywords → Opportunity Pool**。这个页面联合关键词池、最新 GSC query、deep-dive、Content 队列和 Pages Portfolio，但不复制这些来源。Query 是只读搜索事实，Keyword 是策略对象，Cluster 汇总相关 keyword/query，Target URL 决定计划承接页面。GSC-only query 在首次 prioritize/hold/drop 或设置归属之前只是只读候选；exact-query 与 Cluster 聚合表现继续来自 Statistics/Portfolio，缺失值表示未观察到，不是零。
+先在 UI 打开 **Keywords → Query pool**。这个页面联合关键词池、最新 GSC query、deep-dive、Content 队列和 Pages Portfolio，但不复制这些来源。Query 是只读搜索事实，Keyword 是策略对象，Cluster 汇总相关 keyword/query，Target URL 决定计划承接页面。GSC-only query 在首次 prioritize/hold/drop 或设置归属之前只是只读候选；exact-query 与 Cluster 聚合表现继续来自 Statistics/Portfolio，缺失值表示未观察到，不是零。
 
 推荐闭环：
 
 1. 按 Score、Volume、GSC impressions、intent 和 source 筛选，记录 decision；
 2. 将关键词归入现有 cluster、同域 target URL 或现有 Content item；
-3. 在 **Topic Map** 检查未归属、多个计划 URL、多个 Content item、同一 query 多 URL 竞争和没有内容承接的簇；
+3. 在 **Clusters** 检查未归属、多个计划 URL、多个 Content item、同一 query 多 URL 竞争和没有内容承接的簇；
 4. 对 prioritize 且缺少研究的关键词运行 **Agent deep dive**；已有文档直接打开，缺少时只复制 agent 请求，不创建空 Markdown；
 5. 从 Content 完成写作和上线，再从 Pages/GSC 回看 measured 状态。
 
