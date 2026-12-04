@@ -175,6 +175,9 @@ describe("keyword workbench", () => {
     render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="clusters" onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
     await waitFor(() => expect(screen.getByText("target conflict")).toBeTruthy());
     expect(screen.getByLabelText("Help: Clusters")).toBeTruthy();
+    const calls = fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes("/keywords/view"));
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((url) => !url.includes("scope="))).toBe(true);
     expect(screen.getByText("ownership conflict")).toBeTruthy();
     expect(screen.getByText("2 keywords · 2 observed queries")).toBeTruthy();
   });

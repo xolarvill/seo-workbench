@@ -282,11 +282,13 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
     setDecision("");
     setMapping("");
     setStage(stageAfterChange ?? "");
+    setScope("queue");
     setSort(dataset === "topics" ? "impressions" : dataset === "research" ? "research_updated_at" : "priority_score");
     setDirection("desc");
   }, [dataset]);
 
-  const params = useMemo<KeywordViewParams>(() => ({ dataset, q: debouncedQuery, decision, stage, intent, source, mapping, scope, sort, direction, limit: pageSize, offset }), [dataset, debouncedQuery, decision, stage, intent, source, mapping, scope, sort, direction, pageSize, offset]);
+  const effectiveScope = dataset === "keywords" ? scope : "";
+  const params = useMemo<KeywordViewParams>(() => ({ dataset, q: debouncedQuery, decision, stage, intent, source, mapping, scope: effectiveScope, sort, direction, limit: pageSize, offset }), [dataset, debouncedQuery, decision, stage, intent, source, mapping, effectiveScope, sort, direction, pageSize, offset]);
   const { data, error, loading, setError } = useViewData(projectId, params, `${refreshKey}:${localRefresh}`, fetchKeywordView);
 
   const changeSection = (next: KeywordSection) => {
@@ -391,7 +393,7 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
     source ? { key: "source", label: "Source", value: source, onRemove: () => { setSource(""); setOffset(0); } } : null,
     mapping ? { key: "mapping", label: "Mapping", value: mapping, onRemove: () => { setMapping(""); setOffset(0); } } : null,
   ].filter((item): item is FilterChip => Boolean(item));
-  const inQueue = scope !== "map";
+  const inQueue = effectiveScope !== "map";
   const sourceEntries = Object.entries(data?.sources || {});
   const poolNotice = dataset === "keywords" && data ? (
     <p className={styles.poolNotice}>
