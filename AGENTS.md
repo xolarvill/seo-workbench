@@ -21,6 +21,13 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 - UI: run `npm run ui:typecheck` and `npm run ui:test`; verify the rendered surface with a clean console when browser access is available.
 - Docs and instructions: show the changed text and confirm every referenced path or link resolves.
 
+## Local UI
+
+- When presenting task work, open the local Workbench UI and include its address in the reply. Check first: run `./seo --project <id> doctor --json` and read the `ui_session` check.
+  - If active, reuse its `base_url`; add `?project=<id>` when the UI was opened without the active project. Do not start a second server.
+  - If not active, start `./seo --project <id> ui` in the background and report the printed URL. It opens the browser by default; use `--no-open` only when no browser can be launched.
+  - If UI support or frontend assets are missing, state that once and continue with the CLI; never block the task on the UI.
+
 ## Universal boundaries
 
 - **Honest evidence**: Never fabricate raw metrics, citations, or observations, and do not equate `not_observed`/`insufficient_data` with zero. When evidence is partial or uncollected, state the caveat once briefly and still provide a practical directional recommendation.
@@ -54,4 +61,4 @@ Load the reference before substantive work or contract changes in that area; ski
 
 - Lead with the answer, group concisely by theme (decisions, artifact links, verification, remaining gaps), and skip rigid templates or raw collection logs. Avoid repeating compliance disclaimers when no causal claim or guarantee was made.
 - Include a `Skills used` line only when a local skill actually shaped the work (name each skill and what it supplied); omit otherwise and never invent usage.
-- Make the best of the visualized workbench if possible.
+- When presenting task work, the local UI is part of the deliverable; follow the Local UI rule above.
