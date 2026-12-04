@@ -140,7 +140,7 @@ def cmd_ui(args: argparse.Namespace) -> int:
             raise RuntimeError(
                 f"UI dependencies are missing in the active environment ({missing}); "
                 "follow docs/reference/setup.md, or run: uv sync --frozen --python 3.11 "
-                "--extra ui (add --extra rendered --extra technology --extra google as needed)"
+                "--extra ui (add --extra rendered --extra technology as needed)"
             ) from exc
         raise RuntimeError("UI support is not installed; follow docs/reference/setup.md") from exc
     return run_ui(

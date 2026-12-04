@@ -5,6 +5,9 @@ description = "Agent-neutral SEO workflow and audit tools."
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "filelock>=3.18.0,<4",
+    "google-auth>=2.40.0,<3",
+    "google-auth-oauthlib>=1.2.2,<2",
+    "tzdata>=2024.1; sys_platform == 'win32'",
 ]
 
 [project.scripts]
@@ -23,10 +26,6 @@ presentation = [
 ]
 technology = [
     "wappalyzer==2.0.2",
-]
-google = [
-    "google-auth>=2.40.0,<3",
-    "google-auth-oauthlib>=1.2.2,<2",
 ]
 ui = [
     "fastapi>=0.128.0,<1",

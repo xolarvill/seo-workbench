@@ -56,7 +56,7 @@ env UV_CACHE_DIR=.uv-cache UV_PYTHON_INSTALL_DIR=.uv-python \
   uv sync --frozen --python 3.11 --all-extras --group dev
 ```
 
-*(Minimum runtime extras without dev tools: `--extra rendered --extra technology --extra google --extra ui`.)*
+*(Minimum runtime extras without dev tools: `--extra rendered --extra technology --extra ui`. Google auth support and Windows `tzdata` are installed by the base dependency set.)*
 
 ### Node dependencies & browser UI
 
