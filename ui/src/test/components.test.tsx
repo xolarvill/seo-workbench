@@ -306,6 +306,11 @@ describe("workbench frontend", () => {
     const connections = screen.getAllByRole("button", { name: /Connections/i })[0];
     const methods = screen.getAllByRole("button", { name: /Methods/i })[0];
     expect(connections.compareDocumentPosition(methods) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const timeline = screen.getAllByRole("button", { name: "Timeline" })[0];
+    const pages = screen.getAllByRole("button", { name: /Pages/i })[0];
+    const owners = screen.getAllByRole("button", { name: /Owners/i })[0];
+    expect(timeline.compareDocumentPosition(pages) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(pages.compareDocumentPosition(owners) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(methods);
     expect(navigate).toHaveBeenCalledWith("workflow");
     fireEvent.click(screen.getAllByRole("button", { name: "Timeline" })[0]);

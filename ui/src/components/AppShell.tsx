@@ -72,9 +72,9 @@ type NavSection = { id: string; label: string; icon: LucideIcon };
 const navigation = [
   { id: "overview" as const, label: "Home", icon: House },
   { id: "timeline" as const, label: "Timeline", icon: GitCommitVertical },
+  { id: "pages" as const, label: "Pages", icon: PanelsTopLeft },
   { id: "owners" as const, label: "Owners", icon: UserRound },
   { id: "keywords" as const, label: "Keywords", icon: Tags },
-  { id: "pages" as const, label: "Pages", icon: PanelsTopLeft },
   { id: "link-building" as const, label: "Link building", icon: Link2 },
   { id: "statistics" as const, label: "Statistics", icon: BarChart3 },
   { id: "audits" as const, label: "Audit", icon: ShieldCheck },
