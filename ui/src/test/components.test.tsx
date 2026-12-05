@@ -9,6 +9,7 @@ import { Drawer } from "../components/Drawer";
 import { Pagination, SearchField, pageLabel } from "../components/WorkbenchControls";
 import { ContentWorkbenchPage } from "../features/content/ContentWorkbenchPage";
 import { MarkdownPreview } from "../features/editor/MarkdownPreview";
+import { KeywordsWorkbenchPage } from "../features/keywords/KeywordsWorkbenchPage";
 import MarkdownOverlay from "../features/editor/MarkdownOverlay";
 import { EvidenceStatusCard } from "../features/overview/EvidenceRail";
 import { OverviewPage } from "../features/overview/OverviewPage";
@@ -673,6 +674,24 @@ describe("workbench frontend", () => {
     expect(run).toHaveBeenCalledWith({ action: "brief", item_id: "rec1" });
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
     expect(await screen.findByText("content/briefs/rec1.md")).toBeTruthy();
+  });
+
+  it.each([
+    { queue: 0, landsOn: "map", other: "All", label: "All" },
+    { queue: 12, landsOn: "queue", other: "Decision queue", label: "Decision queue" },
+  ])("opens the query pool on the scope that has rows (queue=$queue)", async ({ queue, landsOn, other }) => {
+    vi.mocked(fetchKeywordView).mockImplementation(async (_projectId, params) => ({
+      ok: true, dataset: "keywords", scope: params.scope,
+      rows: [{ row_key: "q1", keyword: "desk drawer", decision: "unreviewed", stage: "needs_decision", gsc: { impressions: 10, position: 12 } }],
+      pagination: { total: 1, limit: 50, offset: 0 },
+      summary: { total: 1100, queue, queue_stages: { needs_decision: queue }, decisions: { unreviewed: 1100 }, stages: {} },
+      facets: {}, sources: {}, options: { clusters: [], content_items: [] }, revision: "r0",
+    }) as never);
+    render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="pool" onSectionChange={vi.fn()} onRefresh={vi.fn().mockResolvedValue(undefined)} onOpenFile={vi.fn()} />);
+    await waitFor(() => expect(fetchKeywordView).toHaveBeenCalledWith("shop", expect.objectContaining({ dataset: "keywords", scope: landsOn })));
+    expect(screen.getByRole("button", { name: new RegExp(`^${other}`) }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${landsOn === "map" ? "Decision queue" : "All"}`) }));
+    await waitFor(() => expect(fetchKeywordView).toHaveBeenLastCalledWith("shop", expect.objectContaining({ scope: landsOn === "map" ? "queue" : "map" })));
   });
 
   it("lists owner cards, shows open conflicts, and creates a card from a conflict", async () => {

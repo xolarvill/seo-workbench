@@ -104,20 +104,25 @@ describe("keyword workbench", () => {
     expect(screen.getByText(/2 queries/)).toBeTruthy();
   });
 
-  it("offers the observed-query set when the decision queue is empty", async () => {
+  it("opens on the observed-query set when the decision queue is empty", async () => {
     const empty = {
       ...view,
-      rows: [],
-      pagination: { offset: 0, limit: 50, total: 0 },
+      scope: "map",
+      rows: view.rows,
       summary: { ...view.summary, total: 69, queue: 0 },
     };
     const fetchMock = vi.fn().mockResolvedValue(response(empty));
     vi.stubGlobal("fetch", fetchMock);
     render(<KeywordsWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onOpenFile={vi.fn()} />);
 
-    expect(await screen.findByText("Decision queue is clear.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "View all 69 observed queries" }));
-    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true));
+    // An empty queue means the only page with rows is All, so the pool opens there instead of a blank queue.
+    expect(await screen.findByText("desk shelf")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: /^All/ }).getAttribute("aria-pressed")).toBe("true"));
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true);
+    const scopeCalls = () => fetchMock.mock.calls.map(([url]) => String(url).match(/scope=([a-z]+)/)?.[1]);
+    const firstScope = scopeCalls().filter(Boolean)[0];
+    expect(firstScope).toBe("queue");
+    expect(scopeCalls().filter(Boolean).slice(1).every((value) => value === "map")).toBe(true);
   });
 
   it("shows owner column and per-state next-step actions", async () => {
