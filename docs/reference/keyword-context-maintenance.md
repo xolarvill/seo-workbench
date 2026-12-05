@@ -17,6 +17,8 @@ All paths above are project-relative. Repository policy and architecture belong 
 
 ## What a usable context file contains
 
+Page ownership: an owner is a page, not a person. One page is responsible for each query family; owner cards live in `strategy/owners/` and are written from the Owners workspace (open conflicts → owner card). Person accountability belongs in Audit issues.
+
 Keep a cumulative site-wide register, not just themes and document pointers. A keyword selected for today's task belongs in this file even when it originated in a single launch. Put a link immediately after the keyword, or link the keyword itself, to the actual decision/report or research. Add the selection/change date and intended page or content handle when known. Do not fabricate an owner or imply publication from a planning entry.
 
 Use sections or an explicit status column for current targets, candidates and removed targets. Distinguish a candidate that was never selected from a target later removed. Keep detailed research, batch production plans and explanations in reports; the register contains the concise current decision and its entry point.
