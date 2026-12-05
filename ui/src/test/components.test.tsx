@@ -684,7 +684,7 @@ describe("workbench frontend", () => {
     ]);
     vi.mocked(fetchKeywordView).mockResolvedValueOnce({
       ok: true, dataset: "topics", rows: [
-        { row_key: "a", cluster_ref: "cluster-one", representative_keyword: "desk drawer", target_url: "", target_urls: [], target_content_id: "", target_content_ids: [], keyword_count: 1, keywords: ["desk drawer"], query_count: 1, ownership_conflict: true, missing_content: true, impressions: 20,
+        { row_key: "a", cluster_ref: "cluster-one", origin_key: ["cluster-one"], origin: { kind: "note", label: "", path: "strategy/keyword-pool.jsonl", keyword: "desk drawer" }, representative_keyword: "desk drawer", target_url: "", target_urls: [], target_content_id: "", target_content_ids: [], keyword_count: 1, keywords: ["desk drawer"], query_count: 1, ownership_conflict: true, missing_content: true, impressions: 20,
           observed_queries: [{ query: "desk drawer", raw_queries: ["desk drawer"], clicks: 0, impressions: 20, ctr: 0, position: 25.9, owner_urls: ["https://www.example.com/products/drawer", "https://www.example.com/products/drawer-two"] }] },
         { row_key: "b", cluster_ref: "b", representative_keyword: "cable tray", target_url: "", target_urls: [], target_content_id: "", target_content_ids: [], keyword_count: 1, keywords: ["cable tray"], query_count: 1, ownership_conflict: false, impressions: 5,
           observed_queries: [{ query: "cable tray", raw_queries: ["cable tray"], clicks: 0, impressions: 5, ctr: 0, position: 9, owner_urls: ["https://www.example.com/products/cable-tray"] }] },
@@ -696,6 +696,8 @@ describe("workbench frontend", () => {
 
     expect(await screen.findByRole("heading", { name: /Page owners/ })).toBeTruthy();
     expect(await screen.findByRole("link", { name: "Cluster One" })).toBeTruthy();
+    expect(screen.getByText(/Pool note on “desk drawer”/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "strategy/keyword-pool.jsonl" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "b" })).toBeNull();
     expect(screen.getByRole("tab", { name: /Conflicts/ })).toBeTruthy();
 

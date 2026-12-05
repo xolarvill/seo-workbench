@@ -866,6 +866,15 @@ export type KeywordMarketEvidence = {
   cost_usd?: number;
 };
 
+export type KeywordOriginKind = "plan" | "pool" | "note" | "observed";
+
+export type KeywordOrigin = {
+  kind: KeywordOriginKind;
+  label: string;
+  path: string;
+  keyword?: string;
+};
+
 export type KeywordRow = {
   row_key: string;
   keyword?: string;
@@ -906,6 +915,8 @@ export type KeywordRow = {
   content_conflict?: boolean;
   ownership_conflict?: boolean;
   impressions?: number;
+  origin?: KeywordOrigin | null;
+  origin_key?: string[];
 };
 
 export type KeywordSummary = {
@@ -927,6 +938,8 @@ export type KeywordViewResponse = {
   summary: KeywordSummary;
   facets: Record<string, string[]>;
   sources: Record<string, { path: string; count: number; collection_status?: string; generated_at?: string | null }>;
+  cluster_origins?: Record<string, { kind: KeywordOriginKind; label: string; path: string; keyword?: string }>;
+  evidence_window?: { path: string; start?: string | null; end?: string | null; generated_at?: string | null };
   options: {
     clusters: Array<{ id: string; label: string }>;
     content_items: Array<{ id: string; label: string; status: string }>;

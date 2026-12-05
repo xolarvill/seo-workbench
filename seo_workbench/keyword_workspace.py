@@ -59,6 +59,7 @@ def query_keyword_workspace(project_dir: Path, query: KeywordWorkspaceQuery) -> 
     rows = _filter(data["rows"], query)
     if query.dataset == "topics":
         rows = _topic_rows(rows)
+        _attach_origin(rows, data.get("cluster_origins") or {})
     elif query.dataset == "research":
         rows = [row for row in rows if row.get("research_path") or row.get("decision") == "prioritize"]
     if query.dataset == "topics":
@@ -83,6 +84,8 @@ def query_keyword_workspace(project_dir: Path, query: KeywordWorkspaceQuery) -> 
         "summary": _summary(data["rows"]),
         "facets": _facets(data["rows"]),
         "sources": data["sources"],
+        "cluster_origins": data.get("cluster_origins") or {},
+        "evidence_window": data.get("evidence_window") or {},
         "options": data["options"],
         "revision": data["revision"],
     }
@@ -202,6 +205,51 @@ def keyword_handoff(project_dir: Path, keyword: str) -> dict[str, Any]:
     return result
 
 
+POOL_RELATIVE = "strategy/keyword-pool.jsonl"
+
+
+def _cluster_origins(project_dir: Path) -> dict[str, dict[str, Any]]:
+    """Where each cluster_ref and cluster name came from: the pool record or the plan file that coined it."""
+    origins: dict[str, dict[str, Any]] = {}
+    pool_path = state.safe_project_path(project_dir, POOL_RELATIVE)
+    for row in _jsonl(pool_path):
+        raw_ref = row.get("cluster_ref")
+        ref = str(raw_ref[0]) if isinstance(raw_ref, list) and raw_ref else str(raw_ref or "")
+        if not ref or ref in origins:
+            continue
+        seed = str(row.get("seed_keyword") or "").strip()
+        note = str(row.get("note") or "")
+        if seed:
+            origins[ref] = {"kind": "plan", "label": seed, "path": POOL_RELATIVE, "keyword": str(row.get("keyword") or "")}
+        elif note:
+            origins[ref] = {"kind": "note", "label": note, "path": POOL_RELATIVE, "keyword": str(row.get("keyword") or "")}
+        else:
+            origins[ref] = {"kind": "pool", "label": "", "path": POOL_RELATIVE, "keyword": str(row.get("keyword") or "")}
+    plans = project_dir / "strategy"
+    for path in sorted(plans.glob("cluster-plan*.md")) if plans.is_dir() else []:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for heading in re.findall(r"^#{2,4}\s+(.+)$", text, flags=re.MULTILINE):
+            title = heading.strip().strip("*_`")
+            if title and title not in origins:
+                origins[title] = {"kind": "plan", "label": title, "path": f"strategy/{path.name}", "keyword": ""}
+    return origins
+
+
+def _evidence_window(project_dir: Path) -> dict[str, Any]:
+    payload = _json(project_dir / "audits/gsc/search-analytics/latest.json")
+    window = ((payload.get("windows") or {}).get("current") or {})
+    request = ((window.get("totals") or {}).get("request") or {})
+    return {
+        "path": "audits/gsc/search-analytics/latest.json",
+        "start": request.get("startDate"),
+        "end": request.get("endDate"),
+        "generated_at": payload.get("generated_at"),
+    }
+
+
 def _workspace_data(project_dir: Path) -> dict[str, Any]:
     pool_path = state.safe_project_path(project_dir, "strategy/keyword-pool.jsonl")
     pool_bytes = pool_path.read_bytes() if pool_path.exists() else b""
@@ -215,6 +263,8 @@ def _workspace_data(project_dir: Path) -> dict[str, Any]:
     market, market_meta = _dataforseo(project_dir)
     portfolio, portfolio_meta = _portfolio(project_dir)
     dives = _dives(project_dir)
+    cluster_origins = _cluster_origins(project_dir)
+    evidence_window = _evidence_window(project_dir) if gsc else {}
 
     combined: dict[str, dict[str, Any]] = {}
     for row in pool:
@@ -267,6 +317,7 @@ def _workspace_data(project_dir: Path) -> dict[str, Any]:
             cluster_members[str(row["cluster_ref"])].append(row)
     for row in combined.values():
         members = cluster_members.get(str(row.get("cluster_ref") or ""), [row])
+        row["origin_key"] = row.get("cluster_ref") or ""
         row["observed_queries"] = _query_evidence(members)
         row["cluster_gsc"] = _aggregate_gsc(row["observed_queries"])
         row["cluster_mapping_conflict"] = any(len(item["owner_urls"]) > 1 for item in row["observed_queries"])
@@ -283,6 +334,8 @@ def _workspace_data(project_dir: Path) -> dict[str, Any]:
             "portfolio": portfolio_meta,
             "research": {"path": "strategy/keyword-dives", "count": len(dives)},
         },
+        "cluster_origins": cluster_origins,
+        "evidence_window": evidence_window,
         "options": {
             "clusters": [{"id": key, "label": str(value.get("cluster_name") or value.get("title") or key)} for key, value in clusters.items()],
             "content_items": [{"id": key, "label": str(value.get("title") or key), "status": value.get("status", "")} for key, value in contents.items()],
@@ -476,6 +529,7 @@ def _topic_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         result.append({
             "row_key": cluster_ref or "|".join(key),
             "cluster_ref": cluster_ref,
+            "origin_key": [str(row.get("cluster_ref")) if not isinstance(row.get("cluster_ref"), list) else str((row.get("cluster_ref") or [""])[0]) for row in members if row.get("cluster_ref")],
             "representative_keyword": representative["keyword"],
             "target_url": target_urls[0] if len(target_urls) == 1 else "",
             "target_urls": target_urls,
@@ -494,6 +548,28 @@ def _topic_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "impressions": (aggregate or {}).get("impressions"),
         })
     return result
+
+
+def humanize_cluster_ref(ref: str) -> str:
+    """Readable form of a plan slug ("cable-management", "desk_shelf"); empty for opaque ids and camelCase keys."""
+    if not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)+", ref):
+        return ""
+    words = re.split(r"[-_]+", ref)
+    return " ".join(word[:1].upper() + word[1:] if len(word) > 2 else word for word in words)
+
+
+def _attach_origin(rows: list[dict[str, Any]], origins: dict[str, dict[str, Any]]) -> None:
+    """Tag each family with where its name comes from: a plan record or heading, the pool record, or GSC itself."""
+    for row in rows:
+        ref = str(row.get("cluster_ref") or "")
+        key = (row.get("origin_key") or []) if isinstance(row.get("origin_key"), list) else []
+        entry = origins.get(str(key[0])) if key else origins.get(ref)
+        if entry:
+            row["origin"] = {"kind": entry["kind"], "label": humanize_cluster_ref(ref), "path": entry["path"]}
+            if entry.get("keyword"):
+                row["origin"]["keyword"] = entry["keyword"]
+            continue
+        row["origin"] = {"kind": "observed", "label": "", "path": "audits/gsc/search-analytics/latest.json"}
 
 
 def _query_evidence(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

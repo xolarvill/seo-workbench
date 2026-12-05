@@ -8,6 +8,9 @@
 .table td small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
 .table td a { color: var(--ink); text-decoration: none; }
 .table td a:hover { text-decoration: underline; }
+.origin { color: var(--muted); }
+.originPath { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline dotted; cursor: pointer; }
+.originPath:hover { color: var(--primary); }
 .numeric { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 .flags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .owners { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }

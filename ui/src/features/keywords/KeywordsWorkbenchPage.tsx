@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Bot, Database, ExternalLink, Filter, RefreshCw, Search } from "lucide-react";
 
 import { ApiError, collectKeywordDataForSeo, fetchKeywordHandoff, fetchKeywordView, openCodex, updateKeywords, type KeywordViewParams } from "../../api/client";
-import type { KeywordDataset, KeywordDecision, KeywordPatch, KeywordRow, KeywordViewResponse } from "../../api/types";
+import type { KeywordDataset, KeywordDecision, KeywordOrigin, KeywordPatch, KeywordRow, KeywordViewResponse } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
 import type { KeywordSection } from "../../components/AppShell";
 import { HelpTooltip } from "../../components/HelpTooltip";
@@ -21,6 +21,7 @@ type Props = {
   refreshKey: number;
   refreshing: boolean;
   initialQuery?: string;
+  cluster?: string;
   section?: KeywordSection;
   onSectionChange?: (section: KeywordSection) => void;
   onRefresh: () => Promise<void>;
@@ -242,7 +243,26 @@ function KeywordDrawer({ row, data, busy, onClose, onSave, onHandoff, onCollectM
     </Drawer>;
 }
 
-export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initialQuery = "", section, onSectionChange, onRefresh, onOpenFile }: Props) {
+const originKindLabel: Record<KeywordOrigin["kind"], string> = { plan: "plan", pool: "keyword pool", note: "pool note", observed: "observed" };
+
+function originSourceText(origin: KeywordOrigin | undefined) {
+  if (!origin) return "Not observed";
+  if (origin.kind === "observed") return "No saved family — grouped from GSC queries";
+  const ref = origin.label ? ` family “${origin.label}”` : "";
+  if (origin.kind === "plan") return `Named by the cluster plan (${origin.path})${ref}`;
+  if (origin.kind === "note") return `Named by a keyword pool note${origin.keyword ? ` on “${origin.keyword}”` : ""} (${origin.path})`;
+  return `Named by the keyword pool record${origin.keyword ? ` “${origin.keyword}”` : ""} (${origin.path})`;
+}
+
+function OriginNotice({ cluster, origins, window, onOpenFile }: { cluster: string; origins: Record<string, KeywordOrigin>; window?: KeywordViewResponse["evidence_window"]; onOpenFile: (path: string) => void }) {
+  const origin = origins[cluster];
+  return <div className={styles.originNotice}>
+    <span><strong>Origin:</strong> {originSourceText(origin)}{origin?.path ? <> · <button type="button" className={styles.textButton} onClick={() => onOpenFile(origin.path)}>{origin.path}</button></> : null}</span>
+    <span><strong>Pages from:</strong> {window?.start && window?.end ? `GSC ${window.start} → ${window.end}` : "GSC, window not recorded"} · {window?.path || "audits/gsc/search-analytics/latest.json"}</span>
+  </div>;
+}
+
+export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initialQuery = "", cluster = "", section, onSectionChange, onRefresh, onOpenFile }: Props) {
   const [localSection, setLocalSection] = useState<KeywordSection>("pool");
   const activeSection = section ?? localSection;
   const dataset = sectionDataset[activeSection];
@@ -288,7 +308,7 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
   }, [dataset]);
 
   const effectiveScope = dataset === "keywords" ? scope : "";
-  const params = useMemo<KeywordViewParams>(() => ({ dataset, q: debouncedQuery, decision, stage, intent, source, mapping, scope: effectiveScope, sort, direction, limit: pageSize, offset }), [dataset, debouncedQuery, decision, stage, intent, source, mapping, effectiveScope, sort, direction, pageSize, offset]);
+  const params = useMemo<KeywordViewParams>(() => ({ dataset, q: debouncedQuery, decision, stage, intent, source, mapping, scope: effectiveScope, sort, direction, limit: pageSize, offset, cluster }), [dataset, debouncedQuery, decision, stage, intent, source, mapping, effectiveScope, sort, direction, pageSize, offset, cluster]);
   const { data, error, loading, setError } = useViewData(projectId, params, `${refreshKey}:${localRefresh}`, fetchKeywordView);
 
   const changeSection = (next: KeywordSection) => {
@@ -411,13 +431,14 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
       <strong>Research artifacts:</strong> rows are keywords with a dive in strategy/keyword-dives/ or a prioritize decision. “Not collected” means no dive exists yet, not that demand is zero.
     </p>
   ) : null;
+  const originNotice = dataset === "topics" && cluster && data ? <OriginNotice cluster={cluster} origins={data.cluster_origins || {}} window={data.evidence_window} onOpenFile={onOpenFile} /> : null;
   return <section className={styles.page} aria-labelledby="keywords-heading" aria-busy={loading}>
     <h1 id="keywords-heading" className="srOnly">Keywords</h1>
     <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label={datasetLabels[dataset]} total={data?.pagination.total} notice={message || undefined} />
     <WorkbenchFrame
       busy={loading}
       chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-      above={<>{poolNotice}{viewNotice}{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
+      above={<>{poolNotice}{originNotice}{viewNotice}{inQueue && dataset === "keywords" && selected.size ? <div className={styles.batchBar}><strong>{selected.size} selected</strong><button type="button" onClick={() => void selectAllFiltered()}>Select all {data?.pagination.total || 0} filtered</button><label><span>Field</span><select value={batchField} onChange={(event) => { const field = event.target.value as EditableField; setBatchField(field); setBatchValue(field === "decision" ? "prioritize" : ""); }}>{editableFields.map((field) => <option key={field.id} value={field.id}>{field.label}</option>)}</select></label>{data ? valueForField(data, batchField, batchValue, setBatchValue) : null}<button type="button" disabled={busy} onClick={() => void save(Array.from(selected), { [batchField]: batchValue } as KeywordPatch)}>Apply</button><button type="button" onClick={() => setSelected(new Set())}>Clear</button></div> : null}{error ? <p className={styles.error} role="alert">{error}</p> : null}</>}
       bar={<>
         <div className={chrome.left}>
           <span className={chrome.barTitle}>{tabHelp[dataset].label}</span>

@@ -2459,6 +2459,7 @@ def create_app(
         direction: str = "desc",
         limit: int = 50,
         offset: int = 0,
+        cluster: str = "",
     ) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
         try:
@@ -2476,7 +2477,16 @@ def create_app(
                 limit=limit,
                 offset=offset,
             )
-            return query_keyword_workspace(project_dir, query)
+            result = query_keyword_workspace(project_dir, query)
+            if cluster:
+                origins = result.get("cluster_origins") or {}
+                result["rows"] = [row for row in result["rows"] if str(row.get("cluster_ref") or "") == cluster]
+                if dataset == "topics":
+                    result["pagination"]["total"] = 1
+                else:
+                    result["pagination"]["total"] = len(result["rows"])
+                result["cluster_origins"] = {cluster: origins[cluster]} if cluster in origins else {}
+            return result
         except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 

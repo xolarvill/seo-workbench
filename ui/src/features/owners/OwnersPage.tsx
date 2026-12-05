@@ -150,17 +150,31 @@ function OwnerFile({ file, card, onOpenFile }: { file: FileSummary; card?: Keywo
     title={title}
     meta={`${file.path} · ${new Date(file.modified_at).toLocaleDateString()}`}
     stats={<span>Read{stats ? ` · ${formatMetric(stats.impressions)} impressions · ${stats.urls.length} ranking page${stats.urls.length === 1 ? "" : "s"}` : ""}</span>}
-    actions={stats?.urls[0] ? <a href={appHref("keywords", card?.observed_queries?.[0]?.query ? { q: card.observed_queries[0].query } : {}, "pool")}>View query family</a> : undefined}
+    actions={stats?.urls[0] ? <a href={card ? familyHref(card) : appHref("keywords", {}, "clusters")}>View query family</a> : undefined}
   />;
 }
 
-function ConflictRow({ row, cardsBySlug, onOpenCard }: { row: KeywordRow; cardsBySlug: ReadonlyMap<string, FileSummary>; onOpenCard: (row: KeywordRow) => void }) {
+function familyHref(row: KeywordRow) {
+  const ref = row.origin_key?.[0] || row.cluster_ref || "";
+  return ref ? appHref("keywords", { cluster: ref }, "clusters") : appHref("keywords", { q: row.observed_queries?.[0]?.query || "" }, "pool");
+}
+
+function originText(row: KeywordRow) {
+  const origin = row.origin;
+  if (!origin || origin.kind === "observed") return "Observed in GSC";
+  const named = origin.label ? ` · “${origin.label}”` : "";
+  if (origin.kind === "plan") return `Cluster plan${named}`;
+  if (origin.kind === "note") return `Pool note${origin.keyword ? ` on “${origin.keyword}”` : ""}`;
+  return `Keyword pool${origin.keyword ? ` · “${origin.keyword}”` : ""}`;
+}
+
+function ConflictRow({ row, cardsBySlug, onOpenCard, onOpenFile }: { row: KeywordRow; cardsBySlug: ReadonlyMap<string, FileSummary>; onOpenCard: (row: KeywordRow) => void; onOpenFile: (path: string) => void }) {
   const stats = topicStats(row);
   const title = topicTitle(row);
   const queries = row.observed_queries || [];
   const card = cardsBySlug.get(ownerSlug(title));
   return <tr>
-    <td><a href={appHref("keywords", { q: queries[0]?.query || title }, "pool")}>{title}</a><small>{queries.length} observed quer{queries.length === 1 ? "y" : "ies"}{row.target_url ? ` · intended: ${urlLabel(row.target_url)}` : ""}</small></td>
+    <td><a href={familyHref(row)}>{title}</a><small>{queries.length} observed quer{queries.length === 1 ? "y" : "ies"}{row.target_url ? ` · intended: ${urlLabel(row.target_url)}` : ""}</small><small className={styles.origin}>{originText(row)} · {row.origin?.path && <button type="button" className={styles.originPath} onClick={() => onOpenFile(row.origin!.path)}>{row.origin.path}</button>}</small></td>
     <td><span className={styles.flags}><StatusPill value="ownership conflict" context="status" tone="danger" />{row.missing_content ? <StatusPill value="missing content" context="status" tone="warning" /> : null}</span></td>
     <td><ul className={styles.owners}>{stats.urls.slice(0, 4).map((page) => <li key={page.url}><a href={appHref("pages", { q: page.url })}>{page.label}</a></li>)}{stats.urls.length > 4 ? <li>+{stats.urls.length - 4} more pages</li> : null}{!stats.urls.length ? <li>No ranking URL observed</li> : null}</ul></td>
     <td className={styles.numeric}>{formatMetric(stats.impressions)}</td>
@@ -252,7 +266,7 @@ export function OwnersPage({ projectId, refreshKey, onOpenFile, initialView = "c
   const conflictsPanel = <>
     {filteredConflicts.length ? <TableHover><div className={styles.tableScroll}><table className={styles.table} aria-label="Open ownership conflicts">
       <thead><tr><th>Query family</th><th>Status</th><th>Ranking pages</th><th className={styles.numeric}>Impressions</th><th>Resolve</th></tr></thead>
-      <tbody>{filteredConflicts.map((row) => <ConflictRow key={row.row_key} row={row} cardsBySlug={cardsBySlug} onOpenCard={(item) => void openCard(item)} />)}</tbody>
+      <tbody>{filteredConflicts.map((row) => <ConflictRow key={row.row_key} row={row} cardsBySlug={cardsBySlug} onOpenCard={(item) => void openCard(item)} onOpenFile={onOpenFile} />)}</tbody>
     </table></div></TableHover>
       : loading ? <div className={chrome.emptyState}><span>Loading query families…</span></div>
         : startHere ? <EmptyStart /> : <NoConflicts query={value} draftConflicts={draftConflicts} onClear={() => setQuery("")} onOpenCard={(row) => void openCard(row)} />}

@@ -389,3 +389,28 @@ def test_stage_filter_accepts_comma_list_and_scope_complements(tmp_path: Path) -
     assert view["summary"]["queue"] > 0
     assert view["summary"]["queue"] + view["summary"]["total"] >= view["summary"]["total"]
     assert "queue_stages" in view["summary"]
+
+
+def test_topic_origin_names_the_plan_record_behind_the_family(tmp_path: Path) -> None:
+    project_dir = project(tmp_path)
+    pool_path = project_dir / "strategy/keyword-pool.jsonl"
+    rows = [json.loads(line) for line in pool_path.read_text(encoding="utf-8").splitlines()]
+    rows[0]["seed_keyword"] = "desk shelf buying"
+    pool_path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    result = query_keyword_workspace(project_dir, KeywordWorkspaceQuery(dataset="topics", limit=100))
+    topic = next(row for row in result["rows"] if row["cluster_ref"] == "desk-shelf-cluster")
+
+    assert topic["origin"] == {"kind": "plan", "label": "Desk Shelf Cluster", "path": "strategy/keyword-pool.jsonl", "keyword": "desk shelf"}
+    assert topic["origin_key"] == ["desk-shelf-cluster"]
+    assert result["cluster_origins"]["desk-shelf-cluster"]["label"] == "desk shelf buying"
+
+
+def test_observed_family_without_saved_record_is_marked_observed(tmp_path: Path) -> None:
+    project_dir = project(tmp_path)
+    result = query_keyword_workspace(project_dir, KeywordWorkspaceQuery(dataset="topics", limit=100))
+    observed = [row for row in result["rows"] if not row["cluster_ref"]]
+
+    assert observed
+    assert {row["origin"]["kind"] for row in observed} == {"observed"}
+    assert observed[0]["origin"]["path"] == "audits/gsc/search-analytics/latest.json"

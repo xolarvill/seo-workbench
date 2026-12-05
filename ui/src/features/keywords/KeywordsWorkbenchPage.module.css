@@ -16,6 +16,9 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .error { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--separator); color: var(--danger-dark); background: var(--danger-wash); font-size: 12px; }
 .poolNotice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 0; padding: 7px 12px; border-bottom: 1px solid var(--separator); color: var(--ink-muted); background: var(--canvas); font-size: 11px; line-height: 1.5; }
 .poolNotice strong { color: var(--ink); }
+.originNotice { display: grid; gap: 2px; margin: 0; padding: 7px 12px; border-bottom: 1px solid var(--separator); color: var(--ink-muted); background: var(--canvas); font-size: 11px; line-height: 1.5; }
+.originNotice strong { color: var(--ink); }
+.originNotice .textButton { margin-left: 2px; }
 
 .tableScroll { display: flex; flex-direction: column; min-width: 0; min-height: 100%; }
 .tableScroll > table { flex: 0 0 auto; }

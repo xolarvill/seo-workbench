@@ -606,6 +606,7 @@ export type KeywordViewParams = {
   direction?: "asc" | "desc";
   limit?: number;
   offset?: number;
+  cluster?: string;
 };
 
 export async function fetchKeywordView(projectId: string, params: KeywordViewParams): Promise<KeywordViewResponse> {
