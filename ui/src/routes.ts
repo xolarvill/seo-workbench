@@ -1,6 +1,15 @@
-import type { ViewName } from "./components/AppShell";
+export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
 
-export function appHref(view: ViewName, params: Record<string, string> = {}) {
+const SECTIONED_VIEWS: Partial<Record<ViewName, string>> = {
+  keywords: "clusters",
+  audits: "overview",
+  content: "brief",
+  reports: "weekly",
+  integrations: "core",
+};
+
+export function appHref(view: ViewName, params: Record<string, string> = {}, section?: string) {
   const query = new URLSearchParams(params).toString();
-  return `#/${view}${query ? `?${query}` : ""}`;
+  const path = section || SECTIONED_VIEWS[view];
+  return `#/${view}${path ? `/${path}` : ""}${query ? `?${query}` : ""}`;
 }

@@ -208,7 +208,7 @@ export function ContentWorkbenchPage({ projectId, section, workspace, jobs, refr
             <>
               <dl className={styles.meta}>
                 <div><dt>Slug</dt><dd>{selected.slug || "-"}</dd></div>
-                <div><dt>Target keyword</dt><dd>{selected.target_keyword ? <a href={appHref("keywords", { q: selected.target_keyword })}>{selected.target_keyword}</a> : "-"}</dd></div>
+                <div><dt>Target keyword</dt><dd>{selected.target_keyword ? <a href={appHref("keywords", { q: selected.target_keyword }, "pool")}>{selected.target_keyword}</a> : "-"}</dd></div>
                 <div><dt>Words</dt><dd>{selected.word_count || "-"}</dd></div>
                 <div><dt>Scheduled</dt><dd>{selected.scheduled_at || "-"}</dd></div>
                 <div><dt>Review thread</dt><dd>{selected.review_thread_id || "-"}</dd></div>

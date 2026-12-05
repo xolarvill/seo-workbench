@@ -143,7 +143,7 @@ function targetPageHref(url: string) {
 }
 
 function keywordHref(keyword: string) {
-  return appHref("keywords", { q: keyword });
+  return appHref("keywords", { q: keyword }, "pool");
 }
 
 function valueForField(data: KeywordViewResponse, field: EditableField, value: string, setValue: (value: string) => void) {

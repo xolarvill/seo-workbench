@@ -143,7 +143,7 @@ function OwnerFile({ file, card, onOpenFile }: { file: FileSummary; card?: Keywo
     title={title}
     meta={`${file.path} · ${new Date(file.modified_at).toLocaleDateString()}`}
     stats={<span>Read{stats ? ` · ${formatMetric(stats.impressions)} impressions · ${stats.urls.length} ranking page${stats.urls.length === 1 ? "" : "s"}` : ""}</span>}
-    actions={stats?.urls[0] ? <a href={appHref("keywords", card?.observed_queries?.[0]?.query ? { q: card.observed_queries[0].query } : {})}>View query family</a> : undefined}
+    actions={stats?.urls[0] ? <a href={appHref("keywords", card?.observed_queries?.[0]?.query ? { q: card.observed_queries[0].query } : {}, "pool")}>View query family</a> : undefined}
   />;
 }
 
@@ -153,7 +153,7 @@ function ConflictRow({ row, cardsBySlug, busy, onOpenCard }: { row: KeywordRow; 
   const queries = row.observed_queries || [];
   const card = cardsBySlug.get(ownerSlug(title));
   return <tr>
-    <td><a href={appHref("keywords", { q: queries[0]?.query || title })}>{title}</a><small>{queries.length} observed quer{queries.length === 1 ? "y" : "ies"}{row.target_url ? ` · intended: ${urlLabel(row.target_url)}` : ""}</small></td>
+    <td><a href={appHref("keywords", { q: queries[0]?.query || title }, "pool")}>{title}</a><small>{queries.length} observed quer{queries.length === 1 ? "y" : "ies"}{row.target_url ? ` · intended: ${urlLabel(row.target_url)}` : ""}</small></td>
     <td><span className={styles.flags}><StatusPill value="ownership conflict" context="status" tone="danger" />{row.missing_content ? <StatusPill value="missing content" context="status" tone="warning" /> : null}</span></td>
     <td><ul className={styles.owners}>{stats.urls.slice(0, 4).map((page) => <li key={page.url}><a href={appHref("pages", { q: page.url })}>{page.label}</a></li>)}{stats.urls.length > 4 ? <li>+{stats.urls.length - 4} more pages</li> : null}{!stats.urls.length ? <li>No ranking URL observed</li> : null}</ul></td>
     <td className={styles.numeric}>{formatMetric(stats.impressions)}</td>
@@ -225,7 +225,7 @@ export function OwnersPage({ projectId, refreshKey, onOpenFile }: Props) {
       <div className={styles.block}>
         <div className={styles.blockHead}>
           <div className={styles.blockTitle}><h2>Open conflicts</h2><small>{loading ? "Loading query families…" : `${conflicts.length} famil${conflicts.length === 1 ? "y ranks" : "ies rank"} on more than one page${topics ? ` of ${topics.pagination.total.toLocaleString()} observed` : ""}`}</small></div>
-          <a href={appHref("keywords")}>Open Clusters →</a>
+          <a href={appHref("keywords", {}, "clusters")}>Open Clusters →</a>
         </div>
         {filteredConflicts.length ? <TableHover><div className={styles.tableScroll}><table className={styles.table}>
           <thead><tr><th>Query family</th><th>Status</th><th>Ranking pages</th><th className={styles.numeric}>Impressions</th><th>Resolve</th></tr></thead>

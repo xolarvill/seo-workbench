@@ -508,7 +508,7 @@ describe("workbench frontend", () => {
     expect(await screen.findByRole("dialog", { name: "Page workspace details" })).toBeTruthy();
     expect(within(screen.getByRole("table", { name: "Search and business performance comparison" })).getByText("120")).toBeTruthy();
     expect(within(screen.getByRole("table", { name: "Top query performance" })).getByText("desk cable management")).toBeTruthy();
-    expect(within(screen.getByRole("table", { name: "Top query performance" })).getByRole("link", { name: "desk cable management" }).getAttribute("href")).toContain("#/keywords?q=desk+cable+management");
+    expect(within(screen.getByRole("table", { name: "Top query performance" })).getByRole("link", { name: "desk cable management" }).getAttribute("href")).toContain("#/keywords/pool?q=desk+cable+management");
     expect(within(screen.getByRole("table", { name: "Observed click change drivers" })).getByText("desk cable management")).toBeTruthy();
     expect(screen.getByText("Position 4–20 impressions")).toBeTruthy();
     expect(screen.getByText("CTR benchmark q-value")).toBeTruthy();
@@ -647,7 +647,7 @@ describe("workbench frontend", () => {
     expect(screen.getByText("review digest")).toBeTruthy();
     expect(screen.getByText("QC ok")).toBeTruthy();
     expect(screen.getAllByText("Approved", { selector: ".statusPill" }).every((pill) => pill.getAttribute("data-tone") === "success")).toBe(true);
-    expect(screen.getByRole("link", { name: "desk shelf" }).getAttribute("href")).toContain("#/keywords?q=desk+shelf");
+    expect(screen.getByRole("link", { name: "desk shelf" }).getAttribute("href")).toContain("#/keywords/pool?q=desk+shelf");
     await waitFor(() => expect(fetchFiles).toHaveBeenCalled());
     expect(screen.queryByText("content/briefs/rec1.md")).toBeNull();
     expect(screen.queryByText("content/reports/daily.md")).toBeNull();
