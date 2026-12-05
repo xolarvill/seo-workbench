@@ -77,6 +77,7 @@ function connectionSectionFromRoute(route: HashRoute): ConnectionSection {
 
 function fileView(path: string): ViewName | null {
   if (path.startsWith("strategy/owners/")) return "owners";
+  if (path.startsWith("context/")) return "owners";
   if (path.startsWith("reports/") || path.startsWith("content/reports/")) return "reports";
   if (path.startsWith("strategy/briefs/") || path.startsWith("strategy/keyword-dives/")) return "content";
   if (path.startsWith("content/")) return "content";
@@ -190,6 +191,7 @@ export function App() {
       setRoute(hashRoute());
       return;
     }
+    if (path.startsWith("context/")) navigate("owners", true);
     if (path.startsWith("reports/") || path.startsWith("content/reports/")) {
       window.location.hash = `/reports/${activeReportSection}`;
       setRoute(hashRoute());

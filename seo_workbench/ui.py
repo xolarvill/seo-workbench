@@ -3326,6 +3326,32 @@ def create_app(
             },
         }
 
+    @app.post("/api/v1/projects/{project_id}/files/{relative_path:path}", status_code=201)
+    def create_file(project_id: str, relative_path: str, update: FileUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        path = _markdown_path(project_dir, relative_path)
+        saved = update.content.encode("utf-8")
+        if len(saved) > MAX_MARKDOWN_BYTES:
+            raise HTTPException(status_code=413, detail="Markdown file is too large for the editor")
+        with project_lock(project_dir, lock_root=runtime_dir.parent / "locks"):
+            if path.exists() or path.is_symlink():
+                raise HTTPException(status_code=409, detail={"code": "file_exists", "path": relative_path})
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_text(path, update.content)
+        hub.publish(
+            {
+                "type": "file.saved",
+                "project_id": project_id,
+                "path": relative_path,
+                "revision": _revision(saved),
+                "at": _timestamp(),
+            }
+        )
+        return {
+            "ok": True,
+            "file": {"path": relative_path, "revision": _revision(saved), "modified_at": _timestamp()},
+        }
+
     @app.get("/api/v1/projects/{project_id}/media")
     def markdown_media(project_id: str, source: str, document: str) -> FileResponse:
         project_dir = _project(project_id, projects_root)

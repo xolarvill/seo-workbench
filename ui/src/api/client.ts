@@ -502,6 +502,21 @@ export async function saveMarkdown(
   return payload.file;
 }
 
+export async function createMarkdown(
+  projectId: string,
+  path: string,
+  content: string,
+): Promise<{ revision: string; modified_at: string }> {
+  const payload = await request<{ file: { revision: string; modified_at: string } }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/files/${path.split("/").map(encodeURIComponent).join("/")}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    },
+  );
+  return payload.file;
+}
+
 export async function fetchJobs(projectId: string): Promise<Job[]> {
   const payload = await request<{ jobs: Job[] }>(`/api/v1/projects/${encodeURIComponent(projectId)}/jobs`);
   return payload.jobs;

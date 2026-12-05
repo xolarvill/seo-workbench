@@ -928,6 +928,23 @@ def test_markdown_api_saves_with_revision_and_rejects_stale_write(tmp_path: Path
     assert (project_dir / path).read_text(encoding="utf-8") == "# Agent edit\n"
 
 
+def test_markdown_api_creates_new_owner_card_once(tmp_path: Path) -> None:
+    client, project_dir = ui_client(tmp_path)
+    path = "strategy/owners/desk-drawer.md"
+    with client:
+        created = client.post(f"/api/v1/projects/store/files/{path}", json={"content": "# Page owner: desk drawer\n"})
+        duplicate = client.post(f"/api/v1/projects/store/files/{path}", json={"content": "# Overwrite\n"})
+        readonly = client.post("/api/v1/projects/store/files/.runtime/token.md", json={"content": "x"})
+
+    assert created.status_code == 201
+    assert created.json()["file"]["revision"]
+    assert (project_dir / path).read_text(encoding="utf-8") == "# Page owner: desk drawer\n"
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"]["code"] == "file_exists"
+    assert (project_dir / path).read_text(encoding="utf-8") == "# Page owner: desk drawer\n"
+    assert readonly.status_code == 400
+
+
 def test_markdown_api_rejects_runtime_non_markdown_and_traversal_paths(tmp_path: Path) -> None:
     client, _ = ui_client(tmp_path)
     with client:

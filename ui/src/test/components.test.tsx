@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSeoChange, evaluateSeoChange, fetchFiles, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditView, fetchTutorial, fetchTutorials, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
+import { createMarkdown, createSeoChange, evaluateSeoChange, fetchFiles, fetchKeywordView, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditView, fetchTutorial, fetchTutorials, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
 import type { FileSummary, Job, PageDetailResponse, PageViewResponse, PresentationStatus, ReportArchive, SeoChangesResponse, TechAuditData, TechAuditDetailResponse, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "../api/types";
 import { AppShell } from "../components/AppShell";
 import { Drawer } from "../components/Drawer";
@@ -12,7 +12,7 @@ import { MarkdownPreview } from "../features/editor/MarkdownPreview";
 import MarkdownOverlay from "../features/editor/MarkdownOverlay";
 import { EvidenceStatusCard } from "../features/overview/EvidenceRail";
 import { OverviewPage } from "../features/overview/OverviewPage";
-import { OwnersPage } from "../features/owners/OwnersPage";
+import { cardDraft, ownerCardPath, OwnersPage } from "../features/owners/OwnersPage";
 import { PagesWorkbenchPage } from "../features/pages/PagesWorkbenchPage";
 import { ReportsPage } from "../features/reports/ReportsPage";
 import { TimelinePage } from "../features/timeline/TimelinePage";
@@ -21,9 +21,11 @@ import { TechnicalAuditPage } from "../features/technical-audit/TechnicalAuditPa
 import { WorkflowPage } from "../features/workflow/WorkflowPage";
 
 vi.mock("../api/client", () => ({
+  createMarkdown: vi.fn(),
   createSeoChange: vi.fn(),
   evaluateSeoChange: vi.fn(),
   fetchFiles: vi.fn(),
+  fetchKeywordView: vi.fn(),
   fetchMarkdown: vi.fn(),
   fetchPageDetail: vi.fn(),
   fetchPageView: vi.fn(),
@@ -673,23 +675,50 @@ describe("workbench frontend", () => {
     expect(await screen.findByText("content/briefs/rec1.md")).toBeTruthy();
   });
 
-  it("lists owner cards and opens them in the Markdown reader", async () => {
+  it("lists owner cards, shows open conflicts, and creates a card from a conflict", async () => {
     const openFile = vi.fn();
     vi.mocked(fetchFiles).mockResolvedValueOnce([
       { path: "strategy/owners/README.md", name: "README.md", size: 4200, modified_at: "2026-08-19T00:00:00Z" },
       { path: "strategy/owners/studio.md", name: "studio.md", size: 1200, modified_at: "2026-08-19T00:00:00Z" },
       { path: "strategy/owners/cable-tray.md", name: "cable-tray.md", size: 1600, modified_at: "2026-08-19T00:00:00Z" },
     ]);
+    vi.mocked(fetchKeywordView).mockResolvedValueOnce({
+      ok: true, dataset: "topics", rows: [
+        { row_key: "a", cluster_ref: "cluster-one", representative_keyword: "desk drawer", target_url: "", target_urls: [], target_content_id: "", target_content_ids: [], keyword_count: 1, keywords: ["desk drawer"], query_count: 1, ownership_conflict: true, missing_content: true, impressions: 20,
+          observed_queries: [{ query: "desk drawer", raw_queries: ["desk drawer"], clicks: 0, impressions: 20, ctr: 0, position: 25.9, owner_urls: ["https://www.example.com/products/drawer", "https://www.example.com/products/drawer-two"] }] },
+        { row_key: "b", cluster_ref: "b", representative_keyword: "cable tray", target_url: "", target_urls: [], target_content_id: "", target_content_ids: [], keyword_count: 1, keywords: ["cable tray"], query_count: 1, ownership_conflict: false, impressions: 5,
+          observed_queries: [{ query: "cable tray", raw_queries: ["cable tray"], clicks: 0, impressions: 5, ctr: 0, position: 9, owner_urls: ["https://www.example.com/products/cable-tray"] }] },
+      ],
+      pagination: { total: 2, limit: 500, offset: 0 }, summary: {} as never, facets: {}, sources: { gsc: { path: "audits/gsc/latest.json", count: 2 } }, options: { clusters: [], content_items: [] }, revision: "r0",
+    });
+    vi.mocked(createMarkdown).mockResolvedValueOnce({ revision: "r1", modified_at: "2026-12-05T00:00:00Z" });
     render(<OwnersPage projectId="shop" refreshKey={0} onOpenFile={openFile} />);
 
-    expect(await screen.findByRole("heading", { name: "Owners" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /Page owners/ })).toBeTruthy();
     expect(screen.getByText("Owner card index")).toBeTruthy();
     expect(screen.getByText("Cable Tray")).toBeTruthy();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search owner cards" }), { target: { value: "studio" } });
+    expect(await screen.findByRole("link", { name: "Cluster One" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "b" })).toBeNull();
+    
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Search page owners" }), { target: { value: "studio" } });
     expect(screen.getByText("Studio")).toBeTruthy();
     expect(screen.queryByText("Cable Tray")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open Studio" }));
     expect(openFile).toHaveBeenCalledWith("strategy/owners/studio.md");
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Search page owners" }), { target: { value: "desk drawer" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Create owner card for Cluster One" }));
+    await waitFor(() => expect(createMarkdown).toHaveBeenCalledWith("shop", "strategy/owners/cluster-one.md", expect.stringContaining("# Page owner: Cluster One")));
+    expect(openFile).toHaveBeenCalledWith("strategy/owners/cluster-one.md");
+  });
+
+  it("derives owner card paths and drafts from a query family", () => {
+    expect(ownerCardPath("Heavy Duty Monitor Arm / VESA")).toBe("strategy/owners/heavy-duty-monitor-arm-vesa.md");
+    const draft = cardDraft({ row_key: "a", cluster_ref: "cluster-one", owner_urls: ["https://www.example.com/a"], representative_keyword: "desk drawer", observed_queries: [{ query: "desk drawer", raw_queries: [], clicks: 0, impressions: 20, ctr: 0, position: 25.9, owner_urls: ["https://www.example.com/a"] }] }, "2026-12-05");
+    expect(draft).toContain("| desk drawer | 0 | 20 | 25.9 |");
+    expect(draft).toContain("https://www.example.com/a");
+    expect(draft).toContain("- Intended owner: **undecided**");
   });
 
   it("renders reports notify as a dedicated workspace", async () => {

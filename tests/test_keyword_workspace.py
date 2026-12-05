@@ -306,6 +306,14 @@ def test_topic_map_keeps_one_cluster_row_and_flags_target_conflicts(tmp_path: Pa
     assert matches[0]["target_conflict"] is True
 
 
+def test_topic_map_ignores_decision_queue_scope(tmp_path: Path) -> None:
+    project_dir = project(tmp_path)
+    mapped = query_keyword_workspace(project_dir, KeywordWorkspaceQuery(dataset="topics", limit=100))["rows"]
+    assert query_keyword_workspace(project_dir, KeywordWorkspaceQuery(dataset="topics", scope="map", limit=100))["rows"] == mapped
+    assert query_keyword_workspace(project_dir, KeywordWorkspaceQuery(dataset="topics", scope="queue", limit=100))["rows"] == mapped
+    assert mapped
+
+
 def test_topic_map_sorts_missing_query_evidence_last_without_coercing_to_zero(tmp_path: Path) -> None:
     project_dir = project(tmp_path)
     pool_path = project_dir / "strategy/keyword-pool.jsonl"

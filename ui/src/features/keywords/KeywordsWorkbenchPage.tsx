@@ -81,7 +81,7 @@ function sourceCount(name: string, item: { count: number; collection_status?: st
 const columnHelp: Record<string, { label: string; text: ReactNode }> = {
   decision: { label: "Decision", text: <><strong>Is this query worth investing in?</strong><ul><li>Prioritize: move forward</li><li>Hold: park</li><li>Drop: abandon.</li><li>Notice: do not create a competing page for a query that already has an owner.</li></ul></> },
   stage: { label: "Stage", text: <><strong>Keyword-side pipeline position (steps 1-4 of the article pipeline).</strong><ul><li>needs decision → mapped → demand check → researched → handed off.</li><li>Content-side steps (brief, production, publish) live in the Content workbench.</li></ul></> },
-  owner: { label: "Owner", text: <><strong>Which page owns this query family (observed from GSC).</strong><ul><li>A candidate is a query family with no intended owner.</li><li>Multiple URLs ranking for one query = conflict (cannibalization).</li><li>gap = no observed owner yet.</li></ul></> },
+  owner: { label: "Owner", text: <><strong>Which page owns this query family (observed from GSC).</strong><ul><li>An owner is a page, not a person.</li><li>A candidate is a query family with no intended owner.</li><li>Multiple URLs ranking for one query = conflict (cannibalization). Resolve it in <a href="#/owners">Owners</a>.</li><li>gap = no observed owner yet.</li></ul></> },
   volume: { label: "Volume", text: <><strong>Monthly search volume (market side).</strong><ul><li>DataForSEO measurement preferred; falls back to source hints when not collected.</li></ul></> },
   cpc: { label: "CPC", text: "Cost per click (DataForSEO or source hint)" },
   competition: { label: "Competition", text: "Competition (DataForSEO). High competition ≠ not worth it — differentiation decides." },
@@ -157,7 +157,7 @@ function ownerCell(row: KeywordRow) {
   const observed = row.owner_urls || [];
   const intended = row.target_url || (row.target_content_id ? `content:${row.target_content_id}` : "");
   if (observed.length > 1) {
-    return <span className={styles.ownerCell}>{observed.slice(0, 3).map((url) => <a key={url} href={targetPageHref(url)} onClick={(event) => event.stopPropagation()}>{url}</a>)}<StatusPill value="conflict" context="status" tone="danger" /></span>;
+    return <span className={styles.ownerCell}>{observed.slice(0, 3).map((url) => <a key={url} href={targetPageHref(url)} onClick={(event) => event.stopPropagation()}>{url}</a>)}<StatusPill value="conflict" context="status" tone="danger" />{row.observed_queries?.[0]?.query ? <a href={appHref("owners", { q: row.observed_queries[0].query })} onClick={(event) => event.stopPropagation()}>Resolve in Owners →</a> : null}</span>;
   }
   if (observed.length === 1) {
     return <span className={styles.ownerCell}>{intended ? <a href={targetPageHref(observed[0])} onClick={(event) => event.stopPropagation()}>{observed[0]}</a> : <a href={targetPageHref(observed[0])} onClick={(event) => event.stopPropagation()}>{observed[0]}</a>}</span>;
@@ -404,7 +404,7 @@ export function KeywordsWorkbenchPage({ projectId, refreshKey, refreshing, initi
   ) : null;
   const viewNotice = dataset === "topics" && data ? (
     <p className={styles.poolNotice}>
-      <strong>Query families, not a visual map:</strong> {data.pagination.total} cluster{data.pagination.total === 1 ? "" : "s"} group observed queries and saved decisions. Flags mark ownership, target, or content conflicts. For per-URL coverage, use <a href="#/pages">Pages</a>.
+      <strong>Query families, not a visual map:</strong> {data.pagination.total} cluster{data.pagination.total === 1 ? "" : "s"} group observed queries and saved decisions. Flags mark ownership, target, or content conflicts. Resolve ownership in <a href="#/owners">Page owners</a>; for per-URL coverage, use <a href="#/pages">Pages</a>.
     </p>
   ) : dataset === "research" && data ? (
     <p className={styles.poolNotice}>

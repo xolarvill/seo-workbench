@@ -61,7 +61,11 @@ def query_keyword_workspace(project_dir: Path, query: KeywordWorkspaceQuery) -> 
         rows = _topic_rows(rows)
     elif query.dataset == "research":
         rows = [row for row in rows if row.get("research_path") or row.get("decision") == "prioritize"]
-    if query.scope == "queue":
+    if query.dataset == "topics":
+        # Topics are query families, not decision-queue rows: ownership conflicts must stay visible
+        # whichever side of the queue their member queries fall on.
+        pass
+    elif query.scope == "queue":
         rows = [row for row in rows if _in_queue(row)]
     elif query.scope == "map":
         rows = [row for row in rows if not _in_queue(row)]
