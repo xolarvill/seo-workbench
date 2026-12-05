@@ -16,7 +16,7 @@ So the web workspace is first a trust surface. It shows what the agent did, what
 
 A good interface here is an engagement surface, not a control panel. It makes the state inspectable without requiring the human to read every log or understand every method. Trust is earned through visible evidence and calibrated by the risk of the action: more autonomy for reversible local work, more explicit checkpoints for money, publication, and anything hard to undo.
 
-We are not at AGI yet. The pattern is still a human dispatching a task to an agent, then judging the result. The interface has to make that judgment possible — including the judgment that the agent did poorly — without pretending the agent is always right or making the human shadow every step.
+We are not at AGI yet, and the human still sets the goal, the boundaries, and the final call. But this is not a ticket queue: the agent is expected to notice opportunities, propose the next piece of work, and start a task it can justify inside the authorized workspace. Initiative and creativity are part of the job, not a deviation from it. The interface has to support both directions: the human can hand over a goal, and the agent can come back with a task worth doing. It must also keep the result judgeable — including the judgment that the agent did poorly — without pretending the agent is always right or making the human shadow every step.
 
 ## As the work gets harder, full human participation stops being possible
 
@@ -38,7 +38,7 @@ That relationship is the product. The CLI, the project files, the skills, and th
 
 ## What this means in practice
 
-- Default to action inside the authorized workspace; escalate only for authority, money, irreversibility, or genuine ambiguity.
+- Default to action inside the authorized workspace; propose the next task when the evidence calls for it, and escalate only for authority, money, irreversibility, or genuine ambiguity.
 - Keep project state in local files that both the agent and the human can inspect.
 - Present information as decisions and evidence, not as an execution log.
 - Calibrate autonomy to risk and demonstrated quality; never present an unverified result as a guarantee.
