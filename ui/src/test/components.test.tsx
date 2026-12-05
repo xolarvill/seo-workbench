@@ -695,22 +695,32 @@ describe("workbench frontend", () => {
     render(<OwnersPage projectId="shop" refreshKey={0} onOpenFile={openFile} />);
 
     expect(await screen.findByRole("heading", { name: /Page owners/ })).toBeTruthy();
-    expect(screen.getByText("Owner card index")).toBeTruthy();
-    expect(screen.getByText("Cable Tray")).toBeTruthy();
     expect(await screen.findByRole("link", { name: "Cluster One" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "b" })).toBeNull();
-    
+    expect(screen.getByRole("tab", { name: /Conflicts/ })).toBeTruthy();
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Search page owners" }), { target: { value: "studio" } });
+    fireEvent.click(screen.getByRole("tab", { name: /Owner cards/ }));
+    expect(screen.getByText("Owner card index")).toBeTruthy();
+    expect(screen.getByText("Cable Tray")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Search owner cards" }), { target: { value: "studio" } });
     expect(screen.getByText("Studio")).toBeTruthy();
     expect(screen.queryByText("Cable Tray")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open Studio" }));
     expect(openFile).toHaveBeenCalledWith("strategy/owners/studio.md");
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Search page owners" }), { target: { value: "desk drawer" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Search owner cards" }), { target: { value: "cluster one" } });
     fireEvent.click(await screen.findByRole("button", { name: "Create owner card for Cluster One" }));
     await waitFor(() => expect(createMarkdown).toHaveBeenCalledWith("shop", "strategy/owners/cluster-one.md", expect.stringContaining("# Page owner: Cluster One")));
     expect(openFile).toHaveBeenCalledWith("strategy/owners/cluster-one.md");
+  });
+
+  it("shows the ownership explanation in the middle when a project has no owners yet", async () => {
+    vi.mocked(fetchFiles).mockResolvedValueOnce([]);
+    vi.mocked(fetchKeywordView).mockResolvedValueOnce({ ok: true, dataset: "topics", rows: [], pagination: { total: 0, limit: 500, offset: 0 }, summary: {} as never, facets: {}, sources: {}, options: { clusters: [], content_items: [] }, revision: "r0" });
+    render(<OwnersPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
+    expect(await screen.findByText("No pages to review yet")).toBeTruthy();
+    expect(screen.getByText(/Page owners records which page is responsible/)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("derives owner card paths and drafts from a query family", () => {

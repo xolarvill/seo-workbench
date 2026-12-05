@@ -1,4 +1,4 @@
-import { FilePlus2, FileText } from "lucide-react";
+import { FilePlus2, FileText, Waypoints } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
 import { ApiError, createMarkdown, fetchKeywordView, type KeywordViewParams } from "../../api/client";
@@ -8,6 +8,7 @@ import { HelpTooltip } from "../../components/HelpTooltip";
 import { StatusPill } from "../../components/StatusPill";
 import { TableHover } from "../../components/TableHover";
 import { SearchField } from "../../components/WorkbenchControls";
+import { WorkbenchFrame, WorkbenchTabs, chrome, type WorkbenchTab } from "../../components/WorkbenchChrome";
 import { useFiles, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
 import styles from "./OwnersPage.module.css";
@@ -15,10 +16,14 @@ import styles from "./OwnersPage.module.css";
 const OWNER_ROOT = "strategy/owners/";
 const TOPIC_PARAMS: KeywordViewParams = { dataset: "topics", scope: "map", limit: 500 };
 
+export type OwnersView = "conflicts" | "cards";
+
 type Props = {
   projectId: string;
   refreshKey: number;
   onOpenFile: (path: string) => void;
+  initialView?: OwnersView;
+  onViewChange?: (view: OwnersView) => void;
 };
 
 export function ownerSlug(value: string) {
@@ -119,7 +124,7 @@ export function cardDraft(row: KeywordRow, created: string) {
     "",
     "| Page | Evidence |",
     "|---|---|",
-    ...(uniquePages(queries.flatMap((item) => item.owner_urls || [])).map((page) => `| ${page.url} | GSC ranking URL |`)),
+    ...uniquePages(queries.flatMap((item) => item.owner_urls || [])).map((page) => `| ${page.url} | GSC ranking URL |`),
     ...(queries.some((item) => item.owner_urls?.length) ? [] : ["| _No ranking URL observed yet_ | |"]),
     "",
     "## Decision",
@@ -131,6 +136,8 @@ export function cardDraft(row: KeywordRow, created: string) {
     "",
   ].join("\n");
 }
+
+const ownerHelp = <>An owner is a <strong>page</strong>, not a person. Google ranks pages, not sites: when two pages target the same query family they compete and both lose. Pick one page per family, record it in an owner card under <code>strategy/owners/</code>, and send the other ranking pages elsewhere. Person accountability lives in Audit issues.</>;
 
 function OwnerFile({ file, card, onOpenFile }: { file: FileSummary; card?: KeywordRow; onOpenFile: (path: string) => void }) {
   const title = ownerTitle(file);
@@ -147,7 +154,7 @@ function OwnerFile({ file, card, onOpenFile }: { file: FileSummary; card?: Keywo
   />;
 }
 
-function ConflictRow({ row, cardsBySlug, busy, onOpenCard }: { row: KeywordRow; cardsBySlug: ReadonlyMap<string, FileSummary>; busy: boolean; onOpenCard: (row: KeywordRow) => void }) {
+function ConflictRow({ row, cardsBySlug, onOpenCard }: { row: KeywordRow; cardsBySlug: ReadonlyMap<string, FileSummary>; onOpenCard: (row: KeywordRow) => void }) {
   const stats = topicStats(row);
   const title = topicTitle(row);
   const queries = row.observed_queries || [];
@@ -157,17 +164,47 @@ function ConflictRow({ row, cardsBySlug, busy, onOpenCard }: { row: KeywordRow; 
     <td><span className={styles.flags}><StatusPill value="ownership conflict" context="status" tone="danger" />{row.missing_content ? <StatusPill value="missing content" context="status" tone="warning" /> : null}</span></td>
     <td><ul className={styles.owners}>{stats.urls.slice(0, 4).map((page) => <li key={page.url}><a href={appHref("pages", { q: page.url })}>{page.label}</a></li>)}{stats.urls.length > 4 ? <li>+{stats.urls.length - 4} more pages</li> : null}{!stats.urls.length ? <li>No ranking URL observed</li> : null}</ul></td>
     <td className={styles.numeric}>{formatMetric(stats.impressions)}</td>
-    <td><span className={styles.rowActions}><button type="button" className={styles.textButton} disabled={busy} onClick={() => onOpenCard(row)}>{card ? <><FileText aria-hidden="true" size={13} /> Open owner card</> : <><FilePlus2 aria-hidden="true" size={13} /> Create owner card</>}</button>{queries[0] ? <a href={appHref("keywords", { q: queries[0].query })}>Map it →</a> : null}</span></td>
+    <td><span className={styles.rowActions}><button type="button" className={styles.textButton} onClick={() => onOpenCard(row)}>{card ? <><FileText aria-hidden="true" size={13} /> Open owner card</> : <><FilePlus2 aria-hidden="true" size={13} /> Create owner card</>}</button>{queries[0] ? <a href={appHref("keywords", { q: queries[0].query })}>Map it →</a> : null}</span></td>
   </tr>;
 }
 
-export function OwnersPage({ projectId, refreshKey, onOpenFile }: Props) {
+function EmptyStart() {
+  return <div className={chrome.emptyState}>
+    <Waypoints aria-hidden="true" size={22} />
+    <strong>No pages to review yet</strong>
+    <span>Page owners records which page is responsible for each query family. Conflicts appear once GSC query-page evidence is collected, and owner cards are where the decisions live.</span>
+  </div>;
+}
+
+function NoConflicts({ query, draftConflicts, onClear, onOpenCard }: { query: string; draftConflicts: KeywordRow[]; onClear: () => void; onOpenCard: (row: KeywordRow) => void }) {
+  return <div className={chrome.emptyState}>
+    <strong>{query ? "No conflicts match this search" : "No open ownership conflicts"}</strong>
+    <span>{query ? "Query families and ranking pages are both searched." : `Every observed query family ranks on one page.${draftConflicts.length ? ` ${draftConflicts.length} famil${draftConflicts.length === 1 ? "y still needs" : "ies still need"} an owner card.` : ""}`}</span>
+    {query ? <button type="button" className={styles.textButton} onClick={onClear}>Clear search</button> : null}
+    {!query && draftConflicts.length ? <button type="button" className={styles.cta} onClick={() => onOpenCard(draftConflicts[0])}>Create the first owner card</button> : null}
+  </div>;
+}
+
+export function OwnersPage({ projectId, refreshKey, onOpenFile, initialView = "conflicts", onViewChange }: Props) {
   const { files, error } = useFiles(projectId, refreshKey);
   const { data: topics, error: topicsError, loading } = useViewData(projectId, TOPIC_PARAMS, refreshKey, fetchKeywordView);
+  const [localView, setLocalView] = useState<OwnersView>(initialView);
+  const [lastInitialView, setLastInitialView] = useState<OwnersView>(initialView);
+  if (lastInitialView !== initialView) {
+    setLastInitialView(initialView);
+    setLocalView(initialView);
+  }
+  const activeView = localView;
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const value = query.trim().toLowerCase();
+
+  const changeView = (next: OwnersView) => {
+    setLocalView(next);
+    onViewChange?.(next);
+    setQuery("");
+  };
 
   const ownerFiles = useMemo(() => files.filter((file) => file.path.startsWith(OWNER_ROOT)), [files]);
   const cardsBySlug = useMemo(() => new Map(ownerFiles.map((file) => [file.name.replace(/\.md$/i, ""), file])), [ownerFiles]);
@@ -180,7 +217,7 @@ export function OwnersPage({ projectId, refreshKey, onOpenFile }: Props) {
     return `${ownerTitle(file)} ${file.path} ${card ? topicStats(card).urls.map((page) => page.url).join(" ") : ""}`;
   }, [cardFor]);
   const filteredFiles = useMemo(() => value ? ownerFiles.filter((file) => fileSearch(file).toLowerCase().includes(value)) : ownerFiles, [fileSearch, ownerFiles, value]);
-  const draftConflicts = useMemo(() => value ? filteredConflicts.filter((row) => !cardsBySlug.has(ownerSlug(topicTitle(row)))) : conflicts.filter((row) => !cardsBySlug.has(ownerSlug(topicTitle(row)))), [cardsBySlug, conflicts, filteredConflicts, value]);
+  const draftConflicts = useMemo(() => conflicts.filter((row) => !cardsBySlug.has(ownerSlug(topicTitle(row)))), [cardsBySlug, conflicts]);
 
   const openCard = useCallback(async (row: KeywordRow) => {
     const title = topicTitle(row);
@@ -204,46 +241,47 @@ export function OwnersPage({ projectId, refreshKey, onOpenFile }: Props) {
     }
   }, [cardsBySlug, onOpenFile, projectId]);
 
+  const tabs: WorkbenchTab<OwnersView>[] = [
+    { id: "conflicts", label: "Conflicts", count: loading ? undefined : conflicts.length },
+    { id: "cards", label: "Owner cards", count: ownerFiles.length },
+  ];
+  const startHere = !loading && !error && !topicsError && !conflicts.length && !ownerFiles.length;
+  const searchLabel = activeView === "conflicts" ? "Search conflicts" : "Search owner cards";
   const errorMessage = error || topicsError || actionError;
 
-  return (
-    <section className={styles.page} aria-labelledby="owners-heading">
-      <div className={styles.header}>
-        <div>
-          <span className={styles.kicker}>Strategy workspace</span>
-          <h1 id="owners-heading">Page owners<HelpTooltip label="What an owner is">An owner is a <strong>page</strong>, not a person. Pick one URL per query family, record it in an owner card under <code>strategy/owners/</code>, and send the other ranking pages elsewhere. Person accountability lives in Audit issues, not here.</HelpTooltip></h1>
-          <p>Which page is responsible for each search query family. Google ranks pages, not sites: when two pages target the same family they compete and both lose. Open conflicts below are query families still ranking on more than one page; owner cards are where you record the decision.</p>
-        </div>
-      </div>
+  const conflictsPanel = <>
+    {filteredConflicts.length ? <TableHover><div className={styles.tableScroll}><table className={styles.table} aria-label="Open ownership conflicts">
+      <thead><tr><th>Query family</th><th>Status</th><th>Ranking pages</th><th className={styles.numeric}>Impressions</th><th>Resolve</th></tr></thead>
+      <tbody>{filteredConflicts.map((row) => <ConflictRow key={row.row_key} row={row} cardsBySlug={cardsBySlug} onOpenCard={(item) => void openCard(item)} />)}</tbody>
+    </table></div></TableHover>
+      : loading ? <div className={chrome.emptyState}><span>Loading query families…</span></div>
+        : startHere ? <EmptyStart /> : <NoConflicts query={value} draftConflicts={draftConflicts} onClear={() => setQuery("")} onOpenCard={(row) => void openCard(row)} />}
+  </>;
 
-      <div className={styles.filters} aria-label="Owner filters">
-        <SearchField className={styles.searchField} label="Search page owners" placeholder="Search pages, queries, or ranking URLs..." value={query} onChange={setQuery} />
-      </div>
+  const cardsPanel = filteredFiles.length || draftConflicts.length ? <div className={styles.cardList}>
+    {filteredFiles.map((file) => <OwnerFile key={file.path} file={file} card={cardFor.get(file.path)} onOpenFile={onOpenFile} />)}
+    {draftConflicts.map((row) => <ArtifactCard key={`draft:${row.row_key}`} label={`Create owner card for ${topicTitle(row)}`} onOpen={() => void openCard(row)} badge={<><FilePlus2 aria-hidden="true" size={14} />Draft</>} title={topicTitle(row)} meta={`${ownerCardPath(topicTitle(row))} · created on open`} stats={<span>Conflict without a card — create from it</span>} />)}
+  </div> : <div className={chrome.emptyState}><strong>{ownerFiles.length ? "No owner cards match this search" : "No owner cards yet"}</strong><span>{ownerFiles.length ? "Clear the search to see every card." : "An owner card records which page is responsible for a query family. Create one from a conflict, or ask the agent to write one."}</span>{ownerFiles.length ? <button type="button" className={styles.textButton} onClick={() => setQuery("")}>Clear search</button> : null}</div>;
 
-      {errorMessage ? <p className={styles.error} role="alert">{errorMessage}</p> : null}
-
-      <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <div className={styles.blockTitle}><h2>Open conflicts</h2><small>{loading ? "Loading query families…" : `${conflicts.length} famil${conflicts.length === 1 ? "y ranks" : "ies rank"} on more than one page${topics ? ` of ${topics.pagination.total.toLocaleString()} observed` : ""}`}</small></div>
-          <a href={appHref("keywords", {}, "clusters")}>Open Clusters →</a>
+  return <section className={styles.page} aria-labelledby="owners-heading">
+    <h1 id="owners-heading" className="srOnly">Page owners</h1>
+    <WorkbenchFrame
+      busy={loading}
+      bar={<>
+        <div className={chrome.left}>
+          <WorkbenchTabs label="Page owner views" value={activeView} items={tabs} onChange={changeView} />
+          <span className={chrome.divider} />
+          <HelpTooltip label="About page owners">{ownerHelp}</HelpTooltip>
+          {activeView === "conflicts" && !startHere ? <><span className={chrome.divider} /><div className={chrome.summary} aria-live="polite">{loading ? <span>Loading query families…</span> : <><span><b>{conflicts.length}</b>{" "}famil{conflicts.length === 1 ? "y ranks" : "ies rank"} on more than one page</span>{topics ? <small>of {topics.pagination.total.toLocaleString()} observed</small> : null}</>}</div></> : null}
         </div>
-        {filteredConflicts.length ? <TableHover><div className={styles.tableScroll}><table className={styles.table}>
-          <thead><tr><th>Query family</th><th>Status</th><th>Ranking pages</th><th className={styles.numeric}>Impressions</th><th>Resolve</th></tr></thead>
-          <tbody>{filteredConflicts.map((row) => <ConflictRow key={row.row_key} row={row} cardsBySlug={cardsBySlug} busy={busy} onOpenCard={(item) => void openCard(item)} />)}</tbody>
-        </table></div></TableHover> : !loading && !errorMessage ? <p className={styles.empty}>No open ownership conflicts: every observed query family ranks on one page.</p> : null}
-      </div>
-
-      <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <div className={styles.blockTitle}><h2>Owner cards</h2><small>{ownerFiles.length} records in {OWNER_ROOT}</small></div>
-          <span className={styles.filterCount}>{filteredFiles.length} {filteredFiles.length === 1 ? "card" : "cards"}</span>
+        <div className={chrome.right}>
+          <SearchField label={searchLabel} placeholder={activeView === "conflicts" ? "Query family or page" : "Card name"} value={query} onChange={setQuery} />
+          {activeView === "conflicts" ? <a className={styles.clustersLink} href={appHref("keywords", {}, "clusters")}>Clusters →</a> : null}
         </div>
-        <div className={styles.cardList}>
-          {filteredFiles.map((file) => <OwnerFile key={file.path} file={file} card={cardFor.get(file.path)} onOpenFile={onOpenFile} />)}
-          {draftConflicts.map((row) => <ArtifactCard key={`draft:${row.row_key}`} label={`Create owner card for ${topicTitle(row)}`} onOpen={() => void openCard(row)} badge={<><FilePlus2 aria-hidden="true" size={14} />Draft</>} title={topicTitle(row)} meta={`${ownerCardPath(topicTitle(row))} · created on open`} stats={<span>Conflict without a card — create from it</span>} />)}
-          {!filteredFiles.length && !draftConflicts.length ? <span className={styles.empty}>{ownerFiles.length ? "No owner cards match this search." : "No owner cards yet. Resolve a conflict above to create the first one, or ask the agent to write one."}</span> : null}
-        </div>
-      </div>
-    </section>
-  );
+      </>}
+      above={errorMessage ? <p className={styles.error} role="alert">{errorMessage}</p> : null}
+    >
+      {activeView === "conflicts" ? conflictsPanel : cardsPanel}
+    </WorkbenchFrame>
+  </section>;
 }

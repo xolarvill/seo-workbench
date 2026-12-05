@@ -6,7 +6,7 @@ import { AppShell, type AuditSection, type ConnectionSection, type ContentSectio
 import { ActionPanel } from "./features/actions/ActionPanel";
 import { ContentWorkbenchPage } from "./features/content/ContentWorkbenchPage";
 import { OverviewPage } from "./features/overview/OverviewPage";
-import { OwnersPage } from "./features/owners/OwnersPage";
+import { OwnersPage, type OwnersView } from "./features/owners/OwnersPage";
 import { PagesWorkbenchPage } from "./features/pages/PagesWorkbenchPage";
 import { LinkBuildingPage } from "./features/link-building/LinkBuildingPage";
 import { ReportsPage } from "./features/reports/ReportsPage";
@@ -102,6 +102,7 @@ export function App() {
   const activeReportSection = reportSectionFromRoute(route);
   const activeConnectionSection = connectionSectionFromRoute(route);
   const routeParams = route.params;
+  const ownersInitialView: OwnersView = routeParams.get("view") === "cards" ? "cards" : "conflicts";
   const fitsWorkbench = useViewportFitsWorkbench();
 
   useEffect(() => {
@@ -263,7 +264,7 @@ export function App() {
       {workspace ? (
         <>
           {activeView === "overview" ? <OverviewPage workspace={workspace} updatedPaths={updatedPaths} onNavigateWorkflow={() => navigate("workflow")} onNavigatePages={navigatePages} onOpenFile={openFile} /> : null}
-          {activeView === "owners" ? <OwnersPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} /> : null}
+          {activeView === "owners" ? <OwnersPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} initialView={ownersInitialView} onViewChange={(view) => { window.location.hash = `/owners${view === "cards" ? "?view=cards" : ""}`; setRoute(hashRoute()); }} /> : null}
           {activeView === "keywords" ? <Suspense fallback={<div className="loading-screen"><span>Opening keyword evidence</span></div>}><KeywordsWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} initialQuery={routeParams.get("q") || ""} section={activeKeywordSection} onSectionChange={navigateKeywordSection} onRefresh={() => runAuditAction("statistics-collect")} onOpenFile={openFile} /></Suspense> : null}
           {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
           {activeView === "link-building" ? <LinkBuildingPage projectId={selectedProject} refreshKey={refreshKey} /> : null}
