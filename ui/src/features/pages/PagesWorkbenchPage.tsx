@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Database, Filter, Globe, RefreshCw, Search } from "lucide-react";
 
 import { createSeoChange, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
@@ -337,6 +337,8 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
 export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", onRefresh, onSyncSitemap, onUpdated }: Props) {
   const [dataset, setDataset] = useState<PageDataset>("actions");
   const [group, setGroup] = useState(initialGroup);
+  // Once the user picks a stage, or after one automatic hop, that choice sticks.
+  const [landed, setLanded] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [source, setSource] = useState(initialSource);
   const [pageType, setPageType] = useState("");
@@ -355,6 +357,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   useEffect(() => {
     setDataset("actions");
     setGroup(initialGroup);
+    setLanded(false);
     setSource(initialSource);
     setQuery(initialQuery);
     setOffset(0);
@@ -376,6 +379,24 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   }), [dataset, group, debouncedQuery, source, pageType, decision, status, sort, direction, pageSize, offset]);
 
   const { data, error, loading, setError } = useViewData(projectId, params, refreshKey, fetchPageView);
+  // Stage counts belong to the action table as a whole, so they are read from an unfiltered fetch, not from the current stage's rows.
+  const [stageCounts, setStageCounts] = useState<Record<string, number> | null>(null);
+  const loadStageCounts = useCallback(() => {
+    fetchPageView(projectId, { dataset: "actions", limit: 1 })
+      .then((result) => setStageCounts(result.summary?.groups || {}))
+      .catch(() => setStageCounts(null));
+  }, [projectId]);
+  useEffect(() => { loadStageCounts(); }, [loadStageCounts, refreshKey]);
+  useEffect(() => {
+    // Now is the landing stage; if it has no actions, show the first stage that does instead of a blank table.
+    if (dataset !== "actions" || group !== "now" || landed) return;
+    const counts = stageCounts || data?.summary?.groups;
+    if (!counts) return;
+    setLanded(true);
+    if ((counts.now || 0) > 0) return;
+    const next = (["review", "watch"] as const).find((stage) => (counts[stage] || 0) > 0);
+    if (next) setGroup(next);
+  }, [stageCounts, data, dataset, group, landed]);
   const { toggle: toggleColumn, visible: visibleIds } = useStoredColumns(`pages-columns:${projectId}:${dataset}`, data?.columns);
   const columns = data?.columns.filter((column) => visibleIds.includes(column.id)) || [];
   const tableColumns = columns.length ? columns : skeletonColumns[dataset];
@@ -394,6 +415,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
       .catch((reason: Error) => setError(reason.message))
       .finally(() => setDetailLoading(false));
   };
+  const chooseGroup = (next: string) => { setGroup(next); setLanded(true); };
   const clearFilters = () => {
     setQuery(""); setSource(""); setPageType(""); setDecision(""); setStatus(""); setOffset(0);
   };
@@ -471,7 +493,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
             <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
             <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
               <div className={chrome.fields}>
-                {dataset === "actions" ? <label className={chrome.field}><span>Stage</span><select value={group} onChange={(event) => { setGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
+                {dataset === "actions" ? <label className={chrome.field}><span>Stage</span><select value={group} onChange={(event) => { chooseGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
                 {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content", "sitemap"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
                 {dataset === "pages" ? <><label className={chrome.field}><span>Type</span><select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}><option value="">All</option>{["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label className={chrome.field}><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label></> : null}
                 {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Status</span><input value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} placeholder="Any status" /></label> : null}
@@ -491,7 +513,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
         footer={<>
           <div className={chrome.footerLeft} role="group" aria-label="Page stage summary">
             {dataset === "actions" ? <div className={chrome.scope} aria-label="Action stages">
-              {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" className={chrome.scopeButton} data-active={group === stage ? "true" : undefined} aria-pressed={group === stage} title={stageMeta[stage].label} onClick={() => { setDataset("actions"); setGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}<b>{data ? summaries[stage] || 0 : "—"}</b></button>)}
+              {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" className={chrome.scopeButton} data-active={group === stage ? "true" : undefined} aria-pressed={group === stage} title={stageMeta[stage].label} onClick={() => { chooseGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}<b>{data ? summaries[stage] || 0 : "—"}</b></button>)}
             </div> : <span className={chrome.metric}>{dataset === "pages" ? "All pages" : "Query conflicts"}</span>}
             <span className={chrome.metricSeparator}>·</span>
             <span className={chrome.metric}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>

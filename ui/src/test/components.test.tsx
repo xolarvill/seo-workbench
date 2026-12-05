@@ -553,6 +553,14 @@ describe("workbench frontend", () => {
     expect(window.localStorage?.getItem("pages-columns:shop:actions") || "").not.toContain("title");
   });
 
+  it("lands on the first action stage with rows when Now is empty", async () => {
+    vi.mocked(fetchPageView).mockImplementation(async (_projectId, params) => ({ ...pageView, summary: { ...pageView.summary, groups: { now: 0, review: 4, watch: 2 } }, rows: params.group === "now" ? [] : pageView.rows }));
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+    await waitFor(() => expect(fetchPageView).toHaveBeenCalledWith("shop", expect.objectContaining({ group: "review" })));
+    fireEvent.click(await screen.findByRole("button", { name: /^Now/ }));
+    await waitFor(() => expect(fetchPageView).toHaveBeenLastCalledWith("shop", expect.objectContaining({ group: "now" })));
+  });
+
   it("applies a same-view Pages deep link after render", async () => {
     const { rerender } = render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialGroup="now" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     await waitFor(() => expect(fetchPageView).toHaveBeenCalledWith("shop", expect.objectContaining({ group: "now", source: "" })));
