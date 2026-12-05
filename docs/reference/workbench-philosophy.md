@@ -8,11 +8,15 @@ The agent runs the collectors, reads the evidence, chooses the routine method, m
 
 Autonomy is bounded by authorization, not by constant asking. The agent does not publish, spend, redirect, or mutate an external site without explicit confirmation. Inside the authorized workspace it should decide, act, and report.
 
-## Give the human an interface they can actually engage with
+## Give the human a trust surface they can actually engage with
 
-The web workspace is not a progress bar for the agent and not a dashboard of raw output. It is where the work becomes legible: what was done, what it means, what evidence supports it, what is still unknown, and what now needs a human decision. Information is arranged so a person can enter at the level of a decision and leave again, rather than following the agent's execution step by step.
+There are dumb agents and smart agents, and quality varies from task to task even with the same agent. That is the starting condition, not a temporary defect. At the same time, a human user remains responsible for the outcome — good or bad. The agent can carry the work; it cannot carry the accountability.
 
-A good interface here is an engagement surface, not a control panel. It makes the state inspectable without requiring the human to read every log or understand every method.
+So the web workspace is first a trust surface. It shows what the agent did, what evidence supports it, what it assumed, what it did not verify, where it is uncertain, and what the human is about to own. It is not a progress bar and not a dashboard of raw output. Information is arranged so a person can enter at the level of a decision and leave again, rather than following the agent's execution step by step.
+
+A good interface here is an engagement surface, not a control panel. It makes the state inspectable without requiring the human to read every log or understand every method. Trust is earned through visible evidence and calibrated by the risk of the action: more autonomy for reversible local work, more explicit checkpoints for money, publication, and anything hard to undo.
+
+We are not at AGI yet. The pattern is still a human dispatching a task to an agent, then judging the result. The interface has to make that judgment possible — including the judgment that the agent did poorly — without pretending the agent is always right or making the human shadow every step.
 
 ## As the work gets harder, full human participation stops being possible
 
@@ -37,5 +41,6 @@ That relationship is the product. The CLI, the project files, the skills, and th
 - Default to action inside the authorized workspace; escalate only for authority, money, irreversibility, or genuine ambiguity.
 - Keep project state in local files that both the agent and the human can inspect.
 - Present information as decisions and evidence, not as an execution log.
+- Calibrate autonomy to risk and demonstrated quality; never present an unverified result as a guarantee.
 - Keep the UI current. A stale or empty surface breaks the coworker relationship more than a missing feature does.
 - Report outcomes honestly, including what was not observed, not collected, or not verified.
