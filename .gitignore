@@ -36,3 +36,4 @@ projects/default/audits/gsc/*
 !projects/default/audits/gsc/.gitkeep
 projects/default/audits/clarity/
 projects/default/audits/bing/
+.playwright-mcp/
