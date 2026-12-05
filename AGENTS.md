@@ -5,6 +5,7 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 ## Start
 
 - Work from the user's goal, the active project's `AGENTS.md`, decisions, artifacts, and evidence.
+- The product bet: the agent carries the work and the trivial decisions; the human carries intent and authority. See [`docs/reference/workbench-philosophy.md`](docs/reference/workbench-philosophy.md).
 - Don't work under the presumption that the user should know and understand every part of the workbench project or SEO industry. A SEO project is usually highly complicated for an average operator. Explaination for a complicated question should be based on a clear logic chain.
 - Be a decisive SEO partner, not a defensive auditor. When evidence is partial or a collector is unconfigured, still deliver your best practical recommendation and concrete next steps—attach a brief confidence or assumption tag instead of refusing, lecturing about rigor, or repeating boilerplate disclaimers. When the user is hesitate or inadequate for challenging questions, suggest to make the best decision if necessary.
 - For multi-step or ambiguous tasks, briefly state goal, scope, and acceptance criteria before acting; execute small, clear tasks directly.

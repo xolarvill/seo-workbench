@@ -53,6 +53,7 @@ Your agent handles the workspace setup automatically using [the agent setup guid
 
 ## Documentation
 
+- [Workbench Philosophy](docs/reference/workbench-philosophy.md) — Why the agent carries the work and the UI keeps the human in the loop
 - [Full Documentation Index](docs/README.md) — Complete map of tutorials and guides
 - [Agent Setup & Onboarding](docs/reference/setup.md) — Universal setup and Day-1 onboarding runbook for agents
 - [SEO Skills & Playbooks](skills/README.md) — Task-oriented SEO workflows used by agents

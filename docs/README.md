@@ -2,6 +2,10 @@
 
 The operational references are in English. The practical SEO tutorials are written in Simplified Chinese so they can explain implementation choices without duplicating the main README.
 
+## Why the workbench works this way
+
+[Workbench philosophy](reference/workbench-philosophy.md) explains the product bet: the agent carries the work and the trivial decisions, the human carries intent and authority, and the UI exists to keep the state legible enough to steer.
+
 ## Start here
 
 1. [SEO 基础知识与证据模型](guides/SEO基础知识与证据模型.md) explains what can be observed, inferred, measured, or only verified by Google data.

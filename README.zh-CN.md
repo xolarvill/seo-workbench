@@ -53,6 +53,7 @@ cd seo-workbench
 
 ## 文档导航
 
+- [工作台理念](docs/reference/workbench-philosophy.md) — 为什么由 AI 助手承担工作，以及 UI 如何让人保持可参与、可判断
 - [完整文档索引](docs/README.md) — 教程与参考文档总览
 - [Agent 安装与初始化手册](docs/reference/setup.md) — 面向 AI 助手的通用装机与首日上手指南
 - [SEO 技能与工作流剧本](skills/README.md) — 按任务组织的可复用 SEO 技能索引
