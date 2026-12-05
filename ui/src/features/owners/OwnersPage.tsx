@@ -137,7 +137,7 @@ export function cardDraft(row: KeywordRow, created: string) {
   ].join("\n");
 }
 
-const ownerHelp = <>An owner is a <strong>page</strong>, not a person. Google ranks pages, not sites: when two pages target the same query family they compete and both lose. Pick one page per family, record it in an owner card under <code>strategy/owners/</code>, and send the other ranking pages elsewhere. Person accountability lives in Audit issues.</>;
+const ownerHelp = <>Google ranks pages, not sites: when two pages target the same query family they compete and both lose. Pick one page per family, record it in an owner card under <code>strategy/owners/</code>, and send the other ranking pages elsewhere.</>;
 
 function OwnerFile({ file, card, onOpenFile }: { file: FileSummary; card?: KeywordRow; onOpenFile: (path: string) => void }) {
   const title = ownerTitle(file);
