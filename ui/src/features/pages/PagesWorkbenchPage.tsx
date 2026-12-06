@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Database, Filter, Globe, RefreshCw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Database, Filter, Globe, ListChecks, Play, RefreshCw, Search } from "lucide-react";
 
-import { createSeoChange, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
+import { createSeoChange, deleteTechAuditRun, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
+import { confirmAction } from "../../components/ActionButton";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
@@ -9,9 +10,9 @@ import { StatusPill } from "../../components/StatusPill";
 import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip, type WorkbenchTab } from "../../components/WorkbenchChrome";
 import { ColumnPicker, Pagination, pageLabel, useStoredColumns } from "../../components/WorkbenchControls";
 import type { Job, PageDataset, PageDetailResponse, PageViewColumn, PageViewRow, SeoChangeCreate, TechAuditDataset } from "../../api/types";
-import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
+import { useDebouncedValue, useTechAudit, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
-import { TechnicalAuditPage } from "../technical-audit/TechnicalAuditPage";
+import { TechnicalAuditViewer } from "../technical-audit/TechnicalAuditViewer";
 import styles from "./PagesWorkbenchPage.module.css";
 
 type PagesTab = PageDataset | "crawl";
@@ -350,6 +351,8 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
 export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", initialTab = "", initialCrawlDataset = "pages", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
   const [dataset, setDataset] = useState<PageDataset>("actions");
   const [crawlActive, setCrawlActive] = useState(initialTab === "crawl");
+  const [crawlDataset, setCrawlDataset] = useState<TechAuditDataset>(initialCrawlDataset);
+  const { data: crawlData, error: crawlError, refresh: refreshCrawl } = useTechAudit(projectId, refreshKey);
   const [group, setGroup] = useState(initialGroup);
   // Once the user picks a stage, or after one automatic hop, that choice sticks.
   const [landed, setLanded] = useState(false);
@@ -371,13 +374,14 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   useEffect(() => {
     setDataset("actions");
     setCrawlActive(initialTab === "crawl");
+    setCrawlDataset(initialCrawlDataset);
     setGroup(initialGroup);
     setLanded(false);
     setSource(initialSource);
     setQuery(initialQuery);
     setOffset(0);
     setDetail(null);
-  }, [projectId, initialGroup, initialSource, initialQuery, initialTab]);
+  }, [projectId, initialGroup, initialSource, initialQuery, initialTab, initialCrawlDataset]);
 
   const params = useMemo<PageViewParams>(() => ({
     dataset,
@@ -498,6 +502,19 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const activeTab: PagesTab = crawlActive ? "crawl" : dataset;
   const runFullCrawl = onRunFullCrawl ?? (async () => {});
   const recrawlCrawlUrls = onRecrawl ?? (async () => {});
+  const crawlRunning = jobs.some((job) => (job.status === "queued" || job.status === "running") && ["tech-audit", "tech-audit-continue", "tech-audit-recrawl", "tech-audit:scheduled"].includes(job.action)) || crawlData?.run?.status === "running";
+  const continuationAvailable = Boolean(crawlData?.summary.continuation_available && onContinueCrawl);
+  const deleteCrawlRun = async (runId: string): Promise<boolean> => {
+    if (!confirmAction(`Delete audit run ${runId}? Its snapshot and URL evidence will be removed.`)) return false;
+    await deleteTechAuditRun(projectId, runId);
+    await refreshCrawl();
+    return true;
+  };
+  const crawlTabs: WorkbenchTab<TechAuditDataset>[] = [
+    { id: "pages", label: "Crawled URLs" },
+    { id: "links", label: "Links" },
+    { id: "issues", label: "Issues" },
+  ];
 
   return (
     <section className={styles.page} aria-labelledby="pages-heading">
@@ -507,13 +524,17 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
       <WorkbenchFrame
         busy={crawlActive ? false : loading}
         chips={!crawlActive && filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-        above={!crawlActive && error ? <p className={styles.error} role="alert">{error}</p> : null}
+        above={crawlActive ? (crawlError ? <p className={styles.error} role="alert">{crawlError}</p> : null) : error ? <p className={styles.error} role="alert">{error}</p> : null}
         bar={<>
-          <div className={chrome.left}>
+          <div className={crawlActive ? styles.tabsStack : chrome.left}>
             <WorkbenchTabs label="Page workspace tabs" value={activeTab} items={tabs} onChange={changeDataset} />
-            {crawlActive ? null : <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>}
+            {crawlActive ? <WorkbenchTabs label="Crawl datasets" value={crawlDataset} items={crawlTabs} onChange={setCrawlDataset} /> : <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>}
           </div>
-          {crawlActive ? null : <div className={chrome.right}>
+          {crawlActive ? <div className={chrome.right}>
+            <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}><RefreshCw aria-hidden="true" size={15} /></GhostIconButton>
+            {continuationAvailable ? <GhostIconButton label={`Continue crawl (${crawlData?.summary.queued_remaining ?? 0})`} badge={crawlData?.summary.queued_remaining || undefined} disabled={crawlRunning} onClick={() => void onContinueCrawl?.()}><ListChecks aria-hidden="true" size={15} /></GhostIconButton> : null}
+            <GhostIconButton label="Run full crawl" disabled={crawlRunning} onClick={() => void runFullCrawl()}><Play aria-hidden="true" size={15} /></GhostIconButton>
+          </div> : <div className={chrome.right}>
             <ExpandingSearch label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Query or owner URL" : "Page, reason or owner"} />
             <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
             <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
@@ -548,19 +569,21 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
         </>}
       >
         {crawlActive ? (
-          <TechnicalAuditPage
+          <TechnicalAuditViewer
             embedded
-            crawlView
+            hideTabs
+            id="pages-crawl-viewer"
+            initialDataset={crawlDataset}
+            initialKey={initialCrawlKey}
+            initialRuleId={initialCrawlRuleId}
+            initialTemplate={initialCrawlTemplate}
             projectId={projectId}
-            jobs={jobs}
+            crawlRunning={crawlRunning}
             refreshKey={refreshKey}
-            onRunFull={runFullCrawl}
-            onContinue={onContinueCrawl}
+            history={crawlData?.history || []}
+            totalHint={crawlData?.summary.pages}
+            onDeleteRun={deleteCrawlRun}
             onRecrawl={recrawlCrawlUrls}
-            viewerDataset={initialCrawlDataset}
-            viewerKey={initialCrawlKey}
-            viewerRuleId={initialCrawlRuleId}
-            viewerTemplate={initialCrawlTemplate}
           />
         ) : (
         <div className={styles.tableScroll} aria-busy={loading}>

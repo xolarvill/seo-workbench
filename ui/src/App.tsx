@@ -303,7 +303,6 @@ export function App() {
               refreshKey={refreshKey}
               onRunFull={() => runAuditAction("tech-audit")}
               onContinue={continueTechAudit}
-              onRecrawl={runTechAuditRecrawl}
               auditSection={activeAuditSection}
             />
           ) : null}

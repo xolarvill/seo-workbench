@@ -58,16 +58,17 @@ export function WorkbenchTabs<T extends string>({ items, label, onChange, value 
   );
 }
 
-export function GhostIconButton({ badge, children, disabled, label, onClick, pressed }: {
+export function GhostIconButton({ badge, children, disabled, label, onClick, pressed, title }: {
   badge?: ReactNode;
   children: ReactNode;
   disabled?: boolean;
   label: string;
   onClick: () => void;
   pressed?: boolean;
+  title?: string;
 }) {
   return (
-    <button type="button" className={styles.iconButton} aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button type="button" className={styles.iconButton} aria-label={label} aria-pressed={pressed} disabled={disabled} title={title ?? label} onClick={onClick}>
       {children}
       {badge ? <b className={styles.countBadge}>{badge}</b> : null}
     </button>

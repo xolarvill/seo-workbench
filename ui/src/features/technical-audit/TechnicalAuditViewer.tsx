@@ -17,6 +17,7 @@ import styles from "./TechnicalAuditViewer.module.css";
 type TechnicalAuditViewerProps = {
   id?: string;
   embedded?: boolean;
+  hideTabs?: boolean;
   initialDataset?: TechAuditDataset;
   initialKey?: string | null;
   initialRuleId?: string | null;
@@ -239,7 +240,7 @@ function DetailDrawer({ detail, onClose }: { detail: TechAuditDetailResponse; on
   );
 }
 
-export function TechnicalAuditViewer({ id, embedded = false, initialDataset = "pages", initialKey, initialRuleId, initialTemplate, projectId, crawlRunning, refreshKey, history, totalHint, onDeleteRun, onRecrawl }: TechnicalAuditViewerProps) {
+export function TechnicalAuditViewer({ id, embedded = false, hideTabs = false, initialDataset = "pages", initialKey, initialRuleId, initialTemplate, projectId, crawlRunning, refreshKey, history, totalHint, onDeleteRun, onRecrawl }: TechnicalAuditViewerProps) {
   const [dataset, setDataset] = useState<TechAuditDataset>(initialDataset);
   const [filters, setFilters] = useState<FilterState>(() => ({ ...filtersForDataset(initialDataset), rule_id: initialRuleId || "", template: initialTemplate || "" }));
   const [search, setSearch] = useState("");
@@ -395,9 +396,9 @@ export function TechnicalAuditViewer({ id, embedded = false, initialDataset = "p
   return (
     <section id={id} className={embedded ? `${styles.viewer} ${styles.embedded}` : styles.viewer} aria-labelledby="inventory-viewer-heading">
       <div className={styles.viewerHeading}><div><span className={styles.eyebrow}>Crawl evidence</span><h2 id="inventory-viewer-heading">Crawl explorer</h2></div><div className={styles.historyControls}><label className={styles.compactControl}><span>Run</span><select value={runId} onChange={(event) => changeRun(event.target.value)}><option value="">Latest</option>{history.map((item) => <option key={item.run_id} value={item.run_id} disabled={item.active || !item.snapshot_available}>{item.run_id} · {item.status}</option>)}</select></label><button className={styles.toolbarButton} type="button" onClick={deleteSelectedRun} disabled={!history.some((item) => item.run_id === (runId || data?.snapshot.run_id || "") && !item.active && item.snapshot_available)}><Trash2 size={14} />Delete run</button><span className={styles.snapshot}>{data?.snapshot.generated_at ? new Date(data.snapshot.generated_at).toLocaleString() : "No snapshot"}</span></div></div>
-      <div className={styles.tabs} role="tablist" aria-label="Technical audit datasets">
+      {hideTabs ? null : <div className={styles.tabs} role="tablist" aria-label="Technical audit datasets">
         {tabs.map((tab) => <button key={tab.id} className={dataset === tab.id ? styles.activeTab : styles.tab} type="button" role="tab" aria-label={tab.label} aria-selected={dataset === tab.id} onClick={() => changeDataset(tab.id)}>{tab.label}<HelpTooltip label={tab.label}>{datasetHelp[tab.id]}</HelpTooltip></button>)}
-      </div>
+      </div>}
       <div className={styles.toolbar}>
         {dataset === "links" ? <>
           <div className={chrome.scope} role="group" aria-label="Link view">

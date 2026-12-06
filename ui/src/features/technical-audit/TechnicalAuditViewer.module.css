@@ -1,5 +1,7 @@
 .viewer { margin-top: 22px; overflow: visible; border: 1px solid var(--separator); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-link); }
 .embedded { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; }
+.embedded .viewerHeading { justify-content: flex-end; padding: 10px 16px; }
+.embedded .viewerHeading > div:first-child { display: none; }
 .viewerHeading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 20px 20px 16px; }
 .viewerHeading h2 { margin: 6px 0 0; color: var(--ink); font-size: 19px; letter-spacing: -0.012em; }
 .historyControls { display: grid; grid-template-columns: minmax(220px, 300px) auto; align-items: center; gap: 7px 8px; }

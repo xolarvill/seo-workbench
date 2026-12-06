@@ -1,7 +1,4 @@
 .page { max-width: 1440px; margin: 0 auto; padding: 34px 34px 72px; }
-.page[data-embedded="true"] { max-width: none; margin: 0; padding: 0; }
-.page[data-embedded="true"] .header { padding: 10px 16px; border-bottom: 1px solid var(--separator); }
-.page[data-embedded="true"] .headerActions { width: 100%; justify-content: flex-end; }
 .header { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--separator-strong); }
 .header > div:first-child { display: grid; gap: 7px; }
 .header > div:first-child > span,

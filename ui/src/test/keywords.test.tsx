@@ -118,7 +118,7 @@ describe("keyword workbench", () => {
     // An empty queue means the only page with rows is All, so the pool opens there instead of a blank queue.
     expect(await screen.findByText("desk shelf")).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("button", { name: /^All/ }).getAttribute("aria-pressed")).toBe("true"));
-    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true);
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("scope=map"))).toBe(true));
     const scopeCalls = () => fetchMock.mock.calls.map(([url]) => String(url).match(/scope=([a-z]+)/)?.[1]);
     const firstScope = scopeCalls().filter(Boolean)[0];
     expect(firstScope).toBe("queue");

@@ -563,13 +563,15 @@ describe("workbench frontend", () => {
 
   it("opens crawl evidence as a Pages tab with crawl sub-tabs", async () => {
     render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
-    expect(await screen.findByRole("heading", { name: "Crawl explorer" })).toBeTruthy();
+    const subTabs = await screen.findByRole("tablist", { name: "Crawl datasets" });
     expect(screen.getByRole("tab", { name: "Crawl" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Links" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Issues" })).toBeTruthy();
+    expect(within(subTabs).getByRole("tab", { name: "Crawled URLs" }).getAttribute("aria-selected")).toBe("true");
+    expect(within(subTabs).getByRole("tab", { name: "Links" })).toBeTruthy();
+    expect(within(subTabs).getByRole("tab", { name: "Issues" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Toggle filters" })).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: "Links" }));
+    expect(screen.getByRole("button", { name: "Run full crawl" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Refresh crawl evidence" })).toBeTruthy();
+    fireEvent.click(within(subTabs).getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Actions" }));
     expect(await screen.findByText("Refresh guide")).toBeTruthy();
@@ -971,7 +973,7 @@ describe("workbench frontend", () => {
 
   it("selects and re-crawls one or many 404 pages", async () => {
     const recrawl = vi.fn().mockResolvedValue(undefined);
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={recrawl} crawlView />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRecrawl={recrawl} onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Select current page" }));
     const clear = screen.getByRole("button", { name: "Clear" });
@@ -983,14 +985,14 @@ describe("workbench frontend", () => {
 
   it("continues a capped crawl from its persisted queue", async () => {
     const continueCrawl = vi.fn().mockResolvedValue(undefined);
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onContinue={continueCrawl} onRecrawl={vi.fn().mockResolvedValue(undefined)} />);
+    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onContinue={continueCrawl} />);
     const button = await screen.findByRole("button", { name: "Continue crawl (3)" });
     fireEvent.click(button);
     expect(continueCrawl).toHaveBeenCalledOnce();
   });
 
   it("switches viewer datasets, persists columns, and opens the detail drawer", async () => {
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} crawlView />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
@@ -1021,7 +1023,7 @@ describe("workbench frontend", () => {
   });
 
   it("switches the link inventory between a tree and an external bubble map", async () => {
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} crawlView />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     fireEvent.click(await screen.findByRole("tab", { name: "Links" }));
     fireEvent.click(screen.getByRole("button", { name: "Tree" }));
     await waitFor(() => expect(vi.mocked(fetchTechAuditGraph)).toHaveBeenCalledWith("shop", { scope: "internal", run_id: undefined }));
