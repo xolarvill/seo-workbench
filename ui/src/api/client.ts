@@ -1,4 +1,4 @@
-import type { BacklinkViewResponse, BingIntegration, BingSite, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FeishuChatsResult, FeishuIntegration, FeishuTestMessageResult, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
+import type { BacklinkViewResponse, BingIntegration, BingSite, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FeishuChatsResult, FeishuIntegration, FeishuTestMessageResult, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
 
 
 export class ApiError extends Error {
@@ -546,6 +546,17 @@ export type TechAuditViewParams = {
 
 export async function fetchTechAuditView(projectId: string, params: TechAuditViewParams): Promise<TechAuditViewResponse> {
   return request<TechAuditViewResponse>(`/api/v1/projects/${encodeURIComponent(projectId)}/tech-audit/view?${queryString(params)}`);
+}
+
+export type TechAuditGraphParams = {
+  scope: "internal" | "external";
+  run_id?: string;
+  max_nodes?: number;
+  max_edges?: number;
+};
+
+export async function fetchTechAuditGraph(projectId: string, params: TechAuditGraphParams): Promise<TechAuditGraphResponse> {
+  return request<TechAuditGraphResponse>(`/api/v1/projects/${encodeURIComponent(projectId)}/tech-audit/graph?${queryString(params)}`);
 }
 
 export async function fetchTechAuditDetail(projectId: string, dataset: TechAuditDataset, key: string, runId = ""): Promise<TechAuditDetailResponse> {

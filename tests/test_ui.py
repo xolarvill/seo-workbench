@@ -1622,3 +1622,75 @@ def test_ui_session_detection_probes_the_health_endpoint(tmp_path: Path) -> None
         thread.join(timeout=2)
 
     assert _ui_session_detail(session) == (False, "stale UI session manifest")
+
+
+def test_ui_exposes_internal_and_external_link_graph_scopes(tmp_path: Path) -> None:
+    client, project_dir = ui_client(tmp_path)
+    run_dir = project_dir / "audits/tech-audit/runs/run-1/normalized"
+    run_dir.mkdir(parents=True)
+    inventory = [
+        {
+            "page_id": "page_home",
+            "url": "https://example.com/",
+            "final_url": "https://example.com/",
+            "host_relation": "same_host",
+            "status_code": 200,
+            "indexability": {"status": "indexable", "indexable": True},
+            "title": "Home",
+            "inlink_count": 0,
+            "crawl_depth": 0,
+            "outlinks": [
+                {"url": "https://example.com/guide", "host_relation": "same_host", "internal_external": "Internal", "anchor_text": "Guide", "rel": []},
+                {"url": "https://facebook.com/example", "host_relation": "external", "internal_external": "External", "anchor_text": "Facebook", "rel": ["nofollow"]},
+            ],
+            "outlink_count": 2,
+        },
+        {
+            "page_id": "page_guide",
+            "url": "https://example.com/guide",
+            "final_url": "https://example.com/guide",
+            "host_relation": "same_host",
+            "status_code": 200,
+            "indexability": {"status": "indexable", "indexable": True},
+            "title": "Guide",
+            "inlink_count": 1,
+            "crawl_depth": 1,
+            "outlinks": [],
+            "outlink_count": 0,
+        },
+    ]
+    (run_dir / "inventory.jsonl").write_text("".join(json.dumps(row) + "\n" for row in inventory), encoding="utf-8")
+    (run_dir / "link-inventory.jsonl").write_text("", encoding="utf-8")
+    (run_dir / "issues.jsonl").write_text("", encoding="utf-8")
+    latest = project_dir / "audits/tech-audit/latest.json"
+    latest.parent.mkdir(parents=True, exist_ok=True)
+    latest.write_text(json.dumps({
+        "generated_at": "2026-08-03T00:00:00Z",
+        "run_id": "run-1",
+        "seed_url": "https://example.com/",
+        "collection_status": "ok",
+        "config": {"include_subdomains": False},
+        "summary": {"pages": 2},
+        "artifacts": {
+            "inventory_path": "audits/tech-audit/runs/run-1/normalized/inventory.jsonl",
+            "link_inventory_path": "audits/tech-audit/runs/run-1/normalized/link-inventory.jsonl",
+            "issues_path": "audits/tech-audit/runs/run-1/normalized/issues.jsonl",
+        },
+    }), encoding="utf-8")
+
+    with client:
+        internal = client.get("/api/v1/projects/store/tech-audit/graph", params={"scope": "internal"})
+        external = client.get("/api/v1/projects/store/tech-audit/graph", params={"scope": "external"})
+        invalid = client.get("/api/v1/projects/store/tech-audit/graph", params={"scope": "unknown"})
+
+    assert internal.status_code == 200
+    internal_body = internal.json()
+    assert internal_body["root"] == "https://example.com/"
+    assert {node["type"] for node in internal_body["nodes"]} == {"page"}
+    assert {(edge["source"], edge["target"]) for edge in internal_body["edges"]} == {("https://example.com/", "https://example.com/guide")}
+    assert internal_body["summary"]["orphan_pages"] == 0
+    assert external.status_code == 200
+    external_body = external.json()
+    assert [node["label"] for node in external_body["nodes"] if node["type"] == "external_domain"] == ["facebook.com"]
+    assert external_body["edges"][0]["rel"] == ["nofollow"]
+    assert invalid.status_code == 400

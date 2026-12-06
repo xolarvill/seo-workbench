@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, CheckSquare, ExternalLink, Filter, RotateCcw, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckSquare, ExternalLink, Filter, ListTree, RotateCcw, Search, Share2, Table2, Trash2 } from "lucide-react";
 import { type ReactNode } from "react";
 
-import { fetchTechAuditDetail, fetchTechAuditView, type TechAuditViewParams } from "../../api/client";
+import { fetchTechAuditDetail, fetchTechAuditGraph, fetchTechAuditView, type TechAuditViewParams } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
+import { chrome } from "../../components/WorkbenchChrome";
 import { ColumnPicker, Pagination, SearchField, useStoredColumns } from "../../components/WorkbenchControls";
-import type { TechAuditDataset, TechAuditDetailResponse, TechAuditHistoryRecord, TechAuditViewColumn, TechAuditViewRow } from "../../api/types";
+import type { TechAuditDataset, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditGraphScope, TechAuditHistoryRecord, TechAuditViewColumn, TechAuditViewRow } from "../../api/types";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
+import { LinkBubbleMap, LinkTree } from "./LinkGraphView";
 import styles from "./TechnicalAuditViewer.module.css";
 
 type TechnicalAuditViewerProps = {
@@ -248,6 +250,10 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
   const [detail, setDetail] = useState<TechAuditDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [runId, setRunId] = useState("");
+  const [linkView, setLinkView] = useState<"table" | "tree" | "map">("table");
+  const [linkScope, setLinkScope] = useState<TechAuditGraphScope>("internal");
+  const [graph, setGraph] = useState<TechAuditGraphResponse | null>(null);
+  const [graphLoading, setGraphLoading] = useState(false);
   const debouncedSearch = useDebouncedValue(search);
 
   const params = useMemo<TechAuditViewParams>(() => ({ dataset, run_id: runId || undefined, q: debouncedSearch, ...filterParams(filters), sort, direction, limit: pageSize, offset }), [dataset, runId, debouncedSearch, filters, sort, direction, pageSize, offset]);
@@ -256,6 +262,7 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
   const visibleColumns = data?.columns.filter((column) => visibleIds.includes(column.id)) || [];
   const tableColumns = visibleColumns.length ? visibleColumns : skeletonColumns[dataset];
   const selectedVisible = data?.rows.filter((row) => selected.has(row.row_key)).length || 0;
+  const graphMode = dataset === "links" && linkView !== "table";
 
   useEffect(() => {
     setDataset(initialDataset);
@@ -264,11 +271,26 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
     setSort("url");
     setDirection("asc");
     setOffset(0);
+    setLinkView("table");
+    setLinkScope("internal");
+    setGraph(null);
   }, [initialDataset, initialRuleId, initialTemplate]);
 
   useEffect(() => {
     if (runId && !history.some((item) => item.run_id === runId)) setRunId("");
   }, [history, runId]);
+
+  useEffect(() => {
+    if (dataset !== "links" || linkView === "table") return;
+    let cancelled = false;
+    setGraphLoading(true);
+    setGraph(null);
+    fetchTechAuditGraph(projectId, { scope: linkScope, run_id: runId || undefined })
+      .then((value) => { if (!cancelled) setGraph(value); })
+      .catch((reason: Error) => { if (!cancelled) setError(reason.message); })
+      .finally(() => { if (!cancelled) setGraphLoading(false); });
+    return () => { cancelled = true; };
+  }, [projectId, dataset, linkView, linkScope, runId, refreshKey, setError]);
 
   useEffect(() => {
     if (!initialKey) return;
@@ -289,6 +311,9 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
     setSort("url");
     setDirection("asc");
     setDetail(null);
+    setLinkView("table");
+    setLinkScope("internal");
+    setGraph(null);
   };
 
   const changeRun = (next: string) => {
@@ -296,6 +321,13 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
     setOffset(0);
     setSelected(new Set());
     setDetail(null);
+    setGraph(null);
+  };
+
+  const changeLinkScope = (next: TechAuditGraphScope) => {
+    setLinkScope(next);
+    setGraph(null);
+    if (next === "external" && linkView === "tree") setLinkView("map");
   };
 
   const updateFilter = (key: keyof FilterState, value: string) => {
@@ -306,6 +338,14 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
   const loadDetail = (row: TechAuditViewRow) => {
     setDetailLoading(true);
     fetchTechAuditDetail(projectId, dataset, row.row_key, runId)
+      .then(setDetail)
+      .catch((reason: Error) => setError(reason.message))
+      .finally(() => setDetailLoading(false));
+  };
+
+  const openPageDetail = (url: string) => {
+    setDetailLoading(true);
+    fetchTechAuditDetail(projectId, "pages", url, runId)
       .then(setDetail)
       .catch((reason: Error) => setError(reason.message))
       .finally(() => setDetailLoading(false));
@@ -358,21 +398,48 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
         {tabs.map((tab) => <button key={tab.id} className={dataset === tab.id ? styles.activeTab : styles.tab} type="button" role="tab" aria-label={tab.label} aria-selected={dataset === tab.id} onClick={() => changeDataset(tab.id)}>{tab.label}<HelpTooltip label={tab.label}>{datasetHelp[tab.id]}</HelpTooltip></button>)}
       </div>
       <div className={styles.toolbar}>
-        <SearchField label="Search technical audit" value={search} onChange={(value) => { setSearch(value); setOffset(0); }} placeholder={dataset === "issues" ? "Search URL, rule or remediation" : "Search URL or metadata"} />
-        <label className={styles.compactControl}><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{sortOptions[dataset].map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
-        <button className={styles.toolbarButton} type="button" onClick={() => { setDirection((current) => current === "asc" ? "desc" : "asc"); setOffset(0); }} aria-label={`Sort ${direction === "asc" ? "descending" : "ascending"}`}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />} {direction === "asc" ? "Asc" : "Desc"}</button>
-        <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
+        {dataset === "links" ? <>
+          <div className={chrome.scope} role="group" aria-label="Link view">
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "table" ? "true" : undefined} aria-pressed={linkView === "table"} onClick={() => setLinkView("table")}><Table2 size={13} />Table</button>
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "tree" ? "true" : undefined} aria-pressed={linkView === "tree"} disabled={linkScope === "external"} title={linkScope === "external" ? "Tree view is available for internal links" : "Internal link tree"} onClick={() => setLinkView("tree")}><ListTree size={13} />Tree</button>
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "map" ? "true" : undefined} aria-pressed={linkView === "map"} onClick={() => setLinkView("map")}><Share2 size={13} />Map</button>
+          </div>
+          {linkView !== "table" ? <>
+            <div className={chrome.scope} role="group" aria-label="Link scope">
+              <button type="button" className={chrome.scopeButton} data-active={linkScope === "internal" ? "true" : undefined} aria-pressed={linkScope === "internal"} onClick={() => changeLinkScope("internal")}>Internal</button>
+              <button type="button" className={chrome.scopeButton} data-active={linkScope === "external" ? "true" : undefined} aria-pressed={linkScope === "external"} onClick={() => changeLinkScope("external")}>External</button>
+            </div>
+            <span className={styles.resultCount}>{graphLoading ? "Building graph…" : graph ? `${graph.summary.nodes.toLocaleString()} nodes · ${graph.summary.edges.toLocaleString()} edges` : "—"}</span>
+          </> : <>
+            <SearchField label="Search technical audit" value={search} onChange={(value) => { setSearch(value); setOffset(0); }} placeholder="Search URL or metadata" />
+            <label className={styles.compactControl}><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{sortOptions[dataset].map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+            <button className={styles.toolbarButton} type="button" onClick={() => { setDirection((current) => current === "asc" ? "desc" : "asc"); setOffset(0); }} aria-label={`Sort ${direction === "asc" ? "descending" : "ascending"}`}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />} {direction === "asc" ? "Asc" : "Desc"}</button>
+            <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
+          </>}
+        </> : <>
+          <SearchField label="Search technical audit" value={search} onChange={(value) => { setSearch(value); setOffset(0); }} placeholder={dataset === "issues" ? "Search URL, rule or remediation" : "Search URL or metadata"} />
+          <label className={styles.compactControl}><span>Sort</span><select value={sort} onChange={(event) => { setSort(event.target.value); setOffset(0); }}>{sortOptions[dataset].map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+          <button className={styles.toolbarButton} type="button" onClick={() => { setDirection((current) => current === "asc" ? "desc" : "asc"); setOffset(0); }} aria-label={`Sort ${direction === "asc" ? "descending" : "ascending"}`}>{direction === "asc" ? <ArrowDown size={14} /> : <ArrowUp size={14} />} {direction === "asc" ? "Asc" : "Desc"}</button>
+          <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
+        </>}
       </div>
-      <div className={styles.filterBar}>
+      {!graphMode ? <div className={styles.filterBar}>
         <Filter size={14} aria-hidden="true" />
         {dataset !== "issues" ? <label><span>Status</span><input value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} placeholder="200,404" /></label> : null}
         {dataset !== "issues" ? <label><span>Indexability</span><select value={filters.indexability} onChange={(event) => updateFilter("indexability", event.target.value)}><option value="">All</option><option value="indexable">Indexable</option><option value="noindex">Noindex</option><option value="not_crawled">Not crawled</option></select></label> : null}
         {dataset !== "pages" ? <label><span>Host</span><select value={filters.host_relation} onChange={(event) => updateFilter("host_relation", event.target.value)}><option value="site_family">Site family</option><option value="same_host">Same host</option><option value="subdomain">Subdomain</option><option value="external">External</option><option value="all">All hosts</option></select></label> : null}
         {dataset === "issues" ? <><label><span>Rule</span><input value={filters.rule_id} onChange={(event) => updateFilter("rule_id", event.target.value)} placeholder="HTTP_4XX" /></label><label><span>Template</span><input value={filters.template} onChange={(event) => updateFilter("template", event.target.value)} placeholder="product" /></label><label><span>Category</span><input value={filters.category} onChange={(event) => updateFilter("category", event.target.value)} placeholder="metadata" /></label><label><span>Severity</span><select value={filters.severity} onChange={(event) => updateFilter("severity", event.target.value)}><option value="">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label><label><span>Priority</span><select value={filters.priority_tier} onChange={(event) => updateFilter("priority_tier", event.target.value)}><option value="">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label></> : null}
-      </div>
-      <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label={datasetLabels[dataset]} total={dataset === "pages" ? totalHint || data?.pagination.total : data?.pagination.total} />
+      </div> : null}
+      {graphMode ? <ProgressiveLoadingStatus loading={graphLoading} complete={Boolean(graph && !graphLoading)} label={linkScope === "external" ? "external link map" : "internal link tree"} total={graph?.summary.nodes} /> : <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label={datasetLabels[dataset]} total={dataset === "pages" ? totalHint || data?.pagination.total : data?.pagination.total} />}
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {dataset === "pages" ? <div className={styles.selectionBar}><span><strong>{selected.size}</strong> selected</span><button type="button" className={styles.linkButton} onClick={selectPage} disabled={!data?.rows.length || selected.size >= 1_000}><CheckSquare size={14} />Select current page</button><button type="button" className={styles.linkButton} onClick={() => void selectFiltered()} disabled={!data?.pagination.total || data.pagination.total > 1_000}><CheckSquare size={14} />Select filtered</button>{selected.size ? <button type="button" className={styles.linkButton} onClick={() => setSelected(new Set())}>Clear</button> : null}<button type="button" className={styles.recrawlButton} onClick={recrawlSelected} disabled={crawlRunning || selected.size === 0}><RotateCcw size={14} />Re-crawl selected</button></div> : null}
+      {graphMode ? (
+        <div className={styles.graphWrap} aria-busy={graphLoading}>
+          {graphLoading && !graph ? <div className={styles.graphLoading}>Building link graph…</div> : null}
+          {graph && !graphLoading ? (linkView === "tree" ? <LinkTree data={graph} onOpenPage={openPageDetail} /> : <LinkBubbleMap data={graph} onOpenPage={openPageDetail} />) : null}
+          {!graphLoading && !graph && !error ? <div className={styles.graphLoading}>No link graph data.</div> : null}
+        </div>
+      ) : (
       <div className={styles.tableScroll} aria-busy={loading}>
         <table className={styles.inventoryTable}>
           <thead><tr>{dataset === "pages" ? <th className={styles.selectColumn} aria-label="Selection" /> : null}{tableColumns.map((column) => <th key={column.id}>{column.label || column.id}</th>)}</tr></thead>
@@ -385,7 +452,8 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
         </table>
         {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={20} /><strong>No rows match these filters.</strong><span>Try a broader query or run a fresh crawl.</span></div> : null}
       </div>
-      <Pagination offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+      )}
+      {!graphMode ? <Pagination offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} /> : null}
       {detailLoading ? <div className={styles.detailLoading} role="status">Loading details…</div> : null}
       {detail ? <DetailDrawer detail={detail} onClose={() => setDetail(null)} /> : null}
     </section>

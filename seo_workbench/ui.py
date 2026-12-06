@@ -70,6 +70,7 @@ from seo_workbench.tech_audit import (
     schedule_due,
     set_schedule,
     tech_audit_detail,
+    tech_audit_graph,
     tech_audit_history,
 )
 from seo_workbench.tech_issues import update_issue_status
@@ -2346,6 +2347,26 @@ def create_app(
     def tech_audit(project_id: str, limit: int = 500, offset: int = 0) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
         return _tech_audit_view(project_dir, limit=limit, offset=offset)
+
+    @app.get("/api/v1/projects/{project_id}/tech-audit/graph")
+    def tech_audit_graph_view(
+        project_id: str,
+        scope: str = "internal",
+        run_id: str = "",
+        max_nodes: int = 400,
+        max_edges: int = 2000,
+    ) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            return tech_audit_graph(
+                project_dir,
+                scope=scope,  # type: ignore[arg-type]
+                run_id=run_id,
+                max_nodes=max_nodes,
+                max_edges=max_edges,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/v1/projects/{project_id}/tech-audit/view")
     def tech_audit_view(

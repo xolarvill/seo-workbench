@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMarkdown, createSeoChange, evaluateSeoChange, fetchFiles, fetchKeywordView, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditView, fetchTutorial, fetchTutorials, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
-import type { FileSummary, Job, PageDetailResponse, PageViewResponse, PresentationStatus, ReportArchive, SeoChangesResponse, TechAuditData, TechAuditDetailResponse, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "../api/types";
+import { createMarkdown, createSeoChange, evaluateSeoChange, fetchFiles, fetchKeywordView, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditGraph, fetchTechAuditView, fetchTutorial, fetchTutorials, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
+import type { FileSummary, Job, PageDetailResponse, PageViewResponse, PresentationStatus, ReportArchive, SeoChangesResponse, TechAuditData, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "../api/types";
 import { AppShell } from "../components/AppShell";
 import { Drawer } from "../components/Drawer";
 import { Pagination, SearchField, pageLabel } from "../components/WorkbenchControls";
@@ -35,6 +35,7 @@ vi.mock("../api/client", () => ({
   fetchSeoChanges: vi.fn(),
   fetchTechAudit: vi.fn(),
   fetchTechAuditDetail: vi.fn(),
+  fetchTechAuditGraph: vi.fn(),
   fetchTechAuditView: vi.fn(),
   fetchTutorial: vi.fn(),
   fetchTutorials: vi.fn(),
@@ -263,6 +264,39 @@ const viewerPages: TechAuditViewResponse = {
 
 const viewerLinks: TechAuditViewResponse = { ...viewerPages, dataset: "links", columns: [{ id: "url", label: "URL", default: true }, { id: "crawled", label: "Crawled", default: true }], rows: [{ row_key: "https://help.example.com/", url: "https://help.example.com/", crawled: true }], pagination: { offset: 0, limit: 50, total: 1 } };
 const viewerIssues: TechAuditViewResponse = { ...viewerPages, dataset: "issues", columns: [{ id: "rule_id", label: "Rule", default: true }, { id: "severity", label: "Severity", default: true }, { id: "url", label: "URL", default: true }], rows: [{ row_key: "fingerprint-1", url: "https://example.com/missing", rule_id: "HTTP_4XX", severity: "high" }], pagination: { offset: 0, limit: 50, total: 1 } };
+
+const internalGraphNodes = [
+  { id: "https://example.com/", url: "https://example.com/", type: "page" as const, crawled: true, status_code: 200, indexability: { status: "indexable", indexable: true }, crawl_depth: 0, inlink_count: 0, outlink_count: 2, internal_link_count: 2, external_link_count: 0, title: "Home" },
+  { id: "https://example.com/guide", url: "https://example.com/guide", type: "page" as const, crawled: true, status_code: 200, indexability: { status: "indexable", indexable: true }, crawl_depth: 1, inlink_count: 1, outlink_count: 0, internal_link_count: 0, external_link_count: 0, title: "Guide" },
+  { id: "https://example.com/missing", url: "https://example.com/missing", type: "page" as const, crawled: true, status_code: 404, indexability: { status: "unknown", indexable: null }, crawl_depth: 1, inlink_count: 1, outlink_count: 0, internal_link_count: 0, external_link_count: 0, title: "" },
+];
+const internalGraphEdges = [
+  { source: "https://example.com/", target: "https://example.com/guide", count: 1, anchor_texts: ["Guide"], rel: [], urls: [] },
+  { source: "https://example.com/", target: "https://example.com/missing", count: 1, anchor_texts: ["Missing"], rel: [], urls: [] },
+];
+const viewerGraph: TechAuditGraphResponse = {
+  ok: true,
+  scope: "internal",
+  snapshot: {},
+  root: "https://example.com/",
+  nodes: internalGraphNodes,
+  edges: internalGraphEdges,
+  summary: { nodes: 3, edges: 2, pages: 3, external_domains: 0, orphan_pages: 0, orphan_examples: [], reachable_pages: 3 },
+  truncated: false,
+};
+const viewerExternalGraph: TechAuditGraphResponse = {
+  ok: true,
+  scope: "external",
+  snapshot: {},
+  root: "https://example.com/",
+  nodes: [
+    { ...internalGraphNodes[0], external_link_count: 2 },
+    { id: "domain:facebook.com", url: "https://facebook.com", label: "facebook.com", type: "external_domain", crawled: false, status_code: null, indexability: { status: "not_crawled", indexable: null }, crawl_depth: null, inlink_count: 0, outlink_count: 0, internal_link_count: 0, external_link_count: 0, external_url_count: 2, source_page_count: 1, title: "" },
+  ],
+  edges: [{ source: "https://example.com/", target: "domain:facebook.com", count: 2, anchor_texts: ["Facebook"], rel: [], urls: ["https://facebook.com/example", "https://facebook.com/other"] }],
+  summary: { nodes: 2, edges: 1, pages: 1, external_domains: 1 },
+  truncated: false,
+};
 const viewerDetail: TechAuditDetailResponse = { ok: true, dataset: "pages", row: { row_key: "https://example.com/missing", url: "https://example.com/missing", title: "Missing", status_code: 404, h1: ["Primary heading"], h2: ["Supporting heading"] }, issues: [{ rule_id: "HTTP_4XX", severity: "high", url: "https://example.com/missing", evidence: { status_code: 404 }, remediation_guidance: "Restore URL" }, { rule_id: "HTTP_4XX", severity: "high", url: "https://example.com/old", evidence: { status_code: 404 }, remediation_guidance: "Restore URL" }, { rule_id: "META_TITLE_MISSING", severity: "medium", url: "https://example.com/untitled", evidence: { title: "" }, remediation_guidance: "Add a title" }], recrawl: null, diff: { comparable: true, changes: [], warnings: [] } };
 
 const pageView: PageViewResponse = {
@@ -295,6 +329,7 @@ beforeEach(() => {
   vi.mocked(fetchTutorial).mockImplementation(async (slug) => tutorialDocuments[slug]);
   vi.mocked(fetchTechAudit).mockResolvedValue(techAudit);
   vi.mocked(fetchTechAuditView).mockImplementation(async (_projectId, params) => params.dataset === "pages" ? viewerPages : params.dataset === "links" ? viewerLinks : viewerIssues);
+  vi.mocked(fetchTechAuditGraph).mockImplementation(async (_projectId, params) => params.scope === "external" ? viewerExternalGraph : viewerGraph);
   vi.mocked(fetchTechAuditDetail).mockResolvedValue(viewerDetail);
   vi.mocked(updateTechAuditSchedule).mockResolvedValue(techAudit.schedule);
 });
@@ -967,6 +1002,22 @@ describe("workbench frontend", () => {
     expect(await screen.findByRole("dialog", { name: "Technical audit details" })).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Technical audit details" })).toBeNull();
+  });
+
+  it("switches the link inventory between a tree and an external bubble map", async () => {
+    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} auditSection="url-inventory" />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Link Inventory" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tree" }));
+    await waitFor(() => expect(vi.mocked(fetchTechAuditGraph)).toHaveBeenCalledWith("shop", { scope: "internal", run_id: undefined }));
+    expect(await screen.findByRole("list", { name: "Internal link tree" })).toBeTruthy();
+    expect(screen.getByText("/guide")).toBeTruthy();
+    expect(screen.getByText("404")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "External" }));
+    await waitFor(() => expect(vi.mocked(fetchTechAuditGraph)).toHaveBeenCalledWith("shop", { scope: "external", run_id: undefined }));
+    expect(await screen.findByRole("group", { name: "External link bubble map" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tree" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Table" }));
+    expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
   });
 
   it("updates status and confirms external publish actions", async () => {

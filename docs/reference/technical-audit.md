@@ -100,6 +100,24 @@ GET /api/v1/projects/{project_id}/tech-audit/view/detail
 
 表格选择状态可跨分页保留；“选择筛选结果”和重爬最多 1,000 个 URL。只有 URL Inventory 中已经实际抓取的 same-host 或启用子域后的 subdomain 页面可以重爬。External Link Inventory 行永远不能发起重爬。
 
+### Link graph（Tree / Map）
+
+Link Inventory 在表格之外提供 Tree 和 Map 两种只读投影，数据直接来自该次 crawl 的 `inventory.jsonl` 出链，不读取 sitemap、不访问外部 URL、不引入第三方 backlink 数据：
+
+- **Internal**：节点为 same-host（或启用子域后的 subdomain）页面，边为实际 HTML 出链。Tree 以 seed URL 为根做最短路径展开；无法从首页到达的已抓页面列入 “not reachable from home”。Map 用确定性力导向布局展示同一张有向图。
+- **External**：左侧节点是包含外链的已爬页面，右侧节点按 host 聚合的外部域名，边表示页面 → 域名；`external_url_count` 统计链接 URL 数，`source_page_count` 统计来源页面数。外部目标只读取已采集的出链，不发起请求。
+- **Sitewide 标记**：当某目标的来源页面数达到 `max(3, ceil(已抓页面数 × 50%))` 时，边标记为 `sitewide=true`。这是“可能来自导航/页脚”的启发式提示，不等同于 DOM 位置检测，也不代表该链接不是内容链接。
+- 抓取失败（`status_code` 为空）的页面以 `crawled=false` 显示，不参与 orphan 判断，也不在 Tree/Table 中冒充已确认页面。
+
+```text
+GET /api/v1/projects/{project_id}/tech-audit/graph
+  ?scope=internal|external
+  &run_id=<audit-run-id>
+  &max_nodes=400&max_edges=2000
+```
+
+响应包含 `root`、`nodes`、`edges`、`summary` 与 `truncated`。`max_nodes` 上限 2,000，`max_edges` 上限 10,000；截断时优先保留从根可达的内部页面和连接数高的外部域名。非法 `scope` 或越界参数返回 400。
+
 ## 快照与数据层
 
 每次完整运行保存到 `projects/<id>/audits/tech-audit/runs/<run_id>/`。后台单页/批量重爬保存到 `audits/tech-audit/recrawls/<run_id>/`，并更新 `latest-recrawl.json`；它不会覆盖完整 crawl 的 `latest.json`，也不会重新计算完整技术规则。Summary 只显示 404 数量，URL Inventory 可筛选 404 并执行单个或批量重爬；已恢复页面会从 404 结果中移除，其他页面继续使用最近一次完整 crawl 的 issue 结果。

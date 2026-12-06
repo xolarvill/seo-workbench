@@ -1758,6 +1758,286 @@ def query_tech_audit(project_dir: Path, query: TechAuditViewQuery) -> TechAuditV
     return TechAuditViewResult(query.dataset, snapshot, TECH_AUDIT_VIEW_COLUMNS[query.dataset], rows[query.offset : query.offset + query.limit], total, query.offset, query.limit)
 
 
+GraphScope = Literal["internal", "external"]
+
+
+def _graph_page_node(
+    page: dict[str, Any],
+    *,
+    internal_link_count: int = 0,
+    external_link_count: int = 0,
+) -> dict[str, Any]:
+    url = normalize_url(str(page.get("url", "")))
+    indexability = page.get("indexability")
+    return {
+        "id": url,
+        "url": url,
+        "type": "page",
+        "crawled": page.get("status_code") is not None,
+        "host_relation": page.get("host_relation", "same_host"),
+        "status_code": page.get("status_code"),
+        "indexability": indexability if isinstance(indexability, dict) else {"status": "unknown", "indexable": None},
+        "crawl_depth": int(page.get("crawl_depth", 0) or 0),
+        "inlink_count": int(page.get("inlink_count", 0) or 0),
+        "outlink_count": int(page.get("outlink_count", 0) or 0),
+        "internal_link_count": internal_link_count,
+        "external_link_count": external_link_count,
+        "title": str(page.get("title", "") or ""),
+    }
+
+
+def _uncrawled_graph_node(url: str) -> dict[str, Any]:
+    return {
+        "id": url,
+        "url": url,
+        "type": "page",
+        "crawled": False,
+        "host_relation": "same_host",
+        "status_code": None,
+        "indexability": {"status": "not_crawled", "indexable": None},
+        "crawl_depth": None,
+        "inlink_count": 0,
+        "outlink_count": 0,
+        "internal_link_count": 0,
+        "external_link_count": 0,
+        "title": "",
+    }
+
+
+def _graph_edge(edges: dict[tuple[str, str], dict[str, Any]], source: str, target: str) -> dict[str, Any]:
+    return edges.setdefault(
+        (source, target),
+        {"source": source, "target": target, "count": 0, "anchor_texts": [], "rel": [], "urls": []},
+    )
+
+
+def _add_edge_detail(edge: dict[str, Any], link: dict[str, Any], *, url: str = "") -> None:
+    edge["count"] = int(edge.get("count", 0)) + 1
+    anchor = str(link.get("anchor_text", "") or "")
+    if anchor and anchor not in edge["anchor_texts"] and len(edge["anchor_texts"]) < 8:
+        edge["anchor_texts"].append(anchor)
+    for rel in link.get("rel", []) or []:
+        value = str(rel)
+        if value and value not in edge["rel"]:
+            edge["rel"].append(value)
+    if url and url not in edge["urls"] and len(edge["urls"]) < 8:
+        edge["urls"].append(url)
+
+
+def _internal_graph_order(
+    nodes: dict[str, dict[str, Any]],
+    edges: dict[tuple[str, str], dict[str, Any]],
+    root: str,
+) -> tuple[list[str], set[str]]:
+    adjacency: dict[str, list[str]] = {}
+    for edge in edges.values():
+        adjacency.setdefault(edge["source"], []).append(edge["target"])
+    for targets in adjacency.values():
+        targets.sort(key=lambda url: (-int(nodes.get(url, {}).get("inlink_count", 0) or 0), url))
+    order: list[str] = []
+    reachable: set[str] = set()
+    queue = [root] if root else []
+    while queue:
+        url = queue.pop(0)
+        if not url or url in reachable or url not in nodes:
+            continue
+        reachable.add(url)
+        order.append(url)
+        queue.extend(adjacency.get(url, []))
+    rest = sorted(
+        (url for url in nodes if url not in reachable),
+        key=lambda url: (
+            int(nodes[url].get("crawl_depth") or 10**6),
+            -int(nodes[url].get("inlink_count", 0) or 0),
+            url,
+        ),
+    )
+    return order + rest, reachable
+
+
+def tech_audit_graph(
+    project_dir: Path,
+    *,
+    scope: GraphScope = "internal",
+    run_id: str = "",
+    max_nodes: int = 400,
+    max_edges: int = 2000,
+) -> dict[str, Any]:
+    """Project the crawled link edges into a bounded internal or external graph."""
+    if scope not in {"internal", "external"}:
+        raise ValueError("scope must be internal or external")
+    if not 1 <= max_nodes <= 2000:
+        raise ValueError("max_nodes must be between 1 and 2000")
+    if not 1 <= max_edges <= 10000:
+        raise ValueError("max_edges must be between 1 and 10000")
+
+    selected_snapshot = _tech_audit_snapshot_path(project_dir, run_id)
+    snapshot = load_tech_snapshot(project_dir, selected_snapshot)
+    pages = _load_view_rows(project_dir, selected_snapshot, load_tech_inventory)
+    config = snapshot.get("config") if isinstance(snapshot.get("config"), dict) else {}
+    include_subdomains = bool(config.get("include_subdomains"))
+    seed = normalize_url(str(snapshot.get("seed_url") or ""))
+    page_by_url = {
+        normalize_url(str(page.get("url", ""))): page
+        for page in pages
+        if normalize_url(str(page.get("url", "")))
+    }
+
+    nodes: dict[str, dict[str, Any]] = {}
+    edges: dict[tuple[str, str], dict[str, Any]] = {}
+    root = ""
+
+    if scope == "internal":
+        for url, page in page_by_url.items():
+            relation = link_scope(url, seed)[1]
+            if relation == "external" or (relation == "subdomain" and not include_subdomains):
+                continue
+            outlinks = page.get("outlinks", [])
+            internal_count = sum(
+                1
+                for link in outlinks
+                if str(link.get("host_relation")) == "same_host"
+                or (str(link.get("host_relation")) == "subdomain" and include_subdomains)
+            )
+            external_count = sum(1 for link in outlinks if str(link.get("host_relation")) == "external")
+            nodes[url] = _graph_page_node(
+                page,
+                internal_link_count=internal_count,
+                external_link_count=external_count,
+            )
+        for source, page in page_by_url.items():
+            if source not in nodes:
+                continue
+            for link in page.get("outlinks", []):
+                target = normalize_url(str(link.get("url", "")))
+                if not target or target == source:
+                    continue
+                relation = str(link.get("host_relation", ""))
+                if relation == "external" or (relation == "subdomain" and not include_subdomains):
+                    continue
+                if relation not in {"same_host", "subdomain"}:
+                    continue
+                if target not in nodes:
+                    nodes[target] = _uncrawled_graph_node(target)
+                _add_edge_detail(_graph_edge(edges, source, target), link)
+        crawled_page_count = sum(1 for node in nodes.values() if node.get("crawled"))
+        sitewide_threshold = max(3, math.ceil(crawled_page_count * 0.5)) if crawled_page_count else 0
+        sources_by_target: dict[str, set[str]] = {}
+        for source, target in edges:
+            sources_by_target.setdefault(target, set()).add(source)
+        for edge in edges.values():
+            edge["sitewide"] = bool(sitewide_threshold and len(sources_by_target.get(edge["target"], set())) >= sitewide_threshold)
+        root = seed if seed in nodes else ""
+        if not root:
+            root = next((url for url, node in nodes.items() if node.get("crawl_depth") == 0), "")
+        if not root and nodes:
+            root = next(iter(nodes))
+    else:
+        for source, page in page_by_url.items():
+            outlinks = page.get("outlinks", [])
+            external_links = [link for link in outlinks if str(link.get("host_relation")) == "external"]
+            if not external_links:
+                continue
+            internal_count = sum(
+                1
+                for link in outlinks
+                if str(link.get("host_relation")) == "same_host"
+                or (str(link.get("host_relation")) == "subdomain" and include_subdomains)
+            )
+            nodes[source] = _graph_page_node(
+                page,
+                internal_link_count=internal_count,
+                external_link_count=len(external_links),
+            )
+            for link in external_links:
+                target = normalize_url(str(link.get("url", "")))
+                host = (urlsplit(target).hostname or "").lower() if target else ""
+                if not host:
+                    continue
+                domain_id = f"domain:{host}"
+                if domain_id not in nodes:
+                    nodes[domain_id] = {
+                        "id": domain_id,
+                        "url": f"https://{host}",
+                        "label": host,
+                        "type": "external_domain",
+                        "crawled": False,
+                        "host_relation": "external",
+                        "status_code": None,
+                        "indexability": {"status": "not_crawled", "indexable": None},
+                        "crawl_depth": None,
+                        "inlink_count": 0,
+                        "outlink_count": 0,
+                        "internal_link_count": 0,
+                        "external_link_count": 0,
+                        "external_url_count": 0,
+                        "source_page_count": 0,
+                        "title": "",
+                    }
+                node = nodes[domain_id]
+                node["external_url_count"] = int(node.get("external_url_count", 0)) + 1
+                _add_edge_detail(_graph_edge(edges, source, domain_id), link, url=target)
+        sources_by_domain: dict[str, set[str]] = {}
+        for source, target in edges:
+            sources_by_domain.setdefault(target, set()).add(source)
+        for domain_id, sources in sources_by_domain.items():
+            nodes[domain_id]["source_page_count"] = len(sources)
+        root = seed if seed in nodes else ""
+        if not root:
+            page_nodes = [node for node in nodes.values() if node.get("type") == "page"]
+            if page_nodes:
+                root = max(page_nodes, key=lambda node: int(node.get("external_link_count", 0) or 0))["id"]
+
+    if scope == "internal":
+        ordered, reachable = _internal_graph_order(nodes, edges, root)
+        crawled_ids = {url for url, node in nodes.items() if node.get("crawled")}
+        orphans = sorted(crawled_ids - reachable - ({root} if root else set()))
+    else:
+        ordered = sorted(
+            nodes,
+            key=lambda url: (
+                0 if nodes[url].get("type") == "page" else 1,
+                -int(nodes[url].get("external_url_count", 0) or nodes[url].get("external_link_count", 0) or 0),
+                url,
+            ),
+        )
+        orphans = []
+
+    truncated = len(ordered) > max_nodes
+    included_ids = set(ordered[:max_nodes])
+    edge_list = [
+        edge
+        for edge in sorted(edges.values(), key=lambda item: (item["source"], item["target"]))
+        if edge["source"] in included_ids and edge["target"] in included_ids
+    ]
+    if len(edge_list) > max_edges:
+        edge_list = edge_list[:max_edges]
+        truncated = True
+
+    summary: dict[str, Any] = {
+        "nodes": len(included_ids),
+        "edges": len(edge_list),
+        "pages": sum(1 for url in included_ids if nodes[url].get("type") == "page"),
+        "external_domains": sum(1 for url in included_ids if nodes[url].get("type") == "external_domain"),
+    }
+    if scope == "internal":
+        summary["orphan_pages"] = len(orphans)
+        summary["orphan_examples"] = orphans[:10]
+        summary["reachable_pages"] = len(reachable)
+        summary["sitewide_edges"] = sum(1 for edge in edge_list if edge.get("sitewide"))
+
+    return {
+        "ok": True,
+        "scope": scope,
+        "snapshot": _snapshot_summary(project_dir, selected_snapshot),
+        "root": root,
+        "nodes": [nodes[url] for url in ordered[:max_nodes]],
+        "edges": edge_list,
+        "summary": summary,
+        "truncated": truncated,
+    }
+
+
 def _load_latest_diff(project_dir: Path) -> dict[str, Any]:
     path = state.safe_project_path(project_dir, "audits/diffs/latest.json")
     if not path.is_file():

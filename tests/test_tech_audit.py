@@ -37,6 +37,7 @@ from seo_workbench.tech_audit import (
     schedule_due,
     set_schedule,
     tech_audit_history,
+    tech_audit_graph,
 )
 
 
@@ -547,3 +548,68 @@ def test_tech_audit_integration_writes_layered_snapshot(tmp_path: Path, capsys) 
     finally:
         server.shutdown()
         thread.join(timeout=5)
+
+
+def test_graph_separates_internal_and_external_link_scopes(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    state.init_state("general", "Test", "https://example.com", project_dir=project)
+    root = project / "audits/tech-audit"
+    normalized = root / "runs/run-1/normalized"
+    normalized.mkdir(parents=True, exist_ok=True)
+
+    home = _test_page("https://example.com/", depth=0)
+    home["outlinks"] = [
+        {"url": "https://example.com/a", "host_relation": "same_host", "internal_external": "Internal", "anchor_text": "A", "rel": []},
+        {"url": "https://example.com/missing", "host_relation": "same_host", "internal_external": "Internal", "anchor_text": "Missing", "rel": []},
+        {"url": "https://facebook.com/example", "host_relation": "external", "internal_external": "External", "anchor_text": "Facebook", "rel": ["nofollow"]},
+    ]
+    home["outlink_count"] = len(home["outlinks"])
+    page_a = _test_page("https://example.com/a", depth=1)
+    page_a["outlinks"] = [
+        {"url": "https://example.com/", "host_relation": "same_host", "internal_external": "Internal", "anchor_text": "Home", "rel": []},
+    ]
+    page_a["outlink_count"] = 1
+    orphan = _test_page("https://example.com/orphan", depth=2)
+    inventory = [home, page_a, orphan]
+    (normalized / "inventory.jsonl").write_text("\n".join(json.dumps(page) for page in inventory) + "\n", encoding="utf-8")
+    (normalized / "link-inventory.jsonl").write_text("", encoding="utf-8")
+    (normalized / "issues.jsonl").write_text("", encoding="utf-8")
+    snapshot = {
+        "kind": "tech-audit",
+        "run_id": "run-1",
+        "seed_url": "https://example.com/",
+        "generated_at": "2026-08-01T00:01:00+00:00",
+        "collection_status": "ok",
+        "config": {"include_subdomains": False},
+        "summary": {"pages": 3},
+        "artifacts": {
+            "run_dir": "audits/tech-audit/runs/run-1",
+            "inventory_path": "audits/tech-audit/runs/run-1/normalized/inventory.jsonl",
+            "link_inventory_path": "audits/tech-audit/runs/run-1/normalized/link-inventory.jsonl",
+            "issues_path": "audits/tech-audit/runs/run-1/normalized/issues.jsonl",
+        },
+    }
+    (root / "latest.json").write_text(json.dumps(snapshot), encoding="utf-8")
+
+    internal = tech_audit_graph(project, scope="internal")
+    internal_ids = {node["id"] for node in internal["nodes"]}
+    assert internal["root"] == "https://example.com/"
+    assert internal_ids == {"https://example.com/", "https://example.com/a", "https://example.com/missing", "https://example.com/orphan"}
+    assert next(node for node in internal["nodes"] if node["id"] == "https://example.com/missing")["crawled"] is False
+    assert internal["summary"]["orphan_pages"] == 1
+    assert internal["summary"]["orphan_examples"] == ["https://example.com/orphan"]
+    internal_edges = {(edge["source"], edge["target"]) for edge in internal["edges"]}
+    assert ("https://example.com/", "https://example.com/a") in internal_edges
+    assert ("https://example.com/a", "https://example.com/") in internal_edges
+    assert all(node["type"] == "page" for node in internal["nodes"])
+
+    external = tech_audit_graph(project, scope="external")
+    external_domains = [node for node in external["nodes"] if node["type"] == "external_domain"]
+    assert [node["label"] for node in external_domains] == ["facebook.com"]
+    assert external_domains[0]["external_url_count"] == 1
+    assert external_domains[0]["source_page_count"] == 1
+    assert "https://example.com/a" not in {node["id"] for node in external["nodes"]}
+    external_edges = {(edge["source"], edge["target"]): edge for edge in external["edges"]}
+    assert external_edges[("https://example.com/", "domain:facebook.com")]["rel"] == ["nofollow"]
+    assert external_edges[("https://example.com/", "domain:facebook.com")]["urls"] == ["https://facebook.com/example"]
+    assert external["root"] == "https://example.com/"

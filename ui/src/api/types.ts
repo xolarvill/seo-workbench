@@ -733,6 +733,57 @@ export type TechAuditViewResponse = {
   pagination: Pagination;
 };
 
+export type TechAuditGraphScope = "internal" | "external";
+
+export type TechAuditGraphNode = {
+  id: string;
+  url: string;
+  label?: string;
+  type: "page" | "external_domain";
+  crawled: boolean;
+  host_relation?: string;
+  status_code: number | null;
+  indexability: { status?: string; indexable?: boolean | null };
+  crawl_depth: number | null;
+  inlink_count: number;
+  outlink_count: number;
+  internal_link_count: number;
+  external_link_count: number;
+  external_url_count?: number;
+  source_page_count?: number;
+  title?: string;
+};
+
+export type TechAuditGraphEdge = {
+  source: string;
+  target: string;
+  count: number;
+  anchor_texts: string[];
+  rel: string[];
+  urls: string[];
+  sitewide?: boolean;
+};
+
+export type TechAuditGraphResponse = {
+  ok: boolean;
+  scope: TechAuditGraphScope;
+  snapshot: TechAuditData["snapshot"];
+  root: string;
+  nodes: TechAuditGraphNode[];
+  edges: TechAuditGraphEdge[];
+  summary: {
+    nodes: number;
+    edges: number;
+    pages: number;
+    external_domains: number;
+    orphan_pages?: number;
+    orphan_examples?: string[];
+    reachable_pages?: number;
+    sitewide_edges?: number;
+  };
+  truncated: boolean;
+};
+
 export type TechAuditDetailResponse = {
   ok: boolean;
   dataset: TechAuditDataset;
