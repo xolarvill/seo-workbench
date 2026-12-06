@@ -300,9 +300,9 @@ def _technical_actions(project_dir: Path, project_url: str) -> list[dict[str, An
                 "due_date": "",
                 "reason": issue.get("remediation_guidance", ""),
                 "target_view": (
-                    f"#/pages/crawl?dataset=issues&key={quote(fingerprint)}"
+                    f"#/pages/issues&key={quote(fingerprint)}"
                     if count == 1
-                    else f"#/pages/crawl?dataset=issues&rule_id={quote(rule_id)}&template={quote(template)}"
+                    else f"#/pages/issues&rule_id={quote(rule_id)}&template={quote(template)}"
                 ),
                 "issue_count": count,
                 "template": template,

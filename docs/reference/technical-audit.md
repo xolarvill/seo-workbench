@@ -65,9 +65,9 @@ HTML title 取文档中第一个 `<title>`；页脚支付图标等内嵌 SVG 的
 
 ## Pages → Crawl（技术审计查看器）
 
-技术审计证据并入 Pages 工作区：Pages 在侧边栏展开为 Actions、All pages、Query conflicts、Crawl 四个分区（与 Keywords 的展开式子导航一致）；Crawl 分区内部再分 Crawled URLs、Links、Issues 三个子 tab，读取 `latest.json` 指向的最新完整 crawl snapshot。Audit 页面只保留 Summary 和 Schedule 两个子 tab；页面、链接和问题证据都在 Pages 的 Crawl 分区内查看。
+技术审计证据并入 Pages 工作区：Pages 在侧边栏展开为 Pages、Links、Issues 三个分区。Pages 分区内部保留 Actions、All pages、Query conflicts、Crawled URLs 四个 tab（Crawled URLs 即并入的抓取 URL 清单）；Links 和 Issues 分区直接展示链接证据与问题清单，读取 `latest.json` 指向的最新完整 crawl snapshot。Audit 页面只保留 Summary 和 Schedule 两个子 tab。
 
-- `pages`（Crawled URLs 子 tab）：URL inventory，展示 URL、Internal/External、状态码、indexability、title、description、keywords、H1/H2、深度、inlinks/outlinks、响应指标，并可选择更多技术字段。
+- `pages`（Pages 分区的 Crawled URLs tab）：URL inventory，展示 URL、Internal/External、状态码、indexability、title、description、keywords、H1/H2、深度、inlinks/outlinks、响应指标，并可选择更多技术字段。
 - `links`（Links 子 tab）：link inventory，默认只展示主域和已启用子域（Site family），展示 host relation、是否已抓取、状态、final URL、来源、anchor text、rel 和 excluded reason。选择 External 或 All hosts 后可查看外链；External 只读，不触发请求。
 - `issues`（Issues 子 tab）：规则命中、severity、category、URL、priority、GSC 指标、历史点击变化和 remediation。
 - `issues` 同时展示 workflow status、owner 和 verification status。人工可设 `open`、`planned`、`fixed`、`accepted`；`accepted` 必须记录决策说明，人工不能直接设为 `verified`。
@@ -118,7 +118,7 @@ GET /api/v1/projects/{project_id}/tech-audit/graph
 
 ## 快照与数据层
 
-每次完整运行保存到 `projects/<id>/audits/tech-audit/runs/<run_id>/`。后台单页/批量重爬保存到 `audits/tech-audit/recrawls/<run_id>/`，并更新 `latest-recrawl.json`；它不会覆盖完整 crawl 的 `latest.json`，也不会重新计算完整技术规则。Summary 只显示 404 数量，Pages → Crawl 分区的 Crawled URLs 数据集中可筛选 404 并执行单个或批量重爬；已恢复页面会从 404 结果中移除，其他页面继续使用最近一次完整 crawl 的 issue 结果。
+每次完整运行保存到 `projects/<id>/audits/tech-audit/runs/<run_id>/`。后台单页/批量重爬保存到 `audits/tech-audit/recrawls/<run_id>/`，并更新 `latest-recrawl.json`；它不会覆盖完整 crawl 的 `latest.json`，也不会重新计算完整技术规则。Summary 只显示 404 数量，Pages → Pages 分区的 Crawled URLs tab中可筛选 404 并执行单个或批量重爬；已恢复页面会从 404 结果中移除，其他页面继续使用最近一次完整 crawl 的 issue 结果。
 
 每次完整运行保存：
 

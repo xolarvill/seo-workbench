@@ -22,7 +22,7 @@ const IntegrationsPage = lazy(() => import("./features/integrations/Integrations
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
 const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
 const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "crawl-comparison", "redirects", "sitemaps", "logs"]);
-const PAGE_SECTIONS = new Set<PageSection>(["actions", "all-pages", "query-conflicts", "crawl"]);
+const PAGE_SECTIONS = new Set<PageSection>(["pages", "links", "issues"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
 
@@ -66,12 +66,27 @@ function keywordSectionFromRoute(route: HashRoute): KeywordSection {
 }
 
 function pageSectionFromRoute(route: HashRoute): PageSection {
-  if (route.parts[0] === "crawl") return "crawl";
-  if (route.parts[0] === "audits" && (route.parts[1] === "url-inventory" || route.parts[1] === "issues")) return "crawl";
-  if (route.parts[0] === "pages" && route.parts[1] === "crawl") return "crawl";
-  if (route.params.get("tab") === "crawl" || route.params.has("dataset")) return "crawl";
-  const value = route.parts[0] === "pages" ? route.parts[1] as PageSection : "actions";
-  return PAGE_SECTIONS.has(value) ? value : "actions";
+  const dataset = route.params.get("dataset");
+  if (route.parts[0] === "pages") {
+    const child = route.parts[1];
+    if (child === "links" || child === "issues") return child;
+  }
+  if (dataset === "links" || dataset === "issues") return dataset;
+  if (route.parts[0] === "audits" && route.parts[1] === "issues") return "issues";
+  const child = route.parts[0] === "pages" ? route.parts[1] as PageSection : "pages";
+  return PAGE_SECTIONS.has(child) ? child : "pages";
+}
+
+/** The in-page Pages tab; Crawled URLs is the crawl dataset merged into Pages. */
+function pageTabFromRoute(route: HashRoute) {
+  const child = route.parts[0] === "pages" ? route.parts[1] : "";
+  if (child === "crawl" || route.parts[0] === "crawl" || (route.parts[0] === "audits" && route.parts[1] === "url-inventory")) return "crawl";
+  const tab = route.params.get("tab");
+  if (tab === "crawl" || route.params.get("dataset") === "pages") return "crawl";
+  if (child === "all-pages" || tab === "pages") return "pages";
+  if (child === "query-conflicts" || tab === "query_conflicts") return "query_conflicts";
+  if (child === "actions" || tab === "actions") return "actions";
+  return "actions";
 }
 
 function reportSectionFromRoute(route: HashRoute): ReportSection {
@@ -173,7 +188,7 @@ export function App() {
   }, []);
 
   const navigatePageSection = useCallback((section: PageSection) => {
-    window.location.hash = `/pages/${section}`;
+    window.location.hash = section === "pages" ? "/pages" : `/pages/${section}`;
     setRoute(hashRoute());
     setSelectedFile(null);
   }, []);
@@ -264,7 +279,7 @@ export function App() {
       onProjectChange={(projectId) => {
         setSelectedProject(projectId);
         setSelectedFile(null);
-        window.location.hash = activeView === "audits" ? `/audits/${activeAuditSection}` : activeView === "pages" ? `/pages/${activePageSection}` : activeView === "keywords" ? `/keywords/${activeKeywordSection}` : activeView === "content" ? `/content/${activeContentSection}` : activeView === "integrations" ? `/integrations/${activeConnectionSection}` : `/${activeView}`;
+        window.location.hash = activeView === "audits" ? `/audits/${activeAuditSection}` : activeView === "pages" ? (activePageSection === "pages" ? "/pages" : `/pages/${activePageSection}`) : activeView === "keywords" ? `/keywords/${activeKeywordSection}` : activeView === "content" ? `/content/${activeContentSection}` : activeView === "integrations" ? `/integrations/${activeConnectionSection}` : `/${activeView}`;
         setRoute(hashRoute());
       }}
       onNavigate={navigate}
@@ -286,7 +301,7 @@ export function App() {
           {activeView === "overview" ? <OverviewPage workspace={workspace} updatedPaths={updatedPaths} onNavigateWorkflow={() => navigate("workflow")} onNavigatePages={navigatePages} onOpenFile={openFile} /> : null}
           {activeView === "owners" ? <OwnersPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} initialView={ownersInitialView} onViewChange={(view) => { window.location.hash = `/owners${view === "cards" ? "?view=cards" : ""}`; setRoute(hashRoute()); }} /> : null}
           {activeView === "keywords" ? <Suspense fallback={<div className="loading-screen"><span>Opening keyword evidence</span></div>}><KeywordsWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} initialQuery={routeParams.get("q") || ""} cluster={routeParams.get("cluster") || ""} section={activeKeywordSection} onSectionChange={navigateKeywordSection} onRefresh={() => runAuditAction("statistics-collect")} onOpenFile={openFile} /></Suspense> : null}
-          {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} section={activePageSection} initialCrawlDataset={routeParams.get("dataset") === "issues" ? "issues" : routeParams.get("dataset") === "links" ? "links" : "pages"} initialCrawlKey={routeParams.get("key")} initialCrawlRuleId={routeParams.get("rule_id")} initialCrawlTemplate={routeParams.get("template")} jobs={jobs} onRunFullCrawl={() => runAuditAction("tech-audit")} onContinueCrawl={continueTechAudit} onRecrawl={runTechAuditRecrawl} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
+          {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} section={activePageSection} initialTab={pageTabFromRoute(route)} initialCrawlKey={routeParams.get("key")} initialCrawlRuleId={routeParams.get("rule_id")} initialCrawlTemplate={routeParams.get("template")} jobs={jobs} onRunFullCrawl={() => runAuditAction("tech-audit")} onContinueCrawl={continueTechAudit} onRecrawl={runTechAuditRecrawl} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
           {activeView === "link-building" ? <LinkBuildingPage projectId={selectedProject} refreshKey={refreshKey} /> : null}
           {activeView === "statistics" ? <StatisticsPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} onRefresh={() => runAuditAction("statistics-collect")} onNavigatePages={navigatePages} /> : null}
           {activeView === "workflow" ? <WorkflowPage onOpenActions={() => setActionsOpen(true)} onOpenKeywords={() => navigate("keywords")} onOpenContent={() => navigate("content")} /> : null}

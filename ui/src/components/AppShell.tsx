@@ -11,7 +11,6 @@ import {
   FileText,
   GitBranch,
   GitCommitVertical,
-  Globe,
   House,
   KeyRound,
   Layers,
@@ -27,6 +26,7 @@ import {
   Presentation,
   Search,
   Settings,
+  Share2,
   ShieldCheck,
   Tags,
   UserRound,
@@ -50,7 +50,7 @@ const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
 export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
 export type AuditSection = "overview" | "automation" | "crawl-comparison" | "redirects" | "sitemaps" | "logs";
-export type PageSection = "actions" | "all-pages" | "query-conflicts" | "crawl";
+export type PageSection = "pages" | "links" | "issues";
 export type KeywordSection = "pool" | "clusters" | "research";
 export type ContentSection = "brief" | "produce";
 export type ReportSection = "weekly" | "presentation" | "notify";
@@ -105,10 +105,9 @@ const keywordSections: NavSection[] = [
 ];
 
 const pageSections: NavSection[] = [
-  { id: "actions", label: "Actions", icon: ListChecks },
-  { id: "all-pages", label: "All pages", icon: PanelsTopLeft },
-  { id: "query-conflicts", label: "Query conflicts", icon: GitBranch },
-  { id: "crawl", label: "Crawl", icon: Globe },
+  { id: "pages", label: "Pages", icon: PanelsTopLeft },
+  { id: "links", label: "Links", icon: Share2 },
+  { id: "issues", label: "Issues", icon: ListChecks },
 ];
 
 const reportSections: NavSection[] = [
@@ -252,7 +251,7 @@ export function AppShell({
   onNavigate,
   activeAuditSection = "overview",
   onAuditSectionChange,
-  activePageSection = "actions",
+  activePageSection = "pages",
   onPageSectionChange,
   activeKeywordSection = "pool",
   onKeywordSectionChange,

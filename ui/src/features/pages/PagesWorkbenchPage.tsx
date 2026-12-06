@@ -25,7 +25,7 @@ type Props = {
   initialSource?: string;
   initialQuery?: string;
   section?: PageSection;
-  initialCrawlDataset?: TechAuditDataset;
+  initialTab?: string;
   initialCrawlKey?: string | null;
   initialCrawlRuleId?: string | null;
   initialCrawlTemplate?: string | null;
@@ -41,18 +41,31 @@ type Props = {
 const contentStatuses = ["planned", "ready_to_write", "drafting", "review", "revision_requested", "approved", "scheduled", "submitted_for_indexing", "indexed", "indexing_issue"];
 const changeTypes: SeoChangeCreate["change_type"][] = ["content", "internal_links", "metadata", "performance", "redirect", "schema", "technical", "other"];
 
-const sectionDataset: Record<Exclude<PageSection, "crawl">, PageDataset> = {
-  actions: "actions",
-  "all-pages": "pages",
-  "query-conflicts": "query_conflicts",
+type PageTab = PageDataset | "crawl";
+
+const pageTabs: Array<{ id: PageTab; label: string }> = [
+  { id: "actions", label: "Actions" },
+  { id: "pages", label: "All pages" },
+  { id: "query_conflicts", label: "Query conflicts" },
+  { id: "crawl", label: "Crawled URLs" },
+];
+
+const tabHelp: Record<PageTab, { label: string; text: string }> = {
+  actions: { label: "Actions", text: "Pages that need a decision now, ranked by urgency. Each row explains why it needs attention and records the action you take." },
+  pages: { label: "All pages", text: "Every observed page merged from GSC, GA4, the technical crawl, sitemap, and content evidence. Not observed means a source did not provide a value." },
+  query_conflicts: { label: "Query conflicts", text: "Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty." },
+  crawl: { label: "Crawled URLs", text: "Raw crawl URL inventory with crawl status, headings, links, and response metrics. Crawl coverage is bounded; a partial run cannot prove absence." },
 };
 
 const sectionHelp: Record<PageSection, { label: string; text: string }> = {
-  actions: { label: "Actions", text: "Pages that need a decision now, ranked by urgency. Each row explains why it needs attention and records the action you take." },
-  "all-pages": { label: "All pages", text: "Every observed page merged from GSC, GA4, the technical crawl, sitemap, and content evidence. Not observed means a source did not provide a value." },
-  "query-conflicts": { label: "Query conflicts", text: "Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty." },
-  crawl: { label: "Crawl", text: "Raw crawl evidence: crawled URLs, link inventory, and deterministic issues. Crawl coverage is bounded; a partial run cannot prove absence." },
+  pages: { label: "Pages", text: "Page decisions and the URL evidence behind them. Crawled URLs is the crawl inventory merged into this workspace; link and issue evidence have their own sections." },
+  links: { label: "Links", text: "Link inventory from the latest crawl, with table, internal tree, and bubble-map views." },
+  issues: { label: "Issues", text: "Deterministic crawl issue register. A partial or mismatched run cannot prove absence." },
 };
+
+function pageTabFromInitial(value?: string): PageTab {
+  return value === "crawl" || value === "pages" || value === "query_conflicts" ? value : "actions";
+}
 
 const defaultSort: Record<PageDataset, string> = {
   actions: "urgency",
@@ -353,13 +366,13 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
   );
 }
 
-export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", section, initialCrawlDataset = "pages", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
-  const activeSection = section ?? "actions";
-  const crawlActive = activeSection === "crawl";
-  const dataset: PageDataset = crawlActive ? "actions" : sectionDataset[activeSection];
-  const initialDataset = section && section !== "crawl" ? sectionDataset[section] : "actions";
+export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", section = "pages", initialTab = "actions", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
+  const activeSection = section;
+  const sectionView: TechAuditDataset | null = activeSection === "links" ? "links" : activeSection === "issues" ? "issues" : null;
+  const [tab, setTab] = useState<PageTab>(() => pageTabFromInitial(initialTab));
+  const crawlActive = sectionView !== null || tab === "crawl";
+  const dataset: PageDataset = tab === "crawl" ? "actions" : tab;
   const previousSection = useRef<PageSection>(activeSection);
-  const [crawlDataset, setCrawlDataset] = useState<TechAuditDataset>(initialCrawlDataset);
   const { data: crawlData, error: crawlError, refresh: refreshCrawl } = useTechAudit(projectId, refreshKey);
   const [group, setGroup] = useState(initialGroup);
   // Once the user picks a stage, or after one automatic hop, that choice sticks.
@@ -369,8 +382,8 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const [pageType, setPageType] = useState("");
   const [decision, setDecision] = useState("");
   const [status, setStatus] = useState("");
-  const [sort, setSort] = useState(defaultSort[initialDataset]);
-  const [direction, setDirection] = useState<"asc" | "desc">(initialDataset === "actions" ? "asc" : "desc");
+  const [sort, setSort] = useState(defaultSort[dataset]);
+  const [direction, setDirection] = useState<"asc" | "desc">(dataset === "actions" ? "asc" : "desc");
   const [pageSize, setPageSize] = useState(50);
   const [offset, setOffset] = useState(0);
   const [detail, setDetail] = useState<PageDetailResponse | null>(null);
@@ -380,19 +393,23 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const debouncedQuery = useDebouncedValue(query);
 
   useEffect(() => {
-    setCrawlDataset(initialCrawlDataset);
     setGroup(initialGroup);
     setLanded(false);
     setSource(initialSource);
     setQuery(initialQuery);
     setOffset(0);
     setDetail(null);
-  }, [projectId, initialGroup, initialSource, initialQuery, initialCrawlDataset]);
+  }, [projectId, initialGroup, initialSource, initialQuery]);
 
-  // A section switch lands on that section's default ordering and drops the previous section's filters.
+  useEffect(() => {
+    setTab(pageTabFromInitial(initialTab));
+  }, [initialTab]);
+
+  // A sidebar section switch returns Pages to its own tabs and drops the previous surface's filters.
   useEffect(() => {
     if (previousSection.current === activeSection) return;
     previousSection.current = activeSection;
+    setTab(pageTabFromInitial(initialTab));
     setOffset(0);
     setDetail(null);
     setSource("");
@@ -400,10 +417,16 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
     setDecision("");
     setStatus("");
     setQuery("");
-    if (crawlActive) return;
-    setSort(defaultSort[dataset]);
-    setDirection(dataset === "actions" ? "asc" : "desc");
-  }, [activeSection, crawlActive, dataset]);
+  }, [activeSection]);
+
+  // An in-page tab switch lands on that tab's default ordering.
+  useEffect(() => {
+    setOffset(0);
+    setDetail(null);
+    if (tab === "crawl") return;
+    setSort(defaultSort[tab]);
+    setDirection(tab === "actions" ? "asc" : "desc");
+  }, [tab]);
 
   const params = useMemo<PageViewParams>(() => ({
     dataset,
@@ -512,11 +535,17 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
     await refreshCrawl();
     return true;
   };
-  const crawlTabs: WorkbenchTab<TechAuditDataset>[] = [
-    { id: "pages", label: "Crawled URLs" },
-    { id: "links", label: "Links" },
-    { id: "issues", label: "Issues" },
-  ];
+  const pageTabItems: WorkbenchTab<PageTab>[] = pageTabs.map((item) => ({
+    ...item,
+    count: item.id === "pages" ? data?.summary.pages : item.id === "query_conflicts" ? data?.summary.query_conflicts : undefined,
+  }));
+  const crawlControls = (
+    <div className={chrome.right}>
+      <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}><RefreshCw aria-hidden="true" size={15} /></GhostIconButton>
+      {continuationAvailable ? <GhostIconButton label={`Continue crawl (${crawlData?.summary.queued_remaining ?? 0})`} badge={crawlData?.summary.queued_remaining || undefined} disabled={crawlRunning} onClick={() => void onContinueCrawl?.()}><ListChecks aria-hidden="true" size={15} /></GhostIconButton> : null}
+      <GhostIconButton label="Run full crawl" disabled={crawlRunning} onClick={() => void runFullCrawl()}><Play aria-hidden="true" size={15} /></GhostIconButton>
+    </div>
+  );
 
   return (
     <section className={styles.page} aria-labelledby="pages-heading">
@@ -527,20 +556,18 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
         busy={crawlActive ? false : loading}
         chips={!crawlActive && filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
         above={crawlActive ? (crawlError ? <p className={styles.error} role="alert">{crawlError}</p> : null) : error ? <p className={styles.error} role="alert">{error}</p> : null}
-        bar={<>
-          <div className={crawlActive ? styles.tabsStack : chrome.left}>
+        bar={sectionView ? <>
+          <div className={chrome.left}>
             <span className={chrome.barTitle}>{sectionHelp[activeSection].label}</span>
-            {crawlActive ? (
-              <WorkbenchTabs label="Crawl datasets" value={crawlDataset} items={crawlTabs} onChange={setCrawlDataset} />
-            ) : (
-              <HelpTooltip label={sectionHelp[activeSection].label}>{sectionHelp[activeSection].text}</HelpTooltip>
-            )}
+            <HelpTooltip label={sectionHelp[activeSection].label}>{sectionHelp[activeSection].text}</HelpTooltip>
           </div>
-          {crawlActive ? <div className={chrome.right}>
-            <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}><RefreshCw aria-hidden="true" size={15} /></GhostIconButton>
-            {continuationAvailable ? <GhostIconButton label={`Continue crawl (${crawlData?.summary.queued_remaining ?? 0})`} badge={crawlData?.summary.queued_remaining || undefined} disabled={crawlRunning} onClick={() => void onContinueCrawl?.()}><ListChecks aria-hidden="true" size={15} /></GhostIconButton> : null}
-            <GhostIconButton label="Run full crawl" disabled={crawlRunning} onClick={() => void runFullCrawl()}><Play aria-hidden="true" size={15} /></GhostIconButton>
-          </div> : <div className={chrome.right}>
+          {crawlControls}
+        </> : <>
+          <div className={chrome.left}>
+            <WorkbenchTabs label="Page workspace tabs" value={tab} items={pageTabItems} onChange={setTab} />
+            <HelpTooltip label={tabHelp[tab].label}>{tabHelp[tab].text}</HelpTooltip>
+          </div>
+          {tab === "crawl" ? crawlControls : <div className={chrome.right}>
             <ExpandingSearch label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Query or owner URL" : "Page, reason or owner"} />
             <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
             <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
@@ -579,7 +606,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
             embedded
             hideTabs
             id="pages-crawl-viewer"
-            initialDataset={crawlDataset}
+            initialDataset={sectionView ?? "pages"}
             initialKey={initialCrawlKey}
             initialRuleId={initialCrawlRuleId}
             initialTemplate={initialCrawlTemplate}
