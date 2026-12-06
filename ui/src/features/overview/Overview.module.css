@@ -13,70 +13,12 @@
   background: var(--surface);
 }
 
-.detailHeader {
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  padding: 10px 22px;
-  border-bottom: 1px solid var(--separator);
-  background: var(--surface);
-}
-
-.detailHeaderIntro {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.detailHeaderIntro > span,
-.detailHeaderStatus > span {
-  color: var(--ink-muted);
-  font: 600 10px/1.2 var(--font-mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.detailHeaderIntro h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 750;
-  letter-spacing: -0.012em;
-}
-
-.detailHeaderIntro p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.detailHeader span,
-.blockTitle span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.detailHeaderStatus {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-}
-
-.detailHeaderStatus :global(.statusPill) {
-  justify-self: end;
-}
-
 .healthSummary {
   display: grid;
   grid-template-columns: minmax(190px, .75fr) minmax(360px, 1.45fr) minmax(210px, .85fr);
   align-items: stretch;
   gap: 0;
-  margin: 16px 22px 12px;
+  margin: 22px 22px 12px;
   border: 1px solid var(--separator-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -103,28 +45,6 @@
 .healthFacts strong { overflow: hidden; color: var(--ink); font: 700 16px/1.15 var(--font-ui); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .healthFacts strong.statusWarning { color: var(--warning-dark); }
 .healthFacts strong.statusSuccess { color: var(--success-dark); }
-
-.evidenceFact:focus-within { z-index: 5; }
-
-.healthFacts > .evidenceFact { display: block; padding: 0; }
-
-.evidenceTrigger {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  padding: 0 14px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.evidenceTrigger > span:last-child { color: var(--primary-dark); font: 700 11px/1.2 var(--font-ui); }
-.evidenceTrigger:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
 .healthSummary > .capabilityLink { margin: 10px; border-color: var(--primary); background: var(--primary-wash); }
 .healthSummary > .capabilityLink em { color: var(--primary-dark); font-size: 11px; font-style: normal; font-weight: 700; }
@@ -455,87 +375,6 @@
   white-space: nowrap;
 }
 
-.evidenceStatusCard {
-  position: absolute;
-  z-index: 5;
-  inset-inline-start: 0;
-  inset-block-start: calc(100% + 8px);
-  width: min(390px, calc(100vw - 72px));
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--separator-strong);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--shadow-floating);
-  text-align: left;
-}
-
-.evidenceCardHeader {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--separator);
-}
-
-.evidenceCardHeader > div { display: grid; gap: 3px; }
-.evidenceCardHeader span { color: var(--primary); font: 600 10px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
-.evidenceCardHeader strong { color: var(--ink); font-size: 13px; }
-.evidenceCardHeader small { color: var(--muted); font: 11px/1.2 var(--font-mono); }
-
-.evidenceCardGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.evidenceItem {
-  min-width: 0;
-  min-height: 48px;
-  display: grid;
-  grid-template-columns: 12px 18px minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  padding: 7px 8px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-6);
-  background: var(--canvas);
-}
-
-.evidenceItem > span:last-child {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.evidenceItem strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-
-.evidenceItem small {
-  overflow: hidden;
-  max-width: none;
-  font-size: 11px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  text-transform: capitalize;
-  white-space: nowrap;
-}
-
-.statusIcon {
-  width: 12px;
-  height: 12px;
-  display: grid;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.statusIcon svg {
-  width: 9px;
-  height: 9px;
-}
 
 .statusSuccess { color: var(--success-dark); }
 .statusWarning { color: var(--warning-dark); }
@@ -563,8 +402,6 @@
   .fileRow:hover {
     background: var(--surface-soft);
   }
-
-  .evidenceTrigger:hover { background: var(--primary-wash); }
 }
 
 @media (max-width: 900px) {
@@ -599,14 +436,6 @@
 }
 
 @media (max-width: 520px) {
-  .detailHeader {
-    padding-inline: 14px;
-  }
-
-  .detailHeaderStatus {
-    display: none;
-  }
-
   .healthFacts {
     grid-template-columns: 1fr;
   }
@@ -621,14 +450,6 @@
 
   .healthFacts > div:last-child {
     border-bottom: 0;
-  }
-
-  .evidenceStatusCard {
-    width: min(330px, calc(100vw - 52px));
-  }
-
-  .evidenceCardGrid {
-    grid-template-columns: 1fr;
   }
 
   .detailGroupHeader {

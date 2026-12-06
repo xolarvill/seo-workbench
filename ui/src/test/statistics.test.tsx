@@ -135,12 +135,15 @@ describe("statistics workbench", () => {
     expect(screen.getByText("Verified technical effects")).toBeTruthy();
   });
 
-  it("queues statistics collection from the toolbar", async () => {
+  it("queues statistics collection from the collection status card", async () => {
     const onRefresh = vi.fn();
-    render(<StatisticsPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={onRefresh} onNavigatePages={vi.fn()} />);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Run statistics collection/i })).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: /Run statistics collection/i }));
+    const { rerender } = render(<StatisticsPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={onRefresh} onNavigatePages={vi.fn()} />);
+    const button = await screen.findByRole("button", { name: "Refresh statistics" });
+    expect(screen.queryByRole("button", { name: /Run statistics collection/i })).toBeNull();
+    fireEvent.click(button);
     expect(onRefresh).toHaveBeenCalled();
+    rerender(<StatisticsPage projectId="shop" refreshKey={0} refreshing onRefresh={onRefresh} onNavigatePages={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Collecting statistics" }).hasAttribute("disabled")).toBe(true);
   });
 
   it("shows an empty state when no statistical projection exists", async () => {

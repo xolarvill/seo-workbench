@@ -7,6 +7,7 @@ import { ProgressiveLoadingStatus, ProgressiveSkeletonCard } from "../../compone
 import { StatusPill, statusTone, type StatusTone } from "../../components/StatusPill";
 import { TableHover } from "../../components/TableHover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
+import { GhostIconButton } from "../../components/WorkbenchChrome";
 import type { StatisticsResponse } from "../../api/types";
 import styles from "./StatisticsPage.module.css";
 
@@ -64,8 +65,8 @@ function deltaTone(value: unknown): StatusTone {
   return value > 0 ? "success" : "danger";
 }
 
-function Card({ title, subtitle, help, children }: { title: string; subtitle?: ReactNode; help?: ReactNode; children: ReactNode }) {
-  return <section className={styles.card}><header className={styles.cardHeader}><div className={styles.cardTitle}><h2>{title}</h2>{help ? <HelpTooltip label={title} align="center">{help}</HelpTooltip> : null}</div>{subtitle ? <span>{subtitle}</span> : null}</header><div className={styles.cardBody}>{children}</div></section>;
+function Card({ title, subtitle, help, action, children }: { title: string; subtitle?: ReactNode; help?: ReactNode; action?: ReactNode; children: ReactNode }) {
+  return <section className={styles.card}><header className={styles.cardHeader}><div className={styles.cardTitle}><h2>{title}</h2>{help ? <HelpTooltip label={title} align="center">{help}</HelpTooltip> : null}</div><div className={styles.cardMeta}>{subtitle ? <span>{subtitle}</span> : null}{action}</div></header><div className={styles.cardBody}>{children}</div></section>;
 }
 
 function TrendBars({ weekly, tone }: { weekly: unknown; tone?: StatusTone }) {
@@ -143,19 +144,12 @@ export function StatisticsPage({ projectId, refreshKey, refreshing, onRefresh, o
   return (
     <section className={styles.page} aria-labelledby="statistics-heading" aria-busy={loading}>
       <h1 id="statistics-heading" className="srOnly">Statistics</h1>
-      <header className={styles.header}>
-        <div className={styles.headerActions}>
-          <button className={styles.refreshButton} type="button" disabled={refreshing} onClick={onRefresh}><RefreshCw size={16} className={refreshing ? styles.spinning : undefined} />{refreshing ? "Collecting" : "Run statistics collection"}</button>
-          <HelpTooltip label="Run statistics collection" align="right"><><strong>Runs the full evidence pipeline.</strong><ul><li>GSC → GA4 → Shopify → business → history → portfolio.</li><li>Any gate failure (e.g. missing finalized GSC windows) fails the whole run — read the job output for the failing step.</li></ul></></HelpTooltip>
-        </div>
-      </header>
-
       <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="statistical evidence" />
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {!data && loading ? <div className={styles.loadingGrid} aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <ProgressiveSkeletonCard key={index} />)}</div> : !data ? null : (
         <>
           <div className={styles.statusGrid}>
-            <Card title="Collection status" subtitle={<StatusPill value={portfolio?.collection_status} context="evidence" />}>
+            <Card title="Collection status" subtitle={<StatusPill value={portfolio?.collection_status} context="evidence" />} action={<GhostIconButton label={refreshing ? "Collecting statistics" : "Refresh statistics"} disabled={refreshing} onClick={onRefresh}><RefreshCw aria-hidden="true" size={15} className={refreshing ? styles.spinning : undefined} /></GhostIconButton>} help={<><strong>Refresh runs the full evidence pipeline.</strong><ul><li>GSC → GA4 → Shopify → business → history → portfolio.</li><li>Any gate failure (e.g. missing finalized GSC windows) fails the whole run — read the job output for the failing step.</li></ul></>}>
               <div className={styles.diffNumbers}>
                 <div><strong>{numberLabel(portfolio?.count, 0)}</strong><span>observed pages</span></div>
                 <div><strong><StatusPill value={comparability?.comparable === true ? "comparable" : comparability?.comparable === false ? "incomparable" : "No data"} context="evidence" /></strong><span>GSC windows</span></div>

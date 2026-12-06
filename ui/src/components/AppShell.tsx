@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  Clock3,
   FileChartColumn,
   FileText,
   GitBranch,
@@ -14,10 +15,11 @@ import {
   House,
   KeyRound,
   Layers,
-  LayoutDashboard,
+  LayoutList,
   Link2,
   ListChecks,
   ListFilter,
+  ListTodo,
   PanelLeftClose,
   PanelLeftOpen,
   PanelsTopLeft,
@@ -27,6 +29,7 @@ import {
   Search,
   Settings,
   Share2,
+  ShieldAlert,
   ShieldCheck,
   Tags,
   UserRound,
@@ -36,6 +39,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +53,8 @@ const navIdleClass = "text-ink-muted hover:bg-surface-soft hover:text-ink";
 const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
 export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
-export type AuditSection = "overview" | "automation" | "crawl-comparison" | "redirects" | "sitemaps" | "logs";
-export type PageSection = "pages" | "links" | "issues";
+export type AuditSection = "automation";
+export type PageSection = "actions" | "inventory" | "links" | "issues";
 export type KeywordSection = "pool" | "clusters" | "research";
 export type ContentSection = "brief" | "produce";
 export type ReportSection = "weekly" | "presentation" | "notify";
@@ -79,23 +83,20 @@ type AppShellProps = {
 
 type NavSection = { id: string; label: string; icon: LucideIcon };
 
-const navigation = [
-  { id: "overview" as const, label: "Home", icon: House },
-  { id: "timeline" as const, label: "Timeline", icon: GitCommitVertical },
-  { id: "pages" as const, label: "Pages", icon: PanelsTopLeft },
-  { id: "owners" as const, label: "Page owners", icon: UserRound },
-  { id: "keywords" as const, label: "Keywords", icon: Tags },
-  { id: "link-building" as const, label: "Link building", icon: Link2 },
-  { id: "statistics" as const, label: "Statistics", icon: BarChart3 },
-  { id: "audits" as const, label: "Audit", icon: ShieldCheck },
-  { id: "content" as const, label: "Content", icon: FileText },
-  { id: "reports" as const, label: "Reports", icon: FileChartColumn },
-  { id: "integrations" as const, label: "Connections", icon: KeyRound },
-];
+type NavigationItem = { id: ViewName; label: string; icon: LucideIcon; section?: AuditSection };
 
-const auditSections: NavSection[] = [
-  { id: "overview", label: "Summary", icon: LayoutDashboard },
-  { id: "automation", label: "Schedule", icon: CalendarClock },
+const navigation: NavigationItem[] = [
+  { id: "overview", label: "Home", icon: House },
+  { id: "timeline", label: "Timeline", icon: GitCommitVertical },
+  { id: "pages", label: "Pages", icon: PanelsTopLeft },
+  { id: "owners", label: "Page owners", icon: UserRound },
+  { id: "keywords", label: "Keywords", icon: Tags },
+  { id: "link-building", label: "Link building", icon: Link2 },
+  { id: "statistics", label: "Statistics", icon: BarChart3 },
+  { id: "audits", label: "Audit", icon: ShieldCheck, section: "automation" },
+  { id: "content", label: "Content", icon: FileText },
+  { id: "reports", label: "Reports", icon: FileChartColumn },
+  { id: "integrations", label: "Connections", icon: KeyRound },
 ];
 
 const keywordSections: NavSection[] = [
@@ -105,9 +106,10 @@ const keywordSections: NavSection[] = [
 ];
 
 const pageSections: NavSection[] = [
-  { id: "pages", label: "Pages", icon: PanelsTopLeft },
+  { id: "actions", label: "Actions", icon: ListTodo },
+  { id: "inventory", label: "Inventory", icon: LayoutList },
   { id: "links", label: "Links", icon: Share2 },
-  { id: "issues", label: "Issues", icon: ListChecks },
+  { id: "issues", label: "Issues", icon: ShieldAlert },
 ];
 
 const reportSections: NavSection[] = [
@@ -163,19 +165,20 @@ function NavButton({ active, collapsed, current = true, expanded, hasPopup, icon
   const button = (
     <button
       type="button"
+      aria-label={collapsed ? label : undefined}
       aria-current={active && current ? "page" : undefined}
       aria-expanded={showChevron ? expanded : undefined}
       aria-haspopup={hasPopup}
       onClick={onClick}
-      className={cn(navItemClass, active ? navActiveClass : navIdleClass, expanded && !active && "text-ink", collapsed && "size-9 min-h-9 justify-center px-0")}
+      className={cn(navItemClass, active ? navActiveClass : navIdleClass, expanded && !active && "text-ink", collapsed && cn(styles.collapsedItem, styles.item))}
     >
       <NavIcon icon={Icon} />
-      <span className={cn("truncate", collapsed && "sr-only")}>{label}</span>
-      {showChevron ? (
+      {collapsed ? null : <span className={styles.navLabel}>{label}</span>}
+      {showChevron && !collapsed ? (
         <ChevronRight
           aria-hidden="true"
           size={16}
-          className={cn("ml-auto shrink-0 text-ink-muted transition-transform duration-150", expanded && "rotate-90", collapsed && "hidden")}
+          className={cn("ml-auto shrink-0 text-ink-muted transition-transform duration-150", expanded && "rotate-90")}
         />
       ) : null}
     </button>
@@ -205,11 +208,62 @@ type ExpandableNavItemProps = {
 };
 
 function ExpandableNavItem({ view, label, icon, open, onToggle, subnavLabel, sections, activeView, activeSection, onSectionChange, collapsed }: ExpandableNavItemProps) {
+  const [flyoutOpen, setFlyoutOpen] = useState(false);
+  const isViewActive = activeView === view;
+
+  useEffect(() => {
+    if (!collapsed) setFlyoutOpen(false);
+  }, [collapsed]);
+
+  if (collapsed) {
+    return (
+      <DropdownMenu open={flyoutOpen} onOpenChange={setFlyoutOpen}>
+        <Tooltip open={flyoutOpen ? false : undefined}>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={label}
+                aria-current={isViewActive ? "page" : undefined}
+                className={cn(navItemClass, isViewActive ? navActiveClass : navIdleClass, styles.collapsedItem, styles.item)}
+              >
+                <NavIcon icon={icon} />
+                <span className={styles.collapsedSubIndicator} data-active={isViewActive ? "true" : undefined} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent side="right" align="start" sideOffset={10} className={styles.flyoutMenu}>
+          <DropdownMenuLabel className={styles.flyoutHeader}>{label}</DropdownMenuLabel>
+          {sections.map((section) => {
+            const SectionIcon = section.icon;
+            const isActive = isViewActive && activeSection === section.id;
+            return (
+              <DropdownMenuItem
+                key={section.id}
+                data-active={isActive ? "true" : undefined}
+                className={styles.flyoutItem}
+                onSelect={() => {
+                  onSectionChange(section.id);
+                  setFlyoutOpen(false);
+                }}
+              >
+                <SectionIcon aria-hidden="true" size={15} strokeWidth={1.7} className="shrink-0" />
+                <span>{section.label}</span>
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
   const shown = open && !collapsed;
   return (
     <div>
       <NavButton
-        active={activeView === view && !open}
+        active={isViewActive && !open}
         collapsed={collapsed}
         expanded={open}
         icon={icon}
@@ -222,7 +276,7 @@ function ExpandableNavItem({ view, label, icon, open, onToggle, subnavLabel, sec
           <div className={styles.subnav} aria-label={subnavLabel}>
             {sections.map((section) => {
               const SectionIcon = section.icon;
-              const isActive = activeView === view && activeSection === section.id;
+              const isActive = isViewActive && activeSection === section.id;
               return (
                 <button
                   key={section.id}
@@ -249,9 +303,9 @@ export function AppShell({
   activeView,
   onProjectChange,
   onNavigate,
-  activeAuditSection = "overview",
+  activeAuditSection = "automation",
   onAuditSectionChange,
-  activePageSection = "pages",
+  activePageSection = "actions",
   onPageSectionChange,
   activeKeywordSection = "pool",
   onKeywordSectionChange,
@@ -269,11 +323,15 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(readCollapsedState);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [navEdges, setNavEdges] = useState({ top: false, bottom: false, atStart: true });
+  const navRef = useRef<HTMLDivElement>(null);
+  // jsdom has no ResizeObserver; the frost still tracks scrolling without it.
+  const ResizeObserverCtor = typeof ResizeObserver === "undefined" ? null : ResizeObserver;
   const project = projects.find((item) => item.id === selectedProject);
+  // Audits has no subnavigation: its single Schedule section is the Audit row itself.
   const expandable: Partial<Record<ViewName, { activeSection: string; sections: ReadonlyArray<NavSection>; subnavLabel: string; onSectionChange: (section: string) => void }>> = {
     pages: { activeSection: activePageSection, sections: pageSections, subnavLabel: "Page sections", onSectionChange: (section) => onPageSectionChange?.(section as PageSection) },
     keywords: { activeSection: activeKeywordSection, sections: keywordSections, subnavLabel: "Keyword sections", onSectionChange: (section) => onKeywordSectionChange?.(section as KeywordSection) },
-    audits: { activeSection: activeAuditSection, sections: auditSections, subnavLabel: "Audit sections", onSectionChange: (section) => onAuditSectionChange?.(section as AuditSection) },
     content: { activeSection: activeContentSection, sections: contentSections, subnavLabel: "Content sections", onSectionChange: (section) => onContentSectionChange?.(section as ContentSection) },
     reports: { activeSection: activeReportSection, sections: reportSections, subnavLabel: "Report sections", onSectionChange: (section) => onReportSectionChange?.(section as ReportSection) },
     integrations: { activeSection: activeConnectionSection, sections: connectionSections, subnavLabel: "Connection sections", onSectionChange: (section) => onConnectionSectionChange?.(section as ConnectionSection) },
@@ -282,6 +340,29 @@ export function AppShell({
   useEffect(() => {
     if (expandable[activeView]) setOpenViews((current) => new Set(current).add(activeView));
   }, [activeView]);
+
+  // Drives the frosted fades that separate a long navigation list from the fixed sections around it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const updateEdges = () => {
+      const top = nav.scrollTop > 2;
+      const bottom = nav.scrollTop + nav.clientHeight < nav.scrollHeight - 2;
+      const atStart = nav.scrollTop <= 2;
+      setNavEdges((current) => current.top === top && current.bottom === bottom && current.atStart === atStart ? current : { top, bottom, atStart });
+    };
+    updateEdges();
+    nav.addEventListener("scroll", updateEdges, { passive: true });
+    window.addEventListener("resize", updateEdges);
+    const observer = ResizeObserverCtor ? new ResizeObserverCtor(updateEdges) : null;
+    observer?.observe(nav);
+    for (const child of Array.from(nav.children)) observer?.observe(child);
+    return () => {
+      nav.removeEventListener("scroll", updateEdges);
+      window.removeEventListener("resize", updateEdges);
+      observer?.disconnect();
+    };
+  }, [collapsed, query]);
 
   useEffect(() => {
     try {
@@ -330,7 +411,7 @@ export function AppShell({
     expandable[view]?.onSectionChange(section);
   };
 
-  const renderNavItem = ({ id, label, icon: Icon }: (typeof navigation)[number]) => {
+  const renderNavItem = ({ id, label, icon: Icon, section }: NavigationItem) => {
     const config = expandable[id];
     if (config) {
       const sections = queryActive
@@ -368,27 +449,28 @@ export function AppShell({
         key={id}
         active={activeView === id}
         collapsed={collapsed}
+        current={!section || activeAuditSection === section}
         icon={Icon}
         label={label}
-        onClick={() => onNavigate(id)}
+        onClick={() => section ? navigateSection(id, section) : onNavigate(id)}
       />
     );
   };
 
   return (    <div className={styles.shell} data-collapsed={collapsed ? "true" : undefined}>
       <aside aria-label="Workbench navigation" className={cn(styles.sidebar, "sticky top-3 mx-3 flex h-[calc(100vh-24px)] w-[var(--sidebar-width)] shrink-0 flex-col overflow-hidden rounded-2xl border border-separator bg-surface shadow-[var(--shadow-sidebar)] transition-[width] duration-200 ease-out")}>
-        <div className={cn("px-2 pt-3", collapsed && "px-0 pt-2")}>
+        <div className={cn("px-2 pt-3", collapsed && styles.group)}>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={`Switch project: ${project?.name || "No project"}`}
-            className={cn("flex w-full items-center gap-2 rounded-lg text-left transition-colors hover:bg-surface-soft", collapsed ? "size-9 justify-center" : "px-2 py-1.5")}
+            className={cn("flex w-full items-center gap-2 rounded-lg text-left transition-colors hover:bg-surface-soft", collapsed ? cn(styles.collapsedIdentity, styles.item) : "px-2 py-1.5")}
           >
             <span className="grid size-6 shrink-0 place-items-center rounded-md bg-graphite font-mono text-[10px] font-medium text-white">{(project?.name || project?.id || "S").slice(0, 1).toUpperCase()}</span>
             {collapsed ? null : <span className="grid min-w-0 gap-0.5"><strong className="truncate text-[12px] font-semibold text-ink">{project?.name || "No project"}</strong><small className="truncate text-[10px] font-normal text-muted-foreground">{project ? displayHost(project.url) : "Local workspace"}</small></span>}
           </button>
         </div>
-        <div className={cn("px-2 pb-2", collapsed ? "flex flex-col items-center gap-1 px-0 pt-2" : "flex items-center gap-1.5 pt-2")}>
+        <div className={cn("px-2 pb-2", collapsed ? cn(styles.group, "flex flex-col gap-1 pt-2") : "flex items-center gap-1.5 pt-2")}>
           {collapsed ? (
             <>
               <Tooltip>
@@ -437,17 +519,19 @@ export function AppShell({
           )}
         </div>
 
-        <div className={cn("min-h-0 flex-1 overflow-y-auto px-2 pb-2", styles.navScroll)}>
-          {primaryNavigation.length > 0 ? (
-            <nav aria-label="Workbench" className={cn("grid gap-0.5", collapsed && "justify-items-center")}>
-              {!collapsed ? <p className="px-2 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Navigate</p> : null}
-              {primaryNavigation.map(renderNavItem)}
-            </nav>
-          ) : null}
-          {noMatches ? <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matches</p> : null}
+        <div className={styles.navRegion} data-top={navEdges.top ? "true" : undefined} data-bottom={navEdges.bottom ? "true" : undefined} data-start={navEdges.atStart ? "true" : undefined}>
+          <div ref={navRef} className={cn("min-h-0 flex-1 overflow-y-auto pb-2", collapsed ? "px-0" : "px-2", styles.navScroll)}>
+            {primaryNavigation.length > 0 ? (
+              <nav aria-label="Workbench" className={cn("grid gap-0.5", collapsed && styles.group)}>
+                {!collapsed ? <p className="px-2 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Navigate</p> : null}
+                {primaryNavigation.map(renderNavItem)}
+              </nav>
+            ) : null}
+            {noMatches ? <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matches</p> : null}
+          </div>
         </div>
 
-        <div ref={settingsTrigger} className="grid gap-0.5 p-2">
+        <div ref={settingsTrigger} className={cn("grid gap-0.5 p-2", collapsed && styles.group)}>
           <NavButton active={settingsOpen} current={false} collapsed={collapsed} hasPopup="dialog" icon={Settings} label="Settings" onClick={() => setSettingsOpen(true)} />
           {connectionsItem ? renderNavItem(connectionsItem) : null}
           <NavButton active={activeView === "workflow"} collapsed={collapsed} icon={GitBranch} label="Methods" onClick={() => onNavigate("workflow")} />

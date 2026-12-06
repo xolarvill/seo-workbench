@@ -1,5 +1,8 @@
 .shell {
   --sidebar-width: 264px;
+  --rail: 36px;
+  /* Icon centre line for the collapsed rail: frame (12) + half a 36px row. */
+  --rail-icon-center: 30px;
   min-height: 100vh;
   display: grid;
   grid-template-columns: calc(var(--sidebar-width) + 24px) minmax(0, 1fr);
@@ -7,10 +10,162 @@
   transition: grid-template-columns 220ms var(--ease-out);
 }
 
-.shell[data-collapsed="true"] { --sidebar-width: 68px; }
+.shell[data-collapsed="true"] { --sidebar-width: calc(var(--rail) + 24px); }
 
 /* The floating desktop sidebar is hidden on the mobile shell. */
-.sidebar { display: flex; }
+.sidebar {
+  display: flex;
+}
+
+.shell[data-collapsed="true"] .sidebar {
+  /* Collapsed rail is one 36px column: 12px frame + 36px item + 12px frame. */
+  --collapsed-width: calc(var(--rail) + 24px);
+  width: var(--collapsed-width) !important;
+}
+
+.navLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/*
+ * Collapsed rail alignment. Every row (identity, search, navigation, footer)
+ * is a fixed 36px square centred on the same column, so the rail is exactly
+ * rail + frame wide and every glyph lands on --rail-icon-center. Rows must not
+ * carry extra gap or side padding, or their glyph drifts off that line (the
+ * project avatar had exactly that problem when flex gap was left on).
+ */
+.group {
+  display: grid;
+  grid-template-columns: var(--rail);
+  justify-content: center;
+  column-gap: 0;
+  padding-inline: 0 !important;
+}
+
+.collapsedItem,
+.collapsedIdentity {
+  position: relative;
+  width: var(--rail) !important;
+  height: var(--rail) !important;
+  min-height: var(--rail) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.collapsedIdentity { justify-self: center; }
+.collapsedIdentity > * { position: static !important; inset: auto !important; align-self: center; }
+.collapsedItem svg { display: block; }
+
+.collapsedSubIndicator {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-bottom-right-radius: 1px;
+  background: currentColor;
+  opacity: .42;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.collapsedSubIndicator[data-active="true"] {
+  background: var(--primary);
+  opacity: 1;
+}
+
+.flyoutMenu {
+  min-width: 176px;
+  padding: 5px;
+  background: var(--surface);
+  border-color: var(--separator-strong);
+  box-shadow: var(--shadow-floating);
+}
+
+.flyoutHeader {
+  padding: 5px 8px 4px;
+  color: var(--ink-muted);
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.flyoutItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 400 13px/1.3 var(--font-ui);
+  cursor: pointer;
+}
+
+.flyoutItem:hover,
+.flyoutItem:focus,
+.flyoutItem[data-highlighted] {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.flyoutItem[data-active="true"] {
+  background: var(--surface-soft);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/*
+ * Frosted breathing room between the scrolling navigation and the fixed
+ * Settings / Methods / Guides block. The list ends in a feathered fade that
+ * only shows while more links sit below the fold: "surface" keeps the DOM at
+ * surface colour, so the buffer reads as frosted surface the fading list
+ * scrolls beneath, with no hard divider line. While the list is still at its
+ * start the buffer collapses, since the search bar above already separates.
+ */
+.navRegion {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding-bottom: 22px;
+  transition: padding-bottom 160ms var(--ease-out);
+}
+
+.navRegion[data-start="true"] { padding-bottom: 0; }
+
+.navRegion::before,
+.navRegion::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+
+.navRegion::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface) 30%, color-mix(in srgb, var(--surface) 0%, transparent));
+}
+
+.navRegion::after {
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--surface) 0%, transparent), var(--surface) 64%);
+}
+
+.navRegion[data-top="true"]::before,
+.navRegion:not([data-start="true"])[data-bottom="true"]::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .navRegion::before,
+  .navRegion::after { transition: none; }
+}
 
 .navScroll {
   scrollbar-width: thin;

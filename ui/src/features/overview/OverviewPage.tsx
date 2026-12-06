@@ -1,9 +1,7 @@
 import { ArrowRight, BarChart3, Braces, ChevronDown, FileText, Gauge, GitBranch, TrendingUp } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import type { Workspace } from "../../api/types";
-import { StatusPill, type StatusTone } from "../../components/StatusPill";
-import { EvidenceStatusCard } from "./EvidenceRail";
 import styles from "./Overview.module.css";
 
 
@@ -49,13 +47,6 @@ function healthLabel(score: number | null) {
   return "Healthy";
 }
 
-function healthStatusTone(score: number | null): StatusTone {
-  if (score === null || score === undefined) return "info";
-  if (score < 50) return "danger";
-  if (score < 90) return "warning";
-  return "success";
-}
-
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 }
@@ -91,8 +82,6 @@ function DetailGroup({ index, title, subtitle, children }: { index: string; titl
 }
 
 export function OverviewPage({ workspace, updatedPaths, onNavigateWorkflow, onNavigatePages, onOpenFile }: OverviewPageProps) {
-  const [evidenceOpen, setEvidenceOpen] = useState(false);
-  const evidenceFactRef = useRef<HTMLDivElement>(null);
   const performance = workspace.evidence.performance;
   const layers = workspace.evidence.technology.layers || {};
   const diff = workspace.evidence.diff;
@@ -112,34 +101,11 @@ export function OverviewPage({ workspace, updatedPaths, onNavigateWorkflow, onNa
   const crossSource = asRecord(portfolioStatistics?.cross_source_consistency);
   const technicalEffects = asRecord(portfolioStatistics?.technical_issue_effects);
   const score = performance.score ?? 0;
-  const evidenceReady = workspace.evidence.items.filter((item) => ["ok", "ready", "complete"].includes(item.status)).length;
-
-  useEffect(() => {
-    if (!evidenceOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!evidenceFactRef.current?.contains(event.target as Node)) setEvidenceOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setEvidenceOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [evidenceOpen]);
 
   return (
     <div className={styles.overviewLayout}>
       <section className={styles.detailPane} aria-label="Overview details">
-        <header className={styles.detailHeader}>
-          <h2 className="srOnly">Project health</h2>
-          <div className={styles.detailHeaderStatus}>
-            <span>Evidence snapshot</span>
-            <StatusPill value={healthLabel(performance.score)} tone={healthStatusTone(performance.score)} />
-          </div>
-        </header>
+        <h2 className="srOnly">Project health</h2>
         <section className={styles.healthSummary} aria-label="Project health summary">
           <div className={styles.healthScore}>
             <span className={styles.eyebrow}>Project health score</span>
@@ -148,15 +114,6 @@ export function OverviewPage({ workspace, updatedPaths, onNavigateWorkflow, onNa
             <p>Score reflects overall SEO performance and data completeness.</p>
           </div>
           <div className={styles.healthFacts}>
-            <div className={styles.evidenceFact} ref={evidenceFactRef}>
-              <button className={styles.evidenceTrigger} type="button" aria-label="Evidence ready, click to see all" aria-expanded={evidenceOpen} aria-controls="evidence-status-card" onClick={() => setEvidenceOpen((open) => !open)}>
-                <span>Evidence ready</span>
-                <strong>{evidenceReady}/{workspace.evidence.items.length || "—"}</strong>
-                <small>Current coverage</small>
-                <span>Click to see all</span>
-              </button>
-              {evidenceOpen ? <EvidenceStatusCard items={workspace.evidence.items} /> : null}
-            </div>
             <div><span>Reviews due</span><strong className={workspace.changes.due ? styles.statusWarning : styles.statusSuccess}>{workspace.changes.due}</strong><small>SEO changes</small></div>
             <div><span>Content items</span><strong>{workspace.content.items.length}</strong><small>Recorded in this workspace</small></div>
           </div>

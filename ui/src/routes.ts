@@ -2,7 +2,7 @@ export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages"
 
 const SECTIONED_VIEWS: Partial<Record<ViewName, string>> = {
   keywords: "clusters",
-  audits: "overview",
+  audits: "automation",
   content: "brief",
   reports: "weekly",
   integrations: "core",
