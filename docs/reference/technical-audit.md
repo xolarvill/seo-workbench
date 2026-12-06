@@ -65,7 +65,7 @@ HTML title 取文档中第一个 `<title>`；页脚支付图标等内嵌 SVG 的
 
 ## Pages → Crawl（技术审计查看器）
 
-技术审计证据并入 Pages 工作区：Pages 在侧边栏展开为 Pages、Links、Issues 三个分区。Pages 分区内部保留 Actions、All pages、Query conflicts、Crawled URLs 四个 tab（Crawled URLs 即并入的抓取 URL 清单）；Links 和 Issues 分区直接展示链接证据与问题清单，读取 `latest.json` 指向的最新完整 crawl snapshot。Audit 页面只保留 Summary 和 Schedule 两个子 tab。
+技术审计证据并入 Pages 工作区：Pages 在侧边栏展开为 Actions、Inventory、Links、Issues 四个分区，统一使用 `WorkbenchFrame` 单行工具栏、列头点击排序、弹出过滤与历史运行菜单、统一 360° 页面详情抽屉及固定页脚。Inventory 分区提供 SEO / Crawl / Conflicts 三个视角（Crawl 视角展示抓取 URL 清单，勾选 URL 后在表头下方弹出批量重爬栏）；Links 分区提供 Table / Tree（支持隐藏全站导航边与仅看问题节点） / Map（内部力导向聚类与外部域二分弧线图）及页脚图例；Issues 分区采用左侧规则导航栏 + 右侧受影响 URL 清单的主从分栏结构，并在详情抽屉中直接更新 issue 状态、责任人与决策说明。所有抓取视图均读取 `latest.json` 指向的最新完整 crawl snapshot。Audit 页面只保留 Summary 和 Schedule 两个子 tab。
 
 - `pages`（Pages 分区的 Crawled URLs tab）：URL inventory，展示 URL、Internal/External、状态码、indexability、title、description、keywords、H1/H2、深度、inlinks/outlinks、响应指标，并可选择更多技术字段。
 - `links`（Links 子 tab）：link inventory，默认只展示主域和已启用子域（Site family），展示 host relation、是否已抓取、状态、final URL、来源、anchor text、rel 和 excluded reason。选择 External 或 All hosts 后可查看外链；External 只读，不触发请求。

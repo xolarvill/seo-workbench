@@ -1,20 +1,70 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Database, Filter, Globe, ListChecks, Play, RefreshCw, Search } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Database,
+  ExternalLink,
+  Filter,
+  Globe,
+  History,
+  ListChecks,
+  ListTree,
+  LocateFixed,
+  Minus,
+  Play,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Share2,
+  Table2,
+  Trash2,
+} from "lucide-react";
 
-import { createSeoChange, deleteTechAuditRun, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
+import {
+  deleteTechAuditRun,
+  fetchPageView,
+  fetchTechAuditGraph,
+  fetchTechAuditView,
+  type PageViewParams,
+  type TechAuditViewParams,
+} from "../../api/client";
 import type { PageSection } from "../../components/AppShell";
 import { confirmAction } from "../../components/ActionButton";
 import { HelpTooltip } from "../../components/HelpTooltip";
-import { Drawer } from "../../components/Drawer";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn } from "../../components/ProgressiveLoading";
 import { StatusPill } from "../../components/StatusPill";
-import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip, type WorkbenchTab } from "../../components/WorkbenchChrome";
+import { TableHover } from "../../components/TableHover";
+import {
+  ExpandingSearch,
+  FilterChips,
+  GhostIconButton,
+  GhostPopover,
+  WorkbenchFrame,
+  WorkbenchTabs,
+  chrome,
+  type FilterChip,
+  type WorkbenchTab,
+} from "../../components/WorkbenchChrome";
 import { ColumnPicker, Pagination, pageLabel, useStoredColumns } from "../../components/WorkbenchControls";
-import type { Job, PageDataset, PageDetailResponse, PageViewColumn, PageViewRow, SeoChangeCreate, TechAuditDataset } from "../../api/types";
+import type {
+  Job,
+  PageDataset,
+  PageViewColumn,
+  PageViewRow,
+  TechAuditDataset,
+  TechAuditGraphResponse,
+  TechAuditGraphScope,
+  TechAuditViewColumn,
+  TechAuditViewRow,
+} from "../../api/types";
 import { useDebouncedValue, useTechAudit, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
-import { TechnicalAuditViewer } from "../technical-audit/TechnicalAuditViewer";
+import { LinkBubbleMap, LinkGraphLegend, LinkTree, type MapZoomSignal, type TreeExpandSignal } from "../technical-audit/LinkGraphView";
+import { PageInspectorDrawer, type InspectorTarget } from "./PageInspectorDrawer";
 import styles from "./PagesWorkbenchPage.module.css";
+
+export type InventoryLens = "seo" | "crawl" | "conflicts";
 
 type Props = {
   projectId: string;
@@ -25,7 +75,8 @@ type Props = {
   initialSource?: string;
   initialQuery?: string;
   section?: PageSection;
-  initialTab?: string;
+  inventoryLens?: InventoryLens;
+  onInventoryLensChange?: (lens: InventoryLens) => void;
   initialCrawlKey?: string | null;
   initialCrawlRuleId?: string | null;
   initialCrawlTemplate?: string | null;
@@ -38,51 +89,74 @@ type Props = {
   onUpdated: () => void;
 };
 
-const contentStatuses = ["planned", "ready_to_write", "drafting", "review", "revision_requested", "approved", "scheduled", "submitted_for_indexing", "indexed", "indexing_issue"];
-const changeTypes: SeoChangeCreate["change_type"][] = ["content", "internal_links", "metadata", "performance", "redirect", "schema", "technical", "other"];
-
-type PageTab = PageDataset | "crawl";
-
-const pageTabs: Array<{ id: PageTab; label: string }> = [
-  { id: "actions", label: "Actions" },
-  { id: "pages", label: "All pages" },
-  { id: "query_conflicts", label: "Query conflicts" },
-  { id: "crawl", label: "Crawled URLs" },
-];
-
-const tabHelp: Record<PageTab, { label: string; text: string }> = {
-  actions: { label: "Actions", text: "Pages that need a decision now, ranked by urgency. Each row explains why it needs attention and records the action you take." },
-  pages: { label: "All pages", text: "Every observed page merged from GSC, GA4, the technical crawl, sitemap, and content evidence. Not observed means a source did not provide a value." },
-  query_conflicts: { label: "Query conflicts", text: "Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty." },
-  crawl: { label: "Crawled URLs", text: "Raw crawl URL inventory with crawl status, headings, links, and response metrics. Crawl coverage is bounded; a partial run cannot prove absence." },
+const lensHelp: Record<InventoryLens, { label: string; text: string }> = {
+  seo: { label: "SEO pages", text: "Every observed page merged from GSC, GA4, sitemap, content, and crawl health. Not observed means a source did not provide a value." },
+  crawl: { label: "Crawl URLs", text: "Raw crawl URL inventory with HTTP status, indexability, headings, links, and response metrics. Crawl coverage is bounded." },
+  conflicts: { label: "Query conflicts", text: "Queries with multiple competing URLs. Review them for search-intent ownership; this is a review queue, not a penalty." },
 };
 
 const sectionHelp: Record<PageSection, { label: string; text: string }> = {
-  pages: { label: "Pages", text: "Page decisions and the URL evidence behind them. Crawled URLs is the crawl inventory merged into this workspace; link and issue evidence have their own sections." },
-  links: { label: "Links", text: "Link inventory from the latest crawl, with table, internal tree, and bubble-map views." },
-  issues: { label: "Issues", text: "Deterministic crawl issue register. A partial or mismatched run cannot prove absence." },
+  actions: { label: "Actions", text: "Page decisions that need attention now, grouped by urgency stage and source. Click any row to inspect full SEO and crawl evidence." },
+  inventory: { label: "Inventory", text: "Unified site URL directory across SEO performance, raw crawl diagnostics, and multi-page query conflicts." },
+  links: { label: "Links", text: "Link inventory from the latest crawl, with table, internal tree, and bipartite/cluster map views." },
+  issues: { label: "Issues", text: "Deterministic technical issues grouped by rule. Select a rule on the left to triage affected pages and update workflow status." },
 };
 
-function pageTabFromInitial(value?: string): PageTab {
-  return value === "crawl" || value === "pages" || value === "query_conflicts" ? value : "actions";
-}
-
-const defaultSort: Record<PageDataset, string> = {
-  actions: "urgency",
-  pages: "impressions",
-  query_conflicts: "total_impressions",
+const defaultPageSort: Record<PageDataset, { sort: string; direction: "asc" | "desc" }> = {
+  actions: { sort: "urgency", direction: "asc" },
+  pages: { sort: "impressions", direction: "desc" },
+  query_conflicts: { sort: "total_impressions", direction: "desc" },
 };
 
-const skeletonColumns: Record<PageDataset, SkeletonColumn[]> = {
+const defaultCrawlSort: Record<TechAuditDataset, { sort: string; direction: "asc" | "desc" }> = {
+  pages: { sort: "url", direction: "asc" },
+  links: { sort: "source_count", direction: "desc" },
+  issues: { sort: "priority", direction: "desc" },
+};
+
+const pageSortableColumns: Record<PageDataset, Set<string>> = {
+  actions: new Set(["urgency", "title", "source", "status", "due_date"]),
+  pages: new Set([
+    "impressions", "clicks", "position", "status_code", "opportunity_impressions", "recoverable_clicks",
+    "evidence_strength", "trend", "cross_source_status", "commercial_quadrant", "click_driver",
+    "crawl_depth", "inlink_count", "url", "decision", "technical_issues",
+  ]),
+  query_conflicts: new Set(["total_impressions", "primary_owner_share", "ownership_hhi", "owner_count", "query"]),
+};
+
+const crawlSortableColumns: Record<TechAuditDataset, Set<string>> = {
+  pages: new Set(["url", "status_code", "priority", "response_time_ms", "crawl_depth", "inlink_count", "outlink_count", "title"]),
+  links: new Set(["url", "status_code", "source_count", "host_relation"]),
+  issues: new Set(["url", "rule_id", "severity", "priority", "click_delta", "title", "workflow_status", "owner"]),
+};
+
+const pageNumericColumns = new Set([
+  "clicks", "impressions", "ctr", "position", "opportunity_impressions", "recoverable_clicks",
+  "crawl_depth", "inlink_count", "technical_issues", "total_impressions", "owner_count", "primary_owner_share", "ownership_hhi",
+]);
+
+const crawlNumericColumns = new Set([
+  "response_time_ms", "response_size", "crawl_depth", "inlink_count", "outlink_count",
+  "priority", "source_count", "click_delta", "gsc_clicks", "gsc_impressions",
+]);
+
+const pageSkeletonColumns: Record<PageDataset, SkeletonColumn[]> = {
   actions: [{ id: "page", label: "Page", width: "44%" }, { id: "stage", label: "Stage", width: "18%" }, { id: "source", label: "Source", width: "18%" }, { id: "status", label: "Status", width: "24%" }],
   pages: [{ id: "url", label: "URL", width: "48%" }, { id: "type", label: "Type", width: "18%" }, { id: "clicks", label: "Clicks", width: "18%" }, { id: "position", label: "Position", width: "24%" }],
   query_conflicts: [{ id: "query", label: "Query", width: "44%" }, { id: "owners", label: "Owners", width: "18%" }, { id: "impressions", label: "Impressions", width: "22%" }, { id: "share", label: "Primary share", width: "24%" }],
+};
+
+const crawlSkeletonColumns: Record<TechAuditDataset, SkeletonColumn[]> = {
+  pages: [{ id: "url", label: "URL", width: "44%" }, { id: "status_code", label: "Status", width: "14%" }, { id: "indexability", label: "Indexability", width: "18%" }, { id: "title", label: "Title", width: "24%" }],
+  links: [{ id: "url", label: "Target URL", width: "46%" }, { id: "status_code", label: "Status", width: "14%" }, { id: "source_count", label: "Sources", width: "18%" }, { id: "host_relation", label: "Host", width: "22%" }],
+  issues: [{ id: "priority", label: "Priority", width: "16%" }, { id: "severity", label: "Severity", width: "16%" }, { id: "url", label: "URL", width: "42%" }, { id: "rule_id", label: "Rule", width: "26%" }],
 };
 
 const stageMeta = {
   now: { label: "First Priority: NOW", description: "Needs action" },
   review: { label: "Second Priority: REVIEW", description: "Validate outcomes" },
   watch: { label: "Third Priority: WATCH", description: "Keep stable" },
+  done: { label: "Done", description: "Completed or closed" },
 } as const;
 
 const NOT_OBSERVED_HELP = "Not observed means this evidence source did not provide a value. It does not prove that the page is missing or not indexed.";
@@ -95,6 +169,7 @@ const sourceHelp: Record<string, string> = {
   business: "Merged business signals: GA4 organic/engaged sessions and key events plus all-channel Shopify product revenue/orders, keyed by URL.",
   statistics_history: "Private date-by-page history used for uncertainty, trend, engagement, and GSC-to-GA4 consistency checks.",
 };
+
 const columnHelp: Record<string, { label: string; text: string }> = {
   status: { label: "Status", text: "Open means the issue or action is identified and still needs a decision, fix, or verification. It is not the page's HTTP status." },
   url: { label: "URL", text: "The affected page address. Not observed means the available evidence did not provide a URL; it does not prove the page is missing or not indexed." },
@@ -105,6 +180,49 @@ const columnHelp: Record<string, { label: string; text: string }> = {
   cross_source_status: { label: "GSC ↔ GA4", text: "Robust shift check for the GA4 organic-sessions-to-GSC-clicks relationship. A warning can indicate tracking or consent changes, not an SEO result." },
   primary_owner_share: { label: "Primary share", text: "The leading URL's share of observed impressions for this exact query." },
 };
+
+const phaseLabels: Record<string, string> = {
+  robots: "Preparing crawl",
+  sitemap: "Loading sitemaps",
+  crawl: "Crawling URLs",
+  finalizing: "Saving snapshot",
+  processing: "Normalizing issues",
+  complete: "Crawl complete",
+  failed: "Crawl failed",
+};
+
+type CrawlFilterState = {
+  status: string;
+  indexability: string;
+  host_relation: string;
+  rule_id: string;
+  template: string;
+  category: string;
+  severity: string;
+  priority_tier: string;
+  workflow_status: string;
+};
+
+const emptyCrawlFilters: CrawlFilterState = {
+  status: "",
+  indexability: "",
+  host_relation: "",
+  rule_id: "",
+  template: "",
+  category: "",
+  severity: "",
+  priority_tier: "",
+  workflow_status: "",
+};
+
+function defaultCrawlFilters(dataset: TechAuditDataset, ruleId = "", template = ""): CrawlFilterState {
+  return {
+    ...emptyCrawlFilters,
+    host_relation: dataset === "links" ? "site_family" : "",
+    rule_id: dataset === "issues" ? ruleId : "",
+    template: dataset === "issues" ? template : "",
+  };
+}
 
 function stringify(value: unknown, max = 120): string {
   if (value === null || value === undefined || value === "") return "Not observed";
@@ -117,526 +235,1393 @@ function stringify(value: unknown, max = 120): string {
   return result.length > max ? `${result.slice(0, max - 1)}…` : result;
 }
 
-function cellValue(row: PageViewRow, column: PageViewColumn) {
+function stringifyDash(value: unknown, max = 120): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") {
+    if (Array.isArray(value)) return value.map((item) => stringifyDash(item, max)).join(", ") || "—";
+    const record = value as Record<string, unknown>;
+    return stringifyDash(record.status ?? record.value ?? JSON.stringify(record), max);
+  }
+  const result = String(value);
+  return result.length > max ? `${result.slice(0, max - 1)}…` : result;
+}
+
+function pageCellValue(row: PageViewRow, column: PageViewColumn) {
   const value = row[column.id];
-  if (value === null || value === undefined || value === "") return <span className={styles.notObserved} title={NOT_OBSERVED_HELP}>Not observed</span>;
+  if (value === null || value === undefined || value === "") {
+    return <span className={styles.notObserved} title={NOT_OBSERVED_HELP}>Not observed</span>;
+  }
   if (column.id === "urgency") return <StatusPill value={value} context="urgency" />;
   if (column.id === "status" || column.id === "decision") return <StatusPill value={value} context="status" />;
-  if (column.id === "source_status") return <StatusPill value={value} context="evidence" />;
+  if (column.id === "status_code") return <StatusPill value={value} context="http" />;
+  if (column.id === "source_status" || column.id === "indexability") return <StatusPill value={value} context="evidence" />;
   if (column.id === "ctr" && typeof value === "number") return `${(value * 100).toFixed(2)}%`;
   if (column.id === "primary_owner_share" && typeof value === "number") return `${(value * 100).toFixed(1)}%`;
   if (column.id === "position" && typeof value === "number") return value.toFixed(1);
-  if (column.id === "query") return <a href={appHref("keywords", { q: String(value) }, "pool")} onClick={(event) => event.stopPropagation()}>{String(value)}</a>;
-  if (["commercial_quadrant", "click_driver", "cross_source_status"].includes(column.id)) return String(value).replaceAll("_", " ");
+  if (column.id === "query") {
+    return <a href={appHref("keywords", { q: String(value) }, "pool")} onClick={(event) => event.stopPropagation()}>{String(value)}</a>;
+  }
+  if (["commercial_quadrant", "click_driver", "cross_source_status"].includes(column.id)) {
+    return String(value).replaceAll("_", " ");
+  }
   return stringify(value);
 }
 
-function DetailList({ items }: { items: Array<[string, unknown]> }) {
-  return <dl className={styles.detailList}>{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{stringify(value, 280)}</dd></div>)}</dl>;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
-}
-
-function asRecords(value: unknown): Array<Record<string, unknown>> {
-  return Array.isArray(value) ? value.map(asRecord).filter((item): item is Record<string, unknown> => Boolean(item)) : [];
-}
-
-function metricValue(metric: string, value: unknown): string {
-  if (typeof value !== "number") return "Not observed";
-  if (metric === "ctr") return `${(value * 100).toFixed(2)}%`;
-  return value.toLocaleString(undefined, { maximumFractionDigits: metric === "position" ? 1 : 2 });
-}
-
-function metricDelta(metric: string, value: unknown): string {
-  const delta = asRecord(value);
-  const absolute = delta?.absolute;
-  if (typeof absolute !== "number") return "Not comparable";
-  const sign = absolute > 0 ? "+" : "";
-  const absoluteLabel = metric === "ctr" ? `${sign}${(absolute * 100).toFixed(2)} pp` : `${sign}${metricValue(metric, absolute)}`;
-  return typeof delta?.relative === "number" ? `${absoluteLabel} (${delta.relative > 0 ? "+" : ""}${(delta.relative * 100).toFixed(1)}%)` : absoluteLabel;
-}
-
-function SearchPerformance({ page }: { page: PageViewRow }) {
-  const metrics = asRecord(page.metrics);
-  const previous = asRecord(metrics?.previous);
-  const current = asRecord(metrics?.current);
-  const delta = asRecord(metrics?.delta);
-  const currency = String(page.business_currency || "currency not reported");
-  const rows = [["clicks", "Clicks"], ["impressions", "Impressions"], ["ctr", "CTR"], ["position", "Position"], ["organic_sessions", "Organic sessions"], ["engaged_sessions", "Engaged sessions"], ["key_events", "GA4 key events"], ["conversions", "Conversions"], ["revenue", `Product revenue (${currency})`], ["orders", "Product orders (all channel)"]].filter(([metric]) => previous?.[metric] !== undefined || current?.[metric] !== undefined);
-  return <table className={styles.evidenceTable} aria-label="Search and business performance comparison"><thead><tr><th>Metric</th><th>Previous</th><th>Current</th><th>Change</th></tr></thead><tbody>{rows.map(([metric, label]) => <tr key={metric}><th>{label}</th><td>{metricValue(metric, previous?.[metric])}</td><td>{metricValue(metric, current?.[metric])}</td><td>{metricDelta(metric, delta?.[metric])}</td></tr>)}</tbody></table>;
-}
-
-function StatisticalEvidence({ page }: { page: PageViewRow }) {
-  const statistics = asRecord(page.statistics);
-  const decomposition = asRecord(statistics?.click_change_decomposition);
-  const queryPortfolio = asRecord(statistics?.query_portfolio);
-  const currentQueries = asRecord(queryPortfolio?.current);
-  const ranking = asRecord(statistics?.ranking_opportunity);
-  const rankShares = asRecord(ranking?.current_impression_share);
-  const commercial = asRecord(statistics?.commercial_value);
-  const confidence = asRecord(statistics?.search_change_confidence);
-  const clickChange = asRecord(confidence?.click_change);
-  const trend = asRecord(statistics?.search_trend);
-  const ctrBenchmark = asRecord(statistics?.ctr_benchmark);
-  const engagement = asRecord(statistics?.organic_engagement);
-  const currentEngagement = asRecord(engagement?.current);
-  const currentEngagementRate = asRecord(currentEngagement?.engagement_rate);
-  const crossSource = asRecord(statistics?.cross_source_consistency);
-  const technicalEffects = asRecords(statistics?.technical_issue_effects);
-  const drivers = asRecords(decomposition?.top_drivers);
-  if (!statistics || (!decomposition && !queryPortfolio && !ranking && !commercial)) return <p className={styles.sectionEmpty}>No statistical projection is available for this page.</p>;
-  return <div className={styles.queryEvidence}>
-    <DetailList items={[
-      ["Observed click change", decomposition?.observed_click_change],
-      ["Exposure effect", decomposition?.exposure_effect],
-      ["CTR effect", decomposition?.ctr_effect],
-      ["Observed queries", currentQueries?.observed_query_count],
-      ["Effective queries", currentQueries?.effective_queries],
-      ["New / stable / lost", queryPortfolio ? `${stringify(queryPortfolio.new_queries)} / ${stringify(queryPortfolio.stable_queries)} / ${stringify(queryPortfolio.lost_queries)}` : null],
-      ["Position 4–20 impressions", ranking?.positions_4_20_impressions],
-      ["Top 3 impression share", typeof rankShares?.top_3 === "number" ? `${(rankShares.top_3 * 100).toFixed(1)}%` : null],
-      ["Commercial quadrant", commercial?.quadrant ? String(commercial.quadrant).replaceAll("_", " ") : null],
-      ["Product revenue share", typeof commercial?.revenue_share === "number" ? `${(commercial.revenue_share * 100).toFixed(1)}%` : null],
-      ["Evidence strength", confidence?.evidence_grade],
-      ["Click change 95% interval", Array.isArray(clickChange?.ci95) ? clickChange.ci95.join(" → ") : null],
-      ["Probability of increase", typeof clickChange?.probability_increase === "number" ? `${(clickChange.probability_increase * 100).toFixed(1)}%` : null],
-      ["8-week click trend", trend?.direction],
-      ["Latest robust anomaly", trend?.latest_anomaly === true ? "Yes" : trend?.status === "ok" ? "No" : null],
-      ["CTR benchmark", ctrBenchmark?.classification],
-      ["CTR opportunity clicks", ctrBenchmark?.recoverable_clicks],
-      ["CTR benchmark q-value", ctrBenchmark?.q_value],
-      ["Organic engagement rate", typeof currentEngagementRate?.estimate === "number" ? `${(currentEngagementRate.estimate * 100).toFixed(1)}%` : null],
-      ["GSC ↔ GA4 consistency", crossSource?.status],
-      ["Verified technical effects", technicalEffects.length ? technicalEffects.map((effect) => `${stringify(effect.rule_id)}: ${stringify(effect.classification)}`).join(" · ") : null],
-    ]} />
-    {drivers.length ? <table className={styles.evidenceTable} aria-label="Observed click change drivers"><thead><tr><th>Query</th><th>Click change</th><th>Exposure</th><th>CTR</th></tr></thead><tbody>{drivers.slice(0, 5).map((driver) => <tr key={`${String(driver.query)}:${String(driver.url)}`}><th>{stringify(driver.query, 70)}</th><td>{metricValue("clicks", driver.click_change)}</td><td>{metricValue("clicks", driver.exposure_effect)}</td><td>{metricValue("clicks", driver.ctr_effect)}</td></tr>)}</tbody></table> : null}
-    <p className={styles.sectionEmpty}>Query statistics cover observed GSC query-page rows only. Product value is all-channel context, not SEO attribution.</p>
-  </div>;
-}
-
-function urlLabel(value: unknown): string {
-  try {
-    const url = new URL(String(value));
-    return `${url.hostname}${url.pathname}`;
-  } catch {
-    return stringify(value);
+function crawlCellValue(row: TechAuditViewRow, column: TechAuditViewColumn) {
+  const value = row[column.id];
+  if (column.id === "url") {
+    const label = stringifyDash(value, 140);
+    return <span className={styles.urlCell}><span>{label}</span><ExternalLink size={11} aria-hidden="true" /></span>;
   }
+  if (column.id === "status_code") {
+    return value !== null && value !== undefined && value !== "" ? <StatusPill value={value} context="http" /> : "—";
+  }
+  if (column.id === "indexability") {
+    const status = typeof value === "object" && value !== null ? (value as Record<string, unknown>).status : value;
+    return status ? <StatusPill value={status} context="evidence" /> : "—";
+  }
+  if (column.id === "severity" || column.id === "priority_tier") {
+    return value ? <StatusPill value={value} context="urgency" /> : "—";
+  }
+  if (column.id === "workflow_status") {
+    return value ? <StatusPill value={value} context="status" /> : "—";
+  }
+  if (column.id === "response_time_ms" && value !== null && value !== undefined) return `${String(value)} ms`;
+  if (column.id === "response_size" && value !== null && value !== undefined) return `${Number(value).toLocaleString()} B`;
+  if (column.id === "h1" || column.id === "h2") return stringifyDash(value, 80);
+  if (column.id === "priority" && typeof value === "number") return value.toFixed(1);
+  if (column.id === "click_delta" && typeof value === "number") return `${value > 0 ? "+" : ""}${value.toLocaleString()}`;
+  return stringifyDash(value);
 }
 
-function QueryOwnership({ page, row }: { page: PageViewRow; row: PageViewRow }) {
-  const queries = asRecords(page.top_queries);
-  const conflicts = asRecords(page.multiple_page_queries);
-  const directOwners = asRecords(row.owners);
-  return <div className={styles.queryEvidence}>
-    {queries.length ? <table className={styles.evidenceTable} aria-label="Top query performance"><thead><tr><th>Query</th><th>Clicks</th><th>Impressions</th><th>Position</th></tr></thead><tbody>{queries.map((query) => <tr key={String(query.query)}><th><a href={appHref("keywords", { q: String(query.query) }, "pool")}>{stringify(query.query, 80)}</a></th><td>{metricValue("clicks", query.clicks)}</td><td>{metricValue("impressions", query.impressions)}</td><td>{metricValue("position", query.position)}</td></tr>)}</tbody></table> : <p className={styles.sectionEmpty}>No query data observed for this page.</p>}
-    {conflicts.map((conflict) => { const ownership = asRecord(conflict.ownership); return <article className={styles.conflict} key={String(conflict.query)}><strong><a href={appHref("keywords", { q: String(conflict.query) }, "pool")}>{stringify(conflict.query, 100)}</a></strong><span>{stringify(conflict.owner_count)} pages · {metricValue("impressions", conflict.total_impressions)} impressions{typeof ownership?.primary_owner_share === "number" ? ` · primary ${(ownership.primary_owner_share * 100).toFixed(1)}% · HHI ${metricValue("hhi", ownership.hhi)}` : ""}</span><ul>{asRecords(conflict.owners).map((owner) => <li key={String(owner.url)}><a href={String(owner.url)} target="_blank" rel="noreferrer">{urlLabel(owner.url)}</a><b>{metricValue("impressions", owner.impressions)}</b></li>)}</ul></article>; })}
-    {!conflicts.length && directOwners.length ? <article className={styles.conflict}><strong>{stringify(row.query, 100)}</strong><span>{directOwners.length} competing pages · {metricValue("impressions", row.total_impressions)} impressions{typeof row.primary_owner_share === "number" ? ` · primary ${(row.primary_owner_share * 100).toFixed(1)}%` : ""}</span><ul>{directOwners.map((owner) => <li key={String(owner.url)}><a href={String(owner.url)} target="_blank" rel="noreferrer">{urlLabel(owner.url)}</a><b>{metricValue("impressions", owner.impressions)}</b></li>)}</ul></article> : null}
-    {!conflicts.length && !directOwners.length ? <p className={styles.sectionEmpty}>No multi-page query conflict observed.</p> : null}
-  </div>;
+function formatSnapshotTime(value?: string) {
+  if (!value) return "No snapshot";
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 
-function TechnicalEvidence({ page }: { page: PageViewRow }) {
-  const technical = asRecord(page.technical);
-  const indexability = asRecord(technical?.indexability);
-  const sources = asRecord(page.sources);
-  const issueCount = technical?.issue_count;
-  return <>
-    {sources ? <div className={styles.sourceChips}>{Object.entries(sources).map(([name, observed]) => <span key={name} data-observed={Boolean(observed)}>{name.replaceAll("_", " ")}: {observed ? "observed" : "not observed"}</span>)}</div> : null}
-    <DetailList items={[
-      ["Page type", page.page_type],
-      ["HTTP status", technical?.status_code],
-      ["Indexability", indexability?.status ?? (indexability?.indexable === true ? "indexable" : indexability?.indexable === false ? "not indexable" : null)],
-      ["Canonical", technical?.canonical],
-      ["H1", technical?.h1],
-      ["Open issues", typeof issueCount === "number" ? `${issueCount} open issue${issueCount === 1 ? "" : "s"}` : null],
-      ["Crawl depth", technical?.crawl_depth],
-      ["Internal links", typeof technical?.inlink_count === "number" || typeof technical?.outlink_count === "number" ? `${stringify(technical?.inlink_count)} in / ${stringify(technical?.outlink_count)} out` : null],
-      ["Response time", typeof technical?.response_time_ms === "number" ? `${technical.response_time_ms} ms` : null],
-      ["Crawl status", technical?.crawl_status || technical?.error],
-    ]} />
-  </>;
-}
-
-function InternalLinkCandidates({ evidence }: { evidence: PageDetailResponse["internal_link_candidates"] }) {
-  const rows = evidence?.rows || [];
-  if (!rows.length) return <p className={styles.sectionEmpty}>{evidence?.reason || "No evidence-backed internal link candidates."}</p>;
-  return <div className={styles.queryEvidence}>
-    <table className={styles.evidenceTable} aria-label="Internal link candidates"><thead><tr><th>Source</th><th>Target</th><th>Anchor candidates</th></tr></thead><tbody>{rows.map((candidate) => <tr key={`${candidate.source_url}:${candidate.target_url}`}><td><a href={candidate.source_url} target="_blank" rel="noreferrer">{urlLabel(candidate.source_url)}</a></td><td><a href={candidate.target_url} target="_blank" rel="noreferrer">{urlLabel(candidate.target_url)}</a></td><td>{candidate.anchor_candidates.join(" · ") || "Not observed"}</td></tr>)}</tbody></table>
-    <p className={styles.sectionEmpty}>{evidence?.reason}</p>
-  </div>;
-}
-
-function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: string; detail: PageDetailResponse; onClose: () => void; onUpdated: () => void }) {
-  const row = detail.row;
-  const page = detail.page || row;
-  const source = String(row.source || "");
-  const sourceId = String(row.source_id || "");
-  const sourceRecord = detail.source_record || {};
-  const internalLinkRows = detail.internal_link_candidates?.rows || [];
-  const today = new Date().toISOString().slice(0, 10);
-  const decision = String(row.status || page.decision || "");
-  const suggestedMetrics = decision === "improve_snippet" ? ["ctr", "clicks"] : decision === "expand_and_link" || internalLinkRows.length ? ["clicks", "position"] : ["clicks", "impressions"];
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [changeType, setChangeType] = useState<SeoChangeCreate["change_type"]>(source === "technical" ? "technical" : decision === "improve_snippet" ? "metadata" : decision === "expand_and_link" || internalLinkRows.length ? "internal_links" : "content");
-  const [hypothesis, setHypothesis] = useState("");
-  const [metrics, setMetrics] = useState<string[]>(suggestedMetrics);
-  const [changedAt, setChangedAt] = useState(today);
-  const [reviewDays, setReviewDays] = useState(28);
-  const [note, setNote] = useState("");
-  const [changeNote, setChangeNote] = useState("");
-  const [owner, setOwner] = useState(String(sourceRecord.owner || row.owner || ""));
-  const [technicalStatus, setTechnicalStatus] = useState(String(sourceRecord.status || row.status || "open"));
-  const [contentStatus, setContentStatus] = useState(String(sourceRecord.status || row.status || "planned"));
-  const [outcome, setOutcome] = useState<Record<string, unknown> | null>(null);
-  const contentItem = asRecord(page.content_item) || (source === "content" ? sourceRecord : null);
-  const historyItems: Array<[string, unknown]> = [
-    ["Task source", row.source],
-    ["Due date", row.due_date],
-    ...(contentItem ? [["Content status", contentItem.status], ["Target keyword", contentItem.target_keyword], ["Scheduled at", contentItem.scheduled_at], ["Content id", contentItem.id]] as Array<[string, unknown]> : []),
-    ...(source === "change" ? [["Change type", sourceRecord.change_type], ["Hypothesis", sourceRecord.hypothesis], ["Changed at", sourceRecord.changed_at], ["Review date", sourceRecord.review_date], ["Review status", sourceRecord.status]] as Array<[string, unknown]> : []),
-    ...(source === "technical" ? [["Issue rule", sourceRecord.rule_id], ["Severity", sourceRecord.severity], ["Owner", sourceRecord.owner], ["Issue status", sourceRecord.status], ["Decision note", sourceRecord.decision_note]] as Array<[string, unknown]> : []),
-  ];
-  const mutate = async (task: () => Promise<unknown>, success: string, close = true) => {
-    setBusy(true); setError(null); setMessage(null);
-    try {
-      await task();
-      setMessage(success);
-      onUpdated();
-      if (close) onClose();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const toggleMetric = (metric: string) => {
-    setMetrics((current) => current.includes(metric) ? current.filter((item) => item !== metric) : [...current, metric]);
-  };
-
-  const record = () => {
-    if (!page.url || !hypothesis.trim() || metrics.length === 0) { setError("URL, hypothesis and at least one metric are required."); return; }
-    void mutate(
-      () => createSeoChange(projectId, { urls: [String(page.url)], change_type: changeType, hypothesis: hypothesis.trim(), metrics, changed_at: changedAt, review_after_days: reviewDays, status: "shipped", note: changeNote.trim() }),
-      "SEO change recorded.",
-    );
-  };
-
-  const evaluate = async () => {
-    setBusy(true); setError(null); setMessage(null);
-    try {
-      const result = await evaluateSeoChange(projectId, sourceId);
-      setOutcome(result.report);
-      setMessage("Outcome evidence generated. Review it before marking complete.");
-      onUpdated();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const canRecord = Boolean(page.url) && source !== "change" && !row.read_only;
-  return (
-      <Drawer label="Page workspace details" closeLabel="Close page details" eyebrow={stringify(row.source || detail.dataset)} title={stringify(row.title || row.query || page.title || "Page details")} url={page.url ? String(page.url) : undefined} onClose={onClose}>
-        <section><h3>Why this needs attention</h3><DetailList items={[["Stage", row.group], ["Urgency", row.urgency], ["Decision / status", row.status || page.decision], ["Reason", row.reason || page.recommendation]]} /></section>
-        <section><h3>Search performance</h3><SearchPerformance page={page} /></section>
-        <section><h3>Statistical guidance</h3><StatisticalEvidence page={page} /></section>
-        <section><h3>Query ownership</h3><QueryOwnership page={page} row={row} /></section>
-        <section><h3>Technical evidence</h3><TechnicalEvidence page={page} /></section>
-        <section><h3>Internal link candidates</h3><InternalLinkCandidates evidence={detail.internal_link_candidates} /></section>
-        <section><h3>Content and change history</h3><DetailList items={historyItems} /></section>
-        <section className={styles.actionsSection}>
-          <h3>Available actions</h3>
-          {source === "technical" && !row.read_only ? <div className={styles.actionForm}><label><span>Status</span><select value={technicalStatus} onChange={(event) => setTechnicalStatus(event.target.value)}>{["open", "planned", "fixed", "accepted"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label><span>Owner</span><input value={owner} onChange={(event) => setOwner(event.target.value)} placeholder="seo" /></label><label className={styles.wideField}><span>Decision note</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder={technicalStatus === "accepted" ? "Required reason for accepting this risk" : "What changed?"} /></label><button type="button" disabled={busy} onClick={() => void mutate(() => updateTechnicalIssueStatus(projectId, sourceId, technicalStatus, owner, note), "Technical issue updated.")}>Update issue</button></div> : null}
-          {source === "technical" && row.read_only ? <p className={styles.muted}>Grouped action is read-only. Open the source workspace to update individual issues.</p> : null}
-          {source === "content" ? <div className={styles.actionForm}><label><span>Content status</span><select value={contentStatus} onChange={(event) => setContentStatus(event.target.value)}>{contentStatuses.map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label><label className={styles.wideField}><span>Operator note</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Why is the status changing?" /></label><button type="button" disabled={busy} onClick={() => void mutate(() => updateContentStatus(projectId, sourceId, contentStatus, note), "Content status updated.")}>Update content</button></div> : null}
-          {source === "change" ? <div className={styles.actionForm}><button type="button" disabled={busy} onClick={() => void evaluate()}>Evaluate current evidence</button>{outcome ? <DetailList items={[["Classification", outcome.classification], ["Comparability", outcome.comparability], ["Metrics", outcome.metrics], ["Statistical evidence", outcome.statistical_evidence], ["Interpretation", outcome.interpretation]]} /> : null}<label className={styles.wideField}><span>Review note</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="What did the evidence show?" /></label><button type="button" disabled={busy || !outcome || !note.trim()} onClick={() => void mutate(() => updateSeoChangeStatus(projectId, sourceId, "reviewed", note), "SEO change marked reviewed.")}>Mark reviewed</button></div> : null}
-          {canRecord ? <div className={styles.changeForm}><h4>Record SEO change</h4><p>Creates a local review record. It does not modify the site.</p><label><span>URL</span><input value={String(page.url)} readOnly /></label><label><span>Change type</span><select value={changeType} onChange={(event) => setChangeType(event.target.value as SeoChangeCreate["change_type"])}>{changeTypes.map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label><label className={styles.wideField}><span>Hypothesis</span><textarea value={hypothesis} onChange={(event) => setHypothesis(event.target.value)} placeholder="What result do you expect, and why?" /></label><fieldset className={styles.metricChoices}><legend>Expected metrics</legend>{["clicks", "impressions", "ctr", "position"].map((value) => <label key={value}><input type="checkbox" checked={metrics.includes(value)} onChange={() => toggleMetric(value)} />{value}</label>)}</fieldset><label><span>Changed at</span><input type="date" value={changedAt} onChange={(event) => setChangedAt(event.target.value)} /></label><label><span>Review after</span><input type="number" min={1} max={3650} value={reviewDays} onChange={(event) => setReviewDays(Number(event.target.value))} /></label><label className={styles.wideField}><span>Note</span><input value={changeNote} onChange={(event) => setChangeNote(event.target.value)} placeholder="Optional implementation note" /></label><button type="button" disabled={busy} onClick={record}>Record change</button></div> : null}
-          {error ? <p className={styles.actionError} role="alert">{error}</p> : null}
-          {message ? <p className={styles.actionSuccess} role="status">{message}</p> : null}
-          <p className={styles.muted}>Publishing, redirects, re-crawls and other site-changing operations remain in their source workspace.</p>
-          {row.target_view && row.target_view !== "#/pages" ? <a className={styles.sourceLink} href={String(row.target_view)}>Open source workspace</a> : null}
-        </section>
-      </Drawer>
-  );
-}
-
-export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", section = "pages", initialTab = "actions", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
+export function PagesWorkbenchPage({
+  projectId,
+  refreshKey,
+  refreshing,
+  syncingSitemap = false,
+  initialGroup = "now",
+  initialSource = "",
+  initialQuery = "",
+  section = "actions",
+  inventoryLens = "seo",
+  onInventoryLensChange,
+  initialCrawlKey = null,
+  initialCrawlRuleId = null,
+  initialCrawlTemplate = null,
+  jobs = [],
+  onRunFullCrawl,
+  onContinueCrawl,
+  onRecrawl,
+  onRefresh,
+  onSyncSitemap,
+  onUpdated,
+}: Props) {
   const activeSection = section;
-  const sectionView: TechAuditDataset | null = activeSection === "links" ? "links" : activeSection === "issues" ? "issues" : null;
-  const [tab, setTab] = useState<PageTab>(() => pageTabFromInitial(initialTab));
-  const crawlActive = sectionView !== null || tab === "crawl";
-  const dataset: PageDataset = tab === "crawl" ? "actions" : tab;
-  const previousSection = useRef<PageSection>(activeSection);
-  const { data: crawlData, error: crawlError, refresh: refreshCrawl } = useTechAudit(projectId, refreshKey);
+  const [localLens, setLocalLens] = useState<InventoryLens>(inventoryLens);
+  const activeLens = onInventoryLensChange ? inventoryLens : localLens;
+
+  const crawlDataset: TechAuditDataset | null = activeSection === "links"
+    ? "links"
+    : activeSection === "issues"
+      ? "issues"
+      : activeSection === "inventory" && activeLens === "crawl"
+        ? "pages"
+        : null;
+  const crawlActive = crawlDataset !== null;
+  const activeCrawlDataset: TechAuditDataset = crawlDataset ?? "pages";
+
+  const pageDataset: PageDataset = activeSection === "inventory"
+    ? (activeLens === "conflicts" ? "query_conflicts" : "pages")
+    : "actions";
+  const pageViewEnabled = activeSection === "actions" || (activeSection === "inventory" && activeLens !== "crawl");
+
+  // Pages (Actions / SEO / Conflicts) state.
   const [group, setGroup] = useState(initialGroup);
-  // Once the user picks a stage, or after one automatic hop, that choice sticks.
   const [landed, setLanded] = useState(false);
-  const [query, setQuery] = useState(initialQuery);
+  const [pageQuery, setPageQuery] = useState(initialQuery);
   const [source, setSource] = useState(initialSource);
   const [pageType, setPageType] = useState("");
   const [decision, setDecision] = useState("");
-  const [status, setStatus] = useState("");
-  const [sort, setSort] = useState(defaultSort[dataset]);
-  const [direction, setDirection] = useState<"asc" | "desc">(dataset === "actions" ? "asc" : "desc");
+  const [pageStatus, setPageStatus] = useState("");
+  const [pageSort, setPageSort] = useState(defaultPageSort[pageDataset].sort);
+  const [pageDirection, setPageDirection] = useState<"asc" | "desc">(defaultPageSort[pageDataset].direction);
+
+  // Crawl (Inventory->Crawl / Links / Issues) state.
+  const [crawlQuery, setCrawlQuery] = useState("");
+  const [crawlFilters, setCrawlFilters] = useState<CrawlFilterState>(() => defaultCrawlFilters(activeCrawlDataset, initialCrawlRuleId || "", initialCrawlTemplate || ""));
+  const [crawlSort, setCrawlSort] = useState(defaultCrawlSort[activeCrawlDataset].sort);
+  const [crawlDirection, setCrawlDirection] = useState<"asc" | "desc">(defaultCrawlSort[activeCrawlDataset].direction);
+  const [runId, setRunId] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  // Links graph state.
+  const [linkView, setLinkView] = useState<"table" | "tree" | "map">("table");
+  const [linkScope, setLinkScope] = useState<TechAuditGraphScope>("internal");
+  const [graph, setGraph] = useState<TechAuditGraphResponse | null>(null);
+  const [graphLoading, setGraphLoading] = useState(false);
+  const [treeQuery, setTreeQuery] = useState("");
+  const [hideSitewide, setHideSitewide] = useState(false);
+  const [mapHideSitewide, setMapHideSitewide] = useState(true);
+  const [issuesOnlyTree, setIssuesOnlyTree] = useState(false);
+  const [treeExpandSignal, setTreeExpandSignal] = useState<TreeExpandSignal | undefined>(undefined);
+  const [mapZoomSignal, setMapZoomSignal] = useState<MapZoomSignal | undefined>(undefined);
+  const [mapZoomPercent, setMapZoomPercent] = useState(100);
+
+  // Unified Inspector Drawer + shared pagination state.
+  const [inspector, setInspector] = useState<InspectorTarget | null>(null);
   const [pageSize, setPageSize] = useState(50);
   const [offset, setOffset] = useState(0);
-  const [detail, setDetail] = useState<PageDetailResponse | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [refreshPending, setRefreshPending] = useState(false);
   const [sitemapPending, setSitemapPending] = useState(false);
-  const debouncedQuery = useDebouncedValue(query);
+  const [actionError, setActionError] = useState<string | null>(null);
 
+  const previousSection = useRef<PageSection>(activeSection);
+  const previousLens = useRef<InventoryLens>(activeLens);
+  const debouncedPageQuery = useDebouncedValue(pageQuery);
+  const debouncedCrawlQuery = useDebouncedValue(crawlQuery);
+
+  // Sync incoming deep-link props.
   useEffect(() => {
     setGroup(initialGroup);
     setLanded(false);
     setSource(initialSource);
-    setQuery(initialQuery);
+    setPageQuery(initialQuery);
     setOffset(0);
-    setDetail(null);
+    setInspector(null);
   }, [projectId, initialGroup, initialSource, initialQuery]);
 
   useEffect(() => {
-    setTab(pageTabFromInitial(initialTab));
-  }, [initialTab]);
+    setLocalLens(inventoryLens);
+  }, [inventoryLens]);
 
-  // A sidebar section switch returns Pages to its own tabs and drops the previous surface's filters.
+  // Reset crawl defaults when crawl dataset or deep-linked rule/template changes.
+  useEffect(() => {
+    if (!crawlDataset) return;
+    setCrawlFilters(defaultCrawlFilters(crawlDataset, initialCrawlRuleId || "", initialCrawlTemplate || ""));
+    setCrawlSort(defaultCrawlSort[crawlDataset].sort);
+    setCrawlDirection(defaultCrawlSort[crawlDataset].direction);
+    setCrawlQuery("");
+    setSelected(new Set());
+    setLinkView("table");
+    setLinkScope("internal");
+    setGraph(null);
+    setTreeQuery("");
+    setHideSitewide(false);
+    setIssuesOnlyTree(false);
+    setOffset(0);
+  }, [crawlDataset, initialCrawlRuleId, initialCrawlTemplate]);
+
+  // Reset section state on sidebar section switches.
   useEffect(() => {
     if (previousSection.current === activeSection) return;
     previousSection.current = activeSection;
-    setTab(pageTabFromInitial(initialTab));
     setOffset(0);
-    setDetail(null);
+    setInspector(null);
     setSource("");
     setPageType("");
     setDecision("");
-    setStatus("");
-    setQuery("");
-  }, [activeSection]);
+    setPageStatus("");
+    setPageQuery("");
+    setActionError(null);
+    setPageSort(defaultPageSort[pageDataset].sort);
+    setPageDirection(defaultPageSort[pageDataset].direction);
+  }, [activeSection, pageDataset]);
 
-  // An in-page tab switch lands on that tab's default ordering.
+  // Reset lens state on Inventory lens switches.
   useEffect(() => {
+    if (previousLens.current === activeLens) return;
+    previousLens.current = activeLens;
     setOffset(0);
-    setDetail(null);
-    if (tab === "crawl") return;
-    setSort(defaultSort[tab]);
-    setDirection(tab === "actions" ? "asc" : "desc");
-  }, [tab]);
+    setInspector(null);
+    setSelected(new Set());
+    setActionError(null);
+    if (activeSection === "inventory") {
+      setPageSort(defaultPageSort[pageDataset].sort);
+      setPageDirection(defaultPageSort[pageDataset].direction);
+    }
+  }, [activeLens, activeSection, pageDataset]);
 
-  const params = useMemo<PageViewParams>(() => ({
-    dataset,
-    group: dataset === "actions" ? group : "",
-    q: debouncedQuery,
+  // Pages dataset query.
+  const pageParams = useMemo<PageViewParams>(() => ({
+    dataset: pageDataset,
+    group: pageDataset === "actions" ? group : "",
+    q: debouncedPageQuery,
     source,
-    page_type: dataset === "pages" ? pageType : "",
-    decision: dataset === "pages" ? decision : "",
-    status,
-    sort,
-    direction,
+    page_type: pageDataset === "pages" ? pageType : "",
+    decision: pageDataset === "pages" ? decision : "",
+    status: pageStatus,
+    sort: pageSort,
+    direction: pageDirection,
     limit: pageSize,
     offset,
-  }), [dataset, group, debouncedQuery, source, pageType, decision, status, sort, direction, pageSize, offset]);
+  }), [pageDataset, group, debouncedPageQuery, source, pageType, decision, pageStatus, pageSort, pageDirection, pageSize, offset]);
 
-  const { data, error, loading, setError } = useViewData(projectId, params, refreshKey, fetchPageView);
-  // Stage counts belong to the action table as a whole, so they are read from an unfiltered fetch, not from the current stage's rows.
+  const { data: pageData, error: pageError, loading: pageLoading, setError: setPageError } = useViewData(
+    projectId,
+    pageParams,
+    refreshKey,
+    fetchPageView,
+    pageViewEnabled,
+  );
+
+  // Keep unfiltered stage counts fresh for Actions footer + Inventory tab badges.
   const [stageCounts, setStageCounts] = useState<Record<string, number> | null>(null);
-  const loadStageCounts = useCallback(() => {
+  const [inventorySummary, setInventorySummary] = useState<{ pages?: number; query_conflicts?: number } | null>(null);
+  const loadSummaryCounts = useCallback(() => {
     fetchPageView(projectId, { dataset: "actions", limit: 1 })
-      .then((result) => setStageCounts(result.summary?.groups || {}))
+      .then((result) => {
+        setStageCounts(result.summary?.groups || {});
+        setInventorySummary({ pages: result.summary?.pages, query_conflicts: result.summary?.query_conflicts });
+      })
       .catch(() => setStageCounts(null));
   }, [projectId]);
-  useEffect(() => { loadStageCounts(); }, [loadStageCounts, refreshKey]);
+  useEffect(() => { loadSummaryCounts(); }, [loadSummaryCounts, refreshKey]);
+
   useEffect(() => {
-    // Now is the landing stage; if it has no actions, show the first stage that does instead of a blank table.
-    if (crawlActive || dataset !== "actions" || group !== "now" || landed) return;
-    const counts = stageCounts || data?.summary?.groups;
+    if (activeSection !== "actions" || group !== "now" || landed) return;
+    const counts = stageCounts || pageData?.summary?.groups;
     if (!counts) return;
     setLanded(true);
     if ((counts.now || 0) > 0) return;
     const next = (["review", "watch"] as const).find((stage) => (counts[stage] || 0) > 0);
     if (next) setGroup(next);
-  }, [stageCounts, data, dataset, group, landed, crawlActive]);
-  const { toggle: toggleColumn, visible: visibleIds } = useStoredColumns(`pages-columns:${projectId}:${dataset}`, data?.columns);
-  const columns = data?.columns.filter((column) => visibleIds.includes(column.id)) || [];
-  const tableColumns = columns.length ? columns : skeletonColumns[dataset];
+  }, [stageCounts, pageData, activeSection, group, landed]);
 
-  const openRow = (row: PageViewRow) => {
-    setDetailLoading(true);
-    fetchPageDetail(projectId, dataset, row.row_key)
-      .then(setDetail)
-      .catch((reason: Error) => setError(reason.message))
-      .finally(() => setDetailLoading(false));
+  // Crawl metadata & dataset query.
+  const { data: crawlMeta, error: crawlMetaError, refresh: refreshCrawl } = useTechAudit(projectId, refreshKey);
+
+  useEffect(() => {
+    const history = crawlMeta?.history || [];
+    if (runId && !history.some((item) => item.run_id === runId)) setRunId("");
+  }, [crawlMeta?.history, runId]);
+
+  const crawlFilterParams = useMemo(
+    () => Object.fromEntries(Object.entries(crawlFilters).filter(([, value]) => value)) as Omit<TechAuditViewParams, "dataset" | "limit" | "offset">,
+    [crawlFilters],
+  );
+
+  const graphMode = activeSection === "links" && linkView !== "table";
+  const crawlParams = useMemo<TechAuditViewParams>(() => ({
+    dataset: activeCrawlDataset,
+    run_id: runId || undefined,
+    q: debouncedCrawlQuery,
+    ...crawlFilterParams,
+    sort: crawlSort,
+    direction: crawlDirection,
+    limit: pageSize,
+    offset,
+  }), [activeCrawlDataset, runId, debouncedCrawlQuery, crawlFilterParams, crawlSort, crawlDirection, pageSize, offset]);
+
+  const {
+    data: crawlData,
+    error: crawlViewError,
+    loading: crawlLoading,
+    setData: setCrawlData,
+  } = useViewData(
+    projectId,
+    crawlParams,
+    refreshKey,
+    fetchTechAuditView,
+    crawlActive && !graphMode,
+  );
+
+  // Graph data for Links -> Tree / Map.
+  useEffect(() => {
+    if (!graphMode) return;
+    let cancelled = false;
+    setGraphLoading(true);
+    setGraph(null);
+    fetchTechAuditGraph(projectId, { scope: linkScope, run_id: runId || undefined })
+      .then((value) => { if (!cancelled) setGraph(value); })
+      .catch((reason: Error) => { if (!cancelled) setActionError(reason.message); })
+      .finally(() => { if (!cancelled) setGraphLoading(false); });
+    return () => { cancelled = true; };
+  }, [projectId, graphMode, linkScope, runId, refreshKey]);
+
+  // Deep link straight into a crawl item (e.g. #/pages/issues?key=...).
+  useEffect(() => {
+    if (!initialCrawlKey || !crawlActive) return;
+    setInspector({
+      crawlDataset: activeCrawlDataset,
+      crawlRowKey: initialCrawlKey,
+      runId,
+      initialTab: "technical",
+    });
+  }, [initialCrawlKey, crawlActive, activeCrawlDataset, runId]);
+
+  // Column visibility preferences.
+  const { toggle: togglePageColumn, visible: visiblePageIds } = useStoredColumns(`pages-columns:${projectId}:${pageDataset}`, pageData?.columns);
+  const { toggle: toggleCrawlColumn, visible: visibleCrawlIds } = useStoredColumns(`tech-audit-columns:${projectId}:${activeCrawlDataset}`, crawlData?.columns);
+
+  const visiblePageColumns = pageData?.columns.filter((column) => visiblePageIds.includes(column.id)) || [];
+  const pageTableColumns = visiblePageColumns.length ? visiblePageColumns : pageSkeletonColumns[pageDataset];
+
+  const baseCrawlColumns = crawlData?.columns.filter((column) => visibleCrawlIds.includes(column.id)) || [];
+  // In Issues Master-Detail mode, when a single rule is selected in the rail, hide redundant Rule/Remediation columns.
+  const visibleCrawlColumns = (activeSection === "issues" && crawlFilters.rule_id)
+    ? baseCrawlColumns.filter((col) => col.id !== "rule_id" && col.id !== "remediation_guidance")
+    : baseCrawlColumns;
+  const crawlTableColumns = visibleCrawlColumns.length ? visibleCrawlColumns : crawlSkeletonColumns[activeCrawlDataset];
+
+  const selectLens = (next: InventoryLens) => {
+    setLocalLens(next);
+    onInventoryLensChange?.(next);
   };
-  const chooseGroup = (next: string) => { setGroup(next); setLanded(true); };
-  const clearFilters = () => {
-    setQuery(""); setSource(""); setPageType(""); setDecision(""); setStatus(""); setOffset(0);
+
+  const chooseGroup = (next: string) => {
+    setGroup(next);
+    setLanded(true);
   };
-  const summaries = data?.summary.groups || {};
+
+  const clearPageFilters = () => {
+    setPageQuery("");
+    setSource("");
+    setPageType("");
+    setDecision("");
+    setPageStatus("");
+    setOffset(0);
+  };
+
+  const clearCrawlFilters = () => {
+    setCrawlQuery("");
+    setCrawlFilters(defaultCrawlFilters(activeCrawlDataset));
+    setOffset(0);
+  };
+
+  const updateCrawlFilter = (key: keyof CrawlFilterState, value: string) => {
+    setCrawlFilters((current) => ({ ...current, [key]: value }));
+    setOffset(0);
+  };
+
+  const sortPageBy = (key: string) => {
+    if (pageSort === key) setPageDirection((value) => value === "asc" ? "desc" : "asc");
+    else {
+      setPageSort(key);
+      setPageDirection(["title", "source", "status", "url", "decision", "query"].includes(key) ? "asc" : "desc");
+    }
+    setOffset(0);
+  };
+
+  const sortCrawlBy = (key: string) => {
+    if (crawlSort === key) setCrawlDirection((value) => value === "asc" ? "desc" : "asc");
+    else {
+      setCrawlSort(key);
+      setCrawlDirection(["url", "rule_id", "title", "host_relation", "workflow_status", "owner"].includes(key) ? "asc" : "desc");
+    }
+    setOffset(0);
+  };
+
+  const openPageInspector = (row: PageViewRow) => {
+    setInspector({
+      url: row.url ? String(row.url) : row.leading_url ? String(row.leading_url) : undefined,
+      title: row.title ? String(row.title) : row.query ? String(row.query) : undefined,
+      pageDataset,
+      pageRowKey: row.row_key,
+      initialTab: pageDataset === "query_conflicts" ? "queries" : "overview",
+    });
+  };
+
+  const openCrawlInspector = (row: TechAuditViewRow) => {
+    if (!row.row_key) return;
+    setInspector({
+      url: row.url ? String(row.url) : undefined,
+      title: row.title ? String(row.title) : row.rule_id ? String(row.rule_id) : undefined,
+      crawlDataset: activeCrawlDataset,
+      crawlRowKey: row.row_key,
+      runId,
+      initialTab: activeSection === "links" ? "queries" : "technical",
+    });
+  };
+
+  const openGraphPageInspector = (url: string) => {
+    setInspector({
+      url,
+      crawlDataset: "pages",
+      crawlRowKey: url,
+      runId,
+      initialTab: "queries",
+    });
+  };
+
   const runRefresh = async () => {
     setRefreshPending(true);
-    setError(null);
+    setPageError(null);
+    setActionError(null);
     try {
       await onRefresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setPageError(reason instanceof Error ? reason.message : String(reason));
     } finally {
       setRefreshPending(false);
     }
   };
+
   const runSitemapSync = async () => {
     if (!onSyncSitemap) return;
     setSitemapPending(true);
-    setError(null);
+    setPageError(null);
+    setActionError(null);
     try {
       await onSyncSitemap();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setPageError(reason instanceof Error ? reason.message : String(reason));
     } finally {
       setSitemapPending(false);
     }
   };
-  const refreshBusy = refreshing || refreshPending;
-  const sitemapBusy = syncingSitemap || sitemapPending;
-  const sourceEntries = Object.entries(data?.sources || {});
-  const noSnapshot = data?.sources.portfolio?.status === "not_collected";
-  const sourcesNeedingRefresh = sourceEntries.filter(([, item]) => item.needs_refresh).length;
-  const collectedSources = sourceEntries.filter(([, item]) => item.status !== "not_collected").length;
-  const evidenceLabel = !sourceEntries.length ? "none" : sourcesNeedingRefresh ? `${sourcesNeedingRefresh} need refresh` : `${collectedSources}/${sourceEntries.length} observed`;
-  const activeFilters = [source, pageType, decision, status].filter(Boolean).length;
-  const sortOptions: Array<[string, string]> = dataset === "actions"
-    ? [["urgency", "Urgency"], ["title", "Action"], ["source", "Source"], ["status", "Status"], ["due_date", "Due date"]]
-    : dataset === "pages"
-      ? [["impressions", "Impressions"], ["clicks", "Clicks"], ["position", "Position"], ["opportunity_impressions", "Position 4–20"], ["recoverable_clicks", "CTR opportunity"], ["evidence_strength", "Evidence"], ["trend", "8-week trend"], ["cross_source_status", "GSC ↔ GA4"], ["commercial_quadrant", "Value × opportunity"], ["click_driver", "Click driver"], ["url", "URL"], ["decision", "Decision"], ["technical_issues", "Issues"]]
-      : [["total_impressions", "Impressions"], ["primary_owner_share", "Primary share"], ["ownership_hhi", "Owner HHI"], ["owner_count", "Owners"], ["query", "Query"]];
-  const sortableColumns = new Set(sortOptions.map(([id]) => id));
-  const sortBy = (key: string) => {
-    if (sort === key) setDirection((value) => value === "asc" ? "desc" : "asc");
-    else { setSort(key); setDirection(["title", "source", "status", "url", "decision", "query"].includes(key) ? "asc" : "desc"); }
-    setOffset(0);
+
+  const crawlRunning = jobs.some((job) => (job.status === "queued" || job.status === "running") && ["tech-audit", "tech-audit-continue", "tech-audit-recrawl", "tech-audit:scheduled"].includes(job.action)) || crawlMeta?.run?.status === "running";
+  const continuationAvailable = Boolean(crawlMeta?.summary.continuation_available && onContinueCrawl);
+
+  const deleteSelectedRun = () => {
+    const history = crawlMeta?.history || [];
+    const target = runId || crawlData?.snapshot.run_id || "";
+    const record = history.find((item) => item.run_id === target);
+    if (!target || !record || record.active || !record.snapshot_available) return;
+    if (!confirmAction(`Delete audit run ${target}? Its snapshot and URL evidence will be removed.`)) return;
+    void deleteTechAuditRun(projectId, target)
+      .then(() => {
+        setRunId("");
+        setCrawlData(null);
+        setInspector(null);
+        setSelected(new Set());
+        return refreshCrawl();
+      })
+      .catch((reason: Error) => setActionError(reason.message));
   };
-  const filterChips: FilterChip[] = [
+
+  const rowKeys = crawlData?.rows.map((row) => row.row_key) || [];
+  const allPageSelected = rowKeys.length > 0 && rowKeys.every((key) => selected.has(key));
+  const somePageSelected = rowKeys.some((key) => selected.has(key)) && !allPageSelected;
+
+  const togglePageSelection = () => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (allPageSelected) {
+        rowKeys.forEach((key) => next.delete(key));
+      } else {
+        for (const key of rowKeys) {
+          if (next.size >= 1_000) break;
+          next.add(key);
+        }
+      }
+      return next;
+    });
+  };
+
+  const selectFilteredUrls = async () => {
+    if (!crawlData || crawlData.pagination.total > 1_000) {
+      setActionError("Select filtered is limited to 1,000 rows.");
+      return;
+    }
+    setActionError(null);
+    const keys: string[] = [];
+    for (let currentOffset = 0; currentOffset < crawlData.pagination.total; currentOffset += 200) {
+      const page = await fetchTechAuditView(projectId, { ...crawlParams, limit: 200, offset: currentOffset });
+      keys.push(...page.rows.map((row) => row.row_key));
+    }
+    setSelected(new Set(keys));
+  };
+
+  const recrawlSelected = () => {
+    if (selected.size === 0 || selected.size > 1_000 || crawlRunning || !onRecrawl) return;
+    void onRecrawl([...selected])
+      .then(() => setSelected(new Set()))
+      .catch((reason: Error) => setActionError(reason.message));
+  };
+
+  const changeLinkScope = (next: TechAuditGraphScope) => {
+    setLinkScope(next);
+    setGraph(null);
+    if (next === "external" && linkView === "tree") setLinkView("map");
+  };
+
+  const summaries = stageCounts || pageData?.summary.groups || {};
+  const actionSources = pageData?.summary.sources || {};
+  const actionTotalInStage = Object.values(actionSources).reduce((sum, count) => sum + count, 0);
+  const crawledPagesTotal = crawlMeta?.summary.crawled_pages ?? crawlMeta?.summary.pages;
+
+  const inventoryTabs: WorkbenchTab<InventoryLens>[] = [
+    { id: "seo", label: "SEO", count: pageData?.summary.pages ?? inventorySummary?.pages },
+    { id: "crawl", label: "Crawl", count: crawledPagesTotal },
+    { id: "conflicts", label: "Conflicts", count: pageData?.summary.query_conflicts ?? inventorySummary?.query_conflicts },
+  ];
+
+  // Active rule rail + facets for Issues.
+  const issueFacets = crawlData?.facets;
+  const filteredRules = useMemo(() => {
+    const rules = issueFacets?.rules || [];
+    if (!crawlFilters.severity) return rules;
+    return rules.filter((rule) => rule.severity === crawlFilters.severity);
+  }, [issueFacets?.rules, crawlFilters.severity]);
+  const selectedRuleSummary = useMemo(
+    () => (issueFacets?.rules || []).find((rule) => rule.rule_id === crawlFilters.rule_id) || null,
+    [issueFacets?.rules, crawlFilters.rule_id],
+  );
+
+  // Filter chips.
+  const pageFilterChips: FilterChip[] = [
     source ? { key: "source", label: "Source", value: source.replaceAll("_", " "), onRemove: () => { setSource(""); setOffset(0); } } : null,
     pageType ? { key: "type", label: "Type", value: pageType, onRemove: () => { setPageType(""); setOffset(0); } } : null,
     decision ? { key: "decision", label: "Decision", value: decision.replaceAll("_", " "), onRemove: () => { setDecision(""); setOffset(0); } } : null,
-    status ? { key: "status", label: "Status", value: status, onRemove: () => { setStatus(""); setOffset(0); } } : null,
+    pageStatus ? { key: "status", label: "Status", value: pageStatus, onRemove: () => { setPageStatus(""); setOffset(0); } } : null,
   ].filter((item): item is FilterChip => Boolean(item));
-  const runFullCrawl = onRunFullCrawl ?? (async () => {});
-  const recrawlCrawlUrls = onRecrawl ?? (async () => {});
-  const crawlRunning = jobs.some((job) => (job.status === "queued" || job.status === "running") && ["tech-audit", "tech-audit-continue", "tech-audit-recrawl", "tech-audit:scheduled"].includes(job.action)) || crawlData?.run?.status === "running";
-  const continuationAvailable = Boolean(crawlData?.summary.continuation_available && onContinueCrawl);
-  const deleteCrawlRun = async (runId: string): Promise<boolean> => {
-    if (!confirmAction(`Delete audit run ${runId}? Its snapshot and URL evidence will be removed.`)) return false;
-    await deleteTechAuditRun(projectId, runId);
-    await refreshCrawl();
-    return true;
-  };
-  const pageTabItems: WorkbenchTab<PageTab>[] = pageTabs.map((item) => ({
-    ...item,
-    count: item.id === "pages" ? data?.summary.pages : item.id === "query_conflicts" ? data?.summary.query_conflicts : undefined,
-  }));
-  const crawlControls = (
-    <div className={chrome.right}>
-      <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}><RefreshCw aria-hidden="true" size={15} /></GhostIconButton>
-      {continuationAvailable ? <GhostIconButton label={`Continue crawl (${crawlData?.summary.queued_remaining ?? 0})`} badge={crawlData?.summary.queued_remaining || undefined} disabled={crawlRunning} onClick={() => void onContinueCrawl?.()}><ListChecks aria-hidden="true" size={15} /></GhostIconButton> : null}
-      <GhostIconButton label="Run full crawl" disabled={crawlRunning} onClick={() => void runFullCrawl()}><Play aria-hidden="true" size={15} /></GhostIconButton>
+
+  const crawlFilterChips: FilterChip[] = [
+    runId ? { key: "run", label: "Run", value: runId, onRemove: () => { setRunId(""); setOffset(0); } } : null,
+    crawlFilters.status ? { key: "status", label: "HTTP", value: crawlFilters.status, onRemove: () => updateCrawlFilter("status", "") } : null,
+    crawlFilters.indexability ? { key: "indexability", label: "Indexability", value: crawlFilters.indexability.replaceAll("_", " "), onRemove: () => updateCrawlFilter("indexability", "") } : null,
+    activeCrawlDataset !== "pages" && crawlFilters.host_relation && crawlFilters.host_relation !== (activeCrawlDataset === "links" ? "site_family" : "")
+      ? { key: "host", label: "Host", value: crawlFilters.host_relation.replaceAll("_", " "), onRemove: () => updateCrawlFilter("host_relation", activeCrawlDataset === "links" ? "site_family" : "") }
+      : null,
+    crawlFilters.rule_id ? { key: "rule", label: "Rule", value: crawlFilters.rule_id, onRemove: () => updateCrawlFilter("rule_id", "") } : null,
+    crawlFilters.template ? { key: "template", label: "Template", value: crawlFilters.template, onRemove: () => updateCrawlFilter("template", "") } : null,
+    crawlFilters.category ? { key: "category", label: "Category", value: crawlFilters.category, onRemove: () => updateCrawlFilter("category", "") } : null,
+    crawlFilters.severity ? { key: "severity", label: "Severity", value: crawlFilters.severity, onRemove: () => updateCrawlFilter("severity", "") } : null,
+    crawlFilters.priority_tier ? { key: "priority", label: "Priority", value: crawlFilters.priority_tier, onRemove: () => updateCrawlFilter("priority_tier", "") } : null,
+    crawlFilters.workflow_status ? { key: "workflow", label: "Workflow", value: crawlFilters.workflow_status, onRemove: () => updateCrawlFilter("workflow_status", "") } : null,
+  ].filter((item): item is FilterChip => Boolean(item));
+
+  const activePageFilters = pageFilterChips.length;
+  const activeCrawlFilters = crawlFilterChips.filter((chip) => chip.key !== "run").length;
+  const activeChips = crawlActive ? (graphMode ? [] : crawlFilterChips) : pageFilterChips;
+  const clearActiveFilters = crawlActive ? clearCrawlFilters : clearPageFilters;
+
+  // Evidence freshness metadata.
+  const refreshBusy = refreshing || refreshPending;
+  const sitemapBusy = syncingSitemap || sitemapPending;
+  const sourceEntries = Object.entries(pageData?.sources || {});
+  const noSnapshot = pageData?.sources.portfolio?.status === "not_collected";
+  const sourcesNeedingRefresh = sourceEntries.filter(([, item]) => item.needs_refresh).length;
+  const collectedSources = sourceEntries.filter(([, item]) => item.status !== "not_collected").length;
+  const evidenceLabel = !sourceEntries.length ? "none" : sourcesNeedingRefresh ? `${sourcesNeedingRefresh} need refresh` : `${collectedSources}/${sourceEntries.length} observed`;
+
+  const history = crawlMeta?.history || [];
+  const activeRunTarget = runId || crawlData?.snapshot.run_id || "";
+  const canDeleteRun = history.some((item) => item.run_id === activeRunTarget && !item.active && item.snapshot_available);
+  const currentError = actionError || (crawlActive ? crawlMetaError || crawlViewError : pageError);
+  const currentBusy = crawlActive ? (graphMode ? graphLoading : crawlLoading) : pageLoading;
+
+  const crawlHistoryAndRunControls = (
+    <>
+      <GhostPopover
+        label="Crawl run history"
+        align="end"
+        badge={runId ? 1 : undefined}
+        trigger={<History aria-hidden="true" size={15} />}
+        panelClassName={styles.historyPanel}
+      >
+        <div className={chrome.fields}>
+          <label className={chrome.field}>
+            <span>Run</span>
+            <select
+              aria-label="Run"
+              value={runId}
+              onChange={(event) => {
+                setRunId(event.target.value);
+                setOffset(0);
+                setSelected(new Set());
+                setInspector(null);
+                setGraph(null);
+              }}
+            >
+              <option value="">Latest</option>
+              {history.map((item) => (
+                <option key={item.run_id} value={item.run_id} disabled={item.active || !item.snapshot_available}>
+                  {item.run_id} · {item.status}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className={styles.historyMeta}>
+          <span>{formatSnapshotTime(crawlData?.snapshot.generated_at || crawlMeta?.snapshot.generated_at)}</span>
+          <button type="button" className={styles.dangerTextAction} onClick={deleteSelectedRun} disabled={!canDeleteRun}>
+            <Trash2 size={12} aria-hidden="true" />
+            Delete run
+          </button>
+        </div>
+      </GhostPopover>
+      <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}>
+        <RefreshCw aria-hidden="true" size={15} />
+      </GhostIconButton>
+      {continuationAvailable ? (
+        <GhostIconButton
+          label={`Continue crawl (${crawlMeta?.summary.queued_remaining ?? 0})`}
+          badge={crawlMeta?.summary.queued_remaining || undefined}
+          disabled={crawlRunning}
+          onClick={() => void onContinueCrawl?.()}
+        >
+          <ListChecks aria-hidden="true" size={15} />
+        </GhostIconButton>
+      ) : null}
+      <GhostIconButton label="Run full crawl" disabled={crawlRunning} onClick={() => void onRunFullCrawl?.()}>
+        <Play aria-hidden="true" size={15} />
+      </GhostIconButton>
+    </>
+  );
+
+  const crawlFilterPopover = (
+    <GhostPopover
+      label="Toggle filters"
+      align="end"
+      badge={activeCrawlFilters || undefined}
+      trigger={<Filter aria-hidden="true" size={15} />}
+      panelClassName={chrome.filtersPanel}
+    >
+      <div className={chrome.fields}>
+        {activeCrawlDataset !== "issues" ? (
+          <>
+            <label className={chrome.field}>
+              <span>HTTP status</span>
+              <input value={crawlFilters.status} onChange={(event) => updateCrawlFilter("status", event.target.value)} placeholder="200, 3xx, 404" />
+              <div className={styles.statusPresets} role="group" aria-label="HTTP status presets">
+                {[["", "All"], ["200", "200"], ["3xx", "3xx"], ["4xx", "4xx"], ["404", "404"], ["5xx", "5xx"]].map(([val, lbl]) => (
+                  <button key={lbl} type="button" className={styles.statusPreset} data-active={crawlFilters.status === val ? "true" : undefined} onClick={() => updateCrawlFilter("status", val)}>
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </label>
+            <label className={chrome.field}>
+              <span>Indexability</span>
+              <select value={crawlFilters.indexability} onChange={(event) => updateCrawlFilter("indexability", event.target.value)}>
+                <option value="">All</option>
+                <option value="indexable">Indexable</option>
+                <option value="noindex">Noindex</option>
+                <option value="not_crawled">Not crawled</option>
+              </select>
+            </label>
+          </>
+        ) : null}
+        {activeCrawlDataset !== "pages" ? (
+          <label className={chrome.field}>
+            <span>Host</span>
+            <select value={crawlFilters.host_relation} onChange={(event) => updateCrawlFilter("host_relation", event.target.value)}>
+              <option value="site_family">Site family</option>
+              <option value="same_host">Same host</option>
+              <option value="subdomain">Subdomain</option>
+              <option value="external">External</option>
+              <option value="all">All hosts</option>
+            </select>
+          </label>
+        ) : null}
+        {activeCrawlDataset === "issues" ? (
+          <>
+            <label className={chrome.field}>
+              <span>Template</span>
+              <select value={crawlFilters.template} onChange={(event) => updateCrawlFilter("template", event.target.value)}>
+                <option value="">All templates</option>
+                {(issueFacets?.templates || []).map((tpl) => <option key={tpl} value={tpl}>{tpl}</option>)}
+              </select>
+            </label>
+            <label className={chrome.field}>
+              <span>Category</span>
+              <select value={crawlFilters.category} onChange={(event) => updateCrawlFilter("category", event.target.value)}>
+                <option value="">All categories</option>
+                {(issueFacets?.categories || []).map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+              </select>
+            </label>
+            <label className={chrome.field}>
+              <span>Workflow</span>
+              <select value={crawlFilters.workflow_status} onChange={(event) => updateCrawlFilter("workflow_status", event.target.value)}>
+                <option value="">All statuses</option>
+                {["open", "planned", "fixed", "accepted", "verified"].map((wf) => <option key={wf} value={wf}>{wf}</option>)}
+              </select>
+            </label>
+            <label className={chrome.field}>
+              <span>Priority</span>
+              <select value={crawlFilters.priority_tier} onChange={(event) => updateCrawlFilter("priority_tier", event.target.value)}>
+                <option value="">All priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+          </>
+        ) : null}
+      </div>
+      <div className={chrome.popoverActions}>
+        <span>{activeCrawlFilters ? `${activeCrawlFilters} applied` : "No filters"}</span>
+        {activeCrawlFilters || crawlQuery ? <button type="button" className={chrome.textAction} onClick={clearCrawlFilters}>Clear all</button> : null}
+      </div>
+    </GhostPopover>
+  );
+
+  const pageEvidencePopover = (
+    <GhostPopover label="Page evidence sources" align="end" badge={sourcesNeedingRefresh || undefined} trigger={<Database aria-hidden="true" size={15} />} panelClassName={chrome.evidencePanel}>
+      <div className={chrome.evidenceList}>
+        {sourceEntries.length ? sourceEntries.map(([name, item]) => (
+          <div key={name} title={item.refresh_reasons?.join(". ")}>
+            <span className={chrome.sourceName}>{name}<HelpTooltip label={`${name} evidence`}>{sourceHelp[name] || "Evidence freshness for this Pages source."}</HelpTooltip></span>
+            <StatusPill value={item.needs_refresh ? "needs refresh" : item.status} context="evidence" />
+          </div>
+        )) : <div><span>No source evidence observed yet.</span></div>}
+      </div>
+      <p className={chrome.popoverNote}>{evidenceLabel === "none" ? "No evidence sources observed." : evidenceLabel}. Refresh analysis rebuilds this view from local evidence only; no crawl or GSC collection. Sync sitemap reads the site sitemap and refreshes the page list.</p>
+    </GhostPopover>
+  );
+
+  // Unified Dock across all 4 sections.
+  let dockBar;
+  if (activeSection === "links") {
+    dockBar = (
+      <>
+        <div className={chrome.left}>
+          <span className={chrome.barTitle}>{sectionHelp.links.label}</span>
+          <HelpTooltip label={sectionHelp.links.label}>{sectionHelp.links.text}</HelpTooltip>
+          <span className={chrome.divider} />
+          <div className={chrome.scope} role="group" aria-label="Link view">
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "table" ? "true" : undefined} aria-pressed={linkView === "table"} onClick={() => setLinkView("table")}><Table2 size={13} />Table</button>
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "tree" ? "true" : undefined} aria-pressed={linkView === "tree"} disabled={linkScope === "external"} title={linkScope === "external" ? "Tree view is available for internal links" : "Internal link tree"} onClick={() => setLinkView("tree")}><ListTree size={13} />Tree</button>
+            <button type="button" className={`${chrome.scopeButton} ${styles.linkViewButton}`} data-active={linkView === "map" ? "true" : undefined} aria-pressed={linkView === "map"} onClick={() => setLinkView("map")}><Share2 size={13} />Map</button>
+          </div>
+          <span className={chrome.divider} />
+          {linkView !== "table" ? (
+            <div className={chrome.scope} role="group" aria-label="Link scope">
+              <button type="button" className={chrome.scopeButton} data-active={linkScope === "internal" ? "true" : undefined} aria-pressed={linkScope === "internal"} onClick={() => changeLinkScope("internal")}>Internal</button>
+              <button type="button" className={chrome.scopeButton} data-active={linkScope === "external" ? "true" : undefined} aria-pressed={linkScope === "external"} onClick={() => changeLinkScope("external")}>External</button>
+            </div>
+          ) : (
+            <div className={chrome.scope} role="group" aria-label="Host scope">
+              <button type="button" className={chrome.scopeButton} data-active={crawlFilters.host_relation === "site_family" ? "true" : undefined} aria-pressed={crawlFilters.host_relation === "site_family"} onClick={() => updateCrawlFilter("host_relation", "site_family")}>Site family</button>
+              <button type="button" className={chrome.scopeButton} data-active={crawlFilters.host_relation === "external" ? "true" : undefined} aria-pressed={crawlFilters.host_relation === "external"} onClick={() => updateCrawlFilter("host_relation", "external")}>External</button>
+              <button type="button" className={chrome.scopeButton} data-active={crawlFilters.host_relation === "all" ? "true" : undefined} aria-pressed={crawlFilters.host_relation === "all"} onClick={() => updateCrawlFilter("host_relation", "all")}>All</button>
+            </div>
+          )}
+        </div>
+        <div className={chrome.right}>
+          {linkView === "table" ? (
+            <>
+              <ExpandingSearch label="Search links" value={crawlQuery} onChange={(value) => { setCrawlQuery(value); setOffset(0); }} placeholder="URL, anchor or host" />
+              <ColumnPicker columns={crawlData?.columns} visible={visibleCrawlIds} onToggle={toggleCrawlColumn} />
+              {crawlFilterPopover}
+            </>
+          ) : null}
+          {linkView === "tree" ? (
+            <>
+              <ExpandingSearch label="Filter link tree" value={treeQuery} onChange={setTreeQuery} placeholder="Filter path or title" />
+              <button type="button" className={styles.textControl} data-active={hideSitewide ? "true" : undefined} aria-pressed={hideSitewide} onClick={() => setHideSitewide((v) => !v)}>Hide sitewide</button>
+              <button type="button" className={styles.textControl} data-active={issuesOnlyTree ? "true" : undefined} aria-pressed={issuesOnlyTree} onClick={() => setIssuesOnlyTree((v) => !v)}>Issues only</button>
+              <button type="button" className={styles.textControl} onClick={() => setTreeExpandSignal((prev) => ({ mode: "expand", seq: (prev?.seq ?? 0) + 1 }))}>Expand all</button>
+              <button type="button" className={styles.textControl} onClick={() => setTreeExpandSignal((prev) => ({ mode: "collapse", seq: (prev?.seq ?? 0) + 1 }))}>Collapse all</button>
+            </>
+          ) : null}
+          {linkView === "map" ? (
+            <>
+              <ExpandingSearch label="Locate node" value={treeQuery} onChange={setTreeQuery} placeholder="Locate page or domain" />
+              {linkScope === "internal" ? (
+                <button type="button" className={styles.textControl} data-active={mapHideSitewide ? "true" : undefined} aria-pressed={mapHideSitewide} onClick={() => setMapHideSitewide((v) => !v)}>Hide sitewide</button>
+              ) : null}
+              <GhostIconButton label="Zoom out" onClick={() => setMapZoomSignal((prev) => ({ type: "out", seq: (prev?.seq ?? 0) + 1 }))}><Minus aria-hidden="true" size={14} /></GhostIconButton>
+              <span className={styles.zoomReadout}>{mapZoomPercent}%</span>
+              <GhostIconButton label="Zoom in" onClick={() => setMapZoomSignal((prev) => ({ type: "in", seq: (prev?.seq ?? 0) + 1 }))}><Plus aria-hidden="true" size={14} /></GhostIconButton>
+              <button type="button" className={styles.textControl} onClick={() => setMapZoomSignal((prev) => ({ type: "reset", seq: (prev?.seq ?? 0) + 1 }))}><LocateFixed size={13} aria-hidden="true" />Reset</button>
+            </>
+          ) : null}
+          <span className={chrome.divider} />
+          {crawlHistoryAndRunControls}
+        </div>
+      </>
+    );
+  } else if (activeSection === "issues") {
+    const severities = issueFacets?.severities;
+    dockBar = (
+      <>
+        <div className={chrome.left}>
+          <span className={chrome.barTitle}>{sectionHelp.issues.label}</span>
+          <HelpTooltip label={sectionHelp.issues.label}>{sectionHelp.issues.text}</HelpTooltip>
+          <span className={chrome.divider} />
+          <div className={chrome.scope} role="group" aria-label="Issue severity">
+            {([
+              ["", "All", issueFacets?.total],
+              ["critical", "Critical", severities?.critical],
+              ["high", "High", severities?.high],
+              ["medium", "Medium", severities?.medium],
+              ["low", "Low", severities?.low],
+            ] as Array<[string, string, number | undefined]>).map(([val, lbl, cnt]) => (
+              <button key={lbl} type="button" className={chrome.scopeButton} data-active={crawlFilters.severity === val ? "true" : undefined} aria-pressed={crawlFilters.severity === val} onClick={() => updateCrawlFilter("severity", val)}>
+                {lbl}
+                {cnt !== undefined ? <b>{cnt.toLocaleString()}</b> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={chrome.right}>
+          <ExpandingSearch label="Search issues" value={crawlQuery} onChange={(value) => { setCrawlQuery(value); setOffset(0); }} placeholder="URL, rule or remediation" />
+          <ColumnPicker columns={crawlData?.columns} visible={visibleCrawlIds} onToggle={toggleCrawlColumn} />
+          {crawlFilterPopover}
+          {crawlHistoryAndRunControls}
+        </div>
+      </>
+    );
+  } else if (activeSection === "inventory") {
+    dockBar = (
+      <>
+        <div className={chrome.left}>
+          <span className={chrome.barTitle}>{sectionHelp.inventory.label}</span>
+          <HelpTooltip label={lensHelp[activeLens].label}>{lensHelp[activeLens].text}</HelpTooltip>
+          <span className={chrome.divider} />
+          <WorkbenchTabs label="Inventory lens" value={activeLens} items={inventoryTabs} onChange={selectLens} />
+        </div>
+        <div className={chrome.right}>
+          {activeLens === "crawl" ? (
+            <>
+              <ExpandingSearch label="Search crawled URLs" value={crawlQuery} onChange={(value) => { setCrawlQuery(value); setOffset(0); }} placeholder="URL, title or H1" />
+              <ColumnPicker columns={crawlData?.columns} visible={visibleCrawlIds} onToggle={toggleCrawlColumn} />
+              {crawlFilterPopover}
+              {crawlHistoryAndRunControls}
+            </>
+          ) : (
+            <>
+              <ExpandingSearch label="Search inventory" value={pageQuery} onChange={(value) => { setPageQuery(value); setOffset(0); }} placeholder={activeLens === "conflicts" ? "Query or owner URL" : "Page, URL or decision"} />
+              <ColumnPicker columns={pageData?.columns} visible={visiblePageIds} onToggle={togglePageColumn} />
+              {activeLens === "seo" ? (
+                <GhostPopover label="Toggle filters" align="end" badge={activePageFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
+                  <div className={chrome.fields}>
+                    <label className={chrome.field}>
+                      <span>Source</span>
+                      <select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}>
+                        <option value="">All</option>
+                        {["gsc_current", "gsc_previous", "technical", "content", "sitemap"].map((value) => (
+                          <option value={value} key={value}>{value.replaceAll("_", " ")}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={chrome.field}>
+                      <span>Type</span>
+                      <select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}>
+                        <option value="">All</option>
+                        {["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}
+                      </select>
+                    </label>
+                    <label className={chrome.field}>
+                      <span>Decision</span>
+                      <select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}>
+                        <option value="">All</option>
+                        {["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => (
+                          <option value={value} key={value}>{value.replaceAll("_", " ")}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={chrome.field}>
+                      <span>Status</span>
+                      <input value={pageStatus} onChange={(event) => { setPageStatus(event.target.value); setOffset(0); }} placeholder="Any status" />
+                    </label>
+                  </div>
+                  <div className={chrome.popoverActions}>
+                    <span>{activePageFilters ? `${activePageFilters} applied` : "No filters"}</span>
+                    {pageQuery || source || pageType || decision || pageStatus ? <button type="button" className={chrome.textAction} onClick={clearPageFilters}>Clear all</button> : null}
+                  </div>
+                </GhostPopover>
+              ) : (
+                <a className={styles.dockLink} href="#/owners">Page owners →</a>
+              )}
+              {pageEvidencePopover}
+              {onSyncSitemap && activeLens === "seo" ? (
+                <GhostIconButton label="Sync sitemap into Pages" disabled={refreshBusy || sitemapBusy} onClick={() => void runSitemapSync()}>
+                  <Globe aria-hidden="true" size={15} className={sitemapBusy ? styles.spinning : undefined} />
+                </GhostIconButton>
+              ) : null}
+              <GhostIconButton label="Refresh analysis" disabled={refreshBusy || sitemapBusy} onClick={() => void runRefresh()}>
+                <RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} />
+              </GhostIconButton>
+            </>
+          )}
+        </div>
+      </>
+    );
+  } else {
+    // Section === "actions"
+    dockBar = (
+      <>
+        <div className={chrome.left}>
+          <span className={chrome.barTitle}>{sectionHelp.actions.label}</span>
+          <HelpTooltip label={sectionHelp.actions.label}>{sectionHelp.actions.text}</HelpTooltip>
+          <span className={chrome.divider} />
+          <div className={chrome.scope} role="group" aria-label="Action source">
+            {([
+              ["", "All", actionTotalInStage || undefined],
+              ["portfolio", "Portfolio", actionSources.portfolio],
+              ["technical", "Technical", actionSources.technical],
+              ["content", "Content", actionSources.content],
+              ["change", "Changes", actionSources.change],
+            ] as Array<[string, string, number | undefined]>).map(([val, lbl, cnt]) => (
+              <button
+                key={lbl}
+                type="button"
+                className={chrome.scopeButton}
+                data-active={source === val ? "true" : undefined}
+                aria-pressed={source === val}
+                onClick={() => { setSource(val); setOffset(0); }}
+              >
+                {lbl}
+                {cnt ? <b>{cnt.toLocaleString()}</b> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={chrome.right}>
+          <ExpandingSearch label="Search page workspace" value={pageQuery} onChange={(value) => { setPageQuery(value); setOffset(0); }} placeholder="Page, reason or owner" />
+          <ColumnPicker columns={pageData?.columns} visible={visiblePageIds} onToggle={togglePageColumn} />
+          <GhostPopover label="Toggle filters" align="end" badge={activePageFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
+            <div className={chrome.fields}>
+              <label className={chrome.field}>
+                <span>Stage</span>
+                <select value={group} onChange={(event) => { chooseGroup(event.target.value); setOffset(0); }}>
+                  <option value="">All</option>
+                  <option value="now">Now</option>
+                  <option value="review">Review</option>
+                  <option value="watch">Watch</option>
+                  <option value="done">Done</option>
+                </select>
+              </label>
+              <label className={chrome.field}>
+                <span>Source</span>
+                <select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}>
+                  <option value="">All</option>
+                  {["portfolio", "content", "technical", "change"].map((value) => (
+                    <option value={value} key={value}>{value.replaceAll("_", " ")}</option>
+                  ))}
+                </select>
+              </label>
+              <label className={chrome.field}>
+                <span>Status</span>
+                <input value={pageStatus} onChange={(event) => { setPageStatus(event.target.value); setOffset(0); }} placeholder="Any status" />
+              </label>
+            </div>
+            <div className={chrome.popoverActions}>
+              <span>{activePageFilters ? `${activePageFilters} applied` : "No filters"}</span>
+              {pageQuery || source || pageStatus ? <button type="button" className={chrome.textAction} onClick={clearPageFilters}>Clear all</button> : null}
+            </div>
+          </GhostPopover>
+          {pageEvidencePopover}
+          {onSyncSitemap ? (
+            <GhostIconButton label="Sync sitemap into Pages" disabled={refreshBusy || sitemapBusy} onClick={() => void runSitemapSync()}>
+              <Globe aria-hidden="true" size={15} className={sitemapBusy ? styles.spinning : undefined} />
+            </GhostIconButton>
+          ) : null}
+          <GhostIconButton label="Refresh analysis" disabled={refreshBusy || sitemapBusy} onClick={() => void runRefresh()}>
+            <RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} />
+          </GhostIconButton>
+        </div>
+      </>
+    );
+  }
+
+  // Conditional `above` rails: live crawl banner, batch selection bar, error alert.
+  const liveRun = crawlActive && crawlMeta?.run?.status === "running" ? crawlMeta.run : null;
+  const showBatchBar = activeSection === "inventory" && activeLens === "crawl" && selected.size > 0;
+  const aboveContent = (liveRun || showBatchBar || currentError) ? (
+    <>
+      {liveRun ? (
+        <div className={styles.liveBanner} role="status" aria-live="polite">
+          <span className={styles.liveDot} aria-hidden="true" />
+          <strong>{phaseLabels[liveRun.phase || ""] || "Crawling site"}</strong>
+          <span>{liveRun.run_id || "current run"}</span>
+          {liveRun.discovered_urls ? <span>· {liveRun.discovered_urls} discovered</span> : null}
+          {liveRun.queued_remaining ? <span>· {liveRun.queued_remaining} queued</span> : null}
+          <b>{liveRun.processed_urls || 0}{liveRun.max_urls ? ` / ${liveRun.max_urls}` : ""} URLs</b>
+        </div>
+      ) : null}
+      {showBatchBar ? (
+        <div className={styles.batchBar} role="region" aria-label="Selected URLs batch actions">
+          <strong>{selected.size} selected</strong>
+          <button type="button" className={styles.batchGhost} onClick={togglePageSelection} disabled={!crawlData?.rows.length}>
+            {allPageSelected ? "Deselect page" : "Select current page"}
+          </button>
+          <button type="button" className={styles.batchGhost} onClick={() => void selectFilteredUrls()} disabled={!crawlData?.pagination.total || crawlData.pagination.total > 1_000}>
+            Select filtered ({crawlData?.pagination.total ?? 0})
+          </button>
+          <button type="button" className={styles.batchGhost} onClick={() => setSelected(new Set())}>Clear</button>
+          <button type="button" className={styles.batchPrimary} onClick={recrawlSelected} disabled={crawlRunning}>
+            <RotateCcw size={13} aria-hidden="true" />
+            Re-crawl selected
+          </button>
+        </div>
+      ) : null}
+      {currentError ? <p className={styles.error} role="alert">{currentError}</p> : null}
+    </>
+  ) : null;
+
+  // Unified fixed footer.
+  let footerBar;
+  if (graphMode) {
+    footerBar = (
+      <>
+        <div className={chrome.footerLeft} role="group" aria-label="Link graph summary">
+          {graphLoading ? (
+            <span className={chrome.metric}>Building {linkScope === "external" ? "external map" : "internal graph"}…</span>
+          ) : graph ? (
+            <>
+              <span className={chrome.metric}><b>{graph.summary.pages.toLocaleString()}</b> pages</span>
+              <span className={chrome.metricSeparator}>·</span>
+              <span className={chrome.metric}><b>{graph.summary.edges.toLocaleString()}</b> {linkScope === "external" ? "outbound links" : "internal links"}</span>
+              {linkScope === "external" ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric}><b>{graph.summary.external_domains.toLocaleString()}</b>{graph.summary.total_external_domains && graph.summary.total_external_domains > graph.summary.external_domains ? ` / ${graph.summary.total_external_domains.toLocaleString()}` : ""} domains</span>
+                </>
+              ) : null}
+              {linkScope === "internal" && graph.summary.sitewide_edges ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric} title="Links from most crawled pages, usually navigation or footer"><b>{graph.summary.sitewide_edges}</b> sitewide</span>
+                </>
+              ) : null}
+              {linkScope === "internal" && graph.summary.orphan_pages ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric}><b>{graph.summary.orphan_pages}</b> unreachable</span>
+                </>
+              ) : null}
+              {graph.truncated ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric}>truncated</span>
+                </>
+              ) : null}
+            </>
+          ) : <span className={chrome.metric}>No link graph snapshot</span>}
+        </div>
+        <LinkGraphLegend scope={linkScope} compact mode={linkView === "map" ? "map" : "tree"} />
+      </>
+    );
+  } else if (crawlActive) {
+    footerBar = (
+      <>
+        <div className={chrome.footerLeft} role="group" aria-label="Crawl dataset summary">
+          <span className={chrome.metric}>{runId ? `Run ${runId}` : "Latest crawl"}</span>
+          <span className={chrome.metricSeparator}>·</span>
+          <span className={chrome.metric}>{formatSnapshotTime(crawlData?.snapshot.generated_at || crawlMeta?.snapshot.generated_at)}</span>
+          <span className={chrome.metricSeparator}>·</span>
+          <span className={chrome.metric}>{crawlData ? pageLabel(offset, pageSize, crawlData.pagination.total) : "—"}</span>
+          {activeCrawlDataset === "pages" && selected.size > 0 ? (
+            <>
+              <span className={chrome.metricSeparator}>·</span>
+              <span className={chrome.metric}><b>{selected.size}</b> selected</span>
+            </>
+          ) : null}
+        </div>
+        <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={crawlData?.pagination.total || 0} loading={crawlLoading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+      </>
+    );
+  } else {
+    footerBar = (
+      <>
+        <div className={chrome.footerLeft} role="group" aria-label="Page stage summary">
+          {pageDataset === "actions" ? (
+            <div className={chrome.scope} aria-label="Action stages">
+              {(["now", "review", "watch", "done"] as const).map((stage) => (
+                <button
+                  key={stage}
+                  type="button"
+                  className={chrome.scopeButton}
+                  data-active={group === stage ? "true" : undefined}
+                  aria-pressed={group === stage}
+                  title={stageMeta[stage].label}
+                  onClick={() => {
+                    chooseGroup(stage);
+                    setPageSort("urgency");
+                    setPageDirection("asc");
+                    setOffset(0);
+                  }}
+                >
+                  {stage.charAt(0).toUpperCase() + stage.slice(1)}
+                  <b>{stageCounts || pageData ? summaries[stage] || 0 : "—"}</b>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className={chrome.metric}>{pageDataset === "pages" ? "SEO pages" : "Query conflicts"}</span>
+          )}
+          <span className={chrome.metricSeparator}>·</span>
+          <span className={chrome.metric}>{pageData ? pageLabel(offset, pageSize, pageData.pagination.total) : "—"}</span>
+          {sourcesNeedingRefresh ? (
+            <>
+              <span className={chrome.metricSeparator}>·</span>
+              <span className={chrome.metric}>{sourcesNeedingRefresh} sources need refresh</span>
+            </>
+          ) : null}
+        </div>
+        <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={pageData?.pagination.total || 0} loading={pageLoading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
+      </>
+    );
+  }
+
+  const crawlTable = (
+    <div className={styles.tableScroll} aria-busy={crawlLoading}>
+      <TableHover>
+        <table>
+          <thead>
+            <tr>
+              {activeCrawlDataset === "pages" ? (
+                <th className={styles.selectColumn}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select current page"
+                    checked={allPageSelected}
+                    ref={(node) => { if (node) node.indeterminate = somePageSelected; }}
+                    disabled={!rowKeys.length}
+                    onChange={togglePageSelection}
+                  />
+                </th>
+              ) : null}
+              {crawlTableColumns.map((column) => {
+                const canSort = crawlSortableColumns[activeCrawlDataset].has(column.id);
+                const active = crawlSort === column.id;
+                const numeric = crawlNumericColumns.has(column.id);
+                return (
+                  <th key={column.id} className={numeric ? styles.numeric : undefined} aria-sort={canSort ? active ? (crawlDirection === "asc" ? "ascending" : "descending") : "none" : undefined}>
+                    <span className={styles.columnHeading}>
+                      {canSort ? (
+                        <button type="button" className={chrome.sortButton} onClick={() => sortCrawlBy(column.id)}>
+                          {column.label || column.id}
+                          {active ? (crawlDirection === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} />) : null}
+                        </button>
+                      ) : (column.label || column.id)}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {crawlLoading && !crawlData ? (
+              <ProgressiveSkeletonRows columns={crawlTableColumns} />
+            ) : crawlData?.rows.map((row) => (
+              <tr
+                key={row.row_key}
+                tabIndex={0}
+                className={selected.has(row.row_key) ? styles.selectedRow : undefined}
+                aria-selected={activeCrawlDataset === "pages" ? selected.has(row.row_key) : undefined}
+                onClick={() => openCrawlInspector(row)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openCrawlInspector(row);
+                  }
+                }}
+              >
+                {activeCrawlDataset === "pages" ? (
+                  <td className={styles.selectColumn} onClick={(event) => event.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${row.url || row.row_key}`}
+                      checked={selected.has(row.row_key)}
+                      onChange={() => setSelected((current) => {
+                        const next = new Set(current);
+                        if (next.has(row.row_key)) next.delete(row.row_key);
+                        else if (next.size < 1_000) next.add(row.row_key);
+                        return next;
+                      })}
+                    />
+                  </td>
+                ) : null}
+                {visibleCrawlColumns.map((column) => {
+                  const numeric = crawlNumericColumns.has(column.id);
+                  const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
+                  return (
+                    <td key={column.id} className={classes} title={stringifyDash(row[column.id], 400)}>
+                      {crawlCellValue(row, column)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableHover>
+      {!crawlLoading && !crawlData?.rows.length ? (
+        <div className={styles.empty}>
+          <Search size={22} />
+          <strong>{crawlMeta?.status === "no_data" ? "No technical crawl snapshot yet." : "No crawl rows match these filters."}</strong>
+          <span>{crawlMeta?.status === "no_data" ? "Run a technical crawl to inspect crawled URLs, link structure, and deterministic issues." : "Broaden your search or clear active filters."}</span>
+          {activeCrawlFilters || crawlQuery ? <button type="button" className={styles.emptyButton} onClick={clearCrawlFilters}>Clear filters</button> : null}
+        </div>
+      ) : null}
     </div>
   );
 
   return (
     <section className={styles.page} aria-labelledby="pages-heading">
       <h1 id="pages-heading" className="srOnly">Pages</h1>
-      {crawlActive ? null : <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="page records" total={data?.pagination.total} />}
+      {graphMode ? (
+        <ProgressiveLoadingStatus loading={graphLoading} complete={Boolean(graph && !graphLoading)} label={linkScope === "external" ? "external link map" : "internal link tree"} total={graph?.summary.nodes} />
+      ) : crawlActive ? (
+        <ProgressiveLoadingStatus loading={crawlLoading && !currentError} complete={Boolean(crawlData && !crawlLoading)} label={activeCrawlDataset === "pages" ? "crawled URLs" : activeCrawlDataset} total={crawlData?.pagination.total} />
+      ) : (
+        <ProgressiveLoadingStatus loading={pageLoading && !currentError} complete={Boolean(pageData && !pageLoading)} label="page records" total={pageData?.pagination.total} />
+      )}
 
       <WorkbenchFrame
-        busy={crawlActive ? false : loading}
-        chips={!crawlActive && filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-        above={crawlActive ? (crawlError ? <p className={styles.error} role="alert">{crawlError}</p> : null) : error ? <p className={styles.error} role="alert">{error}</p> : null}
-        bar={sectionView ? <>
-          <div className={chrome.left}>
-            <span className={chrome.barTitle}>{sectionHelp[activeSection].label}</span>
-            <HelpTooltip label={sectionHelp[activeSection].label}>{sectionHelp[activeSection].text}</HelpTooltip>
-          </div>
-          {crawlControls}
-        </> : <>
-          <div className={chrome.left}>
-            <WorkbenchTabs label="Page workspace tabs" value={tab} items={pageTabItems} onChange={setTab} />
-            <HelpTooltip label={tabHelp[tab].label}>{tabHelp[tab].text}</HelpTooltip>
-          </div>
-          {tab === "crawl" ? crawlControls : <div className={chrome.right}>
-            <ExpandingSearch label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Query or owner URL" : "Page, reason or owner"} />
-            <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
-            <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
-              <div className={chrome.fields}>
-                {dataset === "actions" ? <label className={chrome.field}><span>Stage</span><select value={group} onChange={(event) => { chooseGroup(event.target.value); setOffset(0); }}><option value="">All</option><option value="now">Now</option><option value="review">Review</option><option value="watch">Watch</option><option value="done">Done</option></select></label> : null}
-                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Source</span><select value={source} onChange={(event) => { setSource(event.target.value); setOffset(0); }}><option value="">All</option>{(dataset === "actions" ? ["portfolio", "content", "technical", "change"] : ["gsc_current", "gsc_previous", "technical", "content", "sitemap"]).map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label> : null}
-                {dataset === "pages" ? <><label className={chrome.field}><span>Type</span><select value={pageType} onChange={(event) => { setPageType(event.target.value); setOffset(0); }}><option value="">All</option>{["home", "product", "collection", "article", "page", "other"].map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label className={chrome.field}><span>Decision</span><select value={decision} onChange={(event) => { setDecision(event.target.value); setOffset(0); }}><option value="">All</option>{["refresh", "consolidate_review", "improve_snippet", "expand_and_link", "defend", "monitor", "wait_for_data"].map((value) => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label></> : null}
-                {dataset !== "query_conflicts" ? <label className={chrome.field}><span>Status</span><input value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} placeholder="Any status" /></label> : null}
-              </div>
-              <div className={chrome.popoverActions}><span>{activeFilters ? `${activeFilters} applied` : "No filters"}</span>{query || source || pageType || decision || status ? <button type="button" className={chrome.textAction} onClick={clearFilters}>Clear all</button> : null}</div>
-            </GhostPopover>
-            <GhostPopover label="Page evidence sources" align="end" badge={sourcesNeedingRefresh || undefined} trigger={<Database aria-hidden="true" size={15} />} panelClassName={chrome.evidencePanel}>
-              <div className={chrome.evidenceList}>
-                {sourceEntries.length ? sourceEntries.map(([name, item]) => <div key={name} title={item.refresh_reasons?.join(". ")}><span className={chrome.sourceName}>{name}<HelpTooltip label={`${name} evidence`}>{sourceHelp[name] || "Evidence freshness for this Pages source."}</HelpTooltip></span><StatusPill value={item.needs_refresh ? "needs refresh" : item.status} context="evidence" /></div>) : <div><span>No source evidence observed yet.</span></div>}
-              </div>
-              <p className={chrome.popoverNote}>{evidenceLabel === "none" ? "No evidence sources observed." : evidenceLabel}. Refresh analysis rebuilds this view from local evidence only; no crawl or GSC collection. Sync sitemap reads the site sitemap and refreshes the page list.</p>
-            </GhostPopover>
-            {onSyncSitemap ? <GhostIconButton label="Sync sitemap into Pages" disabled={refreshBusy || sitemapBusy} onClick={() => void runSitemapSync()}><Globe aria-hidden="true" size={15} className={sitemapBusy ? styles.spinning : undefined} /></GhostIconButton> : null}
-            <GhostIconButton label="Refresh analysis" disabled={refreshBusy || sitemapBusy} onClick={() => void runRefresh()}><RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} /></GhostIconButton>
-          </div>}
-        </>}
-        footer={crawlActive ? null : <>
-          <div className={chrome.footerLeft} role="group" aria-label="Page stage summary">
-            {dataset === "actions" ? <div className={chrome.scope} aria-label="Action stages">
-              {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" className={chrome.scopeButton} data-active={group === stage ? "true" : undefined} aria-pressed={group === stage} title={stageMeta[stage].label} onClick={() => { chooseGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}<b>{data ? summaries[stage] || 0 : "—"}</b></button>)}
-            </div> : <span className={chrome.metric}>{dataset === "pages" ? "All pages" : "Query conflicts"}</span>}
-            <span className={chrome.metricSeparator}>·</span>
-            <span className={chrome.metric}>{data ? pageLabel(offset, pageSize, data.pagination.total) : "—"}</span>
-            {sourcesNeedingRefresh ? <><span className={chrome.metricSeparator}>·</span><span className={chrome.metric}>{sourcesNeedingRefresh} sources need refresh</span></> : null}
-          </div>
-          <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
-        </>}
+        busy={currentBusy}
+        chips={activeChips.length ? <FilterChips chips={activeChips} onClear={clearActiveFilters} /> : null}
+        above={aboveContent}
+        bar={dockBar}
+        footer={footerBar}
       >
-        {crawlActive ? (
-          <TechnicalAuditViewer
-            embedded
-            hideTabs
-            id="pages-crawl-viewer"
-            initialDataset={sectionView ?? "pages"}
-            initialKey={initialCrawlKey}
-            initialRuleId={initialCrawlRuleId}
-            initialTemplate={initialCrawlTemplate}
-            projectId={projectId}
-            crawlRunning={crawlRunning}
-            refreshKey={refreshKey}
-            history={crawlData?.history || []}
-            totalHint={crawlData?.summary.pages}
-            onDeleteRun={deleteCrawlRun}
-            onRecrawl={recrawlCrawlUrls}
-          />
+        {graphMode ? (
+          <div className={styles.graphSurfaceWrap} aria-busy={graphLoading}>
+            {graphLoading && !graph ? <div className={styles.graphLoading}>Building link graph…</div> : null}
+            {graph && !graphLoading ? (
+              linkView === "tree" ? (
+                <LinkTree embedded data={graph} filterQuery={treeQuery} hideSitewide={hideSitewide} issuesOnly={issuesOnlyTree} expandSignal={treeExpandSignal} onOpenPage={openGraphPageInspector} />
+              ) : (
+                <LinkBubbleMap embedded data={graph} hideSitewide={mapHideSitewide} focusQuery={treeQuery} zoomSignal={mapZoomSignal} onZoomPercentChange={setMapZoomPercent} onOpenPage={openGraphPageInspector} />
+              )
+            ) : null}
+            {!graphLoading && !graph && !currentError ? <div className={styles.graphLoading}>No link graph data.</div> : null}
+          </div>
+        ) : activeSection === "issues" ? (
+          <div className={styles.issuesSplit}>
+            <aside className={styles.ruleRail} aria-label="Technical issue rules">
+              <div className={styles.ruleRailHeader}>
+                <span>Rules</span>
+                <span>{filteredRules.length}</span>
+              </div>
+              <div className={styles.ruleRailList}>
+                <button
+                  type="button"
+                  className={styles.ruleItem}
+                  data-active={!crawlFilters.rule_id ? "true" : undefined}
+                  onClick={() => updateCrawlFilter("rule_id", "")}
+                >
+                  <span className={styles.ruleDot} />
+                  <span className={styles.ruleMeta}>
+                    <strong>All rules</strong>
+                    <small>{crawlFilters.severity ? `${crawlFilters.severity} severity` : "Full register"}</small>
+                  </span>
+                  <span className={styles.ruleCount}>
+                    {(crawlFilters.severity ? issueFacets?.severities?.[crawlFilters.severity] : issueFacets?.total)?.toLocaleString() ?? crawlData?.pagination.total ?? "—"}
+                  </span>
+                </button>
+                {filteredRules.map((rule) => (
+                  <button
+                    key={rule.rule_id}
+                    type="button"
+                    className={styles.ruleItem}
+                    data-active={crawlFilters.rule_id === rule.rule_id ? "true" : undefined}
+                    onClick={() => updateCrawlFilter("rule_id", crawlFilters.rule_id === rule.rule_id ? "" : rule.rule_id)}
+                  >
+                    <span className={styles.ruleDot} data-severity={rule.severity} />
+                    <span className={styles.ruleMeta}>
+                      <strong title={rule.title}>{rule.title}</strong>
+                      <small>{rule.category ? `${rule.category} · ` : ""}{rule.rule_id}</small>
+                    </span>
+                    <span className={styles.ruleCount}>{rule.count.toLocaleString()}</span>
+                  </button>
+                ))}
+              </div>
+            </aside>
+            <div className={styles.issuesMain}>
+              {selectedRuleSummary ? (
+                <div className={styles.ruleGuidanceBar}>
+                  <div className={styles.ruleGuidanceText}>
+                    <div className={styles.ruleGuidanceTitle}>
+                      <StatusPill value={selectedRuleSummary.severity} context="urgency" />
+                      <strong>{selectedRuleSummary.title}</strong>
+                      <span>{selectedRuleSummary.rule_id} · {selectedRuleSummary.open_count.toLocaleString()} open of {selectedRuleSummary.count.toLocaleString()}</span>
+                    </div>
+                    {selectedRuleSummary.remediation_guidance ? <p>{selectedRuleSummary.remediation_guidance}</p> : null}
+                  </div>
+                  <button type="button" className={styles.textControl} onClick={() => updateCrawlFilter("rule_id", "")}>All rules</button>
+                </div>
+              ) : null}
+              <div className={styles.issuesMainTable}>{crawlTable}</div>
+            </div>
+          </div>
+        ) : crawlActive ? (
+          crawlTable
         ) : (
-        <div className={styles.tableScroll} aria-busy={loading}>
-          <table><thead><tr>{tableColumns.map((column) => {
-            const help = columnHelp[column.id];
-            const canSort = sortableColumns.has(column.id);
-            const active = sort === column.id;
-            return <th className={help ? styles.tooltipHeader : undefined} key={column.id} aria-sort={canSort ? active ? (direction === "asc" ? "ascending" : "descending") : "none" : undefined}>
-              <span className={styles.columnHeading}>
-                {canSort ? <button type="button" className={chrome.sortButton} onClick={() => sortBy(column.id)}>{column.label || column.id}{active ? direction === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} /> : null}</button> : column.label || column.id}
-                {help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}
-              </span>
-            </th>;
-          })}</tr></thead><tbody>{loading && !data ? <ProgressiveSkeletonRows columns={tableColumns} /> : data?.rows.map((row) => <tr key={row.row_key} tabIndex={0} onClick={() => openRow(row)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openRow(row); } }}>{columns.map((column) => <td className={column.id === "url" ? styles.urlColumn : undefined} key={column.id} title={stringify(row[column.id], 400)}>{cellValue(row, column)}</td>)}</tr>)}</tbody></table>
-          {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>{noSnapshot ? "No Pages snapshot yet." : "No work matches this view."}</strong><span>{noSnapshot ? "Refresh analysis merges local GSC, content and audit evidence. Sync sitemap reads the live sitemap and seeds the page list." : dataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span></div> : null}
-        </div>
+          <div className={styles.tableScroll} aria-busy={pageLoading}>
+            <TableHover>
+              <table>
+                <thead>
+                  <tr>
+                    {pageTableColumns.map((column) => {
+                      const help = columnHelp[column.id];
+                      const canSort = pageSortableColumns[pageDataset].has(column.id);
+                      const active = pageSort === column.id;
+                      const numeric = pageNumericColumns.has(column.id);
+                      const thClasses = [help ? styles.tooltipHeader : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
+                      return (
+                        <th className={thClasses} key={column.id} aria-sort={canSort ? active ? (pageDirection === "asc" ? "ascending" : "descending") : "none" : undefined}>
+                          <span className={styles.columnHeading}>
+                            {canSort ? (
+                              <button type="button" className={chrome.sortButton} onClick={() => sortPageBy(column.id)}>
+                                {column.label || column.id}
+                                {active ? (pageDirection === "asc" ? <ArrowUp aria-hidden="true" size={11} /> : <ArrowDown aria-hidden="true" size={11} />) : null}
+                              </button>
+                            ) : (column.label || column.id)}
+                            {help ? <HelpTooltip label={help.label}>{help.text}</HelpTooltip> : null}
+                          </span>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageLoading && !pageData ? (
+                    <ProgressiveSkeletonRows columns={pageTableColumns} />
+                  ) : pageData?.rows.map((row) => (
+                    <tr
+                      key={row.row_key}
+                      tabIndex={0}
+                      onClick={() => openPageInspector(row)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          openPageInspector(row);
+                        }
+                      }}
+                    >
+                      {visiblePageColumns.map((column) => {
+                        const numeric = pageNumericColumns.has(column.id);
+                        const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
+                        return (
+                          <td className={classes} key={column.id} title={stringify(row[column.id], 400)}>
+                            {pageCellValue(row, column)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableHover>
+            {!pageLoading && !pageData?.rows.length ? (
+              <div className={styles.empty}>
+                <Search size={22} />
+                <strong>{noSnapshot ? "No Pages snapshot yet." : "No work matches this view."}</strong>
+                <span>{noSnapshot ? "Refresh analysis merges local GSC, content and audit evidence. Sync sitemap reads the live sitemap and seeds the page list." : pageDataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span>
+                {activePageFilters || pageQuery ? <button type="button" className={styles.emptyButton} onClick={clearPageFilters}>Clear filters</button> : null}
+              </div>
+            ) : null}
+          </div>
         )}
       </WorkbenchFrame>
-      {detailLoading ? <div className={styles.detailLoading} role="status">Loading details…</div> : null}
-      {detail ? <DetailDrawer projectId={projectId} detail={detail} onClose={() => setDetail(null)} onUpdated={onUpdated} /> : null}
+
+      {inspector ? (
+        <PageInspectorDrawer
+          projectId={projectId}
+          target={inspector}
+          isHistoricalRun={Boolean(runId)}
+          crawlRunning={crawlRunning}
+          onRecrawl={onRecrawl}
+          onClose={() => setInspector(null)}
+          onUpdated={() => {
+            onUpdated();
+            void refreshCrawl();
+          }}
+        />
+      ) : null}
     </section>
   );
 }
