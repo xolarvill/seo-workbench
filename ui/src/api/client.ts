@@ -538,6 +538,7 @@ export type TechAuditViewParams = {
   category?: string;
   severity?: string;
   priority_tier?: string;
+  workflow_status?: string;
   sort?: string;
   direction?: "asc" | "desc";
   limit?: number;

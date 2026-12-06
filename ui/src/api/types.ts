@@ -724,6 +724,25 @@ export type TechAuditViewRow = {
   [key: string]: unknown;
 };
 
+export type TechAuditIssueRuleSummary = {
+  rule_id: string;
+  title: string;
+  severity: string;
+  category: string;
+  count: number;
+  open_count: number;
+  remediation_guidance: string;
+};
+
+export type TechAuditIssueFacets = {
+  total: number;
+  severities: Record<string, number>;
+  templates: string[];
+  categories: string[];
+  workflow_statuses: Record<string, number>;
+  rules: TechAuditIssueRuleSummary[];
+};
+
 export type TechAuditViewResponse = {
   ok: boolean;
   dataset: TechAuditDataset;
@@ -731,6 +750,7 @@ export type TechAuditViewResponse = {
   columns: TechAuditViewColumn[];
   rows: TechAuditViewRow[];
   pagination: Pagination;
+  facets?: TechAuditIssueFacets;
 };
 
 export type TechAuditGraphScope = "internal" | "external";
@@ -780,6 +800,8 @@ export type TechAuditGraphResponse = {
     orphan_examples?: string[];
     reachable_pages?: number;
     sitewide_edges?: number;
+    total_pages?: number;
+    total_external_domains?: number;
   };
   truncated: boolean;
 };
@@ -821,7 +843,7 @@ export type PageViewResponse = {
   columns: PageViewColumn[];
   rows: PageViewRow[];
   pagination: Pagination;
-  summary: { groups: Record<string, number>; pages: number; query_conflicts: number; statistics?: PortfolioStatistics };
+  summary: { groups: Record<string, number>; sources?: Record<string, number>; pages: number; query_conflicts: number; statistics?: PortfolioStatistics };
   sources: Record<string, PageSourceStatus>;
 };
 

@@ -12,13 +12,24 @@ export function useDebouncedValue<T>(value: T, delay = 250): T {
   return debounced;
 }
 
-export function useViewData<T, P extends object>(projectId: string, params: P, refreshKey: unknown, fetcher: (projectId: string, params: P) => Promise<T>): { data: T | null; error: string | null; loading: boolean; setData: Dispatch<SetStateAction<T | null>>; setError: Dispatch<SetStateAction<string | null>> } {
+export function useViewData<T, P extends object>(
+  projectId: string,
+  params: P,
+  refreshKey: unknown,
+  fetcher: (projectId: string, params: P) => Promise<T>,
+  enabled = true,
+): { data: T | null; error: string | null; loading: boolean; setData: Dispatch<SetStateAction<T | null>>; setError: Dispatch<SetStateAction<string | null>> } {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const requestId = useRef(0);
 
   useEffect(() => {
+    if (!enabled) {
+      requestId.current += 1;
+      setLoading(false);
+      return;
+    }
     const request = ++requestId.current;
     setLoading(true);
     setError(null);
@@ -27,7 +38,7 @@ export function useViewData<T, P extends object>(projectId: string, params: P, r
       .catch((reason: Error) => { if (request === requestId.current) setError(reason.message); })
       .finally(() => { if (request === requestId.current) setLoading(false); });
     return () => { requestId.current += 1; };
-  }, [fetcher, params, projectId, refreshKey]);
+  }, [enabled, fetcher, params, projectId, refreshKey]);
 
   return { data, error, loading, setData, setError };
 }
