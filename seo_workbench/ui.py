@@ -2382,6 +2382,7 @@ def create_app(
         category: str = "",
         severity: str = "",
         priority_tier: str = "",
+        workflow_status: str = "",
         sort: str = "url",
         direction: str = "asc",
         limit: int = 50,
@@ -2389,12 +2390,22 @@ def create_app(
     ) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
         try:
-            status_codes = tuple(int(value.strip()) for value in status.split(",") if value.strip())
+            codes: list[int] = []
+            classes: list[int] = []
+            for raw_token in status.split(","):
+                token = raw_token.strip().casefold()
+                if not token:
+                    continue
+                if len(token) == 3 and token[0] in "12345" and token[1:] == "xx":
+                    classes.append(int(token[0]))
+                else:
+                    codes.append(int(token))
             query = TechAuditViewQuery(
                 dataset=dataset,  # type: ignore[arg-type]
                 run_id=run_id,
                 query=q,
-                status_codes=status_codes,
+                status_codes=tuple(codes),
+                status_classes=tuple(classes),
                 indexability=indexability,
                 host_relation=host_relation,
                 rule_id=rule_id,
@@ -2402,6 +2413,7 @@ def create_app(
                 category=category,
                 severity=severity,
                 priority_tier=priority_tier,
+                workflow_status=workflow_status,
                 sort=sort,
                 direction=direction,  # type: ignore[arg-type]
                 limit=limit,

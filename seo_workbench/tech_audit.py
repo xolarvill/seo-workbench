@@ -11,7 +11,8 @@ import shutil
 import time
 import urllib.robotparser
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass, replace
+from collections import Counter
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from email.message import Message
 from http.client import HTTPException
@@ -191,6 +192,8 @@ class TechAuditViewQuery:
     offset: int = 0
     run_id: str = ""
     template: str = ""
+    status_classes: tuple[int, ...] = ()
+    workflow_status: str = ""
 
     def __post_init__(self) -> None:
         if self.dataset not in TECH_AUDIT_VIEW_COLUMNS:
@@ -219,9 +222,10 @@ class TechAuditViewResult:
     total: int
     offset: int
     limit: int
+    facets: dict[str, Any] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "ok": True,
             "dataset": self.dataset,
             "snapshot": self.snapshot,
@@ -229,6 +233,9 @@ class TechAuditViewResult:
             "rows": self.rows,
             "pagination": {"offset": self.offset, "limit": self.limit, "total": self.total},
         }
+        if self.facets:
+            payload["facets"] = self.facets
+        return payload
 
 
 class CrawlHtmlParser(HTMLParser):
@@ -1716,9 +1723,63 @@ def _link_views(
     return snapshot, rows
 
 
+def _issue_facets(issue_rows: tuple[dict[str, Any], ...] | list[dict[str, Any]]) -> dict[str, Any]:
+    severity_rank = {"critical": 4, "high": 3, "medium": 2, "low": 1}
+    severities = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    templates: set[str] = set()
+    categories: set[str] = set()
+    workflow_statuses: Counter[str] = Counter()
+    rules_map: dict[str, dict[str, Any]] = {}
+    for row in issue_rows:
+        sev = str(row.get("severity", "")).casefold()
+        if sev in severities:
+            severities[sev] += 1
+        template = str(row.get("template") or "").strip()
+        if template:
+            templates.add(template)
+        category = str(row.get("category") or "").strip()
+        if category:
+            categories.add(category)
+        wf = str(row.get("workflow_status") or "open").strip().casefold()
+        workflow_statuses[wf] += 1
+        rule_id = str(row.get("rule_id") or "").strip()
+        if not rule_id:
+            continue
+        entry = rules_map.get(rule_id)
+        if entry is None:
+            entry = {
+                "rule_id": rule_id,
+                "title": str(row.get("title") or rule_id),
+                "severity": sev or "low",
+                "category": category,
+                "count": 0,
+                "open_count": 0,
+                "remediation_guidance": str(row.get("remediation_guidance") or ""),
+            }
+            rules_map[rule_id] = entry
+        elif severity_rank.get(sev, 0) > severity_rank.get(str(entry["severity"]), 0):
+            entry["severity"] = sev
+        entry["count"] += 1
+        if wf in {"open", "planned"}:
+            entry["open_count"] += 1
+    rules = sorted(
+        rules_map.values(),
+        key=lambda item: (-severity_rank.get(str(item["severity"]), 0), -int(item["count"]), str(item["rule_id"])),
+    )
+    return {
+        "total": len(issue_rows),
+        "severities": severities,
+        "templates": sorted(templates),
+        "categories": sorted(categories),
+        "workflow_statuses": dict(sorted(workflow_statuses.items())),
+        "rules": rules,
+    }
+
+
 def query_tech_audit(project_dir: Path, query: TechAuditViewQuery) -> TechAuditViewResult:
     selected_snapshot = _tech_audit_snapshot_path(project_dir, query.run_id)
     project_path, snapshot_path, snapshot_modified_at, register_modified_at, recrawl_modified_at = _tech_view_key(project_dir, selected_snapshot)
+    facets: dict[str, Any] = {}
     if query.dataset == "links":
         snapshot, cached_rows = _link_views(project_path, snapshot_path, snapshot_modified_at)
     else:
@@ -1729,14 +1790,23 @@ def query_tech_audit(project_dir: Path, query: TechAuditViewQuery) -> TechAuditV
             register_modified_at,
             recrawl_modified_at,
         )
-        cached_rows = page_rows if query.dataset == "pages" else issue_rows
+        if query.dataset == "pages":
+            cached_rows = page_rows
+        else:
+            cached_rows = issue_rows
+            facets = _issue_facets(issue_rows)
     rows = list(cached_rows)
 
     query_text = query.query.casefold().strip()
     if query_text:
         rows = [row for row in rows if query_text in _viewer_query_text(row)]
-    if query.status_codes:
-        rows = [row for row in rows if row.get("status_code") in query.status_codes]
+    if query.status_codes or query.status_classes:
+        rows = [
+            row
+            for row in rows
+            if isinstance(row.get("status_code"), int)
+            and (row["status_code"] in query.status_codes or (row["status_code"] // 100) in query.status_classes)
+        ]
     if query.indexability:
         rows = [row for row in rows if str(row.get("indexability", {}).get("status", "")).casefold() == query.indexability.casefold()]
     if query.host_relation.casefold() == "site_family":
@@ -1753,9 +1823,11 @@ def query_tech_audit(project_dir: Path, query: TechAuditViewQuery) -> TechAuditV
         rows = [row for row in rows if str(row.get("severity", "")).casefold() == query.severity.casefold() or query.severity.casefold() in {str(value).casefold() for value in row.get("severities", [])}]
     if query.priority_tier:
         rows = [row for row in rows if str(row.get("priority_tier", "")).casefold() == query.priority_tier.casefold()]
+    if query.workflow_status:
+        rows = [row for row in rows if str(row.get("workflow_status", "")).casefold() == query.workflow_status.casefold()]
     rows.sort(key=lambda row: _viewer_sort_value(row, query.sort), reverse=query.direction == "desc")
     total = len(rows)
-    return TechAuditViewResult(query.dataset, snapshot, TECH_AUDIT_VIEW_COLUMNS[query.dataset], rows[query.offset : query.offset + query.limit], total, query.offset, query.limit)
+    return TechAuditViewResult(query.dataset, snapshot, TECH_AUDIT_VIEW_COLUMNS[query.dataset], rows[query.offset : query.offset + query.limit], total, query.offset, query.limit, facets)
 
 
 GraphScope = Literal["internal", "external"]
@@ -1853,6 +1925,126 @@ def _internal_graph_order(
         ),
     )
     return order + rest, reachable
+
+
+def _select_graph_edges(
+    edges: dict[tuple[str, str], dict[str, Any]],
+    included_order: list[str],
+    nodes: dict[str, dict[str, Any]],
+    *,
+    scope: GraphScope,
+    root: str,
+    max_edges: int,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Select representative edges up to max_edges without alphabetical section starvation."""
+    included_ids = set(included_order)
+    rank = {node_id: idx for idx, node_id in enumerate(included_order)}
+    candidates = [
+        edge
+        for edge in edges.values()
+        if edge["source"] in included_ids and edge["target"] in included_ids
+    ]
+    if len(candidates) <= max_edges:
+        candidates.sort(key=lambda item: (item["source"], item["target"]))
+        return candidates, False
+
+    if scope == "internal":
+        # Preserve a BFS spanning backbone from root (preferring non-sitewide links first),
+        # then fill remaining edge budget across ranked nodes rather than alphabetically.
+        spanning_keys: set[tuple[str, str]] = set()
+        if root and root in included_ids:
+            outgoing: dict[str, list[dict[str, Any]]] = {}
+            for edge in candidates:
+                outgoing.setdefault(edge["source"], []).append(edge)
+            for edge_group in outgoing.values():
+                edge_group.sort(
+                    key=lambda item: (
+                        1 if item.get("sitewide") else 0,
+                        rank.get(item["target"], 10**6),
+                        -int(item.get("count", 1) or 1),
+                        item["target"],
+                    )
+                )
+            visited = {root}
+            queue = [root]
+            while queue:
+                current = queue.pop(0)
+                for edge in outgoing.get(current, []):
+                    target = edge["target"]
+                    if target in visited:
+                        continue
+                    visited.add(target)
+                    spanning_keys.add((edge["source"], target))
+                    queue.append(target)
+
+        spanning_edges = [
+            edge
+            for edge in candidates
+            if (edge["source"], edge["target"]) in spanning_keys
+        ]
+        spanning_edges.sort(
+            key=lambda item: (
+                rank.get(item["target"], 10**6),
+                rank.get(item["source"], 10**6),
+                item["source"],
+                item["target"],
+            )
+        )
+        remaining_edges = [
+            edge
+            for edge in candidates
+            if (edge["source"], edge["target"]) not in spanning_keys
+        ]
+        remaining_edges.sort(
+            key=lambda item: (
+                1 if item.get("sitewide") else 0,
+                min(rank.get(item["source"], 10**6), rank.get(item["target"], 10**6)),
+                max(rank.get(item["source"], 10**6), rank.get(item["target"], 10**6)),
+                -int(item.get("count", 1) or 1),
+                item["source"],
+                item["target"],
+            )
+        )
+        selected = (spanning_edges + remaining_edges)[:max_edges]
+        selected.sort(key=lambda item: (item["source"], item["target"]))
+        return selected, True
+
+    # External scope: round-robin across external domains so every domain retains representative pages.
+    by_domain: dict[str, list[dict[str, Any]]] = {}
+    for edge in candidates:
+        by_domain.setdefault(edge["target"], []).append(edge)
+    for edge_group in by_domain.values():
+        edge_group.sort(
+            key=lambda item: (
+                rank.get(item["source"], 10**6),
+                -int(item.get("count", 1) or 1),
+                item["source"],
+            )
+        )
+    domain_order = sorted(
+        by_domain.keys(),
+        key=lambda domain_id: (
+            rank.get(domain_id, 10**6),
+            -int(nodes.get(domain_id, {}).get("source_page_count", 0) or 0),
+            domain_id,
+        ),
+    )
+    selected: list[dict[str, Any]] = []
+    slot = 0
+    while len(selected) < max_edges:
+        progressed = False
+        for domain_id in domain_order:
+            group = by_domain[domain_id]
+            if slot < len(group):
+                selected.append(group[slot])
+                progressed = True
+                if len(selected) >= max_edges:
+                    break
+        if not progressed:
+            break
+        slot += 1
+    selected.sort(key=lambda item: (item["source"], item["target"]))
+    return selected, True
 
 
 def tech_audit_graph(
@@ -1988,30 +2180,54 @@ def tech_audit_graph(
             if page_nodes:
                 root = max(page_nodes, key=lambda node: int(node.get("external_link_count", 0) or 0))["id"]
 
+    total_pages_count = sum(1 for node in nodes.values() if node.get("type") == "page")
+    total_external_domains_count = sum(1 for node in nodes.values() if node.get("type") == "external_domain")
+
     if scope == "internal":
         ordered, reachable = _internal_graph_order(nodes, edges, root)
         crawled_ids = {url for url, node in nodes.items() if node.get("crawled")}
         orphans = sorted(crawled_ids - reachable - ({root} if root else set()))
     else:
-        ordered = sorted(
-            nodes,
+        domain_ids = sorted(
+            (url for url, node in nodes.items() if node.get("type") == "external_domain"),
             key=lambda url: (
-                0 if nodes[url].get("type") == "page" else 1,
-                -int(nodes[url].get("external_url_count", 0) or nodes[url].get("external_link_count", 0) or 0),
+                -int(nodes[url].get("source_page_count", 0) or 0),
+                -int(nodes[url].get("external_url_count", 0) or 0),
                 url,
             ),
         )
+        domain_budget = min(len(domain_ids), max(1, max_nodes // 2))
+        selected_domains = domain_ids[:domain_budget]
+        selected_domain_set = set(selected_domains)
+        page_edge_counts: Counter[str] = Counter()
+        for source, target in edges:
+            if target in selected_domain_set:
+                page_edge_counts[source] += 1
+        page_ids = sorted(
+            (url for url, node in nodes.items() if node.get("type") == "page" and page_edge_counts.get(url, 0) > 0),
+            key=lambda url: (
+                -page_edge_counts[url],
+                -int(nodes[url].get("external_link_count", 0) or 0),
+                url,
+            ),
+        )
+        page_budget = max(0, max_nodes - len(selected_domains))
+        selected_pages = page_ids[:page_budget]
+        ordered = selected_pages + selected_domains
         orphans = []
 
-    truncated = len(ordered) > max_nodes
-    included_ids = set(ordered[:max_nodes])
-    edge_list = [
-        edge
-        for edge in sorted(edges.values(), key=lambda item: (item["source"], item["target"]))
-        if edge["source"] in included_ids and edge["target"] in included_ids
-    ]
-    if len(edge_list) > max_edges:
-        edge_list = edge_list[:max_edges]
+    included_order = ordered[:max_nodes]
+    included_ids = set(included_order)
+    truncated = len(nodes) > len(included_ids)
+    edge_list, edges_truncated = _select_graph_edges(
+        edges,
+        included_order,
+        nodes,
+        scope=scope,
+        root=root,
+        max_edges=max_edges,
+    )
+    if edges_truncated:
         truncated = True
 
     summary: dict[str, Any] = {
@@ -2019,6 +2235,8 @@ def tech_audit_graph(
         "edges": len(edge_list),
         "pages": sum(1 for url in included_ids if nodes[url].get("type") == "page"),
         "external_domains": sum(1 for url in included_ids if nodes[url].get("type") == "external_domain"),
+        "total_pages": total_pages_count,
+        "total_external_domains": total_external_domains_count,
     }
     if scope == "internal":
         summary["orphan_pages"] = len(orphans)

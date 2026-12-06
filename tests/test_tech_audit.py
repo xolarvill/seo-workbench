@@ -613,3 +613,159 @@ def test_graph_separates_internal_and_external_link_scopes(tmp_path: Path) -> No
     assert external_edges[("https://example.com/", "domain:facebook.com")]["rel"] == ["nofollow"]
     assert external_edges[("https://example.com/", "domain:facebook.com")]["urls"] == ["https://facebook.com/example"]
     assert external["root"] == "https://example.com/"
+
+
+def test_external_graph_preserves_domains_when_pages_exceed_max_nodes(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    state.init_state("general", "Test", "https://example.com", project_dir=project)
+    root = project / "audits/tech-audit"
+    normalized = root / "runs/run-1/normalized"
+    normalized.mkdir(parents=True, exist_ok=True)
+
+    inventory = []
+    for index in range(12):
+        page = _test_page(f"https://example.com/p-{index}", depth=1)
+        page["outlinks"] = [
+            {"url": "https://cdn.example.org/asset", "host_relation": "external", "internal_external": "External", "anchor_text": "CDN", "rel": []},
+        ]
+        page["outlink_count"] = 1
+        inventory.append(page)
+    (normalized / "inventory.jsonl").write_text("\n".join(json.dumps(page) for page in inventory) + "\n", encoding="utf-8")
+    (normalized / "link-inventory.jsonl").write_text("", encoding="utf-8")
+    (normalized / "issues.jsonl").write_text("", encoding="utf-8")
+    snapshot = {
+        "kind": "tech-audit",
+        "run_id": "run-1",
+        "seed_url": "https://example.com/",
+        "generated_at": "2026-08-01T00:01:00+00:00",
+        "collection_status": "ok",
+        "config": {"include_subdomains": False},
+        "summary": {"pages": len(inventory)},
+        "artifacts": {
+            "run_dir": "audits/tech-audit/runs/run-1",
+            "inventory_path": "audits/tech-audit/runs/run-1/normalized/inventory.jsonl",
+            "link_inventory_path": "audits/tech-audit/runs/run-1/normalized/link-inventory.jsonl",
+            "issues_path": "audits/tech-audit/runs/run-1/normalized/issues.jsonl",
+        },
+    }
+    (root / "latest.json").write_text(json.dumps(snapshot), encoding="utf-8")
+
+    external = tech_audit_graph(project, scope="external", max_nodes=6)
+    assert external["summary"]["external_domains"] == 1
+    assert external["summary"]["edges"] == 5
+    assert external["truncated"] is True
+
+
+def test_query_tech_audit_issues_facets_and_status_classes(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    state.init_state("general", "Test", "https://example.com", project_dir=project)
+    root = project / "audits/tech-audit"
+    normalized = root / "runs/run-1/normalized"
+    normalized.mkdir(parents=True, exist_ok=True)
+    p200 = _test_page("https://example.com/", depth=0)
+    p404 = _test_page("https://example.com/missing", depth=1)
+    p404["status_code"] = 404
+    (normalized / "inventory.jsonl").write_text("\n".join([json.dumps(p200), json.dumps(p404)]) + "\n", encoding="utf-8")
+    (normalized / "link-inventory.jsonl").write_text("", encoding="utf-8")
+    issues = [
+        {"fingerprint": "fp-1", "rule_id": "MISSING_H1", "title": "Missing H1", "severity": "high", "category": "headings", "template": "home", "url": "https://example.com/", "priority": {"score": 80, "tier": "high"}, "remediation_guidance": "Add H1."},
+        {"fingerprint": "fp-2", "rule_id": "HTTP_4XX", "title": "4xx URL", "severity": "critical", "category": "status", "template": "other", "url": "https://example.com/missing", "priority": {"score": 95, "tier": "critical"}, "remediation_guidance": "Fix 404."},
+    ]
+    (normalized / "issues.jsonl").write_text("\n".join(json.dumps(item) for item in issues) + "\n", encoding="utf-8")
+    snapshot = {
+        "kind": "tech-audit",
+        "run_id": "run-1",
+        "seed_url": "https://example.com/",
+        "generated_at": "2026-08-01T00:01:00+00:00",
+        "collection_status": "ok",
+        "config": {"include_subdomains": False},
+        "summary": {"pages": 2, "issues": 2},
+        "artifacts": {
+            "run_dir": "audits/tech-audit/runs/run-1",
+            "inventory_path": "audits/tech-audit/runs/run-1/normalized/inventory.jsonl",
+            "link_inventory_path": "audits/tech-audit/runs/run-1/normalized/link-inventory.jsonl",
+            "issues_path": "audits/tech-audit/runs/run-1/normalized/issues.jsonl",
+        },
+    }
+    (root / "latest.json").write_text(json.dumps(snapshot), encoding="utf-8")
+
+    pages_4xx = query_tech_audit(project, TechAuditViewQuery(dataset="pages", status_classes=(4,)))
+    assert pages_4xx.total == 1
+    assert pages_4xx.rows[0]["url"] == "https://example.com/missing"
+
+    issues_view = query_tech_audit(project, TechAuditViewQuery(dataset="issues", severity="critical", workflow_status="open"))
+    assert issues_view.total == 1
+    assert [rule["rule_id"] for rule in issues_view.facets["rules"]] == ["HTTP_4XX", "MISSING_H1"]
+    assert issues_view.facets["severities"]["critical"] == 1
+    assert issues_view.facets["severities"]["high"] == 1
+    assert issues_view.facets["templates"] == ["home", "other"]
+
+
+def test_graph_edge_truncation_preserves_sections_and_domains(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    state.init_state("general", "Test", "https://example.com", project_dir=project)
+    root = project / "audits/tech-audit"
+    normalized = root / "runs/run-1/normalized"
+    normalized.mkdir(parents=True, exist_ok=True)
+
+    blogs = [f"https://example.com/a-blog/post-{i}" for i in range(6)]
+    products = [f"https://example.com/z-products/item-{i}" for i in range(4)]
+    home = _test_page("https://example.com/", depth=0)
+    home["outlinks"] = [
+        {"url": target, "host_relation": "same_host", "internal_external": "Internal", "anchor_text": target, "rel": []}
+        for target in blogs + products
+    ]
+    home["outlink_count"] = len(home["outlinks"])
+
+    inventory = [home]
+    for url in blogs:
+        page = _test_page(url, depth=1)
+        # Every /a-blog page links to every other /a-blog page AND external domain alpha.example.org
+        page["outlinks"] = [
+            {"url": other, "host_relation": "same_host", "internal_external": "Internal", "anchor_text": "blog", "rel": []}
+            for other in blogs
+            if other != url
+        ] + [
+            {"url": "https://alpha.example.org/ref", "host_relation": "external", "internal_external": "External", "anchor_text": "Alpha", "rel": []},
+        ]
+        page["outlink_count"] = len(page["outlinks"])
+        inventory.append(page)
+    for url in products:
+        page = _test_page(url, depth=1)
+        page["outlinks"] = [
+            {"url": "https://zeta.example.net/spec", "host_relation": "external", "internal_external": "External", "anchor_text": "Zeta", "rel": []},
+        ]
+        page["outlink_count"] = 1
+        inventory.append(page)
+
+    (normalized / "inventory.jsonl").write_text("\n".join(json.dumps(page) for page in inventory) + "\n", encoding="utf-8")
+    (normalized / "link-inventory.jsonl").write_text("", encoding="utf-8")
+    (normalized / "issues.jsonl").write_text("", encoding="utf-8")
+    snapshot = {
+        "kind": "tech-audit",
+        "run_id": "run-1",
+        "seed_url": "https://example.com/",
+        "generated_at": "2026-08-01T00:01:00+00:00",
+        "collection_status": "ok",
+        "config": {"include_subdomains": False},
+        "summary": {"pages": len(inventory)},
+        "artifacts": {
+            "run_dir": "audits/tech-audit/runs/run-1",
+            "inventory_path": "audits/tech-audit/runs/run-1/normalized/inventory.jsonl",
+            "link_inventory_path": "audits/tech-audit/runs/run-1/normalized/link-inventory.jsonl",
+            "issues_path": "audits/tech-audit/runs/run-1/normalized/issues.jsonl",
+        },
+    }
+    (root / "latest.json").write_text(json.dumps(snapshot), encoding="utf-8")
+
+    internal = tech_audit_graph(project, scope="internal", max_edges=10)
+    assert internal["truncated"] is True
+    assert len(internal["edges"]) == 10
+    targets = {edge["target"] for edge in internal["edges"]}
+    assert any(target.startswith("https://example.com/z-products/") for target in targets)
+
+    external = tech_audit_graph(project, scope="external", max_edges=4)
+    assert external["truncated"] is True
+    assert len(external["edges"]) == 4
+    ext_targets = {edge["target"] for edge in external["edges"]}
+    assert ext_targets == {"domain:alpha.example.org", "domain:zeta.example.net"}

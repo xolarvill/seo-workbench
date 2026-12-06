@@ -54,7 +54,7 @@ def _project(tmp_path: Path) -> Path:
                     "search_trend": {"status": "ok", "direction": "down"},
                     "cross_source_consistency": {"status": "possible_measurement_break"},
                 },
-                "technical": {"issue_count": 1},
+                "technical": {"issue_count": 1, "status_code": 200},
                 "multiple_page_queries": [
                     {
                         "query": "desk setup",
@@ -141,12 +141,13 @@ def test_page_workspace_groups_technical_actions_by_rule_and_template(tmp_path: 
     actions = query_page_workspace(project_dir, PageWorkspaceQuery(dataset="actions", group="review", source="technical"))
 
     assert actions["pagination"]["total"] == 1
+    assert actions["summary"]["sources"] == {"change": 1, "technical": 1}
     assert actions["rows"][0]["issue_count"] == 2
     assert actions["rows"][0]["template"] == "product"
     assert actions["rows"][0]["read_only"] is True
     assert actions["rows"][0]["source_id"] == ""
     assert actions["rows"][0]["url"] == ""
-    assert actions["rows"][0]["target_view"] == "#/pages/issues&rule_id=MISSING_H1&template=product"
+    assert actions["rows"][0]["target_view"] == "#/pages/issues?rule_id=MISSING_H1&template=product"
 
 
 def test_page_workspace_filters_and_paginates_page_and_query_views(tmp_path: Path) -> None:
@@ -167,6 +168,7 @@ def test_page_workspace_filters_and_paginates_page_and_query_views(tmp_path: Pat
 
     assert pages["pagination"] == {"offset": 0, "limit": 1, "total": 1}
     assert pages["rows"][0]["clicks"] == 5
+    assert pages["rows"][0]["status_code"] == 200
     assert pages["rows"][0]["opportunity_impressions"] == 175
     assert pages["rows"][0]["commercial_quadrant"] == "grow"
     assert pages["rows"][0]["click_driver"] == "ctr"

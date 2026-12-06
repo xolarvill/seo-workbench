@@ -35,6 +35,8 @@ PAGE_VIEW_COLUMNS: dict[str, tuple[dict[str, Any], ...]] = {
         {"id": "url", "label": "URL", "default": True},
         {"id": "page_type", "label": "Type", "default": True},
         {"id": "decision", "label": "Decision", "default": True},
+        {"id": "status_code", "label": "HTTP", "default": True},
+        {"id": "indexability", "label": "Indexability", "default": False},
         {"id": "clicks", "label": "Clicks", "default": True},
         {"id": "impressions", "label": "Impressions", "default": True},
         {"id": "position", "label": "Position", "default": True},
@@ -46,6 +48,8 @@ PAGE_VIEW_COLUMNS: dict[str, tuple[dict[str, Any], ...]] = {
         {"id": "cross_source_status", "label": "GSC ↔ GA4", "default": False},
         {"id": "commercial_quadrant", "label": "Value × opportunity", "default": True},
         {"id": "click_driver", "label": "Click driver", "default": False},
+        {"id": "crawl_depth", "label": "Depth", "default": False},
+        {"id": "inlink_count", "label": "Inlinks", "default": False},
         {"id": "technical_issues", "label": "Issues", "default": True},
         {"id": "source_status", "label": "Evidence", "default": False},
     ),
@@ -62,9 +66,9 @@ PAGE_VIEW_COLUMNS: dict[str, tuple[dict[str, Any], ...]] = {
 SORT_FIELDS = {
     "actions": {"urgency", "title", "source", "status", "url", "due_date"},
     "pages": {
-        "title", "url", "page_type", "decision", "clicks", "impressions", "position",
+        "title", "url", "page_type", "decision", "status_code", "clicks", "impressions", "position",
         "opportunity_impressions", "recoverable_clicks", "evidence_strength", "trend", "cross_source_status",
-        "commercial_quadrant", "click_driver", "technical_issues",
+        "commercial_quadrant", "click_driver", "crawl_depth", "inlink_count", "technical_issues",
     },
     "query_conflicts": {
         "query", "owner_count", "total_impressions", "primary_owner_share", "ownership_hhi", "leading_url",
@@ -108,6 +112,15 @@ def query_page_workspace(project_dir: Path, query: PageWorkspaceQuery) -> dict[s
         "pages": pages,
         "query_conflicts": conflicts,
     }[query.dataset]
+    sources_in_group = dict(
+        sorted(
+            Counter(
+                str(item.get("source", ""))
+                for item in actions
+                if not query.group or str(item.get("group", "")) == query.group
+            ).items()
+        )
+    )
     rows = _filter(rows, query)
     rows.sort(key=lambda row: _sort_value(row, query.sort), reverse=query.direction == "desc")
     rows.sort(key=lambda row: row.get(query.sort) is None)
@@ -120,6 +133,7 @@ def query_page_workspace(project_dir: Path, query: PageWorkspaceQuery) -> dict[s
         "pagination": {"offset": query.offset, "limit": query.limit, "total": total},
         "summary": {
             "groups": dict(sorted(Counter(str(item.get("group", "")) for item in actions).items())),
+            "sources": sources_in_group,
             "pages": len(pages),
             "query_conflicts": len(conflicts),
             "statistics": portfolio.get("statistics") if isinstance(portfolio.get("statistics"), dict) else {},
@@ -198,6 +212,12 @@ def _page_row(item: dict[str, Any]) -> dict[str, Any]:
         ),
         "commercial_quadrant": commercial.get("quadrant"),
         "click_driver": click_driver if decomposition else None,
+        "status_code": technical.get("status_code") if technical else None,
+        "indexability": (technical.get("indexability") or {}).get("status") if isinstance(technical.get("indexability"), dict) else None,
+        "crawl_depth": technical.get("crawl_depth") if technical else None,
+        "inlink_count": technical.get("inlink_count") if technical else None,
+        "outlink_count": technical.get("outlink_count") if technical else None,
+        "response_time_ms": technical.get("response_time_ms") if technical else None,
         "technical_issues": technical.get("issue_count") if technical else None,
     }
 
@@ -300,9 +320,9 @@ def _technical_actions(project_dir: Path, project_url: str) -> list[dict[str, An
                 "due_date": "",
                 "reason": issue.get("remediation_guidance", ""),
                 "target_view": (
-                    f"#/pages/issues&key={quote(fingerprint)}"
+                    f"#/pages/issues?key={quote(fingerprint)}"
                     if count == 1
-                    else f"#/pages/issues&rule_id={quote(rule_id)}&template={quote(template)}"
+                    else f"#/pages/issues?rule_id={quote(rule_id)}&template={quote(template)}"
                 ),
                 "issue_count": count,
                 "template": template,
