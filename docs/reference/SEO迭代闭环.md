@@ -98,7 +98,7 @@ Pages 默认打开 `Actions → Now`：
 - `Review`：到期 SEO 变更和已修复但等待可比审计验证的技术问题；
 - `Watch`：保卫、监测、等数据页面和尚未到复盘日的上线变更。
 
-`All pages` 用于搜索、筛选和查看来源；`Query conflicts` 只显示至少两个不同 URL 且总 impressions 不低于 100 的查询所有权冲突。页面机会继续使用透明规则给出：
+`All pages` 用于搜索、筛选和查看来源；`Query conflicts` 只显示至少两个不同 URL 且总 impressions 不低于 100 的查询所有权冲突。`Crawl` 汇总技术抓取证据，内部再分 `Crawled URLs`、`Links`、`Issues` 三个子 tab；它读取最新技术审计快照，不触发新的抓取。页面机会继续使用透明规则给出：
 
 - `refresh`：点击出现明确衰减；
 - `consolidate_review`：一个查询出现多个承接页面，需人工判断区分、合并或重定向；

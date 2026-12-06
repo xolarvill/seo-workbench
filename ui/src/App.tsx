@@ -20,7 +20,7 @@ import { useProjects, useWorkbenchEvents, useWorkspace } from "./hooks/useWorkbe
 const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
-const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "crawl", "integrations", "tutorials"]);
+const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
 const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "crawl-comparison", "redirects", "sitemaps", "logs"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
@@ -49,7 +49,8 @@ type HashRoute = ReturnType<typeof hashRoute>;
 
 function viewFromRoute(route: HashRoute): ViewName {
   if ((route.parts[0] === "reports" && route.parts[1] === "seo-changes") || route.parts[0] === "seo-changes") return "timeline";
-  if (route.parts[0] === "audits" && (route.parts[1] === "url-inventory" || route.parts[1] === "issues")) return "crawl";
+  if (route.parts[0] === "crawl") return "pages";
+  if (route.parts[0] === "audits" && (route.parts[1] === "url-inventory" || route.parts[1] === "issues")) return "pages";
   const value = route.parts[0] as ViewName;
   return VIEWS.has(value) ? value : "overview";
 }
@@ -102,6 +103,9 @@ export function App() {
   const activeReportSection = reportSectionFromRoute(route);
   const activeConnectionSection = connectionSectionFromRoute(route);
   const routeParams = route.params;
+  const crawlRoute = route.parts[0] === "crawl"
+    || (route.parts[0] === "audits" && (route.parts[1] === "url-inventory" || route.parts[1] === "issues"))
+    || routeParams.get("tab") === "crawl";
   const ownersInitialView: OwnersView = routeParams.get("view") === "cards" ? "cards" : "conflicts";
   const fitsWorkbench = useViewportFitsWorkbench();
 
@@ -266,7 +270,7 @@ export function App() {
           {activeView === "overview" ? <OverviewPage workspace={workspace} updatedPaths={updatedPaths} onNavigateWorkflow={() => navigate("workflow")} onNavigatePages={navigatePages} onOpenFile={openFile} /> : null}
           {activeView === "owners" ? <OwnersPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} initialView={ownersInitialView} onViewChange={(view) => { window.location.hash = `/owners${view === "cards" ? "?view=cards" : ""}`; setRoute(hashRoute()); }} /> : null}
           {activeView === "keywords" ? <Suspense fallback={<div className="loading-screen"><span>Opening keyword evidence</span></div>}><KeywordsWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} initialQuery={routeParams.get("q") || ""} cluster={routeParams.get("cluster") || ""} section={activeKeywordSection} onSectionChange={navigateKeywordSection} onRefresh={() => runAuditAction("statistics-collect")} onOpenFile={openFile} /></Suspense> : null}
-          {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
+          {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} initialTab={crawlRoute ? "crawl" : ""} initialCrawlDataset={routeParams.get("dataset") === "issues" ? "issues" : routeParams.get("dataset") === "links" ? "links" : "pages"} initialCrawlKey={routeParams.get("key")} initialCrawlRuleId={routeParams.get("rule_id")} initialCrawlTemplate={routeParams.get("template")} jobs={jobs} onRunFullCrawl={() => runAuditAction("tech-audit")} onContinueCrawl={continueTechAudit} onRecrawl={runTechAuditRecrawl} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
           {activeView === "link-building" ? <LinkBuildingPage projectId={selectedProject} refreshKey={refreshKey} /> : null}
           {activeView === "statistics" ? <StatisticsPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} onRefresh={() => runAuditAction("statistics-collect")} onNavigatePages={navigatePages} /> : null}
           {activeView === "workflow" ? <WorkflowPage onOpenActions={() => setActionsOpen(true)} onOpenKeywords={() => navigate("keywords")} onOpenContent={() => navigate("content")} /> : null}
@@ -301,21 +305,6 @@ export function App() {
               onContinue={continueTechAudit}
               onRecrawl={runTechAuditRecrawl}
               auditSection={activeAuditSection}
-            />
-          ) : null}
-          {activeView === "crawl" ? (
-            <TechnicalAuditPage
-              projectId={selectedProject}
-              jobs={jobs}
-              refreshKey={refreshKey}
-              onRunFull={() => runAuditAction("tech-audit")}
-              onContinue={continueTechAudit}
-              onRecrawl={runTechAuditRecrawl}
-              crawlView
-              viewerDataset={routeParams.get("dataset") === "issues" ? "issues" : routeParams.get("dataset") === "links" ? "links" : "pages"}
-              viewerKey={routeParams.get("key")}
-              viewerRuleId={routeParams.get("rule_id")}
-              viewerTemplate={routeParams.get("template")}
             />
           ) : null}
         </>

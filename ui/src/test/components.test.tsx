@@ -390,17 +390,16 @@ describe("workbench frontend", () => {
     expect(change).toHaveBeenCalledWith("other");
   });
 
-  it("renders the reduced audit subnavigation and the standalone crawl explorer", () => {
+  it("renders the reduced audit subnavigation and merges crawl evidence into Pages", () => {
     const navigate = vi.fn();
     const section = vi.fn();
     render(<AppShell projects={[project]} selectedProject="shop" activeView="audits" activeAuditSection="overview" onAuditSectionChange={section} onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
     expect(screen.getByRole("button", { name: "Summary" }).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("button", { name: "URL inventory" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Crawl explorer" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
     expect(navigate).toHaveBeenCalledWith("audits");
     expect(section).toHaveBeenCalledWith("automation");
-    fireEvent.click(screen.getByRole("button", { name: "Crawl explorer" }));
-    expect(navigate).toHaveBeenCalledWith("crawl");
   });
 
   it("renders Connections sections with the shared expandable subnavigation", () => {
@@ -560,6 +559,20 @@ describe("workbench frontend", () => {
     await waitFor(() => expect(createSeoChange).toHaveBeenCalledWith("shop", expect.objectContaining({ urls: ["https://example.com/page"], change_type: "internal_links", hypothesis: "A clearer page will improve qualified clicks.", metrics: ["clicks", "position"] })));
     fireEvent.click(screen.getByRole("button", { name: "Refresh analysis" }));
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("opens crawl evidence as a Pages tab with crawl sub-tabs", async () => {
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "Crawl explorer" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Crawl" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Links" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Issues" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Toggle filters" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Links" }));
+    expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Actions" }));
+    expect(await screen.findByText("Refresh guide")).toBeTruthy();
   });
 
   it("syncs the site sitemap into Pages", async () => {
@@ -959,7 +972,7 @@ describe("workbench frontend", () => {
   it("selects and re-crawls one or many 404 pages", async () => {
     const recrawl = vi.fn().mockResolvedValue(undefined);
     render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={recrawl} crawlView />);
-    expect(await screen.findByRole("tab", { name: "Pages" })).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Select current page" }));
     const clear = screen.getByRole("button", { name: "Clear" });
     const recrawlButton = screen.getByRole("button", { name: "Re-crawl selected" });
@@ -978,7 +991,7 @@ describe("workbench frontend", () => {
 
   it("switches viewer datasets, persists columns, and opens the detail drawer", async () => {
     render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} crawlView />);
-    expect(await screen.findByRole("tab", { name: "Pages" })).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
     expect(vi.mocked(fetchTechAuditView)).toHaveBeenCalledWith("shop", expect.objectContaining({ dataset: "links", host_relation: "site_family" }));
@@ -997,7 +1010,7 @@ describe("workbench frontend", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Issues" }));
     expect(await screen.findByText("HTTP_4XX")).toBeTruthy();
     expect(screen.getByText("high").getAttribute("data-tone")).toBe("warning");
-    fireEvent.click(screen.getByRole("tab", { name: "Pages" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Crawled URLs" }));
     fireEvent.click(screen.getByText("Columns"));
     fireEvent.click(await screen.findByLabelText("Title"));
     if (window.localStorage) expect(window.localStorage.getItem("tech-audit-columns:shop:pages")).toContain("url");

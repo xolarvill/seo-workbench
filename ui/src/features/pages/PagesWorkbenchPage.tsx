@@ -8,10 +8,13 @@ import { ProgressiveLoadingStatus, ProgressiveSkeletonRows, type SkeletonColumn 
 import { StatusPill } from "../../components/StatusPill";
 import { ExpandingSearch, FilterChips, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome, type FilterChip, type WorkbenchTab } from "../../components/WorkbenchChrome";
 import { ColumnPicker, Pagination, pageLabel, useStoredColumns } from "../../components/WorkbenchControls";
-import type { PageDataset, PageDetailResponse, PageViewColumn, PageViewRow, SeoChangeCreate } from "../../api/types";
+import type { Job, PageDataset, PageDetailResponse, PageViewColumn, PageViewRow, SeoChangeCreate, TechAuditDataset } from "../../api/types";
 import { useDebouncedValue, useViewData } from "../../hooks/useWorkbenchData";
 import { appHref } from "../../routes";
+import { TechnicalAuditPage } from "../technical-audit/TechnicalAuditPage";
 import styles from "./PagesWorkbenchPage.module.css";
+
+type PagesTab = PageDataset | "crawl";
 
 type Props = {
   projectId: string;
@@ -21,6 +24,15 @@ type Props = {
   initialGroup?: string;
   initialSource?: string;
   initialQuery?: string;
+  initialTab?: string;
+  initialCrawlDataset?: TechAuditDataset;
+  initialCrawlKey?: string | null;
+  initialCrawlRuleId?: string | null;
+  initialCrawlTemplate?: string | null;
+  jobs?: Job[];
+  onRunFullCrawl?: () => Promise<void>;
+  onContinueCrawl?: () => Promise<void>;
+  onRecrawl?: (urls: string[]) => Promise<void>;
   onRefresh: () => Promise<void>;
   onSyncSitemap?: () => Promise<void>;
   onUpdated: () => void;
@@ -29,10 +41,11 @@ type Props = {
 const contentStatuses = ["planned", "ready_to_write", "drafting", "review", "revision_requested", "approved", "scheduled", "submitted_for_indexing", "indexed", "indexing_issue"];
 const changeTypes: SeoChangeCreate["change_type"][] = ["content", "internal_links", "metadata", "performance", "redirect", "schema", "technical", "other"];
 
-const datasets: Array<{ id: PageDataset; label: string }> = [
+const datasets: Array<{ id: PagesTab; label: string }> = [
   { id: "actions", label: "Actions" },
   { id: "pages", label: "All pages" },
   { id: "query_conflicts", label: "Query conflicts" },
+  { id: "crawl", label: "Crawl" },
 ];
 
 const defaultSort: Record<PageDataset, string> = {
@@ -334,8 +347,9 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
   );
 }
 
-export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", onRefresh, onSyncSitemap, onUpdated }: Props) {
+export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", initialTab = "", initialCrawlDataset = "pages", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
   const [dataset, setDataset] = useState<PageDataset>("actions");
+  const [crawlActive, setCrawlActive] = useState(initialTab === "crawl");
   const [group, setGroup] = useState(initialGroup);
   // Once the user picks a stage, or after one automatic hop, that choice sticks.
   const [landed, setLanded] = useState(false);
@@ -356,13 +370,14 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
 
   useEffect(() => {
     setDataset("actions");
+    setCrawlActive(initialTab === "crawl");
     setGroup(initialGroup);
     setLanded(false);
     setSource(initialSource);
     setQuery(initialQuery);
     setOffset(0);
     setDetail(null);
-  }, [projectId, initialGroup, initialSource, initialQuery]);
+  }, [projectId, initialGroup, initialSource, initialQuery, initialTab]);
 
   const params = useMemo<PageViewParams>(() => ({
     dataset,
@@ -389,19 +404,26 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   useEffect(() => { loadStageCounts(); }, [loadStageCounts, refreshKey]);
   useEffect(() => {
     // Now is the landing stage; if it has no actions, show the first stage that does instead of a blank table.
-    if (dataset !== "actions" || group !== "now" || landed) return;
+    if (crawlActive || dataset !== "actions" || group !== "now" || landed) return;
     const counts = stageCounts || data?.summary?.groups;
     if (!counts) return;
     setLanded(true);
     if ((counts.now || 0) > 0) return;
     const next = (["review", "watch"] as const).find((stage) => (counts[stage] || 0) > 0);
     if (next) setGroup(next);
-  }, [stageCounts, data, dataset, group, landed]);
+  }, [stageCounts, data, dataset, group, landed, crawlActive]);
   const { toggle: toggleColumn, visible: visibleIds } = useStoredColumns(`pages-columns:${projectId}:${dataset}`, data?.columns);
   const columns = data?.columns.filter((column) => visibleIds.includes(column.id)) || [];
   const tableColumns = columns.length ? columns : skeletonColumns[dataset];
 
-  const changeDataset = (next: PageDataset) => {
+  const changeDataset = (next: PagesTab) => {
+    if (next === "crawl") {
+      setCrawlActive(true);
+      setOffset(0);
+      setDetail(null);
+      return;
+    }
+    setCrawlActive(false);
     setDataset(next);
     setSort(defaultSort[next]);
     setDirection(next === "actions" ? "asc" : "desc");
@@ -468,27 +490,30 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
     decision ? { key: "decision", label: "Decision", value: decision.replaceAll("_", " "), onRemove: () => { setDecision(""); setOffset(0); } } : null,
     status ? { key: "status", label: "Status", value: status, onRemove: () => { setStatus(""); setOffset(0); } } : null,
   ].filter((item): item is FilterChip => Boolean(item));
-  const tabs: WorkbenchTab<PageDataset>[] = datasets.map((item) => ({
+  const tabs: WorkbenchTab<PagesTab>[] = datasets.map((item) => ({
     id: item.id,
     label: item.label,
     count: item.id === "pages" ? data?.summary.pages : item.id === "query_conflicts" ? data?.summary.query_conflicts : undefined,
   }));
+  const activeTab: PagesTab = crawlActive ? "crawl" : dataset;
+  const runFullCrawl = onRunFullCrawl ?? (async () => {});
+  const recrawlCrawlUrls = onRecrawl ?? (async () => {});
 
   return (
     <section className={styles.page} aria-labelledby="pages-heading">
       <h1 id="pages-heading" className="srOnly">Pages</h1>
-      <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="page records" total={data?.pagination.total} />
+      {crawlActive ? null : <ProgressiveLoadingStatus loading={loading && !error} complete={Boolean(data && !loading)} label="page records" total={data?.pagination.total} />}
 
       <WorkbenchFrame
-        busy={loading}
-        chips={filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
-        above={error ? <p className={styles.error} role="alert">{error}</p> : null}
+        busy={crawlActive ? false : loading}
+        chips={!crawlActive && filterChips.length ? <FilterChips chips={filterChips} onClear={clearFilters} /> : null}
+        above={!crawlActive && error ? <p className={styles.error} role="alert">{error}</p> : null}
         bar={<>
           <div className={chrome.left}>
-            <WorkbenchTabs label="Page workspace datasets" value={dataset} items={tabs} onChange={changeDataset} />
-            <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>
+            <WorkbenchTabs label="Page workspace tabs" value={activeTab} items={tabs} onChange={changeDataset} />
+            {crawlActive ? null : <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>}
           </div>
-          <div className={chrome.right}>
+          {crawlActive ? null : <div className={chrome.right}>
             <ExpandingSearch label="Search page workspace" value={query} onChange={(value) => { setQuery(value); setOffset(0); }} placeholder={dataset === "query_conflicts" ? "Query or owner URL" : "Page, reason or owner"} />
             <ColumnPicker columns={data?.columns} visible={visibleIds} onToggle={toggleColumn} />
             <GhostPopover label="Toggle filters" align="end" badge={activeFilters || undefined} trigger={<Filter aria-hidden="true" size={15} />} panelClassName={chrome.filtersPanel}>
@@ -508,9 +533,9 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
             </GhostPopover>
             {onSyncSitemap ? <GhostIconButton label="Sync sitemap into Pages" disabled={refreshBusy || sitemapBusy} onClick={() => void runSitemapSync()}><Globe aria-hidden="true" size={15} className={sitemapBusy ? styles.spinning : undefined} /></GhostIconButton> : null}
             <GhostIconButton label="Refresh analysis" disabled={refreshBusy || sitemapBusy} onClick={() => void runRefresh()}><RefreshCw aria-hidden="true" size={15} className={refreshBusy ? styles.spinning : undefined} /></GhostIconButton>
-          </div>
+          </div>}
         </>}
-        footer={<>
+        footer={crawlActive ? null : <>
           <div className={chrome.footerLeft} role="group" aria-label="Page stage summary">
             {dataset === "actions" ? <div className={chrome.scope} aria-label="Action stages">
               {(["now", "review", "watch"] as const).map((stage) => <button key={stage} type="button" className={chrome.scopeButton} data-active={group === stage ? "true" : undefined} aria-pressed={group === stage} title={stageMeta[stage].label} onClick={() => { chooseGroup(stage); setSort("urgency"); setDirection("asc"); setOffset(0); }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}<b>{data ? summaries[stage] || 0 : "—"}</b></button>)}
@@ -522,6 +547,22 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
           <Pagination compact showLabel={false} offset={offset} limit={pageSize} total={data?.pagination.total || 0} loading={loading} onOffsetChange={setOffset} onLimitChange={(value) => { setPageSize(value); setOffset(0); }} />
         </>}
       >
+        {crawlActive ? (
+          <TechnicalAuditPage
+            embedded
+            crawlView
+            projectId={projectId}
+            jobs={jobs}
+            refreshKey={refreshKey}
+            onRunFull={runFullCrawl}
+            onContinue={onContinueCrawl}
+            onRecrawl={recrawlCrawlUrls}
+            viewerDataset={initialCrawlDataset}
+            viewerKey={initialCrawlKey}
+            viewerRuleId={initialCrawlRuleId}
+            viewerTemplate={initialCrawlTemplate}
+          />
+        ) : (
         <div className={styles.tableScroll} aria-busy={loading}>
           <table><thead><tr>{tableColumns.map((column) => {
             const help = columnHelp[column.id];
@@ -536,6 +577,7 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
           })}</tr></thead><tbody>{loading && !data ? <ProgressiveSkeletonRows columns={tableColumns} /> : data?.rows.map((row) => <tr key={row.row_key} tabIndex={0} onClick={() => openRow(row)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openRow(row); } }}>{columns.map((column) => <td className={column.id === "url" ? styles.urlColumn : undefined} key={column.id} title={stringify(row[column.id], 400)}>{cellValue(row, column)}</td>)}</tr>)}</tbody></table>
           {!loading && !data?.rows.length ? <div className={styles.empty}><Search size={22} /><strong>{noSnapshot ? "No Pages snapshot yet." : "No work matches this view."}</strong><span>{noSnapshot ? "Refresh analysis merges local GSC, content and audit evidence. Sync sitemap reads the live sitemap and seeds the page list." : dataset === "actions" ? "Choose another stage or refresh the analysis." : "Broaden the filters or refresh the source evidence."}</span></div> : null}
         </div>
+        )}
       </WorkbenchFrame>
       {detailLoading ? <div className={styles.detailLoading} role="status">Loading details…</div> : null}
       {detail ? <DetailDrawer projectId={projectId} detail={detail} onClose={() => setDetail(null)} onUpdated={onUpdated} /> : null}

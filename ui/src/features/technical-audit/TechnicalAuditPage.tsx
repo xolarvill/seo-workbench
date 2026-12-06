@@ -19,6 +19,7 @@ type TechnicalAuditPageProps = {
   onRecrawl: (urls: string[]) => Promise<void>;
   auditSection?: AuditSection;
   crawlView?: boolean;
+  embedded?: boolean;
   viewerDataset?: TechAuditDataset;
   viewerKey?: string | null;
   viewerRuleId?: string | null;
@@ -49,7 +50,7 @@ function formatElapsed(seconds?: number) {
   return minutes ? `${minutes}m ${total % 60}s` : `${total}s`;
 }
 
-export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onContinue, onRecrawl, auditSection = "overview", crawlView = false, viewerDataset = "pages", viewerKey, viewerRuleId, viewerTemplate }: TechnicalAuditPageProps) {
+export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onContinue, onRecrawl, auditSection = "overview", crawlView = false, embedded = false, viewerDataset = "pages", viewerKey, viewerRuleId, viewerTemplate }: TechnicalAuditPageProps) {
   const { data, error, loading, refresh } = useTechAudit(projectId, refreshKey);
   const [enabled, setEnabled] = useState(false);
   const [everyMinutes, setEveryMinutes] = useState(60);
@@ -93,8 +94,8 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
   };
 
   return (
-    <section className={styles.page} aria-labelledby="technical-audit-heading">
-      <h1 id="technical-audit-heading" className="srOnly">{crawlView ? "Crawl explorer" : "Technical audit"}</h1>
+    <section className={styles.page} data-embedded={embedded ? "true" : undefined} aria-labelledby="technical-audit-heading">
+      {embedded ? <h2 id="technical-audit-heading" className="srOnly">Crawl evidence</h2> : <h1 id="technical-audit-heading" className="srOnly">{crawlView ? "Crawl explorer" : "Technical audit"}</h1>}
       <header className={styles.header}>
         <div className={styles.headerActions}>
           <div className={styles.actionWithHelp}><button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading}><RefreshCw aria-hidden="true" size={15} />Refresh</button><HelpTooltip label="Refresh technical audit view">Reloads the latest local audit evidence into this view. It does not start a new crawl.</HelpTooltip></div>
@@ -145,7 +146,7 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
           <p className={styles.note}>The local UI scheduler runs while this workbench process is open. The saved schedule remains available to the CLI for cron or launchd.</p>
         </section>
       </div> : null}
-      {crawlView ? <TechnicalAuditViewer id="technical-audit-viewer" initialDataset={viewerDataset} initialKey={viewerKey} initialRuleId={viewerRuleId} initialTemplate={viewerTemplate} projectId={projectId} crawlRunning={crawlRunning} refreshKey={refreshKey} history={data?.history || []} totalHint={data?.summary.pages} onDeleteRun={deleteRun} onRecrawl={onRecrawl} /> : null}
+      {crawlView ? <TechnicalAuditViewer embedded={embedded} id="technical-audit-viewer" initialDataset={viewerDataset} initialKey={viewerKey} initialRuleId={viewerRuleId} initialTemplate={viewerTemplate} projectId={projectId} crawlRunning={crawlRunning} refreshKey={refreshKey} history={data?.history || []} totalHint={data?.summary.pages} onDeleteRun={deleteRun} onRecrawl={onRecrawl} /> : null}
       {!crawlView && auditSection === "overview" && recentJob?.output ? <details className={styles.jobOutput}><summary>Latest crawl output · {recentJob.status}</summary><pre>{recentJob.output}</pre></details> : null}
     </section>
   );
