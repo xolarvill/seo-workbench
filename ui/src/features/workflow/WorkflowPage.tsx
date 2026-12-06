@@ -70,10 +70,10 @@ const phaseGuides: Record<string, PhaseGuide> = {
     handoff: "Verified findings, implementation notes, and a recheck path",
     tasks: [
       { id: "headless-precheck", label: "Establish the crawl and rendering baseline", description: "Use the headless precheck when the architecture requires raw and rendered parity checks.", capability: "headless-precheck", availability: "Conditional", href: "#/audits/overview" },
-      { id: "technical-audit", label: "Run the technical audit", description: "Collect bounded evidence, apply deterministic rules, and tie issues to pages and templates.", capability: "technical-audit", availability: "Workspace", href: "#/pages?tab=crawl" },
-      { id: "schema", label: "Validate structured data", description: "Check supported schema types, required properties, and the boundary between markup and eligibility claims.", capability: "schema", availability: "CLI / skill", href: "#/pages?tab=crawl" },
+      { id: "technical-audit", label: "Run the technical audit", description: "Collect bounded evidence, apply deterministic rules, and tie issues to pages and templates.", capability: "technical-audit", availability: "Workspace", href: "#/pages/crawl" },
+      { id: "schema", label: "Validate structured data", description: "Check supported schema types, required properties, and the boundary between markup and eligibility claims.", capability: "schema", availability: "CLI / skill", href: "#/pages/crawl" },
       { id: "sitemap", label: "Validate sitemap coverage", description: "Compare sitemap entries with crawl and index evidence before treating a coverage gap as a site issue.", capability: "sitemap", availability: "CLI / skill", href: "#/audits/sitemaps" },
-      { id: "images", label: "Check image SEO", description: "Review alt text, format, dimensions, responsive delivery, and image search metadata where relevant.", capability: "images", availability: "CLI / skill", href: "#/pages?tab=crawl" },
+      { id: "images", label: "Check image SEO", description: "Review alt text, format, dimensions, responsive delivery, and image search metadata where relevant.", capability: "images", availability: "CLI / skill", href: "#/pages/crawl" },
       { id: "drift-baseline", label: "Record a comparable baseline", description: "Preserve the evidence needed to distinguish real regressions from different collection scopes or runtimes.", capability: "drift · CrUX · performance", availability: "Workspace", href: "#/audits/crawl-comparison" },
     ],
   },
@@ -92,7 +92,7 @@ const phaseGuides: Record<string, PhaseGuide> = {
     purpose: "Bring comparable search, business, technical, and change evidence together so the next decision is grounded in what was observed.",
     handoff: "A measured result, a recorded decision, and the next recommended focus",
     tasks: [
-      { id: "technical-recheck", label: "Recheck implemented technical fixes", description: "Verify fixes with a later comparable audit. A partial or mismatched run cannot prove absence.", capability: "technical audit", availability: "Workspace", href: "#/pages?tab=crawl" },
+      { id: "technical-recheck", label: "Recheck implemented technical fixes", description: "Verify fixes with a later comparable audit. A partial or mismatched run cannot prove absence.", capability: "technical audit", availability: "Workspace", href: "#/pages/crawl" },
       { id: "drift-compare", label: "Compare compatible evidence", description: "Use audit diff, GSC, CrUX, GA4, and Statistics without merging incomparable windows or regimes.", capability: "GSC · GA4 · Shopify · Statistics", availability: "Workspace", href: "#/statistics" },
       { id: "seo-change-review", label: "Review recorded SEO changes", description: "Compare descriptive pre/post evidence for shipped changes and keep causal claims bounded by the available data.", capability: "Pages · Timeline", availability: "Workspace", href: "#/timeline" },
       { id: "backlinks-recheck", label: "Recheck external link changes", description: "Only call links new or lost when complete same-source snapshots support that conclusion.", capability: "backlinks", availability: "CLI / skill" },
@@ -107,7 +107,7 @@ function displayPhaseName(name: string) {
 function destinationLabel(task: GuideTask) {
   if (task.destination === "keywords") return "Open Keywords";
   if (task.destination === "content") return "Open Content";
-  if (task.href?.startsWith("#/pages?tab=crawl")) return "Open Crawl evidence";
+  if (task.href?.startsWith("#/pages/crawl")) return "Open Crawl evidence";
   if (task.href?.startsWith("#/audits")) return "Open Audits";
   if (task.href?.startsWith("#/reports")) return "Open Reports";
   if (task.href === "#/statistics") return "Open Statistics";

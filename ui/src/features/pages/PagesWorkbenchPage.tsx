@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Database, Filter, Globe, ListChecks, Play, RefreshCw, Search } from "lucide-react";
 
 import { createSeoChange, deleteTechAuditRun, evaluateSeoChange, fetchPageDetail, fetchPageView, updateContentStatus, updateSeoChangeStatus, updateTechnicalIssueStatus, type PageViewParams } from "../../api/client";
+import type { PageSection } from "../../components/AppShell";
 import { confirmAction } from "../../components/ActionButton";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { Drawer } from "../../components/Drawer";
@@ -15,8 +16,6 @@ import { appHref } from "../../routes";
 import { TechnicalAuditViewer } from "../technical-audit/TechnicalAuditViewer";
 import styles from "./PagesWorkbenchPage.module.css";
 
-type PagesTab = PageDataset | "crawl";
-
 type Props = {
   projectId: string;
   refreshKey: number;
@@ -25,7 +24,7 @@ type Props = {
   initialGroup?: string;
   initialSource?: string;
   initialQuery?: string;
-  initialTab?: string;
+  section?: PageSection;
   initialCrawlDataset?: TechAuditDataset;
   initialCrawlKey?: string | null;
   initialCrawlRuleId?: string | null;
@@ -42,12 +41,18 @@ type Props = {
 const contentStatuses = ["planned", "ready_to_write", "drafting", "review", "revision_requested", "approved", "scheduled", "submitted_for_indexing", "indexed", "indexing_issue"];
 const changeTypes: SeoChangeCreate["change_type"][] = ["content", "internal_links", "metadata", "performance", "redirect", "schema", "technical", "other"];
 
-const datasets: Array<{ id: PagesTab; label: string }> = [
-  { id: "actions", label: "Actions" },
-  { id: "pages", label: "All pages" },
-  { id: "query_conflicts", label: "Query conflicts" },
-  { id: "crawl", label: "Crawl" },
-];
+const sectionDataset: Record<Exclude<PageSection, "crawl">, PageDataset> = {
+  actions: "actions",
+  "all-pages": "pages",
+  "query-conflicts": "query_conflicts",
+};
+
+const sectionHelp: Record<PageSection, { label: string; text: string }> = {
+  actions: { label: "Actions", text: "Pages that need a decision now, ranked by urgency. Each row explains why it needs attention and records the action you take." },
+  "all-pages": { label: "All pages", text: "Every observed page merged from GSC, GA4, the technical crawl, sitemap, and content evidence. Not observed means a source did not provide a value." },
+  "query-conflicts": { label: "Query conflicts", text: "Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty." },
+  crawl: { label: "Crawl", text: "Raw crawl evidence: crawled URLs, link inventory, and deterministic issues. Crawl coverage is bounded; a partial run cannot prove absence." },
+};
 
 const defaultSort: Record<PageDataset, string> = {
   actions: "urgency",
@@ -348,9 +353,12 @@ function DetailDrawer({ projectId, detail, onClose, onUpdated }: { projectId: st
   );
 }
 
-export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", initialTab = "", initialCrawlDataset = "pages", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
-  const [dataset, setDataset] = useState<PageDataset>("actions");
-  const [crawlActive, setCrawlActive] = useState(initialTab === "crawl");
+export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingSitemap = false, initialGroup = "now", initialSource = "", initialQuery = "", section, initialCrawlDataset = "pages", initialCrawlKey = null, initialCrawlRuleId = null, initialCrawlTemplate = null, jobs = [], onRunFullCrawl, onContinueCrawl, onRecrawl, onRefresh, onSyncSitemap, onUpdated }: Props) {
+  const activeSection = section ?? "actions";
+  const crawlActive = activeSection === "crawl";
+  const dataset: PageDataset = crawlActive ? "actions" : sectionDataset[activeSection];
+  const initialDataset = section && section !== "crawl" ? sectionDataset[section] : "actions";
+  const previousSection = useRef<PageSection>(activeSection);
   const [crawlDataset, setCrawlDataset] = useState<TechAuditDataset>(initialCrawlDataset);
   const { data: crawlData, error: crawlError, refresh: refreshCrawl } = useTechAudit(projectId, refreshKey);
   const [group, setGroup] = useState(initialGroup);
@@ -361,8 +369,8 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const [pageType, setPageType] = useState("");
   const [decision, setDecision] = useState("");
   const [status, setStatus] = useState("");
-  const [sort, setSort] = useState(defaultSort.actions);
-  const [direction, setDirection] = useState<"asc" | "desc">("asc");
+  const [sort, setSort] = useState(defaultSort[initialDataset]);
+  const [direction, setDirection] = useState<"asc" | "desc">(initialDataset === "actions" ? "asc" : "desc");
   const [pageSize, setPageSize] = useState(50);
   const [offset, setOffset] = useState(0);
   const [detail, setDetail] = useState<PageDetailResponse | null>(null);
@@ -372,8 +380,6 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const debouncedQuery = useDebouncedValue(query);
 
   useEffect(() => {
-    setDataset("actions");
-    setCrawlActive(initialTab === "crawl");
     setCrawlDataset(initialCrawlDataset);
     setGroup(initialGroup);
     setLanded(false);
@@ -381,7 +387,23 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
     setQuery(initialQuery);
     setOffset(0);
     setDetail(null);
-  }, [projectId, initialGroup, initialSource, initialQuery, initialTab, initialCrawlDataset]);
+  }, [projectId, initialGroup, initialSource, initialQuery, initialCrawlDataset]);
+
+  // A section switch lands on that section's default ordering and drops the previous section's filters.
+  useEffect(() => {
+    if (previousSection.current === activeSection) return;
+    previousSection.current = activeSection;
+    setOffset(0);
+    setDetail(null);
+    setSource("");
+    setPageType("");
+    setDecision("");
+    setStatus("");
+    setQuery("");
+    if (crawlActive) return;
+    setSort(defaultSort[dataset]);
+    setDirection(dataset === "actions" ? "asc" : "desc");
+  }, [activeSection, crawlActive, dataset]);
 
   const params = useMemo<PageViewParams>(() => ({
     dataset,
@@ -420,20 +442,6 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
   const columns = data?.columns.filter((column) => visibleIds.includes(column.id)) || [];
   const tableColumns = columns.length ? columns : skeletonColumns[dataset];
 
-  const changeDataset = (next: PagesTab) => {
-    if (next === "crawl") {
-      setCrawlActive(true);
-      setOffset(0);
-      setDetail(null);
-      return;
-    }
-    setCrawlActive(false);
-    setDataset(next);
-    setSort(defaultSort[next]);
-    setDirection(next === "actions" ? "asc" : "desc");
-    setOffset(0);
-    setDetail(null);
-  };
   const openRow = (row: PageViewRow) => {
     setDetailLoading(true);
     fetchPageDetail(projectId, dataset, row.row_key)
@@ -494,12 +502,6 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
     decision ? { key: "decision", label: "Decision", value: decision.replaceAll("_", " "), onRemove: () => { setDecision(""); setOffset(0); } } : null,
     status ? { key: "status", label: "Status", value: status, onRemove: () => { setStatus(""); setOffset(0); } } : null,
   ].filter((item): item is FilterChip => Boolean(item));
-  const tabs: WorkbenchTab<PagesTab>[] = datasets.map((item) => ({
-    id: item.id,
-    label: item.label,
-    count: item.id === "pages" ? data?.summary.pages : item.id === "query_conflicts" ? data?.summary.query_conflicts : undefined,
-  }));
-  const activeTab: PagesTab = crawlActive ? "crawl" : dataset;
   const runFullCrawl = onRunFullCrawl ?? (async () => {});
   const recrawlCrawlUrls = onRecrawl ?? (async () => {});
   const crawlRunning = jobs.some((job) => (job.status === "queued" || job.status === "running") && ["tech-audit", "tech-audit-continue", "tech-audit-recrawl", "tech-audit:scheduled"].includes(job.action)) || crawlData?.run?.status === "running";
@@ -527,8 +529,12 @@ export function PagesWorkbenchPage({ projectId, refreshKey, refreshing, syncingS
         above={crawlActive ? (crawlError ? <p className={styles.error} role="alert">{crawlError}</p> : null) : error ? <p className={styles.error} role="alert">{error}</p> : null}
         bar={<>
           <div className={crawlActive ? styles.tabsStack : chrome.left}>
-            <WorkbenchTabs label="Page workspace tabs" value={activeTab} items={tabs} onChange={changeDataset} />
-            {crawlActive ? <WorkbenchTabs label="Crawl datasets" value={crawlDataset} items={crawlTabs} onChange={setCrawlDataset} /> : <HelpTooltip label="Query conflicts">Queries with multiple competing URLs. Review them for search-intent ownership and possible cannibalization; this is a review queue, not a penalty.</HelpTooltip>}
+            <span className={chrome.barTitle}>{sectionHelp[activeSection].label}</span>
+            {crawlActive ? (
+              <WorkbenchTabs label="Crawl datasets" value={crawlDataset} items={crawlTabs} onChange={setCrawlDataset} />
+            ) : (
+              <HelpTooltip label={sectionHelp[activeSection].label}>{sectionHelp[activeSection].text}</HelpTooltip>
+            )}
           </div>
           {crawlActive ? <div className={chrome.right}>
             <GhostIconButton label="Refresh crawl evidence" onClick={() => void refreshCrawl()}><RefreshCw aria-hidden="true" size={15} /></GhostIconButton>

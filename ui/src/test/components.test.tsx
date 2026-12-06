@@ -422,6 +422,17 @@ describe("workbench frontend", () => {
     expect(section).toHaveBeenCalledWith("research");
   });
 
+  it("renders Pages sections with the shared expandable subnavigation", () => {
+    const navigate = vi.fn();
+    const section = vi.fn();
+    render(<AppShell projects={[project]} selectedProject="shop" activeView="pages" activePageSection="crawl" onPageSectionChange={section} onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
+    expect(screen.getByRole("button", { name: "Crawl" }).getAttribute("aria-current")).toBe("page");
+    for (const label of ["Actions", "All pages", "Query conflicts"]) expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "All pages" }));
+    expect(navigate).toHaveBeenCalledWith("pages");
+    expect(section).toHaveBeenCalledWith("all-pages");
+  });
+
   it("renders Content sections with the shared expandable subnavigation", () => {
     const navigate = vi.fn();
     const section = vi.fn();
@@ -537,7 +548,7 @@ describe("workbench frontend", () => {
     render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} onRefresh={refresh} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Pages" })).toBeTruthy();
     expect(await screen.findByText("Refresh guide")).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Help: Query conflicts" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Help: Actions" })).toBeTruthy();
     expect(fetchPageView).toHaveBeenCalledWith("shop", expect.objectContaining({ dataset: "actions", group: "now" }));
     fireEvent.click(screen.getByRole("button", { name: "Page evidence sources" }));
     expect(screen.getByText("not collected")).toBeTruthy();
@@ -561,10 +572,10 @@ describe("workbench frontend", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
-  it("opens crawl evidence as a Pages tab with crawl sub-tabs", async () => {
-    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+  it("opens crawl evidence from the Pages crawl section with crawl sub-tabs", async () => {
+    const { rerender } = render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     const subTabs = await screen.findByRole("tablist", { name: "Crawl datasets" });
-    expect(screen.getByRole("tab", { name: "Crawl" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("tablist", { name: "Page workspace tabs" })).toBeNull();
     expect(within(subTabs).getByRole("tab", { name: "Crawled URLs" }).getAttribute("aria-selected")).toBe("true");
     expect(within(subTabs).getByRole("tab", { name: "Links" })).toBeTruthy();
     expect(within(subTabs).getByRole("tab", { name: "Issues" })).toBeTruthy();
@@ -573,7 +584,7 @@ describe("workbench frontend", () => {
     expect(screen.getByRole("button", { name: "Refresh crawl evidence" })).toBeTruthy();
     fireEvent.click(within(subTabs).getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Actions" }));
+    rerender(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="actions" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByText("Refresh guide")).toBeTruthy();
   });
 
@@ -973,7 +984,7 @@ describe("workbench frontend", () => {
 
   it("selects and re-crawls one or many 404 pages", async () => {
     const recrawl = vi.fn().mockResolvedValue(undefined);
-    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRecrawl={recrawl} onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="crawl" onRecrawl={recrawl} onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Select current page" }));
     const clear = screen.getByRole("button", { name: "Clear" });
@@ -992,7 +1003,7 @@ describe("workbench frontend", () => {
   });
 
   it("switches viewer datasets, persists columns, and opens the detail drawer", async () => {
-    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     expect(await screen.findByRole("tab", { name: "Crawled URLs" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
@@ -1023,7 +1034,7 @@ describe("workbench frontend", () => {
   });
 
   it("switches the link inventory between a tree and an external bubble map", async () => {
-    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} initialTab="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
+    render(<PagesWorkbenchPage projectId="shop" refreshKey={0} refreshing={false} section="crawl" onRefresh={vi.fn()} onUpdated={vi.fn()} />);
     fireEvent.click(await screen.findByRole("tab", { name: "Links" }));
     fireEvent.click(screen.getByRole("button", { name: "Tree" }));
     await waitFor(() => expect(vi.mocked(fetchTechAuditGraph)).toHaveBeenCalledWith("shop", { scope: "internal", run_id: undefined }));
