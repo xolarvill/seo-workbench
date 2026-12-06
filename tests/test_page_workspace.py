@@ -146,7 +146,7 @@ def test_page_workspace_groups_technical_actions_by_rule_and_template(tmp_path: 
     assert actions["rows"][0]["read_only"] is True
     assert actions["rows"][0]["source_id"] == ""
     assert actions["rows"][0]["url"] == ""
-    assert actions["rows"][0]["target_view"] == "#/audits/url-inventory?dataset=issues&rule_id=MISSING_H1&template=product"
+    assert actions["rows"][0]["target_view"] == "#/crawl?dataset=issues&rule_id=MISSING_H1&template=product"
 
 
 def test_page_workspace_filters_and_paginates_page_and_query_views(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
+export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "crawl" | "integrations" | "tutorials";
 
 const SECTIONED_VIEWS: Partial<Record<ViewName, string>> = {
   keywords: "clusters",

@@ -47,8 +47,8 @@ const navItemClass = "flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5
 const navIdleClass = "text-ink-muted hover:bg-surface-soft hover:text-ink";
 const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
-export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
-export type AuditSection = "overview" | "automation" | "url-inventory" | "crawl-comparison" | "redirects" | "sitemaps" | "logs";
+export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "crawl" | "integrations" | "tutorials";
+export type AuditSection = "overview" | "automation" | "crawl-comparison" | "redirects" | "sitemaps" | "logs";
 export type KeywordSection = "pool" | "clusters" | "research";
 export type ContentSection = "brief" | "produce";
 export type ReportSection = "weekly" | "presentation" | "notify";
@@ -84,6 +84,7 @@ const navigation = [
   { id: "link-building" as const, label: "Link building", icon: Link2 },
   { id: "statistics" as const, label: "Statistics", icon: BarChart3 },
   { id: "audits" as const, label: "Audit", icon: ShieldCheck },
+  { id: "crawl" as const, label: "Crawl explorer", icon: ListChecks },
   { id: "content" as const, label: "Content", icon: FileText },
   { id: "reports" as const, label: "Reports", icon: FileChartColumn },
   { id: "integrations" as const, label: "Connections", icon: KeyRound },
@@ -92,7 +93,6 @@ const navigation = [
 const auditSections: NavSection[] = [
   { id: "overview", label: "Summary", icon: LayoutDashboard },
   { id: "automation", label: "Schedule", icon: CalendarClock },
-  { id: "url-inventory", label: "URL inventory", icon: ListChecks },
 ];
 
 const keywordSections: NavSection[] = [

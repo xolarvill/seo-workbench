@@ -20,8 +20,8 @@ import { useProjects, useWorkbenchEvents, useWorkspace } from "./hooks/useWorkbe
 const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
-const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
-const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "url-inventory", "crawl-comparison", "redirects", "sitemaps", "logs"]);
+const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "crawl", "integrations", "tutorials"]);
+const AUDIT_SECTIONS = new Set<AuditSection>(["overview", "automation", "crawl-comparison", "redirects", "sitemaps", "logs"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
 
@@ -49,13 +49,13 @@ type HashRoute = ReturnType<typeof hashRoute>;
 
 function viewFromRoute(route: HashRoute): ViewName {
   if ((route.parts[0] === "reports" && route.parts[1] === "seo-changes") || route.parts[0] === "seo-changes") return "timeline";
+  if (route.parts[0] === "audits" && (route.parts[1] === "url-inventory" || route.parts[1] === "issues")) return "crawl";
   const value = route.parts[0] as ViewName;
   return VIEWS.has(value) ? value : "overview";
 }
 
 function auditSectionFromRoute(route: HashRoute): AuditSection {
-  const rawValue = route.parts[1];
-  const value = rawValue === "issues" ? "url-inventory" : rawValue as AuditSection;
+  const value = route.parts[1] as AuditSection;
   return AUDIT_SECTIONS.has(value) ? value : "overview";
 }
 
@@ -301,6 +301,17 @@ export function App() {
               onContinue={continueTechAudit}
               onRecrawl={runTechAuditRecrawl}
               auditSection={activeAuditSection}
+            />
+          ) : null}
+          {activeView === "crawl" ? (
+            <TechnicalAuditPage
+              projectId={selectedProject}
+              jobs={jobs}
+              refreshKey={refreshKey}
+              onRunFull={() => runAuditAction("tech-audit")}
+              onContinue={continueTechAudit}
+              onRecrawl={runTechAuditRecrawl}
+              crawlView
               viewerDataset={routeParams.get("dataset") === "issues" ? "issues" : routeParams.get("dataset") === "links" ? "links" : "pages"}
               viewerKey={routeParams.get("key")}
               viewerRuleId={routeParams.get("rule_id")}

@@ -18,6 +18,7 @@ type TechnicalAuditPageProps = {
   onContinue?: () => Promise<void>;
   onRecrawl: (urls: string[]) => Promise<void>;
   auditSection?: AuditSection;
+  crawlView?: boolean;
   viewerDataset?: TechAuditDataset;
   viewerKey?: string | null;
   viewerRuleId?: string | null;
@@ -48,7 +49,7 @@ function formatElapsed(seconds?: number) {
   return minutes ? `${minutes}m ${total % 60}s` : `${total}s`;
 }
 
-export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onContinue, onRecrawl, auditSection = "overview", viewerDataset = "pages", viewerKey, viewerRuleId, viewerTemplate }: TechnicalAuditPageProps) {
+export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onContinue, onRecrawl, auditSection = "overview", crawlView = false, viewerDataset = "pages", viewerKey, viewerRuleId, viewerTemplate }: TechnicalAuditPageProps) {
   const { data, error, loading, refresh } = useTechAudit(projectId, refreshKey);
   const [enabled, setEnabled] = useState(false);
   const [everyMinutes, setEveryMinutes] = useState(60);
@@ -58,7 +59,7 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
 
   useEffect(() => {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [auditSection]);
+  }, [auditSection, crawlView]);
 
   useEffect(() => {
     if (!data) return;
@@ -93,7 +94,7 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
 
   return (
     <section className={styles.page} aria-labelledby="technical-audit-heading">
-      <h1 id="technical-audit-heading" className="srOnly">Technical audit</h1>
+      <h1 id="technical-audit-heading" className="srOnly">{crawlView ? "Crawl explorer" : "Technical audit"}</h1>
       <header className={styles.header}>
         <div className={styles.headerActions}>
           <div className={styles.actionWithHelp}><button className={styles.secondaryButton} type="button" onClick={refresh} disabled={loading}><RefreshCw aria-hidden="true" size={15} />Refresh</button><HelpTooltip label="Refresh technical audit view">Reloads the latest local audit evidence into this view. It does not start a new crawl.</HelpTooltip></div>
@@ -121,7 +122,7 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
         );
       })() : null}
 
-      {auditSection === "overview" ? (
+      {!crawlView && auditSection === "overview" ? (
         <div className={styles.metrics} aria-label="Technical audit summary">
           <div><span>Latest crawl</span><strong className={styles.date}>{formatTime(data?.snapshot.generated_at)}</strong><small>{data?.snapshot.collection_status || "No snapshot"}</small></div>
           <div><span>URLs crawled</span><strong>{data?.summary.crawled_pages ?? data?.summary.pages ?? "—"}</strong><small>{data?.summary.queued_remaining ? `${data.summary.queued_remaining} queued · ${data.summary.discovered_unique ?? "—"} discovered` : "Latest complete snapshot"}</small></div>
@@ -130,7 +131,7 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
         </div>
       ) : null}
 
-      {auditSection === "automation" ? <div className={styles.singleColumn}>
+      {!crawlView && auditSection === "automation" ? <div className={styles.singleColumn}>
         <section className={styles.card} aria-labelledby="schedule-heading">
           <div className={styles.cardHeading}><div><span className={styles.eyebrow}>Automation</span><h2 id="schedule-heading">Scheduled crawl</h2></div><Clock3 aria-hidden="true" size={20} /></div>
           <p className={styles.muted}>Runs the same CLI crawl and sends new high-impact issues through the bound Feishu profile.</p>
@@ -144,8 +145,8 @@ export function TechnicalAuditPage({ projectId, jobs, refreshKey, onRunFull, onC
           <p className={styles.note}>The local UI scheduler runs while this workbench process is open. The saved schedule remains available to the CLI for cron or launchd.</p>
         </section>
       </div> : null}
-      {auditSection === "url-inventory" ? <TechnicalAuditViewer id="technical-audit-viewer" initialDataset={viewerDataset} initialKey={viewerKey} initialRuleId={viewerRuleId} initialTemplate={viewerTemplate} projectId={projectId} crawlRunning={crawlRunning} refreshKey={refreshKey} history={data?.history || []} totalHint={data?.summary.pages} onDeleteRun={deleteRun} onRecrawl={onRecrawl} /> : null}
-      {auditSection === "overview" && recentJob?.output ? <details className={styles.jobOutput}><summary>Latest crawl output · {recentJob.status}</summary><pre>{recentJob.output}</pre></details> : null}
+      {crawlView ? <TechnicalAuditViewer id="technical-audit-viewer" initialDataset={viewerDataset} initialKey={viewerKey} initialRuleId={viewerRuleId} initialTemplate={viewerTemplate} projectId={projectId} crawlRunning={crawlRunning} refreshKey={refreshKey} history={data?.history || []} totalHint={data?.summary.pages} onDeleteRun={deleteRun} onRecrawl={onRecrawl} /> : null}
+      {!crawlView && auditSection === "overview" && recentJob?.output ? <details className={styles.jobOutput}><summary>Latest crawl output · {recentJob.status}</summary><pre>{recentJob.output}</pre></details> : null}
     </section>
   );
 }

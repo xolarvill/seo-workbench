@@ -63,15 +63,13 @@ CLI 是唯一 source of truth，所有命令都支持 `--json`。后台的 Techn
 
 HTML title 取文档中第一个 `<title>`；页脚支付图标等内嵌 SVG 的 `<title>` 只作为图形可访问名称，不会覆盖页面标题。
 
-## Technical audit viewer
+## Crawl explorer（技术审计查看器）
 
-UI 的 Technical audit 页面默认读取 `latest.json` 指向的最新完整 crawl snapshot，包含三个服务端分页数据集：
+`Crawl explorer` 是侧边栏的一级入口，读取 `latest.json` 指向的最新完整 crawl snapshot，包含三个服务端分页数据集。Audit 页面只保留 Summary 和 Schedule 两个子 tab；页面、链接和问题证据都在 Crawl explorer 内部查看。
 
-Technical audit UI 分为 Summary、Schedule 和 URL inventory 三个独立子 tab；Issues 保留在 URL inventory 查看器内部，不再重复占用侧边栏层级。
-
-- `pages`：URL Inventory，展示 URL、Internal/External、状态码、indexability、title、description、keywords、H1/H2、深度、inlinks/outlinks、响应指标，并可选择更多技术字段。
-- `links`：Link Inventory，默认只展示主域和已启用子域（Site family），展示 host relation、是否已抓取、状态、final URL、来源、anchor text、rel 和 excluded reason。选择 External 或 All hosts 后可查看外链；External 只读，不触发请求。
-- `issues`：Issues，展示规则命中、severity、category、URL、priority、GSC 指标、历史点击变化和 remediation。
+- `pages`（Pages 页签）：URL inventory，展示 URL、Internal/External、状态码、indexability、title、description、keywords、H1/H2、深度、inlinks/outlinks、响应指标，并可选择更多技术字段。
+- `links`（Links 页签）：link inventory，默认只展示主域和已启用子域（Site family），展示 host relation、是否已抓取、状态、final URL、来源、anchor text、rel 和 excluded reason。选择 External 或 All hosts 后可查看外链；External 只读，不触发请求。
+- `issues`（Issues 页签）：规则命中、severity、category、URL、priority、GSC 指标、历史点击变化和 remediation。
 - `issues` 同时展示 workflow status、owner 和 verification status。人工可设 `open`、`planned`、`fixed`、`accepted`；`accepted` 必须记录决策说明，人工不能直接设为 `verified`。
 
 查询 API：
@@ -98,7 +96,7 @@ GET /api/v1/projects/{project_id}/tech-audit/view/detail
 
 服务端按最新快照与台账文件的修改时间缓存紧凑查看投影；文件变化后自动失效。列表行不重复携带完整 issue evidence，完整证据只在打开详情时读取。搜索输入会短暂合并后再查询，避免每次按键重新扫描大型快照。
 
-表格选择状态可跨分页保留；“选择筛选结果”和重爬最多 1,000 个 URL。只有 URL Inventory 中已经实际抓取的 same-host 或启用子域后的 subdomain 页面可以重爬。External Link Inventory 行永远不能发起重爬。
+表格选择状态可跨分页保留；“选择筛选结果”和重爬最多 1,000 个 URL。只有 Pages 数据集中已经实际抓取的 same-host 或启用子域后的 subdomain 页面可以重爬。External link inventory 行永远不能发起重爬。
 
 ### Link graph（Tree / Map）
 
@@ -120,7 +118,7 @@ GET /api/v1/projects/{project_id}/tech-audit/graph
 
 ## 快照与数据层
 
-每次完整运行保存到 `projects/<id>/audits/tech-audit/runs/<run_id>/`。后台单页/批量重爬保存到 `audits/tech-audit/recrawls/<run_id>/`，并更新 `latest-recrawl.json`；它不会覆盖完整 crawl 的 `latest.json`，也不会重新计算完整技术规则。Summary 只显示 404 数量，URL Inventory 可筛选 404 并执行单个或批量重爬；已恢复页面会从 404 结果中移除，其他页面继续使用最近一次完整 crawl 的 issue 结果。
+每次完整运行保存到 `projects/<id>/audits/tech-audit/runs/<run_id>/`。后台单页/批量重爬保存到 `audits/tech-audit/recrawls/<run_id>/`，并更新 `latest-recrawl.json`；它不会覆盖完整 crawl 的 `latest.json`，也不会重新计算完整技术规则。Summary 只显示 404 数量，Crawl explorer 的 Pages 数据集中可筛选 404 并执行单个或批量重爬；已恢复页面会从 404 结果中移除，其他页面继续使用最近一次完整 crawl 的 issue 结果。
 
 每次完整运行保存：
 

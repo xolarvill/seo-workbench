@@ -390,14 +390,17 @@ describe("workbench frontend", () => {
     expect(change).toHaveBeenCalledWith("other");
   });
 
-  it("renders expandable technical audit subnavigation", () => {
+  it("renders the reduced audit subnavigation and the standalone crawl explorer", () => {
     const navigate = vi.fn();
     const section = vi.fn();
-    render(<AppShell projects={[project]} selectedProject="shop" activeView="audits" activeAuditSection="url-inventory" onAuditSectionChange={section} onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
-    expect(screen.getByRole("button", { name: "URL inventory" }).getAttribute("aria-current")).toBe("page");
+    render(<AppShell projects={[project]} selectedProject="shop" activeView="audits" activeAuditSection="overview" onAuditSectionChange={section} onProjectChange={vi.fn()} onNavigate={navigate}><p>Workspace</p></AppShell>);
+    expect(screen.getByRole("button", { name: "Summary" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("button", { name: "URL inventory" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
     expect(navigate).toHaveBeenCalledWith("audits");
     expect(section).toHaveBeenCalledWith("automation");
+    fireEvent.click(screen.getByRole("button", { name: "Crawl explorer" }));
+    expect(navigate).toHaveBeenCalledWith("crawl");
   });
 
   it("renders Connections sections with the shared expandable subnavigation", () => {
@@ -955,8 +958,8 @@ describe("workbench frontend", () => {
 
   it("selects and re-crawls one or many 404 pages", async () => {
     const recrawl = vi.fn().mockResolvedValue(undefined);
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={recrawl} auditSection="url-inventory" />);
-    expect(await screen.findByRole("heading", { name: "Technical audit" })).toBeTruthy();
+    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={recrawl} crawlView />);
+    expect(await screen.findByRole("tab", { name: "Pages" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Select current page" }));
     const clear = screen.getByRole("button", { name: "Clear" });
     const recrawlButton = screen.getByRole("button", { name: "Re-crawl selected" });
@@ -974,9 +977,9 @@ describe("workbench frontend", () => {
   });
 
   it("switches viewer datasets, persists columns, and opens the detail drawer", async () => {
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} auditSection="url-inventory" />);
-    expect(await screen.findByRole("tab", { name: "URL Inventory" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Link Inventory" }));
+    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} crawlView />);
+    expect(await screen.findByRole("tab", { name: "Pages" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Links" }));
     expect(await screen.findByText("https://help.example.com/")).toBeTruthy();
     expect(vi.mocked(fetchTechAuditView)).toHaveBeenCalledWith("shop", expect.objectContaining({ dataset: "links", host_relation: "site_family" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Run" }), { target: { value: "run-1" } });
@@ -994,7 +997,7 @@ describe("workbench frontend", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Issues" }));
     expect(await screen.findByText("HTTP_4XX")).toBeTruthy();
     expect(screen.getByText("high").getAttribute("data-tone")).toBe("warning");
-    fireEvent.click(screen.getByRole("tab", { name: "URL Inventory" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pages" }));
     fireEvent.click(screen.getByText("Columns"));
     fireEvent.click(await screen.findByLabelText("Title"));
     if (window.localStorage) expect(window.localStorage.getItem("tech-audit-columns:shop:pages")).toContain("url");
@@ -1005,8 +1008,8 @@ describe("workbench frontend", () => {
   });
 
   it("switches the link inventory between a tree and an external bubble map", async () => {
-    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} auditSection="url-inventory" />);
-    fireEvent.click(await screen.findByRole("tab", { name: "Link Inventory" }));
+    render(<TechnicalAuditPage projectId="shop" jobs={[]} refreshKey={0} onRunFull={vi.fn().mockResolvedValue(undefined)} onRecrawl={vi.fn().mockResolvedValue(undefined)} crawlView />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Links" }));
     fireEvent.click(screen.getByRole("button", { name: "Tree" }));
     await waitFor(() => expect(vi.mocked(fetchTechAuditGraph)).toHaveBeenCalledWith("shop", { scope: "internal", run_id: undefined }));
     expect(await screen.findByRole("list", { name: "Internal link tree" })).toBeTruthy();

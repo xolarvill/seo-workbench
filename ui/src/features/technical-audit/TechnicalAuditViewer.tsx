@@ -30,8 +30,8 @@ type TechnicalAuditViewerProps = {
 };
 
 const tabs: Array<{ id: TechAuditDataset; label: string }> = [
-  { id: "pages", label: "URL Inventory" },
-  { id: "links", label: "Link Inventory" },
+  { id: "pages", label: "Pages" },
+  { id: "links", label: "Links" },
   { id: "issues", label: "Issues" },
 ];
 
@@ -67,12 +67,12 @@ type FilterState = typeof defaultFilters;
 const filtersForDataset = (dataset: TechAuditDataset): FilterState => dataset === "links" ? { ...defaultFilters, host_relation: "site_family" } : defaultFilters;
 
 const datasetHelp: Record<TechAuditDataset, string> = {
-  pages: "One row per crawled URL with HTTP status, indexability, metadata, performance, and link totals.",
-  links: "One row per linked URL relationship, grouped by source count and host relationship. Use it to inspect link discovery, not page metadata.",
-  issues: "One row per detected technical issue or rule hit, grouped by severity and priority.",
+  pages: "Every crawled URL with HTTP status, indexability, metadata, performance, and link totals.",
+  links: "Every discovered link relationship, grouped by source count and host relationship. Inspect link discovery here, not page metadata.",
+  issues: "Every detected technical issue or rule hit, grouped by severity and priority.",
 };
 
-const datasetLabels: Record<TechAuditDataset, string> = { pages: "URLs", links: "links", issues: "issues" };
+const datasetLabels: Record<TechAuditDataset, string> = { pages: "pages", links: "links", issues: "issues" };
 const skeletonColumns: Record<TechAuditDataset, SkeletonColumn[]> = {
   pages: [{ id: "url", width: "48%" }, { id: "status", width: "14%" }, { id: "indexability", width: "18%" }, { id: "title", width: "28%" }],
   links: [{ id: "url", width: "48%" }, { id: "status", width: "14%" }, { id: "sources", width: "18%" }, { id: "host", width: "28%" }],
@@ -393,7 +393,7 @@ export function TechnicalAuditViewer({ id, initialDataset = "pages", initialKey,
 
   return (
     <section id={id} className={styles.viewer} aria-labelledby="inventory-viewer-heading">
-      <div className={styles.viewerHeading}><div><span className={styles.eyebrow}>Audit history</span><h2 id="inventory-viewer-heading">Technical audit viewer</h2></div><div className={styles.historyControls}><label className={styles.compactControl}><span>Run</span><select value={runId} onChange={(event) => changeRun(event.target.value)}><option value="">Latest</option>{history.map((item) => <option key={item.run_id} value={item.run_id} disabled={item.active || !item.snapshot_available}>{item.run_id} · {item.status}</option>)}</select></label><button className={styles.toolbarButton} type="button" onClick={deleteSelectedRun} disabled={!history.some((item) => item.run_id === (runId || data?.snapshot.run_id || "") && !item.active && item.snapshot_available)}><Trash2 size={14} />Delete run</button><span className={styles.snapshot}>{data?.snapshot.generated_at ? new Date(data.snapshot.generated_at).toLocaleString() : "No snapshot"}</span></div></div>
+      <div className={styles.viewerHeading}><div><span className={styles.eyebrow}>Crawl evidence</span><h2 id="inventory-viewer-heading">Crawl explorer</h2></div><div className={styles.historyControls}><label className={styles.compactControl}><span>Run</span><select value={runId} onChange={(event) => changeRun(event.target.value)}><option value="">Latest</option>{history.map((item) => <option key={item.run_id} value={item.run_id} disabled={item.active || !item.snapshot_available}>{item.run_id} · {item.status}</option>)}</select></label><button className={styles.toolbarButton} type="button" onClick={deleteSelectedRun} disabled={!history.some((item) => item.run_id === (runId || data?.snapshot.run_id || "") && !item.active && item.snapshot_available)}><Trash2 size={14} />Delete run</button><span className={styles.snapshot}>{data?.snapshot.generated_at ? new Date(data.snapshot.generated_at).toLocaleString() : "No snapshot"}</span></div></div>
       <div className={styles.tabs} role="tablist" aria-label="Technical audit datasets">
         {tabs.map((tab) => <button key={tab.id} className={dataset === tab.id ? styles.activeTab : styles.tab} type="button" role="tab" aria-label={tab.label} aria-selected={dataset === tab.id} onClick={() => changeDataset(tab.id)}>{tab.label}<HelpTooltip label={tab.label}>{datasetHelp[tab.id]}</HelpTooltip></button>)}
       </div>
