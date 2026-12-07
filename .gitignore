@@ -37,3 +37,6 @@ projects/default/audits/gsc/*
 projects/default/audits/clarity/
 projects/default/audits/bing/
 .playwright-mcp/
+
+# UI build stamp written by ./seo ui
+ui/.build-manifest.json
