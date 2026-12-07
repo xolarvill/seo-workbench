@@ -21,7 +21,7 @@ Required host tools:
 - `git`
 - `uv` (manages Python `3.11`; never install into system Python)
 - `Go >= 1.25`
-- `Node.js 24 LTS` (`>=24 <25`) with `npm`
+- `Node.js 24 LTS` (`>=24 <25`) with `npm` — optional for the web UI: `./seo ui` resolves or downloads Node 24 into `.runtime/bin` automatically (use this Node for all `npm run` commands; a newer system Node can build a bundle the pinned runtime cannot run)
 - `Chrome` or `Chromium` (or install project-local Playwright Chromium in step 3)
 
 Check installed versions first (`git --version`, `uv --version`, `go version`, `node -v`, `npm -v`).
@@ -60,9 +60,13 @@ env UV_CACHE_DIR=.uv-cache UV_PYTHON_INSTALL_DIR=.uv-python \
 
 ### Node dependencies & browser UI
 
+Nothing to do for the browser UI: `./seo ui` builds `ui/dist` from `ui/src` on first start and whenever sources change, resolving Node 24 (or downloading it into `.runtime/bin`) and fetching only the lockfile-pinned Vite/Tailwind build tools into the ignored `.runtime/node/`. Delete `ui/dist` to force a full rebuild; `./seo ui --no-build` serves the existing bundle as-is.
+
+`npm ci` is still required for developer checks and evidence tooling (Lighthouse, Clarity, the Chrome extension), and it must run under Node 24:
+
 ```bash
-npm ci
-npm run ui:build
+PATH="$PWD/.runtime/bin:$PATH" npm ci
+PATH="$PWD/.runtime/bin:$PATH" npm run ui:typecheck
 ```
 
 ### Browser runtime (Playwright Chromium)
@@ -125,9 +129,9 @@ env PLAYWRIGHT_BROWSERS_PATH=.runtime/playwright \
    ./seo --project <id> performance --json
    ./seo --project <id> tech-audit run --json
    ```
-5. **Start the local visual workbench** in the background/daemon (`--no-open` if the agent should print the URL instead of stealing focus) and share the `http://localhost:<port>` link with the user:
+5. **Start the local visual workbench** detached from the terminal and share the printed `http://localhost:<port>/?project=<id>` link. `--detach` survives the shell that started it, reuses a running server, prints the URL on stdout, and logs to `.runtime/ui/server.log`; it never depends on the launching terminal still being attached:
    ```bash
-   ./seo --project <id> ui --no-open
+   ./seo --project <id> ui --detach
    ```
 6. **Scaffold the weekly workspace** and summarize top priorities in plain language:
    ```bash

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Detach the local Workbench UI from any terminal.
+
+Usage: scripts/launch_ui.py [--project ID] [--port N] [--foreground]
+
+Starts ``./seo ui`` in its own session with logs under ``.runtime/ui/``,
+waits until the health endpoint answers, prints the URL, then exits. In
+``--foreground`` mode it execs the same UI in the current process instead
+(useful under a supervisor such as systemd or launchd).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNTIME = ROOT / ".runtime" / "ui"
+
+
+def _seo_command() -> list[str]:
+    seo = ROOT / "seo"
+    if os.name == "nt":
+        python = ROOT / ".venv" / "Scripts" / "python.exe"
+        if python.is_file():
+            return [str(python), "-m", "seo_workbench"]
+        raise SystemExit("run scripts/launch_ui.py with the project .venv: .venv\\Scripts\\python scripts\\launch_ui.py")
+    return [str(seo)]
+
+
+def _health(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(f"{url}/api/v1/health", timeout=1) as response:
+            return json.loads(response.read(8192)).get("ok") is True
+    except (OSError, ValueError):
+        return False
+
+
+def _session() -> dict[str, object]:
+    try:
+        return json.loads((RUNTIME / "session.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _running() -> str | None:
+    url = str(_session().get("base_url", ""))
+    return url if url and _health(url) else None
+
+
+def _orphaned() -> bool:
+    """A live UI process that no longer answers (or a stale manifest) after our launch failed."""
+    pid = _session().get("pid")
+    if not isinstance(pid, int) or pid == os.getpid():
+        return False
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Launch the local SEO Workbench UI")
+    parser.add_argument("--project", help="Project id to open first")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--foreground", action="store_true", help="Run in this process instead of detaching")
+    args = parser.parse_args()
+
+    command = [*_seo_command(), *(["--project", args.project] if args.project else []), "ui", "--no-open", "--port", str(args.port)]
+    if args.foreground:
+        os.execv(command[0], command)
+
+    existing = _running()
+    if existing:
+        if args.project:
+            existing += f"/?project={args.project}"
+        print(existing)
+        return 0
+
+    RUNTIME.mkdir(parents=True, exist_ok=True)
+    log = (RUNTIME / "server.log").open("ab")
+    kwargs: dict[str, object] = {}
+    if os.name == "posix":
+        kwargs["start_new_session"] = True
+    else:
+        kwargs["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **kwargs)
+    log.close()
+
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        url = _running()
+        if url:
+            if args.project:
+                url += f"/?project={args.project}"
+            print(url)
+            return 0
+        if process.poll() is not None:
+            break
+        time.sleep(0.5)
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+    if _orphaned():
+        print("A Workbench UI process is already running but unresponsive; restart it with scripts/launch_ui.py after stopping it.", file=sys.stderr)
+        return 1
+    tail = (RUNTIME / "server.log").read_text(encoding="utf-8", errors="replace")[-3_000:]
+    print(f"UI did not start (pid {process.pid}); server.log:\n{tail}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

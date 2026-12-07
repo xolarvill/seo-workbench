@@ -9,6 +9,7 @@ import re
 import secrets
 import shutil
 import signal
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -3495,6 +3496,32 @@ def create_app(
     return app
 
 
+def _active_ui_url(runtime_dir: Path) -> str | None:
+    """The base URL of a UI process that still answers its health probe."""
+    session_path = runtime_dir / "session.json"
+    if not session_path.is_file() or session_path.is_symlink():
+        return None
+    try:
+        base_url = str(json.loads(session_path.read_text(encoding="utf-8")).get("base_url", "")).rstrip("/")
+        with urlopen(f"{base_url}/api/v1/health", timeout=1) as response:
+            return base_url if json.loads(response.read(8192)).get("ok") is True else None
+    except (OSError, URLError, ValueError, AttributeError):
+        return None
+
+
+def _open_local_url(url: str) -> None:
+    from seo_workbench.frontend_build import browser_open_command
+
+    command = browser_open_command(url)
+    if command:
+        try:
+            subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except OSError:
+            pass
+    webbrowser.open(url)
+
+
 def _write_session(runtime_dir: Path, port: int) -> Path:
     _secure_runtime_dir(runtime_dir)
     session_path = runtime_dir / "session.json"
@@ -3508,11 +3535,37 @@ def _write_session(runtime_dir: Path, port: int) -> Path:
     return session_path
 
 
-def run_ui(*, port: int = DEFAULT_PORT, open_browser: bool = True, initial_project: str | None = None) -> int:
+def run_ui(
+    *,
+    port: int = DEFAULT_PORT,
+    open_browser: bool = True,
+    initial_project: str | None = None,
+    build: bool = True,
+) -> int:
     if not 1 <= port <= 65535:
         raise ValueError("UI port must be between 1 and 65535")
     import uvicorn
 
+    from seo_workbench import frontend_build
+
+    active_url = _active_ui_url(DEFAULT_RUNTIME_DIR)
+    if active_url:
+        print(f"SEO Workbench UI is already running: {active_url}")
+        if open_browser:
+            _open_local_url(active_url)
+        return 0
+
+    if build:
+        try:
+            result = frontend_build.ensure_frontend(log=print)
+        except frontend_build.FrontendBuildError as exc:
+            if not (DEFAULT_FRONTEND_DIR / "index.html").is_file():
+                raise RuntimeError(f"web UI could not be built: {exc}") from exc
+            print(f"warning: using the existing web UI build because it could not be rebuilt: {exc}")
+        else:
+            print(f"web UI bundle: {result['status']} ({result['path']})")
+
+    port = frontend_build.free_port(port)
     _secure_runtime_dir(DEFAULT_RUNTIME_DIR)
     session_path = _write_session(DEFAULT_RUNTIME_DIR, port)
     app = create_app()
@@ -3521,7 +3574,7 @@ def run_ui(*, port: int = DEFAULT_PORT, open_browser: bool = True, initial_proje
         url += f"/?project={initial_project}"
     print(f"SEO Workbench UI: {url}")
     if open_browser:
-        timer = threading.Timer(0.8, webbrowser.open, args=(url,))
+        timer = threading.Timer(0.8, _open_local_url, args=(url,))
         timer.daemon = True
         timer.start()
     try:

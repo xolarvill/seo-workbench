@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
+import sys
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -134,6 +136,8 @@ def cmd_projects(args: argparse.Namespace) -> int:
 
 
 def cmd_ui(args: argparse.Namespace) -> int:
+    if args.detach:
+        return _detach_ui(args)
     try:
         from seo_workbench.ui import run_ui
     except ImportError as exc:
@@ -147,9 +151,24 @@ def cmd_ui(args: argparse.Namespace) -> int:
         raise RuntimeError("UI support is not installed; follow docs/reference/setup.md") from exc
     return run_ui(
         port=args.port,
-        open_browser=not args.no_open,
+        open_browser=not args.no_open and not args.detach,
         initial_project=args.project,
+        build=not args.no_build,
     )
+
+
+def _detach_ui(args: argparse.Namespace) -> int:
+    command = [sys.executable, str(state.ROOT / "scripts" / "launch_ui.py"), "--port", str(args.port)]
+    if args.project:
+        command += ["--project", args.project]
+    try:
+        result = subprocess.run(command, cwd=str(state.ROOT), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("UI launcher timed out; see .runtime/ui/server.log") from exc
+    if result.returncode != 0:
+        raise RuntimeError((result.stderr or result.stdout).strip() or "UI launcher failed")
+    print(result.stdout.strip())
+    return 0
 
 
 def cmd_evidence(args: argparse.Namespace) -> int:
@@ -2062,6 +2081,12 @@ def build_parser() -> argparse.ArgumentParser:
     ui = subcmd(sub, "ui", "Start the optional local-only Workbench web UI")
     ui.add_argument("--port", type=int, default=8765, help="Localhost port to bind (default: 8765)")
     ui.add_argument("--no-open", action="store_true", help="Do not automatically open the browser")
+    ui.add_argument(
+        "--detach",
+        action="store_true",
+        help="Run the UI in the background, wait until it answers, and print its URL in a page-independent way (for agents and terminals)",
+    )
+    ui.add_argument("--no-build", action="store_true", help="Serve the existing ui/dist bundle without rebuilding it")
     ui.set_defaults(func=cmd_ui)
     return parser
 

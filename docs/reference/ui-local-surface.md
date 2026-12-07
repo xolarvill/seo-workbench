@@ -2,6 +2,13 @@
 
 The local UI is optional and local-only: it is an operator convenience over the same project-scoped CLI and project files, not a second backend. A headless session keeps using `./seo --project <id> ...` and reads the same evidence and Markdown files.
 
+## Launching
+
+- `./seo ui` (foreground) or `./seo --project <id> ui --detach` (background, survives the terminal) both build a missing or stale `ui/dist` first; `--no-build` serves the existing bundle.
+- The build is self-contained: `seo_workbench/frontend_build.py` picks a Node in the supported range (`SEO_WORKBENCH_NODE`, then `.runtime/bin/node`, then `PATH`), downloads Node 24 from nodejs.org with a checksum check into `.runtime/bin` when none is usable, and fetches only the lockfile-pinned `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite`, and `tailwindcss` versions into `.runtime/node/ui-tools` using npm's cache. Never require the operator to run npm, pnpm, or match a Node version by hand.
+- A second `ui` invocation reuses an already-answering session and prints its URL instead of binding a second server; a taken port shifts to the next free one.
+- `scripts/launch_ui.py` is the cross-platform detacher behind `--detach` (`--foreground` execs the server for supervisors such as launchd or systemd).
+
 ## Detection
 
 An active UI writes `.runtime/ui/session.json`. Its `http://localhost:<port>` address opens in any browser without a browser session. The filesystem watcher surfaces new evidence and Markdown files automatically.
@@ -33,7 +40,7 @@ Editor writes are limited to `context/`, `strategy/`, `content/`, `audits/`, and
 - Design references: shadcn/ui, Aceternity UI, and Fluid Functionalism; apply them as described in [`ui-design-inspiration.md`](ui-design-inspiration.md).
 - Page CSS Modules may coexist with Tailwind and override utilities by cascade order.
 - Section `h2` headings are visually hidden; Markdown content headings opt in with `data-content-heading`.
-- Commands: `npm run ui:dev`, `npm run ui:build`, `npm run ui:typecheck`, `npm run ui:test`.
+- Commands: `npm run ui:dev`, `npm run ui:build`, `npm run ui:typecheck`, `npm run ui:test` — run them under Node 24 (`PATH="$PWD/.runtime/bin:$PATH"`); they never matter for serving the UI, which `./seo ui` builds itself.
 
 ## Desktop-only viewport
 
