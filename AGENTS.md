@@ -29,6 +29,7 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 - When presenting task work, open the local Workbench UI and include its address in the reply. Check first: run `./seo --project <id> doctor --json` and read the `ui_session` check.
   - If active, reuse its `base_url`; add `?project=<id>` when the UI was opened without the active project. Do not start a second server.
   - If not active, run `./seo --project <id> ui --detach` and report its printed URL. It detaches from the current shell in one call, builds `ui/dist` itself when missing or stale, reuses an already-running server, and opens the browser; use `--no-open` only when no browser can be launched. Never require the operator to run npm, pnpm, or start a dev server.
+  - Tell the operator the short forms: bare `./seo` starts or reuses the UI for the active project and opens it, and `./seo view` prints the Home workspace as JSON for terminals without a browser (the browser UI is a JavaScript app, so there is no faithful terminal rendering).
   - If UI support or frontend assets are missing and cannot be built, state that once and continue with the CLI; never block the task on the UI.
 
 ## Universal boundaries

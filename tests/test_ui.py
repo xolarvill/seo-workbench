@@ -329,7 +329,7 @@ def test_ui_bootstrap_preserves_project_and_serves_built_frontend(tmp_path: Path
         watch_files=False,
     )
     with TestClient(app) as client:
-        boot = client.get("/?project=store", follow_redirects=False)
+        boot = client.get("/?project=store", headers={"accept": "text/html"}, follow_redirects=False)
         assert boot.status_code == 200
         assert "set-cookie" not in boot.headers
         assert "Built workbench" in boot.text
@@ -1622,6 +1622,34 @@ def test_ui_session_detection_probes_the_health_endpoint(tmp_path: Path) -> None
         thread.join(timeout=2)
 
     assert _ui_session_detail(session) == (False, "stale UI session manifest")
+
+
+def test_ui_root_serves_html_to_browsers_and_json_to_terminals(tmp_path: Path) -> None:
+    frontend = tmp_path / "dist"
+    frontend.mkdir()
+    (frontend / "index.html").write_text("<main>Built workbench</main>", encoding="utf-8")
+    projects_root = tmp_path / "projects"
+    state.init_state("shopify", "Store", "https://example.com", project_dir=projects_root / "store")
+    app = create_app(
+        projects_root=projects_root,
+        runtime_dir=tmp_path / ".runtime/ui",
+        frontend_dir=frontend,
+        watch_files=False,
+    )
+    client = TestClient(app)
+    page = client.get("/", headers={"accept": "text/html"})
+    assert page.status_code == 200
+    assert page.headers["content-type"].startswith("text/html")
+    assert "Built workbench" in page.text
+    terminal = client.get("/", headers={"accept": "*/*"})
+    assert terminal.status_code == 200
+    body = terminal.json()
+    assert body["rendered_for"] == "terminal"
+    assert [item["id"] for item in body["projects"]] == ["store"]
+    workspace = client.get("/?project=store", headers={"accept": "application/json"}).json()["workspace"]
+    assert workspace["project_id"] == "store"
+    assert client.get("/api/v1/projects").json()["ok"] is True
+    assert client.get("/api/v1/projects/store/workspace").json()["ok"] is True
 
 
 def test_ui_exposes_internal_and_external_link_graph_scopes(tmp_path: Path) -> None:

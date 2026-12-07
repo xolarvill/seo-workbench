@@ -133,6 +133,7 @@ env PLAYWRIGHT_BROWSERS_PATH=.runtime/playwright \
    ```bash
    ./seo --project <id> ui --detach
    ```
+   The short form is bare `./seo` (start or reuse the UI for the active project and open it); `./seo view --project <id>` prints the same workspace as JSON for terminals without a browser.
 6. **Scaffold the weekly workspace** and summarize top priorities in plain language:
    ```bash
    ./seo --project <id> reports new --json

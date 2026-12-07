@@ -343,6 +343,7 @@ def free_port(start: int) -> int:
     """First bindable loopback port at or after ``start`` (used when the default is taken)."""
     for port in range(start, min(start + 100, 65536)):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 probe.bind(("127.0.0.1", port))
             except OSError:

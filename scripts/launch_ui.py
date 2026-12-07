@@ -85,6 +85,8 @@ def main() -> int:
         return 0
 
     RUNTIME.mkdir(parents=True, exist_ok=True)
+    previous = RUNTIME / "session.json"
+    session_before = (previous.stat().st_mtime_ns, previous.stat().st_size) if previous.is_file() else None
     log = (RUNTIME / "server.log").open("ab")
     kwargs: dict[str, object] = {}
     if os.name == "posix":
@@ -94,9 +96,12 @@ def main() -> int:
     process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **kwargs)
     log.close()
 
+    # The parent CLI may still have the previous (dead) session on disk; wait for
+    # the server we just started to replace it before trusting the health probe.
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
-        url = _running()
+        current = previous.stat() if previous.is_file() else None
+        url = _running() if current and (current.st_mtime_ns, current.st_size) != session_before else None
         if url:
             if args.project:
                 url += f"/?project={args.project}"

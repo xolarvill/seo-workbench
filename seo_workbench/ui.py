@@ -2334,6 +2334,31 @@ def create_app(
             },
         }
 
+    # Registered before the "/" static mount below: Starlette matches routes in
+    # definition order, so this also owns every non-file path for SPA navigation.
+    @app.get("/", response_model=None)
+    @app.get("/index.html", response_model=None)
+    # Bundle assets only. API, tutorial, and pairing routes register after this point,
+    # so a whole-path catch-all would shadow them; a single path segment does not.
+    @app.get("/{asset_name:str}", response_model=None)
+    def root(request: Request, asset_name: str = "") -> Response:
+        """The browser build is a JavaScript shell; terminal clients get the same workspace as JSON."""
+        page = asset_name if request.url.path != "/" else ""
+        has_bundle = frontend_dir is not None and (frontend_dir / "index.html").is_file()
+        accepts_html = "text/html" in request.headers.get("accept", "").lower()
+        if has_bundle and page:
+            asset = (frontend_dir / page).resolve()
+            if asset.is_relative_to(frontend_dir.resolve()) and asset.is_file():
+                return FileResponse(asset)
+        if has_bundle and accepts_html:
+            return Response(
+                content=(frontend_dir / "index.html").read_text(encoding="utf-8"),
+                media_type="text/html",
+            )
+        if page:
+            raise HTTPException(status_code=404, detail="Not Found")
+        return _workspace_payload(request, projects_root, runtime_dir)
+
     @app.get("/api/v1/projects")
     def projects() -> dict[str, Any]:
         found = state.discover_projects(projects_root)
@@ -3475,12 +3500,11 @@ def create_app(
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
     if frontend_dir and (frontend_dir / "index.html").is_file():
-        if hasattr(app, "frontend"):
-            app.frontend("/", directory=str(frontend_dir), fallback="index.html")
-        else:
-            from fastapi.staticfiles import StaticFiles
+        # "/" itself stays with the negotiating `root` route above; this mount serves
+        # bundle assets and is the fallback when that route does not match.
+        from fastapi.staticfiles import StaticFiles
 
-            app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="ui")
+        app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="ui")
     else:
         @app.get("/", response_class=HTMLResponse)
         def missing_frontend() -> str:
@@ -3494,6 +3518,44 @@ def create_app(
     register_bing_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
     register_feishu_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
     return app
+
+
+def _workspace_payload(request: Request, projects_root: Path, runtime_dir: Path) -> JSONResponse:
+    """Terminal projection of the Home screen: project list plus the selected workspace."""
+    found = [item for item in state.discover_projects(projects_root) if item.get("valid_state")]
+    requested = request.query_params.get("project", "")
+    project_id = requested or (str(found[0]["id"]) if len(found) == 1 else "")
+    payload: dict[str, Any] = {
+        "ok": True,
+        "kind": "seo-workbench-workspace",
+        "rendered_for": "terminal",
+        "ui": "full interactive workspace is available in a graphical browser",
+        "projects": [{"id": item["id"], "name": item.get("name", ""), "url": item.get("url", "")} for item in found],
+    }
+    if project_id and state.state_path(state.project_dir_from_id(project_id, projects_root)).is_file():
+        project_dir = _project(project_id, projects_root)
+        payload["workspace"] = _workspace(project_id, project_dir, runtime_dir)
+    return JSONResponse(payload)
+
+
+def _frontend_response(request: Request, frontend_dir: Path | None) -> Response:
+    if frontend_dir is None:
+        return HTMLResponse("<main><h1>SEO Workbench UI</h1><p>Frontend assets are not built yet.</p></main>")
+    index = frontend_dir / "index.html"
+    if not index.is_file():
+        return HTMLResponse("<main><h1>SEO Workbench UI</h1><p>Frontend assets are not built yet.</p></main>")
+    rel = unquote(request.scope["path"]).lstrip("/")
+    candidate = (frontend_dir / rel).resolve()
+    if not rel or rel == "index.html":
+        return HTMLResponse(index.read_text(encoding="utf-8"))
+    if candidate.is_relative_to(frontend_dir.resolve()) and candidate.is_file():
+        return FileResponse(candidate)
+    return HTMLResponse(index.read_text(encoding="utf-8"))
+
+
+def active_ui_url(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> str | None:
+    """Base URL of the running UI server, or None when nothing answers."""
+    return _active_ui_url(runtime_dir)
 
 
 def _active_ui_url(runtime_dir: Path) -> str | None:

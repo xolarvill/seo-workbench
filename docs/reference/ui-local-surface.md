@@ -4,7 +4,10 @@ The local UI is optional and local-only: it is an operator convenience over the 
 
 ## Launching
 
+- Bare `./seo` and `./seo up` are the short form: they pick the active project (the only initialized project when none is given), start or reuse the UI, and open the browser. `./seo serve` is the same for the workspace across projects; `./seo ui` is the long form with all flags.
 - `./seo ui` (foreground) or `./seo --project <id> ui --detach` (background, survives the terminal) both build a missing or stale `ui/dist` first; `--no-build` serves the existing bundle.
+- `./seo view --project <id>` prints the Home workspace as JSON — the same data `GET /` returns to non-HTML clients. The browser UI is a JavaScript app, so a terminal client gets structured data rather than a drawn screen; never emulate the UI by scraping the SPA shell.
+- `GET /` negotiates: `Accept: text/html` gets the bundle, anything else (curl, agents) gets the JSON workspace, including the project list.
 - The build is self-contained: `seo_workbench/frontend_build.py` picks a Node in the supported range (`SEO_WORKBENCH_NODE`, then `.runtime/bin/node`, then `PATH`), downloads Node 24 from nodejs.org with a checksum check into `.runtime/bin` when none is usable, and fetches only the lockfile-pinned `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite`, and `tailwindcss` versions into `.runtime/node/ui-tools` using npm's cache. Never require the operator to run npm, pnpm, or match a Node version by hand.
 - A second `ui` invocation reuses an already-answering session and prints its URL instead of binding a second server; a taken port shifts to the next free one.
 - `scripts/launch_ui.py` is the cross-platform detacher behind `--detach` (`--foreground` execs the server for supervisors such as launchd or systemd).

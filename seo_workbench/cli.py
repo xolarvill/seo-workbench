@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 from datetime import date, datetime
@@ -135,9 +136,61 @@ def cmd_projects(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_view(args: argparse.Namespace) -> int:
+    """Print the same project workspace the UI Home screen renders.
+
+    It is served in HTML for browsers and as JSON for terminals/agents; the JSON
+    keeps charts and tables as raw data instead of flattening them into prose.
+    """
+    import json
+    from urllib.error import HTTPError
+    from urllib.request import urlopen
+
+    from seo_workbench.ui import active_ui_url
+
+    imported_project = getattr(args, "project", None)
+    project = getattr(args, "view_project", None) or imported_project
+    base = active_ui_url()
+    if base:
+        if not project:
+            projects = [item for item in state.discover_projects() if item.get("valid_state")]
+            project = str(projects[0]["id"]) if len(projects) == 1 else None
+        if not project:
+            print("several projects found; pick one: ./seo view --project <id>")
+            return 1
+        try:
+            with urlopen(f"{base}/api/v1/projects/{project}/workspace", timeout=15) as response:
+                payload = json.loads(response.read(16 * 1024 * 1024))
+        except HTTPError as exc:
+            raise RuntimeError(f"no workspace for project {project!r} (HTTP {exc.code}); check ./seo projects") from exc
+    else:
+        if not getattr(args, "project_dir", None):
+            args.project_dir, implicit = _implicit_single_project()
+            project = project or implicit
+        project = project or imported_project or args.project_dir.name
+        from fastapi.testclient import TestClient
+
+        from seo_workbench.ui import create_app
+
+        with TestClient(create_app(watch_files=False)) as client:
+            payload = client.get(f"/api/v1/projects/{project}/workspace").json()
+    workspace = payload.get("workspace") or {}
+    source = "running UI" if base else "local store"
+    if args.json_output:
+        print_json({"ok": True, "source": source, "workspace": workspace})
+        return 0
+    info = workspace.get("project") or {}
+    print(f"{info.get('name') or project}  {info.get('url', '')}  ({source})")
+    print()
+    print(json.dumps(workspace, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_ui(args: argparse.Namespace) -> int:
-    if args.detach:
-        return _detach_ui(args)
+    if args.project:
+        args.project_dir = state.project_dir_from_id(args.project)
+    elif args.command is None or not getattr(args, "project_dir", None):
+        args.project_dir, args.project = _implicit_single_project()
     try:
         from seo_workbench.ui import run_ui
     except ImportError as exc:
@@ -149,17 +202,61 @@ def cmd_ui(args: argparse.Namespace) -> int:
                 "--extra ui (add --extra rendered --extra technology as needed)"
             ) from exc
         raise RuntimeError("UI support is not installed; follow docs/reference/setup.md") from exc
-    return run_ui(
+    url = _ui_launch_url(args)
+    if args.detach:
+        url = _detach_ui(args)
+    _serve(args)
+    print(url, flush=True)
+    _print_ui_hints(url, getattr(args, "project", None))
+    return 0
+
+
+def _serve(args: argparse.Namespace) -> None:
+    from seo_workbench.ui import run_ui
+
+    run_ui(
         port=args.port,
-        open_browser=not args.no_open and not args.detach,
-        initial_project=args.project,
+        open_browser=not args.no_open,
+        initial_project=getattr(args, "project", None),
         build=not args.no_build,
     )
 
 
-def _detach_ui(args: argparse.Namespace) -> int:
+def _implicit_single_project() -> tuple[Path, str | None]:
+    """Bare `./seo` opens the only project when there is exactly one; no default scaffold is created."""
+    projects = [item for item in state.discover_projects() if item.get("selectable") and item.get("valid_state")]
+    if len(projects) == 1:
+        project_id = str(projects[0]["id"])
+        return state.project_dir_from_id(project_id), project_id
+    return state.project_dir_from_id("default"), None
+
+
+def _print_ui_hints(url: str, project: str | None) -> None:
+    """Terminal-first guidance: this shell can read the same workspace without a browser."""
+    target = ["--project", project] if project else []
+    quoted = " ".join(shlex.quote(part) for part in target)
+    print("", flush=True)
+    print(f"Browser:      {url}", flush=True)
+    print(f"This terminal: ./seo view {quoted}".rstrip(), flush=True)
+    print("Background:   ./seo serve   (or ./seo --detach; survives this shell)", flush=True)
+
+
+def _ui_launch_url(args: argparse.Namespace) -> str:
+    from seo_workbench import ui as ui_module
+
+    session_url = ui_module.active_ui_url()
+    port = args.port
+    if session_url and not args.detach:
+        port = int(session_url.rsplit(":", 1)[1])
+    url = f"http://localhost:{port}"
+    if getattr(args, "project", None):
+        url += f"/?project={args.project}"
+    return url
+
+
+def _detach_ui(args: argparse.Namespace) -> str:
     command = [sys.executable, str(state.ROOT / "scripts" / "launch_ui.py"), "--port", str(args.port)]
-    if args.project:
+    if getattr(args, "project", None):
         command += ["--project", args.project]
     try:
         result = subprocess.run(command, cwd=str(state.ROOT), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
@@ -167,8 +264,7 @@ def _detach_ui(args: argparse.Namespace) -> int:
         raise RuntimeError("UI launcher timed out; see .runtime/ui/server.log") from exc
     if result.returncode != 0:
         raise RuntimeError((result.stderr or result.stdout).strip() or "UI launcher failed")
-    print(result.stdout.strip())
-    return 0
+    return result.stdout.strip()
 
 
 def cmd_evidence(args: argparse.Namespace) -> int:
@@ -1431,7 +1527,9 @@ def build_parser() -> argparse.ArgumentParser:
     project_group = parser.add_mutually_exclusive_group()
     project_group.add_argument("--project", help="Project id under projects/, for example example-store")
     project_group.add_argument("--project-dir", type=Path, help="Explicit project directory")
-    sub = parser.add_subparsers(dest="command", required=True)
+    # UI flags on the root parser: bare `./seo [flags]` opens the UI.
+    _register_ui_flags(parser)
+    sub = parser.add_subparsers(dest="command", required=False)
     from seo_workbench.clarity_cli import register as register_clarity
     from seo_workbench.bing_cli import register as register_bing
     from seo_workbench.feishu_cli import register as register_feishu
@@ -2079,6 +2177,29 @@ def build_parser() -> argparse.ArgumentParser:
     metadata_update.set_defaults(func=cmd_metadata_update)
 
     ui = subcmd(sub, "ui", "Start the optional local-only Workbench web UI")
+    _register_ui_flags(ui, with_func=True)
+
+    for name, help_text in (
+        ("up", "Start or reuse the Workbench UI (same as bare `./seo`)"),
+        ("serve", "Start the Workspace UI across all projects"),
+    ):
+        subcmd(sub, name, help_text).set_defaults(
+            func=cmd_ui, port=8765, no_open=False, detach=False, no_build=False, project_dir=None, project=None
+        )
+    view = subcmd(sub, "view", "Print the project workspace that the UI Home screen shows (terminal fallback)")
+    view.add_argument("--project", dest="view_project", help="Project id (also `./seo --project <id> view`)")
+    view.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    view.set_defaults(func=cmd_view, project_dir=None, project=None)
+
+    parser.set_defaults(**_ui_defaults())
+    return parser
+
+
+def _ui_defaults() -> dict[str, Any]:
+    return {"func": cmd_ui, "port": 8765, "no_open": False, "detach": False, "no_build": False, "project_dir": None, "project": None}
+
+
+def _register_ui_flags(ui: argparse.ArgumentParser, *, with_func: bool = False) -> None:
     ui.add_argument("--port", type=int, default=8765, help="Localhost port to bind (default: 8765)")
     ui.add_argument("--no-open", action="store_true", help="Do not automatically open the browser")
     ui.add_argument(
@@ -2087,8 +2208,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Run the UI in the background, wait until it answers, and print its URL in a page-independent way (for agents and terminals)",
     )
     ui.add_argument("--no-build", action="store_true", help="Serve the existing ui/dist bundle without rebuilding it")
-    ui.set_defaults(func=cmd_ui)
-    return parser
+    if with_func:
+        ui.set_defaults(func=cmd_ui)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2098,6 +2219,12 @@ def main(argv: list[str] | None = None) -> int:
             args.project_dir = state.project_dir_from_id(args.project)
         elif args.project_dir is None:
             args.project_dir = state.project_dir_from_id("default")
+        if getattr(args, "func", None) is None:
+            # Bare `./seo` or global flags only: the UI is the default action.
+            for name, value in _ui_defaults().items():
+                if not hasattr(args, name):
+                    setattr(args, name, value)
+            return cmd_ui(args)
         return args.func(args)
     except (FileNotFoundError, FileExistsError, RuntimeError, ValueError) as exc:
         if getattr(args, "json_output", False):
