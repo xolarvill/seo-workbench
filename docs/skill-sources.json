@@ -2,26 +2,26 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "bf618c162a3810b749c1bef74c2b1f64922a9ea8",
+  "local_snapshot_commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
   "summary": {
-    "tracked_files": 461,
+    "tracked_files": 462,
     "by_source": {
       "claude-seo": 141,
       "openseo-core": 12,
       "openseo-experimental": 9,
       "seomachine": 93,
       "superseo": 125,
-      "workbench": 81
+      "workbench": 82
     },
     "by_kind": {
       "agent_metadata": 1,
       "asset": 9,
       "index": 3,
       "license": 19,
-      "reference": 325,
+      "reference": 326,
       "retired_skill": 12,
       "skill": 57,
       "specialist_reference": 11,
@@ -30,14 +30,14 @@
     "by_comparison_status": {
       "different": 140,
       "identical": 240,
-      "workbench_native": 81
+      "workbench_native": 82
     },
-    "dependency_occurrences": 1112,
+    "dependency_occurrences": 1120,
     "dependencies_by_status": {
       "example_reference": 7,
       "missing_literal_target": 5,
       "project_context_reference": 130,
-      "resolved_local": 956,
+      "resolved_local": 964,
       "route_or_example": 1,
       "template_reference": 3,
       "upstream_runtime_reference": 10
@@ -161,9 +161,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "5e2441e3b480b42da1e375af62b40db8419d8b7b",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): archive 12 non-SEO skills and rewrite retained marketing skills",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -172,8 +172,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "b5584c5645891bd12f4d245a9e5bb3ca7f53302e88f337993130c0d291198ac4",
-      "local_git_blob_sha": "31b970165faa78221313b182d6c2fbc64b941ab3",
+      "local_sha256": "04d8dae1c2ad2797696d694ac2cfaa732686ad3861a4dbc0b5b8b821ccceb276",
+      "local_git_blob_sha": "c06f3193b08007a992bc6178d49af8349d3a5beb",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -204,9 +204,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -220,7 +220,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -386,9 +386,9 @@
       "derived_from": [
         "openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md"
       ],
-      "workingtree_modified": false,
-      "local_sha256": "ad327eb9bcaa36e30d97c63a8a7d3b29e8c066e8a4b69e2b5a086bf101c0977d",
-      "local_git_blob_sha": "0340705134cf846d76fa9262fbdedbd1351f3cb9",
+      "workingtree_modified": true,
+      "local_sha256": "74adc86f5267ed55ed4f61e47e95feb9ab50f823a090393265d6f8d9b1e0c020",
+      "local_git_blob_sha": "8c25a48c1cf90ef4236c68733efd69551c4629c3",
       "maintenance_status": "active"
     },
     {
@@ -428,9 +428,9 @@
         "openseo-experimental:skills/chatgpt-business-setup/SKILL.md",
         "openseo-experimental:skills/rank-on-ai/SKILL.md"
       ],
-      "workingtree_modified": false,
-      "local_sha256": "4b1f2443388ae525e4e145a0cd50adc67c0532ad6ce203c3ab26828cee0ab820",
-      "local_git_blob_sha": "0b9c2e07c779d38cf45685ca9c807de40aa454d3",
+      "workingtree_modified": true,
+      "local_sha256": "5dea4b50cc9e22ff650b1bd99aba72b0e5bc2d41f0afdc7d2d6e250b851d02cb",
+      "local_git_blob_sha": "3192884994b2b7fce4164d9298f839210c9b002a",
       "maintenance_status": "active"
     },
     {
@@ -7208,9 +7208,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -7221,8 +7221,46 @@
         "openseo-experimental:skills/reverse-engineer-seo/SKILL.md"
       ],
       "workingtree_modified": true,
-      "local_sha256": "fcbe80b686c64ffb97ffe721ffdb45a5bdaf92b8919ddd4cbfbe06e66af22f9d",
-      "local_git_blob_sha": "1ef7e7c5880bb3c73d462a7d06561214929aa2fb",
+      "local_sha256": "6ce46ac24281c496cfa46ef08864c1729f8db9c194424431574e69fc5160f8f0",
+      "local_git_blob_sha": "fbeae2329045bec38b1b677bf31186f694d984ce",
+      "maintenance_status": "active"
+    },
+    {
+      "id": "workbench:skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "local_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "path_history": [
+        "skills/reverse-engineer-seo/references/sankey-dashboard.md"
+      ],
+      "kind": "reference",
+      "capability": "reverse-engineer-seo",
+      "current_owner_path": "skills/reverse-engineer-seo/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "3c3438bb4638bf5c16a46e4ea466859d8185ecb0dac5b33119172a44e315c3e5",
+      "local_git_blob_sha": "0d1eee2fd12c8243fa3d9e9ce22b5f4e1c8d8ab7",
       "maintenance_status": "active"
     },
     {
@@ -7241,26 +7279,26 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/references/source-notes.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/references/source-notes.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": true,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "9180b0b8a8d37be39f7891a755b1d25d565fa79008169500ec2129c6a64ee71a",
-      "local_git_blob_sha": "e81a5f68c5e5c29d017f705721cd660bdda85804",
+      "local_sha256": "ec8af686e22b777ef25916d1d9c452b69942da8d630cb4bafad226a7e5c1c57c",
+      "local_git_blob_sha": "3f6555cd526a9ce8a5b3a8d669699a22b8da7e9b",
       "maintenance_status": "active"
     },
     {
@@ -7279,26 +7317,26 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/references/teardown-framework.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/references/teardown-framework.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": true,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "20c13ad6cba037378e9435b2c666d586c24cedf083f9773608dc8637e3b5ed44",
-      "local_git_blob_sha": "9419737e85fd0f41861e76dee803c35b9668a283",
+      "local_sha256": "102225775eb9da36444f0f548a077115dd88210f265aadb53094d95b33e01f06",
+      "local_git_blob_sha": "a8be8db38652c3c9198d6719b494d01daf15cd28",
       "maintenance_status": "active"
     },
     {
@@ -10776,8 +10814,8 @@
       "upstream_path": "skills/seo-geo/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "353b5777ad3d9cb25b8407140c0289b06695984756983355595b797f53593d91",
-      "local_git_blob_sha": "2b20cab205801106f34b5ef12eda8a4c36901f4a",
+      "local_sha256": "887cfc85674c052fa0ee7c1cfcf1f796a1d58815318030af708173e4b0162026",
+      "local_git_blob_sha": "f876de45a93a2a1b8210d5d1435ed696f5934d0f",
       "comparison_upstream_blob_sha": "b52a0745b06ed05c9e70487143a059a74e6288ab",
       "comparison_status": "different",
       "first_local_record": {
@@ -10803,7 +10841,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "workbench:skills/seo-geo/references/citation-research.md",
@@ -10840,10 +10878,10 @@
       "derived_from": [
         "seomachine:.claude/commands/research-ai-citations.md"
       ],
-      "local_sha256": "15f7efd889d0f1c60618eaf7e014c6ae12a05abd8a41c86c3b0997e2c6168de4",
-      "local_git_blob_sha": "35da7d543dcbc734dbc07aa369bb6f8308f2edfb",
+      "local_sha256": "e71dd7d38f6caa11b8a232ad2b37730ba6117ae2fe7501eb3e92c4b24baf1ab0",
+      "local_git_blob_sha": "fdedd1bd75c025e914cc92183d73338cc291e5da",
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "claude-seo:skills/seo-google/LICENSE.txt",
@@ -13048,9 +13086,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "fbd65e130227a045ccac737445ce10e146bf5df6",
-        "date": "2026-11-24",
-        "subject": "feat(skills): add domain-migration, reddit-serp, and youtube-seo skills",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/seo/SKILL.md",
         "record_status": "committed"
       },
@@ -13061,7 +13099,7 @@
         "claude-seo:skills/seo/SKILL.md"
       ],
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo/references/backlink-quality.md",
@@ -18220,9 +18258,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "date": "2026-12-09",
+        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -20497,6 +20535,14 @@
       "syntax": "markdown_link",
       "target": "seo-geo/SKILL.md",
       "resolved_path": "skills/seo-geo/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 154,
+      "syntax": "backtick_path",
+      "target": "scripts/render_teardown_sankey.py",
+      "resolved_path": "scripts/render_teardown_sankey.py",
       "status": "resolved_local"
     },
     {
@@ -24279,6 +24325,14 @@
       "from_path": "skills/reverse-engineer-seo/SKILL.md",
       "line": 10,
       "syntax": "markdown_link",
+      "target": "references/sankey-dashboard.md",
+      "resolved_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/SKILL.md",
+      "line": 10,
+      "syntax": "markdown_link",
       "target": "references/source-notes.md",
       "resolved_path": "skills/reverse-engineer-seo/references/source-notes.md",
       "status": "resolved_local"
@@ -24351,6 +24405,14 @@
       "from_path": "skills/reverse-engineer-seo/SKILL.md",
       "line": 61,
       "syntax": "markdown_link",
+      "target": "references/sankey-dashboard.md",
+      "resolved_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/SKILL.md",
+      "line": 61,
+      "syntax": "markdown_link",
       "target": "../keyword-research/SKILL.md",
       "resolved_path": "skills/keyword-research/SKILL.md",
       "status": "resolved_local"
@@ -24401,6 +24463,14 @@
       "syntax": "markdown_link",
       "target": "../../docs/skill-upstream-adoptions.json",
       "resolved_path": "docs/skill-upstream-adoptions.json",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "line": 3,
+      "syntax": "markdown_link",
+      "target": "../SKILL.md",
+      "resolved_path": "skills/reverse-engineer-seo/SKILL.md",
       "status": "resolved_local"
     },
     {
@@ -24493,6 +24563,22 @@
     },
     {
       "from_path": "skills/reverse-engineer-seo/references/source-notes.md",
+      "line": 29,
+      "syntax": "markdown_link",
+      "target": "sankey-dashboard.md",
+      "resolved_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/references/source-notes.md",
+      "line": 29,
+      "syntax": "backtick_path",
+      "target": "scripts/render_teardown_sankey.py",
+      "resolved_path": "scripts/render_teardown_sankey.py",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/references/source-notes.md",
       "line": 30,
       "syntax": "markdown_link",
       "target": "../../reader-experience-review/SKILL.md",
@@ -24561,6 +24647,22 @@
       "syntax": "markdown_link",
       "target": "../../../docs/reference/reporting.md",
       "resolved_path": "docs/reference/reporting.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/references/teardown-framework.md",
+      "line": 76,
+      "syntax": "markdown_link",
+      "target": "sankey-dashboard.md",
+      "resolved_path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/reverse-engineer-seo/references/teardown-framework.md",
+      "line": 76,
+      "syntax": "backtick_path",
+      "target": "scripts/render_teardown_sankey.py",
+      "resolved_path": "scripts/render_teardown_sankey.py",
       "status": "resolved_local"
     },
     {

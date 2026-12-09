@@ -73,7 +73,7 @@ When datasets exceed easy manual reading (e.g., 50+ AI answers, 100+ keywords, 3
 
 ## 4. Deliverable Templates
 
-Deliver inside the standard Workbench 5-section project report (`结论 / 方法与覆盖 / 证据 / 边界 / 后续`, see [reporting](../../../docs/reference/reporting.md)). Only generate a standalone HTML dashboard if the user explicitly asks for one.
+Deliver inside the standard Workbench 5-section project report (`结论 / 方法与覆盖 / 证据 / 边界 / 后续`, see [reporting](../../../docs/reference/reporting.md)). Whenever observed keyword-to-page rows exist, also render the interactive 6-column Sankey + drill-down/Backlinks/AEO/Playbook HTML companion via `scripts/render_teardown_sankey.py` (see [sankey dashboard](sankey-dashboard.md)).
 
 ### Playbook Move Table (Group by Horizon: Short term / Mid-term / Long term)
 

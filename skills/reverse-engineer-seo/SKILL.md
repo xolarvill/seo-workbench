@@ -7,7 +7,7 @@ description: Teardown a site's Google SEO and AI search (AEO/GEO) acquisition—
 
 Peel a target domain's Google Search and AI answer presence layer by layer, explain what actually drives acquisition, and deliver a stage-calibrated playbook. A named target domain is enough; the user's own site is optional unless running in `gap` mode.
 
-Read the active project's market, goals, and existing research first. See [teardown framework](references/teardown-framework.md) for evidence fallbacks, additive accounting tables, statistical guards, and deliverable templates, and [source notes](references/source-notes.md) for upstream credit and boundaries.
+Read the active project's market, goals, and existing research first. See [teardown framework](references/teardown-framework.md) for evidence fallbacks, additive accounting tables, statistical guards, and deliverable templates, [sankey dashboard](references/sankey-dashboard.md) for the interactive HTML flow companion, and [source notes](references/source-notes.md) for upstream credit and boundaries.
 
 ## Run modes
 
@@ -58,6 +58,6 @@ Compose with [ai-prompt-research](../ai-prompt-research/SKILL.md), [ai-visibilit
 
 ## Delivery and hand-offs
 
-Deliver the teardown in the standard Workbench 5-section project report (`结论 / 方法与覆盖 / 证据 / 边界 / 后续`, see [reporting](../../docs/reference/reporting.md)) using plain-language tables and exact verified URLs (only build a standalone HTML dashboard if the user explicitly requests one). Hand chosen keywords to [keyword-research](../keyword-research/SKILL.md), multi-competitor comparisons to [competitive-landscape](../competitive-landscape/SKILL.md), AEO/GEO execution to [ai-visibility-audit](../ai-visibility-audit/SKILL.md) and [seo-geo](../seo-geo/SKILL.md), backlink deep-dives to [backlinks](../backlinks/SKILL.md), and roadmap sequencing to [seo-plan](../seo-plan/SKILL.md).
+Deliver the teardown in the standard Workbench 5-section project report (`结论 / 方法与覆盖 / 证据 / 边界 / 后续`, see [reporting](../../docs/reference/reporting.md)) using plain-language tables and exact verified URLs. Whenever observed keyword-to-page visit rows are available, also generate the self-contained 6-column interactive Sankey HTML dashboard via `.venv/bin/python scripts/render_teardown_sankey.py` (see [sankey dashboard](references/sankey-dashboard.md)); when keyword data is `not_observed`, skip the Sankey rather than fabricating flows. Hand chosen keywords to [keyword-research](../keyword-research/SKILL.md), multi-competitor comparisons to [competitive-landscape](../competitive-landscape/SKILL.md), AEO/GEO execution to [ai-visibility-audit](../ai-visibility-audit/SKILL.md) and [seo-geo](../seo-geo/SKILL.md), backlink deep-dives to [backlinks](../backlinks/SKILL.md), and roadmap sequencing to [seo-plan](../seo-plan/SKILL.md).
 
 Original `every-app` provenance remains recorded in [the adoption ledger](../../docs/skill-upstream-adoptions.json).

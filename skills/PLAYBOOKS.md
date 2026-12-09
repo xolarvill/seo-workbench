@@ -150,8 +150,8 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 3. **Peel AI search visibility and reconcile with Google winners (skip in `seo` mode)**
    - Skills: [ai-prompt-research](ai-prompt-research/SKILL.md) → [ai-visibility-audit](ai-visibility-audit/SKILL.md) → [seo-geo](seo-geo/SKILL.md).
    - Run grounded buyer prompts across neutral families, verify brand facts against official pages, check `robots.txt` + raw-HTML parity, and test whether AI cites the target's Google winners or third-party roundups.
-4. **Deliver horizon-grouped playbook, Do-Not-Copy guardrails, and hand-offs**
-   - Deliver the 5-section project report with Short term / Mid-term / Long term moves, `What NOT to copy`, and comparable measurement re-checks.
+4. **Deliver horizon-grouped playbook, Sankey companion, Do-Not-Copy guardrails, and hand-offs**
+   - Deliver the 5-section project report with Short term / Mid-term / Long term moves, `What NOT to copy`, and comparable measurement re-checks; when keyword-to-page visit rows are observed, generate the self-contained 6-column interactive Sankey HTML dashboard (`scripts/render_teardown_sankey.py`).
    - Hand selected targets to [keyword-research](keyword-research/SKILL.md), multi-competitor comparisons to [competitive-landscape](competitive-landscape/SKILL.md), Reddit/listicle queues (drafts only) to [reddit-serp](reddit-serp/SKILL.md) / [linkbuilding](linkbuilding/SKILL.md), and implementation sequencing to [seo-plan](seo-plan/SKILL.md).
 
 **Stop / done:** Report accounts additively for every sampled layer, separates `observed` from `hypothesis` and `not_observed`, pairs Google winners with AI citation sources, and lists stage-calibrated moves alongside explicit Do-Not-Copy patterns.

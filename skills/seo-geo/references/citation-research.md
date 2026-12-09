@@ -6,7 +6,7 @@ Read when a topic needs prompt discovery or a prompt-based citation observation 
 
 Use this before constructing a prompt set when the questions would otherwise come only from the analyst. Discovery produces candidates; it does not establish that anyone asks them.
 
-1. Ask 2–3 assistants, in fresh sessions with personalization and memory off, to propose how a named audience would ask for the job: "If you were <audience> trying to <job>, what would you ask an AI assistant?" Ask for 10–15 exact phrasings across the six prompt families in Competitive extension below, not a summary.
+1. Ask 2–3 assistants, in fresh sessions with personalization and memory off, to propose how a named audience would ask for the job: "If you were <audience> trying to <job>, what would you ask an AI assistant?" Ask for 10–15 exact phrasings across the six prompt families in Competitive extension below—covering both **category-words** and **buyer-words** (category jargon banned)—not a summary.
 2. Record the model, date, locale and session condition for each discovery batch. Deduplicate and cluster the phrasings by task and intent; keep the exact wording.
 3. Validate every candidate against observed demand when it is available: GSC queries, site search, sales or support language, and community threads. Label each prompt's provenance as `model_generated`, `observed_query`, `customer_language` or `competitor_gap`; a model-only prompt stays exploratory and never counts as demand.
 4. Freeze 6–12 validated prompts per topic or competitor set as the observation set. Keep the discovery list separate and run the frozen set unchanged across the target and competitors.
@@ -38,7 +38,7 @@ Record every observed row, including misses:
 | Question | Platform | Date | Locale | Session / model | Target present | Competitor A | Competitor B | Cited domains | Citation type |
 |---|---|---|---|---|---|---|---|---|---|
 
-For each cited domain, classify its type as official, media, community, docs or other. Keep the raw rows and report counts only for the observed sample; do not claim that a citation causes traffic, conversion or ranking.
+For each cited domain, classify its type as official, media, community, docs or other. When relevant, attach diagnostic flags (`no_vendor_recommended`, `cited_not_named`, `name_collision`). Keep the raw rows and report counts only for the observed sample; do not claim that a citation causes traffic, conversion or ranking.
 
 If a platform is unavailable, log the access condition and mark the row `not_observed`. Do not infer a competitor's visibility from a run that only covered the target.
 
@@ -48,4 +48,4 @@ Return a prompt discovery log, a frozen prompt/task matrix and a citation eviden
 
 ## Source
 
-Adapted from the [preserved SEO Machine method](../../../third_party/skill-history/seomachine/commands/research-ai-citations.md). Its original environment and commands remain historical source material. The competitive extension is adapted from [Boom-Caoq/geo-seo-competitor-lens](https://github.com/Boom-Caoq/geo-seo-competitor-lens) at commit `49deea6cd227ed46e20edfe8138e60f1709505f2` (MIT); see [the decision record](../../../docs/history/20261111-competitive-landscape-skill.md). The optional prompt-discovery step was added in 2026-11 from a public AI-search practitioner discussion; see [the decision record](../../../docs/history/20261111-prompt-discovery.md). It is a hypothesis-generation aid, not a measured benchmark.
+Adapted from the [preserved SEO Machine method](../../../third_party/skill-history/seomachine/commands/research-ai-citations.md). Its original environment and commands remain historical source material. The competitive extension is adapted from [Boom-Caoq/geo-seo-competitor-lens](https://github.com/Boom-Caoq/geo-seo-competitor-lens) at commit `49deea6cd227ed46e20edfe8138e60f1709505f2` (MIT); see [the decision record](../../../docs/history/20261111-competitive-landscape-skill.md). The optional prompt-discovery step was added in 2026-11 from a public AI-search practitioner discussion; see [the decision record](../../../docs/history/20261111-prompt-discovery.md). It is a hypothesis-generation aid, not a measured benchmark. In 2026-12, category-vs-buyer wording, paste-pack fallback, and diagnostic flags (`no_vendor_recommended`, `cited_not_named`, `name_collision`, wrong-fact tracing, cited `404` checks, and devtool execution checks) were selectively adapted from [wespreadjam/aeo-resources](https://github.com/wespreadjam/aeo-resources) and [wespreadjam/openaeo](https://github.com/wespreadjam/openaeo) (MIT), excluding fixed GEO quotas, mandatory `llms.txt`, and vendor promos.
