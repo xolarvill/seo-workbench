@@ -16,6 +16,7 @@ For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessin
 | New article built for search & AI citations | `keyword-research` / `seo-cluster` → `project-context` → `content-brief` → `write-content` → `schema` / `images` → `import-draft` | [Proof-backed new content](PLAYBOOKS.md#proof-backed-new-content) |
 | `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
 | AEO/GEO optimization or missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` (反推用户问法) → `ai-visibility-audit` / `competitive-landscape` → `seo-geo` + `featured-snippet-optimizer` / `content-brief` → `reddit-serp` / `youtube-seo` / `linkbuilding` → `changes add` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
+| Competitor SEO & AI search teardown | `reverse-engineer-seo` (+ `backlinks` / `seo-dataforseo`) → `ai-prompt-research` + `ai-visibility-audit` + `seo-geo` → `seo-plan` | [Competitor SEO and AI search reverse-engineering](PLAYBOOKS.md#competitor-seo-and-ai-search-reverse-engineering) |
 | Domain move, subdomain consolidation, or URL restructure | `domain-migration` → `sitemap` + `technical-audit` → `drift` + `changes add` | [Domain or URL migration](PLAYBOOKS.md#domain-or-url-migration) |
 | High traffic but low conversion | `statistics collect` → `clarity recordings` → `seo-sxo` / `page-cro` / `analytics-tracking` → `changes add` | [High-traffic, low-conversion diagnosis](PLAYBOOKS.md#high-traffic-low-conversion-diagnosis) |
 | Multiple pages competing for the same query | `pages refresh` → `keyword-deep-dive` → `improve-content` + `domain-migration` / `internal-link-review` → `changes add` | [Query cannibalization and consolidation](PLAYBOOKS.md#query-cannibalization-and-consolidation) |
@@ -69,7 +70,7 @@ Load on demand when the task hits AEO/GEO, migrations, links, media, regional/lo
 | [seo-sxo](seo-sxo/SKILL.md) | Diagnose search-intent or page-type mismatches when optimized pages stall |
 | [featured-snippet-optimizer](featured-snippet-optimizer/SKILL.md) | Adapt an answer section on a top-5 page to match observed snippet formats |
 | [seo-competitor-pages](seo-competitor-pages/SKILL.md) | Design URL structure, hub links, and eligible schema for `/vs` & alternatives pages |
-| [reverse-engineer-seo](reverse-engineer-seo/SKILL.md) | Teardown one site's non-brand organic acquisition patterns and transferable moves |
+| [reverse-engineer-seo](reverse-engineer-seo/SKILL.md) | Teardown one site's Google SEO & AI search (AEO/GEO) patterns, backlink loops, and stage-calibrated playbook |
 | [backlinks](backlinks/SKILL.md) | Analyze backlink profiles, anchors, suspicious links, and competitor gaps from exports/DataForSEO |
 | [linkbuilding](linkbuilding/SKILL.md) | Plan phase-appropriate link acquisition tactics from visible maturity signals |
 | [images](images/SKILL.md) | Audit image SEO, alt text, formats, responsive delivery, CLS, and lazy loading |

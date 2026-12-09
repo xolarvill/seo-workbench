@@ -1,13 +1,13 @@
 # 本地 skills 来源与上游比对参考
 
-本文件是技能来源维护入口，配套的 [skill-sources.json](skill-sources.json) 保存完整文件映射、内容指纹、本地历史和引用关系。最后核查：**2026-11-24（Asia/Shanghai）**。第 1 步建立来源基线；第 2、3 步已按[能力归属与目录迁移记录](history/20261029-skill-layout-migration.md)更新为 61 个一级入口（2026-11-17 增至 66 个；2026-11-24 增至 69 个）；2026-11-11 新增 competitive-landscape 竞对格局入口。
+本文件是技能来源维护入口，配套的 [skill-sources.json](skill-sources.json) 保存完整文件映射、内容指纹、本地历史和引用关系。最后核查：**2026-12-09（Asia/Shanghai）**。第 1 步建立来源基线；第 2、3 步已按[能力归属与目录迁移记录](history/20261029-skill-layout-migration.md)更新为 61 个一级入口（2026-11-17 增至 66 个；2026-11-24 增至 69 个）；2026-11-11 新增 competitive-landscape 竞对格局入口。
 
 第 4、5 步的[方法与运行适配记录](history/20261029-skill-methods-runtime-adaptation.md)保存了专业参考归属、失效执行引用的处理与验证。第 6、7、8 步见[写作与上游适配](history/20261029-skill-writing-upstream-adaptation.md)。第 9 步见[主动发现入口](history/20261029-skill-discovery-entrypoints.md)。第 10 步见[验收与维护](history/20261029-skills-acceptance-and-maintenance.md)。
 
 ## 快速查询
 
 - 查某个技能来自哪里：在下方入口表中找名称，打开固定版本的上游链接。
-- 查 references、assets、许可证等配套文件：在 JSON 的 `files` 中按 `local_path` 查找。当前 459 个受维护文件均有记录；原材料与派生方法保持独立来源身份。
+- 查 references、assets、许可证等配套文件：在 JSON 的 `files` 中按 `local_path` 查找。当前 461 个受维护文件均有记录；原材料与派生方法保持独立来源身份。
 - 查本地何时修改：查看 `first_local_record`、`last_local_change`，再用 Git 读取对应文件差异。
 - 查旧工具路径和断开的引用：在 JSON 的 `dependencies` 中按 `from_path` 或 `target` 查询。后续修复应更新这里的状态。
 - 查升级范围：比较同一来源的 `comparison_ref` 与新提交，按本文后面的步骤审阅。
@@ -42,6 +42,8 @@
 
 2026-11-24 另参考 [il.ly/blog/seo-skills](https://il.ly/blog/seo-skills)（[Illyism/seo-skills](https://github.com/Illyism/seo-skills)，MIT）按 Workbench 证据与人工确认边界新增场景剧本 [PLAYBOOKS.md](../skills/PLAYBOOKS.md) 与三个原生入口：[domain-migration](../skills/domain-migration/SKILL.md)、[reddit-serp](../skills/reddit-serp/SKILL.md)、[youtube-seo](../skills/youtube-seo/SKILL.md)，并补强既有技能的分诊树、可选项目证据库 `context/proof/`、竞品对比止损规则与商业页内链导流。
 
+2026-12-09 升级 [reverse-engineer-seo](../skills/reverse-engineer-seo/SKILL.md)：受 [@treg_ai 帖子](https://x.com/treg_ai/status/2128807264320696621)及 `superdesigndev/treg` 的 `rea-seo`（固定提交 `fd21fc24790a7993cdda9cbb68bbb4adb1a3d4f9`，`tools-registry License`）启发进行 Workbench 原生独立重写，未复制上游正文，方法框架与采用边界分别记录在 [teardown-framework.md](../skills/reverse-engineer-seo/references/teardown-framework.md) 与 [source-notes.md](../skills/reverse-engineer-seo/references/source-notes.md)。
+
 ## 当前清点范围
 
 | 来源 | 全部文件 | 活跃技能 | 专家原文 | 流程原文 | 与上游相同 | 与上游有差异 |
@@ -49,10 +51,10 @@
 | superseo | 125 | 11 | 0 | 0 | 86 | 39 |
 | claude-seo | 141 | 20 | 0 | 0 | 70 | 71 |
 | seomachine | 93 | 12 | 11 | 24 | 63 | 30 |
-| workbench | 79 | 14 | 0 | 0 | 不适用 | 不适用 |
+| workbench | 81 | 14 | 0 | 0 | 不适用 | 不适用 |
 | openseo-core | 12 | 0 | 0 | 0 | 12 | 0 |
 | openseo-experimental | 9 | 0 | 0 | 0 | 9 | 0 |
-| 合计 | **459** | **57** | **11** | **24** | **240** | **140** |
+| 合计 | **461** | **57** | **11** | **24** | **240** | **140** |
 
 原有 364 个文件的来源 ID 全部保留。新增组合入口和适配参考分别登记为 Workbench 文件，并通过 composed_from 或 derived_from 关联原记录；历史专家与流程原文保留在 third_party/skill-history。
 
@@ -86,7 +88,7 @@ JSON 覆盖 skills/ 和 third_party/skill-history/ 的受维护文件，不含�
 
 ## 引用关系与适配线索
 
-当前登记 1069 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
+当前登记 1112 处字面路径引用：Markdown 链接目标，以及指定前缀的无空白反引号路径。每条保存来源文件、行号、原始目标、解析位置和状态。它用于后续修复定位，不执行其中的命令。
 
 | 状态 | 解释 |
 |---|---|
@@ -296,7 +298,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [third_party/skill-history/seomachine/commands/scrub.md](../third_party/skill-history/seomachine/commands/scrub.md) | [.claude/commands/scrub.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/commands/scrub.md) | 相同 | `f0116d2` |
 | [third_party/skill-history/seomachine/commands/write.md](../third_party/skill-history/seomachine/commands/write.md) | [.claude/commands/write.md](https://github.com/TheCraigHewitt/seomachine/blob/120e7b46dc07c98382cd4f68ac5b6515ab9f2604/.claude/commands/write.md) | 相同 | `f0116d2` |
 
-### workbench / reference（61）
+### workbench / reference（63）
 
 | 当前文件 | 固定版本中的上游路径／派生来源 | 内容比对 | 本地首次记录 |
 |---|---|---|---|
@@ -340,6 +342,8 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 | [skills/product-marketing-context/references/context-template.md](../skills/product-marketing-context/references/context-template.md) | Workbench 本地方法 | 本地方法 | `7f16822` |
 | [skills/reader-experience-review/references/calibration.md](../skills/reader-experience-review/references/calibration.md) | Workbench 本地方法 | 本地方法 | `aff4dea` |
 | [skills/reader-experience-review/references/evidence-to-prose.md](../skills/reader-experience-review/references/evidence-to-prose.md) | Workbench 本地方法 | 本地方法 | `166260f` |
+| [skills/reverse-engineer-seo/references/source-notes.md](../skills/reverse-engineer-seo/references/source-notes.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/reverse-engineer-seo/references/teardown-framework.md](../skills/reverse-engineer-seo/references/teardown-framework.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
 | [skills/schema/references/search-eligibility.md](../skills/schema/references/search-eligibility.md) | Workbench 本地方法 | 本地方法 | `51376ad` |
 | [skills/semantic-gap-analysis/references/research-gap-workflow.md](../skills/semantic-gap-analysis/references/research-gap-workflow.md) | seomachine:.claude/commands/research-gaps.md | 本地方法 | `08d0679` |
 | [skills/seo-dataforseo/references/api-families.md](../skills/seo-dataforseo/references/api-families.md) | Workbench 本地方法 | 本地方法 | `7f16822` |

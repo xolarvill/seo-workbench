@@ -138,6 +138,26 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 
 ---
 
+## Competitor SEO and AI search reverse-engineering
+
+**When to use:** Dissecting how a target domain wins Google Search traffic and AI answer recommendations (`full`, `seo`, `aeo`, or `gap` mode against your own site) to produce a stage-calibrated playbook and explicit Do-Not-Copy guardrails.
+
+1. **Scope mode and collect baseline public + Workbench evidence**
+   - Skills/CLI: [reverse-engineer-seo](reverse-engineer-seo/SKILL.md) + `./seo --project <id> backlinks status --json` (and `./seo --project <id> gsc performance --days 28 --compare --json` / `./seo --project <id> pages refresh --json` in `gap` mode).
+   - Fetch free public signals first (`sitemap.xml`, `robots.txt`, representative page HTML); reuse supplied exports or authorized connectors via [seo-dataforseo](seo-dataforseo/SKILL.md) and [backlinks](backlinks/SKILL.md) only when needed and confirmed.
+2. **Peel Stage context and Google SEO layers (skip in `aeo` mode)**
+   - Establish SEO start/inflection timing, trajectory + 6-month drop warning check, brand vs. non-brand split, additive keyword groups, `sitemap.xml` hit rate per page family, within-family winner-vs-loser page anatomy, and backlink acquisition loops (enforcing minimum sample counts and Simpson's paradox guards).
+3. **Peel AI search visibility and reconcile with Google winners (skip in `seo` mode)**
+   - Skills: [ai-prompt-research](ai-prompt-research/SKILL.md) → [ai-visibility-audit](ai-visibility-audit/SKILL.md) → [seo-geo](seo-geo/SKILL.md).
+   - Run grounded buyer prompts across neutral families, verify brand facts against official pages, check `robots.txt` + raw-HTML parity, and test whether AI cites the target's Google winners or third-party roundups.
+4. **Deliver horizon-grouped playbook, Do-Not-Copy guardrails, and hand-offs**
+   - Deliver the 5-section project report with Short term / Mid-term / Long term moves, `What NOT to copy`, and comparable measurement re-checks.
+   - Hand selected targets to [keyword-research](keyword-research/SKILL.md), multi-competitor comparisons to [competitive-landscape](competitive-landscape/SKILL.md), Reddit/listicle queues (drafts only) to [reddit-serp](reddit-serp/SKILL.md) / [linkbuilding](linkbuilding/SKILL.md), and implementation sequencing to [seo-plan](seo-plan/SKILL.md).
+
+**Stop / done:** Report accounts additively for every sampled layer, separates `observed` from `hypothesis` and `not_observed`, pairs Google winners with AI citation sources, and lists stage-calibrated moves alongside explicit Do-Not-Copy patterns.
+
+---
+
 ## Domain or URL migration
 
 **When to use:** Moving domains, consolidating a subdomain (such as `blog.` into `/blog`), rebranding, or restructuring site URL paths.
