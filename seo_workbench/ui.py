@@ -437,6 +437,13 @@ class GeoSetUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=4_000)
 
 
+class GeoSetOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    set_ids: list[str] = Field(max_length=50)
+
+
 class GeoEngineCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -2789,6 +2796,14 @@ def create_app(
                 note=update.note,
                 base_revision=update.base_revision,
             ),
+        )
+
+    @app.put("/api/v1/projects/{project_id}/geo/sets/order")
+    def reorder_geo_sets(project_id: str, update: GeoSetOrder) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.reorder_sets(project_dir, update.set_ids, update.base_revision),
         )
 
     @app.patch("/api/v1/projects/{project_id}/geo/sets/{set_id}")
