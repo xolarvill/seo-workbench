@@ -399,6 +399,7 @@ class GeoQuestionCreate(BaseModel):
     family: str = Field(default="", max_length=80)
     branded: bool = False
     note: str = Field(default="", max_length=4_000)
+    set_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class GeoQuestionUpdate(BaseModel):
@@ -409,6 +410,7 @@ class GeoQuestionUpdate(BaseModel):
     family: str | None = Field(default=None, max_length=80)
     branded: bool | None = None
     note: str | None = Field(default=None, max_length=4_000)
+    set_id: str | None = Field(default=None, max_length=128)
 
 
 class GeoQuestionOrder(BaseModel):
@@ -416,6 +418,23 @@ class GeoQuestionOrder(BaseModel):
 
     base_revision: str = Field(pattern=REVISION_PATTERN)
     question_ids: list[str] = Field(max_length=500)
+    set_id: str | None = Field(default=None, max_length=128)
+
+
+class GeoSetCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    name: str = Field(min_length=1, max_length=80)
+    note: str = Field(default="", max_length=4_000)
+
+
+class GeoSetUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    name: str | None = Field(default=None, max_length=80)
+    note: str | None = Field(default=None, max_length=4_000)
 
 
 class GeoEngineCreate(BaseModel):
@@ -2722,6 +2741,7 @@ def create_app(
                 family=update.family,
                 branded=update.branded,
                 note=update.note,
+                set_id=update.set_id,
                 base_revision=update.base_revision,
             ),
         )
@@ -2750,7 +2770,44 @@ def create_app(
         project_dir = _project(project_id, projects_root)
         return _geo_mutate(
             project_id,
-            lambda: geo_sheet.reorder_questions(project_dir, update.question_ids, update.base_revision),
+            lambda: geo_sheet.reorder_questions(
+                project_dir,
+                update.question_ids,
+                update.base_revision,
+                set_id=update.set_id,
+            ),
+        )
+
+    @app.post("/api/v1/projects/{project_id}/geo/sets", status_code=201)
+    def create_geo_set(project_id: str, update: GeoSetCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.add_set(
+                project_dir,
+                update.name,
+                note=update.note,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.patch("/api/v1/projects/{project_id}/geo/sets/{set_id}")
+    def patch_geo_set(project_id: str, set_id: str, update: GeoSetUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision"})
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.update_set(project_dir, set_id, patch, update.base_revision),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/geo/sets/{set_id}")
+    def remove_geo_set(project_id: str, set_id: str, base_revision: str) -> dict[str, Any]:
+        if not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.delete_set(project_dir, set_id, base_revision),
         )
 
     @app.post("/api/v1/projects/{project_id}/geo/engines", status_code=201)

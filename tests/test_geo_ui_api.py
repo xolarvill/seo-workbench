@@ -43,7 +43,57 @@ def test_geo_api_sheet_editing_and_revision_conflict(tmp_path: Path) -> None:
         assert created.status_code == 201
         sheet = created.json()
         question_id = sheet["questions"][0]["id"]
+        assert sheet["questions"][0]["set_id"] == sheet["sets"][0]["id"]
         revision = sheet["revision"]
+
+        created_set = client.post(
+            "/api/v1/projects/store/geo/sets",
+            json={"base_revision": revision, "name": "Branded checks", "note": "Accuracy"},
+        )
+        assert created_set.status_code == 201
+        sheet = created_set.json()
+        set_id = next(item["id"] for item in sheet["sets"] if item["name"] == "Branded checks")
+        assert sheet["summary"]["sets"] == 2
+        revision = sheet["revision"]
+
+        branded_question = client.post(
+            "/api/v1/projects/store/geo/questions",
+            json={"base_revision": revision, "text": "does Store sell shelves", "branded": True, "set_id": set_id},
+        )
+        assert branded_question.status_code == 201
+        sheet = branded_question.json()
+        second_question_id = next(item["id"] for item in sheet["questions"] if item["set_id"] == set_id)
+        revision = sheet["revision"]
+
+        renamed_set = client.patch(
+            f"/api/v1/projects/store/geo/sets/{set_id}",
+            json={"base_revision": revision, "name": "Brand accuracy"},
+        )
+        assert renamed_set.status_code == 200
+        assert next(item["name"] for item in renamed_set.json()["sets"] if item["id"] == set_id) == "Brand accuracy"
+        revision = renamed_set.json()["revision"]
+
+        moved = client.patch(
+            f"/api/v1/projects/store/geo/questions/{second_question_id}",
+            json={"base_revision": revision, "set_id": sheet["sets"][0]["id"]},
+        )
+        assert moved.status_code == 200
+        assert next(item["set_id"] for item in moved.json()["questions"] if item["id"] == second_question_id) == sheet["sets"][0]["id"]
+        revision = moved.json()["revision"]
+
+        removed_set = client.delete(
+            f"/api/v1/projects/store/geo/sets/{set_id}",
+            params={"base_revision": revision},
+        )
+        assert removed_set.status_code == 200
+        assert [item["id"] for item in removed_set.json()["sets"]] == [sheet["sets"][0]["id"]]
+        revision = removed_set.json()["revision"]
+
+        last_set = client.delete(
+            f"/api/v1/projects/store/geo/sets/{sheet['sets'][0]['id']}",
+            params={"base_revision": revision},
+        )
+        assert last_set.status_code == 400
 
         stale = client.post(
             "/api/v1/projects/store/geo/questions",
@@ -74,9 +124,10 @@ def test_geo_api_sheet_editing_and_revision_conflict(tmp_path: Path) -> None:
 
         reordered = client.put(
             "/api/v1/projects/store/geo/questions/order",
-            json={"base_revision": revision, "question_ids": [question_id]},
+            json={"base_revision": revision, "question_ids": [question_id, second_question_id], "set_id": sheet["sets"][0]["id"]},
         )
         assert reordered.status_code == 200
+        assert [item["id"] for item in reordered.json()["questions"]] == [question_id, second_question_id]
         revision = reordered.json()["revision"]
 
         patched = client.patch(
