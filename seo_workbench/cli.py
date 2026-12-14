@@ -1492,6 +1492,16 @@ def cmd_geo(args: argparse.Namespace) -> int:
                 "set": next(item for item in view["sets"] if item["id"] == args.set_id),
                 "revision": view["revision"],
             }
+        elif action == "move":
+            view = geo_sheet.sheet_view(args.project_dir)
+            ids = [item["id"] for item in view["sets"]]
+            if args.set_id not in ids:
+                raise ValueError(f"set not found: {args.set_id}")
+            if args.index < 0 or args.index >= len(ids):
+                raise ValueError(f"index must be between 0 and {max(len(ids) - 1, 0)}")
+            ids.insert(args.index, ids.pop(ids.index(args.set_id)))
+            view = geo_sheet.reorder_sets(args.project_dir, ids, base_revision=base_revision)
+            payload = {"ok": True, "order": [item["id"] for item in view["sets"]], "revision": view["revision"]}
         else:
             view = geo_sheet.delete_set(args.project_dir, args.set_id, base_revision=base_revision)
             payload = {"ok": True, "deleted": args.set_id, "revision": view["revision"]}
@@ -2327,6 +2337,13 @@ def build_parser() -> argparse.ArgumentParser:
     geo_set_update.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
     geo_set_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_set_update.set_defaults(func=cmd_geo)
+
+    geo_set_move = subcmd(geo_set_sub, "move", "Move a question set to a zero-based position")
+    geo_set_move.add_argument("set_id", help="Set identifier")
+    geo_set_move.add_argument("--index", type=int, required=True, help="Zero-based target position")
+    geo_set_move.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_set_move.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_set_move.set_defaults(func=cmd_geo)
 
     geo_set_remove = subcmd(geo_set_sub, "remove", "Remove a question set, its questions, and their answer cells")
     geo_set_remove.add_argument("set_id", help="Set identifier")

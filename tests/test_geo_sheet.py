@@ -428,6 +428,10 @@ def test_geo_cli_edits_sheet_and_captures_answers(tmp_path: Path, capsys: pytest
     assert main([*base, "set", "update", branded_set["id"], "--name", "Brand accuracy", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["set"]["name"] == "Brand accuracy"
 
+    assert main([*base, "set", "move", branded_set["id"], "--index", "0", "--json"]) == 0
+    moved_sets = json.loads(capsys.readouterr().out)
+    assert moved_sets["order"] == [branded_set["id"], DEFAULT_SET_ID]
+
     assert main([*base, "question", "update", branded_question["id"], "--set", DEFAULT_SET_ID, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["question"]["set_id"] == DEFAULT_SET_ID
 
