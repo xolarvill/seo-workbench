@@ -28,6 +28,7 @@ A set is `{id, name, note}` plus timestamps.
 
 - A sheet always has at least one set. An empty sheet (and a legacy `geo-sheet-v1` file without `sets`) opens with a default set named `Base questions`; existing questions are assigned to it on load.
 - Set names are unique within a sheet (case-insensitive) and non-empty.
+- Sets are ordered; reordering sets changes only the set list order, not which questions belong to which set or the order of questions inside each set.
 - Questions are ordered within their set; reordering one set never moves questions in another set.
 - Editing a question's `set_id` moves it to another set. Its observations travel with it because cells key off `question_id`, not the set.
 - Deleting a set deletes every question in it and their observations; it is a destructive edit, not an archive. The last remaining set cannot be deleted.

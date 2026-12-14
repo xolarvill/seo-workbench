@@ -20,6 +20,7 @@ from seo_workbench.geo_sheet import (
     delete_question,
     delete_set,
     reorder_questions,
+    reorder_sets,
     save_observation,
     sheet_view,
     update_engine,
@@ -190,6 +191,14 @@ def test_sets_group_questions_with_shared_engines_and_reorder_per_set(tmp_path: 
     renamed = update_set(project_dir, branded_set["id"], {"name": "Brand accuracy"}, base_revision=moved["revision"], now=NOW)
     assert next(item for item in renamed["sets"] if item["id"] == branded_set["id"])["name"] == "Brand accuracy"
 
+    # Sets can be reordered without changing question membership or per-set order.
+    set_order = [branded_set["id"], DEFAULT_SET_ID]
+    reordered_sets = reorder_sets(project_dir, set_order, base_revision=renamed["revision"], now=NOW)
+    assert [item["id"] for item in reordered_sets["sets"]] == set_order
+    assert [item["id"] for item in reordered_sets["questions"] if item["set_id"] == DEFAULT_SET_ID] == [*base_ids, branded_question["id"]]
+    with pytest.raises(ValueError, match="every current set"):
+        reorder_sets(project_dir, [DEFAULT_SET_ID])
+
     with pytest.raises(ValueError, match="every current question"):
         reorder_questions(project_dir, [base_ids[0]], set_id=branded_set["id"])
 
@@ -198,7 +207,7 @@ def test_sets_group_questions_with_shared_engines_and_reorder_per_set(tmp_path: 
         project_dir,
         base_ids[0],
         {"set_id": branded_set["id"]},
-        base_revision=renamed["revision"],
+        base_revision=reordered_sets["revision"],
         now=NOW,
     )
     deleted = delete_set(project_dir, branded_set["id"], base_revision=emptied["revision"], now=NOW)

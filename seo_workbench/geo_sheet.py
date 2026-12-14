@@ -525,6 +525,27 @@ def update_set(
     return sheet_view(project_dir)
 
 
+def reorder_sets(
+    project_dir: Path,
+    set_ids: list[str],
+    base_revision: str | None = None,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    if not isinstance(set_ids, list) or any(not isinstance(item, str) for item in set_ids):
+        raise ValueError("set_ids must be a list of strings")
+
+    def apply(data: dict[str, Any]) -> None:
+        current_ids = [str(item.get("id", "")) for item in data["sets"]]
+        if sorted(set_ids) != sorted(current_ids) or len(set(set_ids)) != len(set_ids):
+            raise ValueError("set_ids must list every current set exactly once")
+        order = {set_id: index for index, set_id in enumerate(set_ids)}
+        data["sets"].sort(key=lambda item: order[str(item.get("id", ""))])
+
+    _mutate(project_dir, base_revision, apply, now=now)
+    return sheet_view(project_dir)
+
+
 def delete_set(
     project_dir: Path,
     set_id: str,
