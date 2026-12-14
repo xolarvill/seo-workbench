@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   ClipboardPaste,
   Copy,
   ExternalLink,
@@ -10,6 +11,7 @@ import {
   Settings2,
   Sparkles,
   Target,
+  Trash2,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -43,7 +45,7 @@ import type {
 import { Drawer } from "../../components/Drawer";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { StatusPill, type StatusTone } from "../../components/StatusPill";
-import { ExpandingSearch, WorkbenchFrame, chrome } from "../../components/WorkbenchChrome";
+import { ExpandingSearch, GhostPopover, WorkbenchFrame, chrome } from "../../components/WorkbenchChrome";
 import { useViewData } from "../../hooks/useWorkbenchData";
 import { cn } from "../../lib/utils";
 import styles from "./GeoWorkbenchPage.module.css";
@@ -55,7 +57,6 @@ type Props = { projectId: string; refreshKey: number; section: GeoSection };
 type DrawerState =
   | { kind: "question"; questionId?: string }
   | { kind: "capture"; questionId: string; engineId: string }
-  | { kind: "sets" }
   | { kind: "engines" }
   | { kind: "grounding" }
   | null;
@@ -418,50 +419,98 @@ function SetRow({
   onUpdate: (patch: { name: string; note: string }) => Promise<boolean>;
   saving: boolean;
 }) {
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(questionSet.name);
   const [note, setNote] = useState(questionSet.note);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const dirty = name !== questionSet.name || note !== questionSet.note;
+
+  const beginEdit = () => {
+    setName(questionSet.name);
+    setNote(questionSet.note);
+    setConfirmRemove(false);
+    setEditing(true);
+  };
+  const cancelEdit = () => {
+    setName(questionSet.name);
+    setNote(questionSet.note);
+    setEditing(false);
+  };
+  const submitEdit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim()) return;
+    const ok = await onUpdate({ name, note });
+    if (ok) setEditing(false);
+  };
+  const submitRemove = async () => {
+    const ok = await onRemove();
+    if (ok) setConfirmRemove(false);
+  };
 
   return (
-    <div className={styles.engineRow}>
-      <div className={styles.engineFields}>
-        <label className={styles.field}>
-          <span>Name</span>
-          <input aria-label={`Set name for ${questionSet.name}`} value={name} onChange={(event) => setName(event.target.value)} />
-        </label>
-        <label className={styles.field}>
-          <span>Note</span>
-          <input aria-label={`Set note for ${questionSet.name}`} value={note} placeholder="What this group of questions is for" onChange={(event) => setNote(event.target.value)} />
-        </label>
-      </div>
-      <div className={styles.engineActions}>
-        <span className={styles.muted}>{questionCount} question{questionCount === 1 ? "" : "s"}</span>
-        {active ? (
-          <StatusPill value="active set" tone="info" />
-        ) : (
-          <button type="button" className={styles.softButton} aria-label={`View set ${questionSet.name}`} disabled={saving} onClick={onSelect}>View set</button>
-        )}
-        <button type="button" className={styles.softButton} aria-label={`Save set ${questionSet.name}`} disabled={saving || !dirty || !name.trim()} onClick={() => void onUpdate({ name, note })}>Save set</button>
-        {confirmRemove ? (
-          <>
-            <span className={styles.confirmText}>
-              Removes {questionCount} question{questionCount === 1 ? "" : "s"} and their answer cells.
+    <div className={cn(styles.setRow, active && styles.setRowActive)}>
+      {editing ? (
+        <form className={styles.setEditForm} onSubmit={submitEdit}>
+          <label className={styles.field}>
+            <span>Name</span>
+            <input aria-label={`Set name for ${questionSet.name}`} value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span>Note</span>
+            <input aria-label={`Set note for ${questionSet.name}`} value={note} placeholder="What this group of questions is for" onChange={(event) => setNote(event.target.value)} />
+          </label>
+          <div className={styles.setFormActions}>
+            <button type="button" className={styles.softButton} onClick={cancelEdit}>Cancel</button>
+            <button type="submit" className={styles.primaryButton} aria-label={`Save set ${questionSet.name}`} disabled={saving || !name.trim()}>Save set</button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <div className={styles.setInfo}>
+            <button
+              type="button"
+              className={styles.setNameButton}
+              aria-label={`Use set ${questionSet.name}`}
+              aria-current={active ? "true" : undefined}
+              title={active ? "Active set" : "Switch to this set"}
+              onClick={onSelect}
+            >
+              {active ? <Check aria-hidden="true" size={13} /> : <span className={styles.setDot} aria-hidden="true" />}
+              <span>{questionSet.name}</span>
+            </button>
+            <span className={styles.setMeta}>
+              {questionCount} question{questionCount === 1 ? "" : "s"}
+              {questionSet.note ? ` · ${questionSet.note}` : ""}
             </span>
-            <button type="button" className={styles.dangerButton} aria-label={`Confirm remove set ${questionSet.name}`} disabled={saving} onClick={() => void onRemove()}>Confirm remove set</button>
+          </div>
+          <div className={styles.setRowActions}>
+            {active ? <StatusPill value="active" tone="info" /> : null}
+            <button type="button" className={styles.iconButtonSmall} aria-label={`Edit set ${questionSet.name}`} title="Edit set" onClick={beginEdit}>
+              <Pencil aria-hidden="true" size={12} />
+            </button>
+            {canRemove ? (
+              <button type="button" className={cn(styles.iconButtonSmall, styles.dangerIcon)} aria-label={`Remove set ${questionSet.name}`} title="Remove set" onClick={() => { setEditing(false); setConfirmRemove(true); }}>
+                <Trash2 aria-hidden="true" size={12} />
+              </button>
+            ) : null}
+          </div>
+        </>
+      )}
+      {confirmRemove ? (
+        <div className={styles.setConfirm}>
+          <span className={styles.confirmText}>
+            Removes {questionCount} question{questionCount === 1 ? "" : "s"} and their answer cells.
+          </span>
+          <div className={styles.setFormActions}>
             <button type="button" className={styles.softButton} onClick={() => setConfirmRemove(false)}>Cancel</button>
-          </>
-        ) : canRemove ? (
-          <button type="button" className={styles.dangerButton} aria-label={`Remove set ${questionSet.name}`} disabled={saving} onClick={() => setConfirmRemove(true)}>Remove set</button>
-        ) : (
-          <span className={styles.muted}>A sheet keeps at least one set</span>
-        )}
-      </div>
+            <button type="button" className={styles.dangerButton} aria-label={`Confirm remove set ${questionSet.name}`} disabled={saving} onClick={() => void submitRemove()}>Remove set</button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function SetsForm({
+function SetsManager({
   sheet,
   activeSetId,
   onSelect,
@@ -489,9 +538,12 @@ function SetsForm({
   };
 
   return (
-    <div className={styles.drawerBody}>
-      <p className={styles.captureHint}>Each set owns its own group of questions. AI targets, grounding, and answer cells stay sheet-wide so sets remain comparable.</p>
-      <div className={styles.engineList}>
+    <div className={styles.setsManager}>
+      <div className={styles.setsPanelHead}>
+        <strong>Question sets</strong>
+        <small>{sheet.sets.length} set{sheet.sets.length === 1 ? "" : "s"} · one group of questions each</small>
+      </div>
+      <div className={styles.setList}>
         {sheet.sets.map((questionSet) => (
           <SetRow
             key={`${questionSet.id}:${questionSet.updated_at ?? ""}`}
@@ -506,7 +558,7 @@ function SetsForm({
           />
         ))}
       </div>
-      <form className={styles.addRowForm} onSubmit={submit}>
+      <form className={cn(styles.addRowForm, styles.setsAddForm)} onSubmit={submit}>
         <span className={styles.formSectionLabel}>Add question set</span>
         <div className={styles.fieldGrid}>
           <label className={styles.field}>
@@ -522,6 +574,7 @@ function SetsForm({
           <button type="submit" className={styles.primaryButton} disabled={saving || !newName.trim()}>Add set</button>
         </div>
       </form>
+      <p className={styles.setsHint}>AI targets, grounding, and answer cells stay sheet-wide so sets remain comparable.</p>
     </div>
   );
 }
@@ -825,24 +878,6 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
         </Drawer>
       );
     }
-    if (drawer.kind === "sets") {
-      return (
-        <Drawer eyebrow="Groups" label="Question sets" onClose={closeDrawer} title="Question sets">
-          <div className={styles.drawerBody}>
-            {alert}
-            <SetsForm
-              sheet={sheet}
-              activeSetId={activeSetId}
-              onSelect={(setId) => { setSelectedSetId(setId); closeDrawer(); }}
-              onAdd={createSet}
-              onUpdate={editSet}
-              onRemove={removeSet}
-              saving={saving}
-            />
-          </div>
-        </Drawer>
-      );
-    }
     if (drawer.kind === "engines") {
       return (
         <Drawer eyebrow="Columns" label="AI targets" onClose={closeDrawer} title="AI targets">
@@ -1081,10 +1116,23 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                 <Plus aria-hidden="true" size={14} />
                 Question
               </button>
-              <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "sets" })}>
-                <Layers aria-hidden="true" size={14} />
-                Sets
-              </button>
+              <GhostPopover
+                label="Manage question sets"
+                align="end"
+                buttonClassName={styles.dockButton}
+                panelClassName={styles.setsPanel}
+                trigger={<><Layers aria-hidden="true" size={14} />Sets</>}
+              >
+                <SetsManager
+                  sheet={sheet}
+                  activeSetId={activeSetId}
+                  onSelect={(setId) => setSelectedSetId(setId)}
+                  onAdd={createSet}
+                  onUpdate={editSet}
+                  onRemove={removeSet}
+                  saving={saving}
+                />
+              </GhostPopover>
               <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "engines" })}>
                 <Settings2 aria-hidden="true" size={14} />
                 AI targets

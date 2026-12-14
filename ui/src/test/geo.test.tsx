@@ -290,7 +290,7 @@ describe("GEO question sheet workbench", () => {
     ));
     await waitFor(() => expect(screen.queryByLabelText("Question text")).toBeNull());
 
-    fireEvent.click(screen.getByRole("button", { name: "Sets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Manage question sets" }));
     fireEvent.change(await screen.findByLabelText("New set name"), { target: { value: "Comparison" } });
     fireEvent.change(screen.getByLabelText("New set note"), { target: { value: "Head-to-head" } });
     fireEvent.click(screen.getByRole("button", { name: "Add set" }));
@@ -300,6 +300,7 @@ describe("GEO question sheet workbench", () => {
       revision,
     ));
 
+    fireEvent.click(screen.getByRole("button", { name: "Edit set Branded checks" }));
     fireEvent.change(screen.getByLabelText("Set name for Branded checks"), { target: { value: "Brand accuracy" } });
     fireEvent.click(screen.getByRole("button", { name: "Save set Branded checks" }));
     await waitFor(() => expect(client.updateGeoSet).toHaveBeenCalledWith(

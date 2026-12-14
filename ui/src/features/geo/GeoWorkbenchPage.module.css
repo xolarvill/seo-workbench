@@ -722,3 +722,213 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Question set popover manager */
+.setsPanel.setsPanel {
+  width: 390px;
+  max-width: min(420px, calc(100vw - 48px));
+  padding: 12px;
+}
+
+.setsManager {
+  display: grid;
+  gap: 9px;
+}
+
+.setsPanelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.setsPanelHead strong {
+  color: var(--ink);
+  font: 650 12px var(--font-ui);
+}
+
+.setsPanelHead small {
+  color: var(--muted);
+  font: 10px var(--font-mono);
+  text-align: right;
+}
+
+.setList {
+  display: grid;
+  gap: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.setRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 5px 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: var(--canvas);
+}
+
+.setRowActive {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+
+.setInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setNameButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 600 12px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.setNameButton:hover {
+  color: var(--primary-dark);
+}
+
+.setNameButton svg {
+  flex: 0 0 auto;
+  color: var(--primary-dark);
+}
+
+.setDot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--separator-strong);
+}
+
+.setMeta {
+  overflow: hidden;
+  color: var(--muted);
+  font: 10px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setRowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.iconButtonSmall {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.iconButtonSmall:hover:not(:disabled) {
+  border-color: var(--separator);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.iconButtonSmall:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.iconButtonSmall:disabled {
+  cursor: not-allowed;
+  opacity: .4;
+}
+
+.dangerIcon:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger-dark);
+  background: var(--danger-wash);
+}
+
+.setEditForm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 7px;
+}
+
+.setEditForm .field input {
+  min-height: 28px;
+  padding: 4px 7px;
+}
+
+.setFormActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.setEditForm .primaryButton,
+.setEditForm .softButton,
+.setConfirm .dangerButton,
+.setConfirm .softButton {
+  min-height: 26px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.setConfirm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.setConfirm .confirmText {
+  margin-right: 0;
+}
+
+.setsPanel .setsAddForm {
+  gap: 7px;
+  padding: 9px;
+  border-radius: 8px;
+}
+
+.setsPanel .setsAddForm .fieldGrid {
+  gap: 7px;
+}
+
+.setsPanel .setsAddForm .field input {
+  min-height: 28px;
+  padding: 4px 7px;
+}
+
+.setsPanel .setsAddForm .formActions {
+  padding-top: 0;
+}
+
+.setsPanel .setsAddForm .primaryButton {
+  min-height: 28px;
+  font-size: 11px;
+}
+
+.setsHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}

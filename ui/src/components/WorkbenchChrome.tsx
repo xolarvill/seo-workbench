@@ -75,9 +75,10 @@ export function GhostIconButton({ badge, children, disabled, label, onClick, pre
   );
 }
 
-export function GhostPopover({ align = "end", badge, children, label, panelClassName, trigger }: {
+export function GhostPopover({ align = "end", badge, buttonClassName, children, label, panelClassName, trigger }: {
   align?: "start" | "end";
   badge?: ReactNode;
+  buttonClassName?: string;
   children: ReactNode;
   label: string;
   panelClassName?: string;
@@ -105,7 +106,7 @@ export function GhostPopover({ align = "end", badge, children, label, panelClass
 
   return (
     <div ref={ref} className={styles.menu}>
-      <button type="button" className={styles.iconButton} aria-label={label} aria-expanded={open} data-active={open ? "true" : undefined} onClick={() => setOpen((current) => !current)}>
+      <button type="button" className={buttonClassName ?? styles.iconButton} aria-label={label} aria-expanded={open} data-active={open ? "true" : undefined} onClick={() => setOpen((current) => !current)}>
         {trigger}
         {badge ? <b className={styles.countBadge}>{badge}</b> : null}
       </button>
