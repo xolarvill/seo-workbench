@@ -49,6 +49,7 @@ Load the reference before substantive work or contract changes in that area; ski
 | First-time setup & project onboarding | [`docs/reference/setup.md`](docs/reference/setup.md) | Inspect with `doctor --json` before installing; confirm before installing system packages or paid/auth integrations |
 | Keyword, topic, or page ownership | [`docs/reference/keyword-context-maintenance.md`](docs/reference/keyword-context-maintenance.md), `context/target-keywords.md` | Keep one primary register instead of silently dropping past targets |
 | Competitive landscape or comparison | [`skills/competitive-landscape/SKILL.md`](skills/competitive-landscape/SKILL.md), `context/competitors.md` | Never invent authority/traffic numbers or collapse comparison to a single score |
+| GEO base questions and anonymous AI answer captures | [`docs/reference/geo-question-sheet.md`](docs/reference/geo-question-sheet.md), `strategy/geo-questions.json` | Manual anonymous-mode captures only; never auto-query AI engines or treat unobserved cells as zero |
 | Reader-facing prose | [`skills/reader-experience-review/SKILL.md`](skills/reader-experience-review/SKILL.md) | Use one expression policy; skip extra style passes |
 | Technical audit, technology, and audit diff | [`docs/reference/technical-audit.md`](docs/reference/technical-audit.md) | Separate confirmed defects from partial/incomparable coverage gaps |
 | Performance (Lighthouse, CrUX) | [`docs/reference/google-integrations.md`](docs/reference/google-integrations.md) | Label Lighthouse as lab diagnostics and CrUX as field truth |

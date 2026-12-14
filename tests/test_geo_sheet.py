@@ -247,3 +247,81 @@ def test_validate_geo_sheet_reports_references_and_shape(tmp_path: Path) -> None
     issues = validate_geo_sheet(broken)
     assert any("unknown question" in issue for issue in issues)
     assert validate_geo_sheet([]) == ["geo-questions.json must be a JSON object"]
+
+
+def test_geo_cli_edits_sheet_and_captures_answers(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from seo_workbench.cli import main
+
+    project_dir = _project(tmp_path)
+    base = ["--project-dir", str(project_dir), "geo"]
+
+    assert main([*base, "grounding", "--market", "US English", "--alias", "Neational", "--json"]) == 0
+    grounding = json.loads(capsys.readouterr().out)
+    assert grounding["grounding"]["market"] == "US English"
+    assert grounding["grounding"]["aliases"] == ["Neational"]
+
+    assert main([*base, "question", "add", "best calming chews for dogs", "--family", "Category", "--json"]) == 0
+    added = json.loads(capsys.readouterr().out)
+    question_id = added["question"]["id"]
+
+    assert main([*base, "engine", "add", "Grok", "--url", "https://grok.com/", "--json"]) == 0
+    engine = json.loads(capsys.readouterr().out)["engine"]
+    assert engine["label"] == "Grok"
+
+    answer_file = tmp_path / "answer.txt"
+    answer_file.write_text("It depends on the dog and your vet's advice.", encoding="utf-8")
+    assert main(
+        [
+            *base,
+            "observe",
+            question_id,
+            engine["id"],
+            "--answer-file",
+            str(answer_file),
+            "--citation",
+            "https://example.com/a",
+            "--citation",
+            "https://example.com/b",
+            "--mentioned",
+            "no",
+            "--captured-at",
+            "2026-12-14",
+            "--capture-note",
+            "incognito desktop",
+            "--json",
+        ]
+    ) == 0
+    observed = json.loads(capsys.readouterr().out)["observation"]
+    assert observed["status"] == "answered"
+    assert observed["citations"] == ["https://example.com/a", "https://example.com/b"]
+    assert observed["signals"]["mentioned"] is False
+    assert observed["capture"]["anonymous"] is True
+    assert observed["capture"]["note"] == "incognito desktop"
+
+    assert main([*base, "show", "--json"]) == 0
+    view = json.loads(capsys.readouterr().out)
+    assert view["summary"]["observed_cells"] == 1
+    assert view["questions"][0]["text"] == "best calming chews for dogs"
+
+    assert main([*base, "clear", question_id, engine["id"], "--json"]) == 0
+    cleared = json.loads(capsys.readouterr().out)
+    assert cleared["cleared"] == f"{question_id}/{engine['id']}"
+
+    assert main(["--project-dir", str(project_dir), "validate", "--json"]) == 0
+    validation = json.loads(capsys.readouterr().out)
+    assert validation["ok"] is True
+
+
+def test_validate_project_flags_broken_geo_sheet(tmp_path: Path) -> None:
+    from seo_workbench.validation import validate_project
+
+    project_dir = _project(tmp_path)
+    add_question(project_dir, "question one", now=NOW)
+    path = project_dir / STORE_PATH
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["observations"] = [{"id": "o-x", "question_id": "q-gone", "engine_id": "chatgpt", "status": "answered"}]
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    result = validate_project(project_dir)
+    assert result["ok"] is False
+    assert any(issue["code"] == "geo_sheet.invalid" for issue in result["issues"])

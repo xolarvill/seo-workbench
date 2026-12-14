@@ -72,6 +72,7 @@ from seo_workbench.presentation import (
 )
 from seo_workbench.report_archive import REPORT_CATEGORIES, list_report_archive, scaffold_weekly_report
 from seo_workbench.seo_changes import CHANGE_STATUSES, CHANGE_TYPES, list_changes, record_change, update_change_status
+from seo_workbench import geo_sheet
 from seo_workbench.seo_outcomes import evaluate_change, evaluate_change_with_fresh_gsc
 from seo_workbench.statistics_pipeline import collect_statistics
 from seo_workbench.technology import collect_from_state as collect_technology_from_state
@@ -1447,6 +1448,169 @@ def cmd_changes_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_geo(args: argparse.Namespace) -> int:
+    command = getattr(args, "geo_command", "")
+    base_revision = getattr(args, "base_revision", None)
+    if command == "show":
+        view = geo_sheet.sheet_view(args.project_dir)
+        if args.json_output:
+            print_json(view)
+            return 0
+        summary = view["summary"]
+        print(
+            f"{summary['questions']} questions x {summary['engines']} engines "
+            f"({summary['observed_cells']}/{summary['cells']} cells observed)"
+        )
+        for question in view["questions"]:
+            tags = " ".join(tag for tag in (question.get("family") or "", "branded" if question.get("branded") else "") if tag)
+            print(f"{question['id']}  {question['text']}" + (f"  [{tags}]" if tags else ""))
+        return 0
+
+    if command == "question":
+        action = args.question_command
+        if action == "add":
+            view = geo_sheet.add_question(
+                args.project_dir,
+                args.text,
+                family=args.family or "",
+                branded=args.branded or False,
+                note=args.note or "",
+                base_revision=base_revision,
+            )
+            payload = {"ok": True, "question": view["questions"][-1], "revision": view["revision"]}
+        elif action == "update":
+            patch = {}
+            for field, value in (
+                ("text", args.text),
+                ("family", args.family),
+                ("branded", args.branded),
+                ("note", args.note),
+            ):
+                if value is not None:
+                    patch[field] = value
+            view = geo_sheet.update_question(args.project_dir, args.question_id, patch, base_revision=base_revision)
+            payload = {
+                "ok": True,
+                "question": next(item for item in view["questions"] if item["id"] == args.question_id),
+                "revision": view["revision"],
+            }
+        elif action == "remove":
+            view = geo_sheet.delete_question(args.project_dir, args.question_id, base_revision=base_revision)
+            payload = {"ok": True, "deleted": args.question_id, "revision": view["revision"]}
+        else:
+            view = geo_sheet.sheet_view(args.project_dir)
+            ids = [item["id"] for item in view["questions"]]
+            if args.question_id not in ids:
+                raise ValueError(f"question not found: {args.question_id}")
+            if args.index < 0 or args.index >= len(ids):
+                raise ValueError(f"index must be between 0 and {max(len(ids) - 1, 0)}")
+            ids.insert(args.index, ids.pop(ids.index(args.question_id)))
+            view = geo_sheet.reorder_questions(args.project_dir, ids, base_revision=base_revision)
+            payload = {"ok": True, "order": [item["id"] for item in view["questions"]], "revision": view["revision"]}
+    elif command == "engine":
+        action = args.engine_command
+        if action == "add":
+            view = geo_sheet.add_engine(
+                args.project_dir,
+                args.label,
+                url=args.url or "",
+                anonymous_default=args.anonymous_default if args.anonymous_default is not None else True,
+                note=args.note or "",
+                base_revision=base_revision,
+            )
+            payload = {"ok": True, "engine": view["engines"][-1], "revision": view["revision"]}
+        elif action == "update":
+            patch = {}
+            for field, value in (
+                ("label", args.label),
+                ("url", args.url),
+                ("anonymous_default", args.anonymous_default),
+                ("note", args.note),
+            ):
+                if value is not None:
+                    patch[field] = value
+            view = geo_sheet.update_engine(args.project_dir, args.engine_id, patch, base_revision=base_revision)
+            payload = {
+                "ok": True,
+                "engine": next(item for item in view["engines"] if item["id"] == args.engine_id),
+                "revision": view["revision"],
+            }
+        else:
+            view = geo_sheet.delete_engine(args.project_dir, args.engine_id, base_revision=base_revision)
+            payload = {"ok": True, "deleted": args.engine_id, "revision": view["revision"]}
+    elif command == "grounding":
+        patch = {}
+        for field in ("brand", "site", "market", "audience", "notes"):
+            value = getattr(args, field)
+            if value is not None:
+                patch[field] = value
+        if args.alias:
+            patch["aliases"] = args.alias
+        if args.disambiguation:
+            patch["disambiguation"] = args.disambiguation
+        view = geo_sheet.update_grounding(args.project_dir, patch, base_revision=base_revision)
+        payload = {"ok": True, "grounding": view["grounding"], "revision": view["revision"]}
+    elif command == "observe":
+        answer = args.answer
+        if args.answer_file:
+            answer = args.answer_file.read_text(encoding="utf-8")
+        payload_input = {"note": args.note or ""}
+        if args.status:
+            payload_input["status"] = args.status
+        if answer is not None:
+            payload_input["answer"] = answer
+        if args.citation:
+            payload_input["citations"] = args.citation
+        if args.captured_at:
+            payload_input["captured_at"] = args.captured_at
+        signals = {}
+        for key in geo_sheet.SIGNAL_KEYS:
+            value = getattr(args, key)
+            if value is not None:
+                signals[key] = {"yes": True, "no": False, "unknown": None}[value]
+        if signals:
+            payload_input["signals"] = signals
+        if args.signed_in or args.anonymous or args.capture_note or args.session:
+            capture = {
+                "session": args.session or "",
+                "note": args.capture_note or "",
+            }
+            if args.signed_in:
+                capture["anonymous"] = False
+                capture["logged_out"] = False
+            elif args.anonymous:
+                capture["anonymous"] = True
+                capture["logged_out"] = True
+            payload_input["capture"] = capture
+        view = geo_sheet.save_observation(
+            args.project_dir,
+            args.question_id,
+            args.engine_id,
+            payload_input,
+            base_revision=base_revision,
+        )
+        observation = next(
+            item
+            for item in view["observations"]
+            if item["question_id"] == args.question_id and item["engine_id"] == args.engine_id
+        )
+        payload = {"ok": True, "observation": observation, "revision": view["revision"]}
+    else:
+        view = geo_sheet.delete_observation(
+            args.project_dir,
+            args.question_id,
+            args.engine_id,
+            base_revision=base_revision,
+        )
+        payload = {"ok": True, "cleared": f"{args.question_id}/{args.engine_id}", "revision": view["revision"]}
+
+    if args.json_output:
+        print_json(payload)
+        return 0
+    print(payload.get("revision", payload.get("ok")))
+    return 0
+
+
 def cmd_changes_evaluate(args: argparse.Namespace) -> int:
     if args.refresh_gsc:
         report, path = evaluate_change_with_fresh_gsc(
@@ -2097,6 +2261,116 @@ def build_parser() -> argparse.ArgumentParser:
     changes_evaluate.add_argument("--business-json", type=Path, help="Explicit business-signals artifact path")
     changes_evaluate.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     changes_evaluate.set_defaults(func=cmd_changes_evaluate)
+
+    geo = subcmd(sub, "geo", "Edit the GEO base-question sheet and record manual anonymous AI answer captures")
+    geo_sub = geo.add_subparsers(dest="geo_command", required=True)
+    geo_show = subcmd(geo_sub, "show", "Show the GEO sheet view (grounding, engines, questions, cells)")
+    geo_show.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_show.set_defaults(func=cmd_geo)
+
+    geo_question = subcmd(geo_sub, "question", "Add, edit, reorder, or remove base questions")
+    geo_question_sub = geo_question.add_subparsers(dest="question_command", required=True)
+    geo_question_add = subcmd(geo_question_sub, "add", "Add a base question row")
+    geo_question_add.add_argument("text", help="Exact question wording asked to each engine")
+    geo_question_add.add_argument("--family", help="Loose buyer family such as Category, Problem, Comparison, or Price/Fit")
+    geo_question_add.add_argument("--branded", action="store_true", help="Mark as a branded accuracy question instead of neutral discovery")
+    geo_question_add.add_argument("--note", help="Operator note about the question")
+    geo_question_add.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_question_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_question_add.set_defaults(func=cmd_geo)
+
+    geo_question_update = subcmd(geo_question_sub, "update", "Update a base question")
+    geo_question_update.add_argument("question_id", help="Question identifier")
+    geo_question_update.add_argument("--text", help="New exact question wording")
+    geo_question_update.add_argument("--family", help="New loose buyer family")
+    geo_question_branded = geo_question_update.add_mutually_exclusive_group()
+    geo_question_branded.add_argument("--branded", action="store_const", const=True, dest="branded", help="Mark as a branded accuracy question")
+    geo_question_branded.add_argument("--neutral", action="store_const", const=False, dest="branded", help="Mark as a neutral discovery question")
+    geo_question_update.add_argument("--note", help="New operator note")
+    geo_question_update.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_question_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_question_update.set_defaults(func=cmd_geo)
+
+    geo_question_remove = subcmd(geo_question_sub, "remove", "Remove a base question and its answer cells")
+    geo_question_remove.add_argument("question_id", help="Question identifier")
+    geo_question_remove.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_question_remove.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_question_remove.set_defaults(func=cmd_geo)
+
+    geo_question_move = subcmd(geo_question_sub, "move", "Move a base question to a zero-based position")
+    geo_question_move.add_argument("question_id", help="Question identifier")
+    geo_question_move.add_argument("--index", type=int, required=True, help="Zero-based target position")
+    geo_question_move.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_question_move.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_question_move.set_defaults(func=cmd_geo)
+
+    geo_engine = subcmd(geo_sub, "engine", "Add, rename, edit, or remove target AI engine columns")
+    geo_engine_sub = geo_engine.add_subparsers(dest="engine_command", required=True)
+    geo_engine_add = subcmd(geo_engine_sub, "add", "Add a target AI engine column")
+    geo_engine_add.add_argument("label", help="Engine display label")
+    geo_engine_add.add_argument("--url", help="Optional engine URL opened by hand in the UI")
+    geo_engine_add.add_argument("--anonymous-default", action=argparse.BooleanOptionalAction, default=None, help="Default new captures in this column to anonymous mode")
+    geo_engine_add.add_argument("--note", help="Operator note about the engine")
+    geo_engine_add.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_engine_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_engine_add.set_defaults(func=cmd_geo)
+
+    geo_engine_update = subcmd(geo_engine_sub, "update", "Update a target AI engine column")
+    geo_engine_update.add_argument("engine_id", help="Engine identifier")
+    geo_engine_update.add_argument("--label", help="New engine display label")
+    geo_engine_update.add_argument("--url", help="New optional engine URL")
+    geo_engine_update.add_argument("--anonymous-default", action=argparse.BooleanOptionalAction, default=None, help="Default new captures in this column to anonymous mode")
+    geo_engine_update.add_argument("--note", help="New operator note")
+    geo_engine_update.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_engine_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_engine_update.set_defaults(func=cmd_geo)
+
+    geo_engine_remove = subcmd(geo_engine_sub, "remove", "Remove a target AI engine column and its answer cells")
+    geo_engine_remove.add_argument("engine_id", help="Engine identifier")
+    geo_engine_remove.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_engine_remove.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_engine_remove.set_defaults(func=cmd_geo)
+
+    geo_grounding = subcmd(geo_sub, "grounding", "Update the sheet grounding block")
+    geo_grounding.add_argument("--brand", help="Brand name answers are checked against")
+    geo_grounding.add_argument("--site", help="Owned site URL")
+    geo_grounding.add_argument("--market", help="Market/region and language")
+    geo_grounding.add_argument("--audience", help="Audience or user job behind the questions")
+    geo_grounding.add_argument("--alias", action="append", help="Brand alias or alternate spelling (repeatable; replaces the list)")
+    geo_grounding.add_argument("--disambiguation", action="append", help="Disambiguation term (repeatable; replaces the list)")
+    geo_grounding.add_argument("--notes", help="Free-form scope notes")
+    geo_grounding.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_grounding.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_grounding.set_defaults(func=cmd_geo)
+
+    geo_observe = subcmd(geo_sub, "observe", "Record one manual anonymous-mode answer capture for a question x engine cell")
+    geo_observe.add_argument("question_id", help="Question identifier (row)")
+    geo_observe.add_argument("engine_id", help="Engine identifier (column)")
+    geo_observe.add_argument("--status", choices=geo_sheet.OBSERVATION_STATUSES, help="Observation status (defaults to answered when --answer is non-empty)")
+    geo_observe_answer = geo_observe.add_mutually_exclusive_group()
+    geo_observe_answer.add_argument("--answer", help="Pasted answer text")
+    geo_observe_answer.add_argument("--answer-file", type=Path, help="Read the pasted answer text from a UTF-8 file")
+    geo_observe.add_argument("--citation", action="append", help="Cited source URL/string (repeatable)")
+    geo_observe.add_argument("--captured-at", help="Capture date or timestamp (defaults to now)")
+    geo_observe.add_argument("--note", help="Operator note about this cell")
+    geo_observe.add_argument("--mentioned", choices=["yes", "no", "unknown"], help="Did the answer mention the brand?")
+    geo_observe.add_argument("--recommended", choices=["yes", "no", "unknown"], help="Did the answer recommend the brand?")
+    geo_observe.add_argument("--cited", choices=["yes", "no", "unknown"], help="Did the answer cite the owned site?")
+    geo_observe_capture = geo_observe.add_mutually_exclusive_group()
+    geo_observe_capture.add_argument("--anonymous", action="store_true", help="Record the capture as anonymous and logged out (default)")
+    geo_observe_capture.add_argument("--signed-in", action="store_true", help="Record that the capture happened signed in or with personalization")
+    geo_observe.add_argument("--session", help="Browser/session condition label, e.g. incognito on desktop")
+    geo_observe.add_argument("--capture-note", help="Condition note for the capture")
+    geo_observe.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_observe.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_observe.set_defaults(func=cmd_geo)
+
+    geo_clear = subcmd(geo_sub, "clear", "Remove a recorded answer capture from a question x engine cell")
+    geo_clear.add_argument("question_id", help="Question identifier (row)")
+    geo_clear.add_argument("engine_id", help="Engine identifier (column)")
+    geo_clear.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_clear.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_clear.set_defaults(func=cmd_geo)
 
     business_signals = subcmd(sub, "business-signals", "Import or merge GA4 and Shopify business context signals")
     business_signals_sub = business_signals.add_subparsers(dest="business_signals_command", required=True)

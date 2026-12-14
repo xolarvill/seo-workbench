@@ -578,7 +578,12 @@ def _clean_capture(raw: Any, *, default_anonymous: bool = True) -> dict[str, Any
     if unknown:
         raise ValueError(f"capture must contain only: {', '.join(sorted(allowed))}")
     anonymous = source.get("anonymous", default_anonymous)
-    logged_out = source.get("logged_out", anonymous if "anonymous" in source else True)
+    if "logged_out" in source:
+        logged_out = source["logged_out"]
+    elif "anonymous" in source:
+        logged_out = anonymous
+    else:
+        logged_out = default_anonymous
     if not isinstance(anonymous, bool):
         raise ValueError("capture.anonymous must be a boolean")
     if not isinstance(logged_out, bool):
