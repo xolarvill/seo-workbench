@@ -1,6 +1,6 @@
 # GEO question sheet
 
-The GEO question sheet is a project-scoped worksheet for asking the same base questions across target AI engines and comparing what came back. It is the abstract layer for GEO (generative engine optimization) observations: rows are questions, columns are target AI engines, and each cell holds one manual, anonymous-mode answer capture.
+The GEO question sheet is a project-scoped worksheet for asking the same base questions across target AI engines and comparing what came back. It is the abstract layer for GEO (generative engine optimization) observations: sets group related questions, rows are questions within a set, columns are shared target AI engines, and each cell holds one manual, anonymous-mode answer capture.
 
 It is intentionally loose. The model defines the minimum shared vocabulary and invariants; richer diagnostics (automated capture, citation analysis, share-of-voice reports) build on top of this store rather than changing its shape.
 
@@ -20,10 +20,26 @@ Each sheet carries a **grounding** block that frames the question set in project
 
 The grounding block is editable and stored with the sheet. It does not gate capture: an empty field is `unknown`, not a reason to block work.
 
+## Sets — question groups
+
+A sheet holds one or more **sets**. A set is a named group of related questions (for example "Neutral discovery", "Branded accuracy", or "Comparison queries"), and each question belongs to exactly one set.
+
+A set is `{id, name, note}` plus timestamps.
+
+- A sheet always has at least one set. An empty sheet (and a legacy `geo-sheet-v1` file without `sets`) opens with a default set named `Base questions`; existing questions are assigned to it on load.
+- Set names are unique within a sheet (case-insensitive) and non-empty.
+- Questions are ordered within their set; reordering one set never moves questions in another set.
+- Editing a question's `set_id` moves it to another set. Its observations travel with it because cells key off `question_id`, not the set.
+- Deleting a set deletes every question in it and their observations; it is a destructive edit, not an archive. The last remaining set cannot be deleted.
+- Engines, grounding, and observations are sheet-level. All sets share the same engine columns and grounding, so answers stay directly comparable across sets.
+
+Sets carry no scoring or weighting of their own; they are an organizational grouping, nothing more.
+
 ## Rows — base questions
 
-A question is `{id, text, family, branded, note}` plus timestamps.
+A question is `{id, text, family, branded, note, set_id}` plus timestamps.
 
+- `set_id` references a set on the same sheet.
 - `text` is the exact wording asked to every engine; it is never silently rewritten.
 - `family` is loose free text. `Category`, `Problem`, `Comparison`, and `Price/Fit` are suggested buyer families, not a closed enum.
 - `branded` separates neutral discovery questions from branded accuracy checks. Keep branded questions out of neutral discovery comparisons; the flag is how that split survives in the sheet.
@@ -75,10 +91,10 @@ Nothing in this module calls an engine API or browser automation. Captures are a
 
 ## Store and concurrency
 
-- File: `strategy/geo-questions.json` (`schema_version: geo-sheet-v1`), project-scoped.
+- File: `strategy/geo-questions.json` (`schema_version: geo-sheet-v2`), project-scoped. `geo-sheet-v1` files are read as-is and normalized to v2 on load (`sets` gains the default set, questions gain `set_id`).
 - Every write is serialized under the project lock and atomic. Reads expose a `revision` hash; API/UI mutations send `base_revision` and get `409 revision_conflict` instead of overwriting a concurrent agent edit. CLI mutations default to last-write-wins when no revision is given.
 - `./seo --project <id> geo show --json` prints the same view the UI renders; `geo` CLI subcommands and `/api/v1/projects/<id>/geo` routes share this module.
 
-## Out of scope for v1
+## Out of scope for the sheet
 
 Live AI capture, scheduled reruns, automatic citation parsing, competitor modeling, and aggregated share-of-voice dashboards. Those may read this sheet later; they must not fabricate observations in it.

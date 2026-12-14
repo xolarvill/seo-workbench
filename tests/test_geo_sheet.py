@@ -9,18 +9,23 @@ import pytest
 from seo_workbench import state
 from seo_workbench.geo_sheet import (
     DEFAULT_ENGINES,
+    DEFAULT_SET_ID,
+    DEFAULT_SET_NAME,
     STORE_PATH,
     add_engine,
     add_question,
+    add_set,
     delete_engine,
     delete_observation,
     delete_question,
+    delete_set,
     reorder_questions,
     save_observation,
     sheet_view,
     update_engine,
     update_grounding,
     update_question,
+    update_set,
     validate_geo_sheet,
 )
 
@@ -43,7 +48,10 @@ def test_empty_sheet_exposes_grounding_defaults_and_default_engines(tmp_path: Pa
     assert view["grounding"]["brand"] == "Neational"
     assert view["grounding"]["site"] == "https://neational.com"
     assert [engine["id"] for engine in view["engines"]] == [engine["id"] for engine in DEFAULT_ENGINES]
+    assert [item["id"] for item in view["sets"]] == [DEFAULT_SET_ID]
+    assert [item["name"] for item in view["sets"]] == [DEFAULT_SET_NAME]
     assert view["questions"] == []
+    assert view["summary"]["sets"] == 1
     assert view["summary"]["cells"] == 0
     assert not (project_dir / STORE_PATH).exists()
 
@@ -121,6 +129,108 @@ def test_question_and_engine_editing_round_trips_and_keeps_unknown_fields(tmp_pa
     path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     preserved = update_question(project_dir, question["id"], {"note": "still here"}, now=NOW)
     assert preserved["questions"][0]["future_field"] == {"keep": True}
+
+
+def test_sets_group_questions_with_shared_engines_and_reorder_per_set(tmp_path: Path) -> None:
+    project_dir = _project(tmp_path)
+    first = add_question(project_dir, "neutral question", now=NOW)
+    base_question = first["questions"][0]
+    assert base_question["set_id"] == DEFAULT_SET_ID
+
+    with_sets = add_set(project_dir, "Branded checks", note="Accuracy set", base_revision=first["revision"], now=NOW)
+    branded_set = next(item for item in with_sets["sets"] if item["name"] == "Branded checks")
+    assert with_sets["summary"]["sets"] == 2
+    assert with_sets["summary"]["engines"] == len(DEFAULT_ENGINES)
+
+    with pytest.raises(ValueError, match="already exists"):
+        add_set(project_dir, "branded checks")
+
+    second_base = add_question(project_dir, "another neutral question", base_revision=with_sets["revision"], now=NOW)
+    branded = add_question(
+        project_dir,
+        "does Neational make calming chews",
+        branded=True,
+        set_id=branded_set["id"],
+        base_revision=second_base["revision"],
+        now=NOW,
+    )
+    branded_question = next(item for item in branded["questions"] if item["set_id"] == branded_set["id"])
+    assert branded_question["text"] == "does Neational make calming chews"
+
+    with pytest.raises(ValueError, match="set not found"):
+        add_question(project_dir, "orphan", set_id="set-missing")
+
+    # Reorder stays scoped to one set and leaves other sets untouched.
+    base_ids = [item["id"] for item in branded["questions"] if item["set_id"] == DEFAULT_SET_ID]
+    reordered = reorder_questions(project_dir, list(reversed(base_ids)), set_id=DEFAULT_SET_ID, now=NOW)
+    reordered_base_ids = [item["id"] for item in reordered["questions"] if item["set_id"] == DEFAULT_SET_ID]
+    assert reordered_base_ids == list(reversed(base_ids))
+    assert [item["id"] for item in reordered["questions"] if item["set_id"] == branded_set["id"]] == [branded_question["id"]]
+
+    # The set is inferred from the question ids when set_id is omitted.
+    inferred = reorder_questions(project_dir, base_ids, now=NOW)
+    assert [item["id"] for item in inferred["questions"] if item["set_id"] == DEFAULT_SET_ID] == base_ids
+
+    with pytest.raises(ValueError, match="every current question"):
+        reorder_questions(project_dir, [base_ids[0], branded_question["id"]])
+
+    # Moving a question between sets keeps its observations.
+    engine_id = reordered["engines"][0]["id"]
+    save_observation(project_dir, branded_question["id"], engine_id, {"answer": "Yes."}, now=NOW)
+    moved = update_question(
+        project_dir,
+        branded_question["id"],
+        {"set_id": DEFAULT_SET_ID},
+        base_revision=sheet_view(project_dir)["revision"],
+        now=NOW,
+    )
+    assert next(item for item in moved["questions"] if item["id"] == branded_question["id"])["set_id"] == DEFAULT_SET_ID
+    assert moved["observations"][0]["question_id"] == branded_question["id"]
+
+    renamed = update_set(project_dir, branded_set["id"], {"name": "Brand accuracy"}, base_revision=moved["revision"], now=NOW)
+    assert next(item for item in renamed["sets"] if item["id"] == branded_set["id"])["name"] == "Brand accuracy"
+
+    with pytest.raises(ValueError, match="every current question"):
+        reorder_questions(project_dir, [base_ids[0]], set_id=branded_set["id"])
+
+    # Deleting a set removes its questions and their observations, but never the last set.
+    emptied = update_question(
+        project_dir,
+        base_ids[0],
+        {"set_id": branded_set["id"]},
+        base_revision=renamed["revision"],
+        now=NOW,
+    )
+    deleted = delete_set(project_dir, branded_set["id"], base_revision=emptied["revision"], now=NOW)
+    assert [item["id"] for item in deleted["sets"]] == [DEFAULT_SET_ID]
+    assert all(item["set_id"] == DEFAULT_SET_ID for item in deleted["questions"])
+    assert base_ids[0] not in [item["id"] for item in deleted["questions"]]
+    assert [item["question_id"] for item in deleted["observations"]] == [branded_question["id"]]
+
+    with pytest.raises(ValueError, match="at least one set"):
+        delete_set(project_dir, DEFAULT_SET_ID)
+    with pytest.raises(ValueError, match="set not found"):
+        update_set(project_dir, "set-missing", {"name": "x"})
+
+
+def test_v1_sheet_without_sets_migrates_into_default_set(tmp_path: Path) -> None:
+    project_dir = _project(tmp_path)
+    add_question(project_dir, "question one", now=NOW)
+    path = project_dir / STORE_PATH
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["schema_version"] = "geo-sheet-v1"
+    raw.pop("sets")
+    for question in raw["questions"]:
+        question.pop("set_id")
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    # Legacy files still validate as-is.
+    assert validate_geo_sheet(json.loads(path.read_text(encoding="utf-8"))) == []
+
+    view = sheet_view(project_dir)
+    assert view["schema_version"] == "geo-sheet-v2"
+    assert [item["id"] for item in view["sets"]] == [DEFAULT_SET_ID]
+    assert view["questions"][0]["set_id"] == DEFAULT_SET_ID
 
 
 def test_question_reorder_and_delete_remove_observations(tmp_path: Path) -> None:

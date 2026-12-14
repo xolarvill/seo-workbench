@@ -1,8 +1,9 @@
 """GEO base-question sheet store.
 
 The sheet is a loose, project-scoped worksheet:
+- sets group related base questions (each question belongs to one set),
 - rows are neutral or branded base questions,
-- columns are target AI engines,
+- columns are shared target AI engines,
 - cells are manual anonymous-mode observations (what the engine answered).
 
 Nothing in this module calls an AI engine. It only stores what an operator
@@ -26,15 +27,19 @@ from seo_workbench.locks import project_lock
 from seo_workbench_tools.files import atomic_write_text
 
 
-SCHEMA_VERSION = "geo-sheet-v1"
+SCHEMA_VERSION = "geo-sheet-v2"
 STORE_PATH = "strategy/geo-questions.json"
 GROUNDING_PATH = "docs/reference/geo-question-sheet.md"
 
 OBSERVATION_STATUSES = ("answered", "no_answer", "blocked")
 SIGNAL_KEYS = ("mentioned", "recommended", "cited")
-QUESTION_FIELDS = ("text", "family", "branded", "note")
+SET_FIELDS = ("name", "note")
+QUESTION_FIELDS = ("text", "family", "branded", "note", "set_id")
 ENGINE_FIELDS = ("label", "url", "anonymous_default", "note")
 GROUNDING_FIELDS = ("brand", "site", "market", "audience", "aliases", "disambiguation", "notes")
+
+DEFAULT_SET_ID = "set-base"
+DEFAULT_SET_NAME = "Base questions"
 
 MAX_TEXT = 2_000
 MAX_ANSWER = 50_000
@@ -44,6 +49,7 @@ MAX_CITATION_LENGTH = 2_000
 MAX_LIST_ITEMS = 100
 MAX_ENGINES = 24
 MAX_QUESTIONS = 500
+MAX_SETS = 50
 
 # Friendly starting columns; operators can rename, add, or remove any of them.
 DEFAULT_ENGINES: tuple[dict[str, Any], ...] = (
@@ -102,6 +108,7 @@ def _empty_sheet(project_dir: Path) -> dict[str, Any]:
             "notes": "",
         },
         "engines": [deepcopy(engine) for engine in DEFAULT_ENGINES],
+        "sets": [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": ""}],
         "questions": [],
         "observations": [],
         "updated_at": "",
@@ -135,10 +142,29 @@ def _normalize_sheet(raw: Any, project_dir: Path) -> dict[str, Any]:
     data = deepcopy(raw)
     data["schema_version"] = SCHEMA_VERSION
     data["grounding"] = _normalize_grounding(data.get("grounding"), project_dir)
-    for key in ("engines", "questions", "observations"):
+    for key in ("engines", "sets", "questions", "observations"):
         if not isinstance(data.get(key), list):
             data[key] = []
+    sets = [item for item in data["sets"] if isinstance(item, dict) and str(item.get("id") or "").strip()]
+    if not sets:
+        # Legacy v1 sheets (or a malformed/sets-less file) open in a default set.
+        sets = [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": ""}]
+    for item in sets:
+        item.setdefault("name", DEFAULT_SET_NAME)
+        item.setdefault("note", "")
+    data["sets"] = sets
+    set_ids = {str(item["id"]) for item in sets}
+    default_set_id = str(sets[0]["id"])
+    for question in data["questions"]:
+        if isinstance(question, dict):
+            if str(question.get("set_id") or "") not in set_ids:
+                question["set_id"] = default_set_id
     return data
+
+
+def _default_set_id(data: dict[str, Any]) -> str:
+    sets = [item for item in data.get("sets", []) if isinstance(item, dict) and item.get("id")]
+    return str(sets[0]["id"]) if sets else DEFAULT_SET_ID
 
 
 def _load(project_dir: Path) -> tuple[dict[str, Any], bytes]:
@@ -180,6 +206,10 @@ def _mutate(
             if isinstance(engine, dict):
                 engine.setdefault("created_at", timestamp)
                 engine.setdefault("updated_at", timestamp)
+        for question_set in data["sets"]:
+            if isinstance(question_set, dict):
+                question_set.setdefault("created_at", timestamp)
+                question_set.setdefault("updated_at", timestamp)
         _write(project_dir, data)
         return result
 
@@ -187,6 +217,7 @@ def _mutate(
 def sheet_view(project_dir: Path) -> dict[str, Any]:
     data, raw = _load(project_dir)
     engines = [engine for engine in data["engines"] if isinstance(engine, dict)]
+    sets = [item for item in data["sets"] if isinstance(item, dict)]
     questions = [question for question in data["questions"] if isinstance(question, dict)]
     observations = [item for item in data["observations"] if isinstance(item, dict)]
     cells = []
@@ -217,6 +248,7 @@ def sheet_view(project_dir: Path) -> dict[str, Any]:
     total_cells = len(cells)
     observed_cells = total_cells - counts["not_observed"]
     summary = {
+        "sets": len(sets),
         "questions": len(questions),
         "engines": len(engines),
         "cells": total_cells,
@@ -235,6 +267,7 @@ def sheet_view(project_dir: Path) -> dict[str, Any]:
         "grounding_path": GROUNDING_PATH,
         "grounding": data["grounding"],
         "engines": engines,
+        "sets": sets,
         "questions": questions,
         "observations": observations,
         "cells": cells,
@@ -334,6 +367,7 @@ def add_question(
     family: str = "",
     branded: bool = False,
     note: str = "",
+    set_id: str | None = None,
     base_revision: str | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
@@ -344,10 +378,14 @@ def add_question(
     cleaned_note = _clean_text(note, "note", MAX_NOTE)
     if not isinstance(branded, bool):
         raise ValueError("branded must be a boolean")
+    requested_set_id = _clean_text(set_id, "set_id", 128) if set_id is not None else ""
 
     def apply(data: dict[str, Any]) -> None:
         if len(data["questions"]) >= MAX_QUESTIONS:
             raise ValueError(f"a sheet can contain at most {MAX_QUESTIONS} questions")
+        target_set_id = requested_set_id or _default_set_id(data)
+        if not any(str(item.get("id")) == target_set_id for item in data["sets"]):
+            raise ValueError(f"set not found: {target_set_id}")
         timestamp = _now(now)
         data["questions"].append(
             {
@@ -356,6 +394,7 @@ def add_question(
                 "family": cleaned_family,
                 "branded": branded,
                 "note": cleaned_note,
+                "set_id": target_set_id,
                 "created_at": timestamp,
                 "updated_at": timestamp,
             }
@@ -387,6 +426,11 @@ def update_question(
             cleaned[key] = text
         elif key == "family":
             cleaned[key] = _clean_text(value, key, 80)
+        elif key == "set_id":
+            target_set_id = _clean_text(value, key, 128)
+            if not target_set_id:
+                raise ValueError("set_id cannot be empty")
+            cleaned[key] = target_set_id
         else:
             cleaned[key] = _clean_text(value, key, MAX_NOTE)
 
@@ -394,8 +438,116 @@ def update_question(
         question = next((item for item in data["questions"] if item.get("id") == question_id), None)
         if question is None:
             raise ValueError(f"question not found: {question_id}")
+        if "set_id" in cleaned and not any(str(item.get("id")) == cleaned["set_id"] for item in data["sets"]):
+            raise ValueError(f"set not found: {cleaned['set_id']}")
         question.update(cleaned)
         question["updated_at"] = _now(now)
+
+    _mutate(project_dir, base_revision, apply, now=now)
+    return sheet_view(project_dir)
+
+
+def add_set(
+    project_dir: Path,
+    name: str,
+    *,
+    note: str = "",
+    base_revision: str | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    cleaned_name = _clean_text(name, "name", 80)
+    if not cleaned_name:
+        raise ValueError("set name is required")
+    cleaned_note = _clean_text(note, "note", MAX_NOTE)
+
+    def apply(data: dict[str, Any]) -> None:
+        if len(data["sets"]) >= MAX_SETS:
+            raise ValueError(f"a sheet can contain at most {MAX_SETS} sets")
+        names = {str(item.get("name", "")).strip().lower() for item in data["sets"]}
+        if cleaned_name.lower() in names:
+            raise ValueError(f"set already exists: {cleaned_name}")
+        existing_ids = {str(item.get("id", "")) for item in data["sets"]}
+        set_id = _new_id("set")
+        while set_id in existing_ids:  # pragma: no cover - uuid collision guard
+            set_id = _new_id("set")
+        timestamp = _now(now)
+        data["sets"].append(
+            {
+                "id": set_id,
+                "name": cleaned_name,
+                "note": cleaned_note,
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
+        )
+
+    _mutate(project_dir, base_revision, apply, now=now)
+    return sheet_view(project_dir)
+
+
+def update_set(
+    project_dir: Path,
+    set_id: str,
+    patch: dict[str, Any],
+    base_revision: str | None = None,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    _allowed_patch(patch, SET_FIELDS, "set")
+    if not patch:
+        raise ValueError("patch must contain at least one field")
+    cleaned: dict[str, Any] = {}
+    for key, value in patch.items():
+        if key == "name":
+            name = _clean_text(value, key, 80)
+            if not name:
+                raise ValueError("set name is required")
+            cleaned[key] = name
+        else:
+            cleaned[key] = _clean_text(value, key, MAX_NOTE)
+
+    def apply(data: dict[str, Any]) -> None:
+        question_set = next((item for item in data["sets"] if item.get("id") == set_id), None)
+        if question_set is None:
+            raise ValueError(f"set not found: {set_id}")
+        if "name" in cleaned:
+            names = {
+                str(item.get("name", "")).strip().lower()
+                for item in data["sets"]
+                if item.get("id") != set_id
+            }
+            if cleaned["name"].lower() in names:
+                raise ValueError(f"set already exists: {cleaned['name']}")
+        question_set.update(cleaned)
+        question_set["updated_at"] = _now(now)
+
+    _mutate(project_dir, base_revision, apply, now=now)
+    return sheet_view(project_dir)
+
+
+def delete_set(
+    project_dir: Path,
+    set_id: str,
+    base_revision: str | None = None,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    def apply(data: dict[str, Any]) -> None:
+        index = next((i for i, item in enumerate(data["sets"]) if item.get("id") == set_id), None)
+        if index is None:
+            raise ValueError(f"set not found: {set_id}")
+        if len(data["sets"]) <= 1:
+            raise ValueError("a sheet must keep at least one set")
+        data["sets"].pop(index)
+        removed_question_ids = {
+            str(item.get("id"))
+            for item in data["questions"]
+            if str(item.get("set_id") or _default_set_id(data)) == set_id
+        }
+        data["questions"] = [item for item in data["questions"] if str(item.get("id")) not in removed_question_ids]
+        data["observations"] = [
+            item for item in data["observations"] if str(item.get("question_id")) not in removed_question_ids
+        ]
 
     _mutate(project_dir, base_revision, apply, now=now)
     return sheet_view(project_dir)
@@ -426,17 +578,36 @@ def reorder_questions(
     question_ids: list[str],
     base_revision: str | None = None,
     *,
+    set_id: str | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     if not isinstance(question_ids, list) or any(not isinstance(item, str) for item in question_ids):
         raise ValueError("question_ids must be a list of strings")
 
     def apply(data: dict[str, Any]) -> None:
-        current_ids = [str(item.get("id", "")) for item in data["questions"]]
+        default_set_id = _default_set_id(data)
+        if set_id is not None:
+            scoped_set_id = set_id
+        else:
+            first = next((item for item in data["questions"] if item.get("id") == question_ids[0]), None) if question_ids else None
+            scoped_set_id = str(first.get("set_id") or default_set_id) if first is not None else default_set_id
+        if not any(str(item.get("id")) == scoped_set_id for item in data["sets"]):
+            raise ValueError(f"set not found: {scoped_set_id}")
+        scoped_indices = [
+            index
+            for index, item in enumerate(data["questions"])
+            if str(item.get("set_id") or default_set_id) == scoped_set_id
+        ]
+        current_ids = [str(data["questions"][index].get("id", "")) for index in scoped_indices]
         if sorted(question_ids) != sorted(current_ids) or len(set(question_ids)) != len(question_ids):
-            raise ValueError("question_ids must list every current question exactly once")
-        order = {question_id: index for index, question_id in enumerate(question_ids)}
-        data["questions"].sort(key=lambda item: order[str(item.get("id", ""))])
+            raise ValueError("question_ids must list every current question in the set exactly once")
+        order = {question_id: order_index for order_index, question_id in enumerate(question_ids)}
+        ordered_items = sorted(
+            (data["questions"][index] for index in scoped_indices),
+            key=lambda item: order[str(item.get("id", ""))],
+        )
+        for index, item in zip(scoped_indices, ordered_items):
+            data["questions"][index] = item
 
     _mutate(project_dir, base_revision, apply, now=now)
     return sheet_view(project_dir)
@@ -699,17 +870,43 @@ def validate_geo_sheet(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return ["geo-questions.json must be a JSON object"]
     engines = data.get("engines", [])
+    raw_sets = data.get("sets")
     questions = data.get("questions", [])
     observations = data.get("observations", [])
     if not isinstance(engines, list):
         issues.append("engines must be a list")
         engines = []
+    # Legacy v1 files have no sets key; skip set checks for them.
+    has_sets = raw_sets is not None
+    if not has_sets:
+        raw_sets = []
+    if not isinstance(raw_sets, list):
+        issues.append("sets must be a list")
+        raw_sets = []
+    elif has_sets and not raw_sets:
+        issues.append("sets must contain at least one set")
     if not isinstance(questions, list):
         issues.append("questions must be a list")
         questions = []
     if not isinstance(observations, list):
         issues.append("observations must be a list")
         observations = []
+    set_ids: set[str] = set()
+    set_names: set[str] = set()
+    for index, question_set in enumerate(raw_sets):
+        if not isinstance(question_set, dict) or not str(question_set.get("id") or "").strip():
+            issues.append(f"sets[{index}] is missing an id")
+            continue
+        set_name = str(question_set.get("name") or "").strip()
+        if not set_name:
+            issues.append(f"sets[{index}] is missing a name")
+        elif set_name.lower() in set_names:
+            issues.append(f"duplicate set name: {set_name}")
+        set_names.add(set_name.lower())
+        set_id = str(question_set["id"])
+        if set_id in set_ids:
+            issues.append(f"duplicate set id: {set_id}")
+        set_ids.add(set_id)
     engine_ids: set[str] = set()
     for index, engine in enumerate(engines):
         if not isinstance(engine, dict) or not str(engine.get("id") or "").strip():
@@ -728,6 +925,12 @@ def validate_geo_sheet(data: Any) -> list[str]:
             continue
         if not str(question.get("text") or "").strip():
             issues.append(f"questions[{index}] is missing text")
+        if has_sets:
+            question_set_id = str(question.get("set_id") or "")
+            if not question_set_id:
+                issues.append(f"questions[{index}] is missing set_id")
+            elif question_set_id not in set_ids:
+                issues.append(f"questions[{index}] references unknown set: {question_set_id}")
         question_id = str(question["id"])
         if question_id in question_ids:
             issues.append(f"duplicate question id: {question_id}")
