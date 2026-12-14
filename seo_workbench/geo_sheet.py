@@ -90,7 +90,6 @@ def _manifest_defaults(project_dir: Path) -> dict[str, str]:
 
 def _empty_sheet(project_dir: Path) -> dict[str, Any]:
     defaults = _manifest_defaults(project_dir)
-    created = _now()
     return {
         "schema_version": SCHEMA_VERSION,
         "grounding": {
@@ -102,17 +101,10 @@ def _empty_sheet(project_dir: Path) -> dict[str, Any]:
             "disambiguation": [],
             "notes": "",
         },
-        "engines": [
-            {
-                **deepcopy(engine),
-                "created_at": created,
-                "updated_at": created,
-            }
-            for engine in DEFAULT_ENGINES
-        ],
+        "engines": [deepcopy(engine) for engine in DEFAULT_ENGINES],
         "questions": [],
         "observations": [],
-        "updated_at": created,
+        "updated_at": "",
     }
 
 
@@ -182,7 +174,12 @@ def _mutate(
             raise RuntimeError(_revision(raw))
         result = mutation(data)
         data["schema_version"] = SCHEMA_VERSION
-        data["updated_at"] = _now(now)
+        timestamp = _now(now)
+        data["updated_at"] = timestamp
+        for engine in data["engines"]:
+            if isinstance(engine, dict):
+                engine.setdefault("created_at", timestamp)
+                engine.setdefault("updated_at", timestamp)
         _write(project_dir, data)
         return result
 
