@@ -1138,12 +1138,21 @@ export type GeoEngine = {
   updated_at?: string;
 };
 
+export type GeoSet = {
+  id: string;
+  name: string;
+  note: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
 export type GeoQuestion = {
   id: string;
   text: string;
   family: string;
   branded: boolean;
   note: string;
+  set_id: string;
   created_at?: string;
   updated_at?: string;
 };
@@ -1187,6 +1196,7 @@ export type GeoCell = {
 };
 
 export type GeoSummary = {
+  sets: number;
   questions: number;
   engines: number;
   cells: number;
@@ -1206,6 +1216,7 @@ export type GeoSheetView = {
   grounding_path: string;
   grounding: GeoGrounding;
   engines: GeoEngine[];
+  sets: GeoSet[];
   questions: GeoQuestion[];
   observations: GeoObservation[];
   cells: GeoCell[];

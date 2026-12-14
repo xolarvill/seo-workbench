@@ -735,9 +735,37 @@ export async function saveGeoGrounding(
   });
 }
 
+export async function createGeoSet(
+  projectId: string,
+  input: { name: string; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets`, {
+    method: "POST",
+    body: JSON.stringify({ ...input, base_revision: baseRevision }),
+  });
+}
+
+export async function updateGeoSet(
+  projectId: string,
+  setId: string,
+  patch: { name?: string; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets/${encodeURIComponent(setId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...patch, base_revision: baseRevision }),
+  });
+}
+
+export async function deleteGeoSet(projectId: string, setId: string, baseRevision: string): Promise<import("./types").GeoSheetView> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets/${encodeURIComponent(setId)}?${query}`, { method: "DELETE" });
+}
+
 export async function createGeoQuestion(
   projectId: string,
-  question: { text: string; family?: string; branded?: boolean; note?: string },
+  question: { text: string; family?: string; branded?: boolean; note?: string; set_id?: string },
   baseRevision: string,
 ): Promise<import("./types").GeoSheetView> {
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions`, {
@@ -749,7 +777,7 @@ export async function createGeoQuestion(
 export async function updateGeoQuestion(
   projectId: string,
   questionId: string,
-  patch: { text?: string; family?: string; branded?: boolean; note?: string },
+  patch: { text?: string; family?: string; branded?: boolean; note?: string; set_id?: string },
   baseRevision: string,
 ): Promise<import("./types").GeoSheetView> {
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/${encodeURIComponent(questionId)}`, {
@@ -763,10 +791,15 @@ export async function deleteGeoQuestion(projectId: string, questionId: string, b
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/${encodeURIComponent(questionId)}?${query}`, { method: "DELETE" });
 }
 
-export async function reorderGeoQuestions(projectId: string, questionIds: string[], baseRevision: string): Promise<import("./types").GeoSheetView> {
+export async function reorderGeoQuestions(
+  projectId: string,
+  questionIds: string[],
+  baseRevision: string,
+  setId?: string,
+): Promise<import("./types").GeoSheetView> {
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/order`, {
     method: "PUT",
-    body: JSON.stringify({ question_ids: questionIds, base_revision: baseRevision }),
+    body: JSON.stringify({ question_ids: questionIds, set_id: setId, base_revision: baseRevision }),
   });
 }
 

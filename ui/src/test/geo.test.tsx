@@ -10,21 +10,24 @@ vi.mock("../api/client", () => ({
   fetchGeoSheet: vi.fn(),
   createGeoEngine: vi.fn(),
   createGeoQuestion: vi.fn(),
+  createGeoSet: vi.fn(),
   deleteGeoEngine: vi.fn(),
   deleteGeoObservation: vi.fn(),
   deleteGeoQuestion: vi.fn(),
+  deleteGeoSet: vi.fn(),
   reorderGeoQuestions: vi.fn(),
   saveGeoGrounding: vi.fn(),
   saveGeoObservation: vi.fn(),
   updateGeoEngine: vi.fn(),
   updateGeoQuestion: vi.fn(),
+  updateGeoSet: vi.fn(),
 }));
 
 const revision = "a".repeat(64);
 
 const sheet: GeoSheetView = {
   ok: true,
-  schema_version: "geo-sheet-v1",
+  schema_version: "geo-sheet-v2",
   collection_status: "ok",
   store_path: "strategy/geo-questions.json",
   grounding_path: "docs/reference/geo-question-sheet.md",
@@ -41,9 +44,12 @@ const sheet: GeoSheetView = {
     { id: "chatgpt", label: "ChatGPT", url: "https://chatgpt.com/", anonymous_default: true, note: "" },
     { id: "claude", label: "Claude", url: "https://claude.ai/", anonymous_default: true, note: "" },
   ],
+  sets: [
+    { id: "set-base", name: "Base questions", note: "" },
+  ],
   questions: [
-    { id: "q-1", text: "best calming chews for dogs", family: "Category", branded: false, note: "" },
-    { id: "q-2", text: "is Neational good for senior dogs", family: "", branded: true, note: "" },
+    { id: "q-1", text: "best calming chews for dogs", family: "Category", branded: false, note: "", set_id: "set-base" },
+    { id: "q-2", text: "is Neational good for senior dogs", family: "", branded: true, note: "", set_id: "set-base" },
   ],
   observations: [
     {
@@ -82,6 +88,7 @@ const sheet: GeoSheetView = {
     { question_id: "q-2", engine_id: "claude", status: "not_observed", observation: null },
   ],
   summary: {
+    sets: 1,
     questions: 2,
     engines: 2,
     cells: 4,
@@ -95,6 +102,33 @@ const sheet: GeoSheetView = {
   revision,
 };
 
+const multiSheet: GeoSheetView = {
+  ...sheet,
+  sets: [
+    sheet.sets[0],
+    { id: "set-brand", name: "Branded checks", note: "Accuracy" },
+  ],
+  questions: [
+    { ...sheet.questions[0], set_id: "set-base" },
+    { ...sheet.questions[1], set_id: "set-brand" },
+  ],
+  observations: [],
+  cells: [
+    { question_id: "q-1", engine_id: "chatgpt", status: "not_observed", observation: null },
+    { question_id: "q-1", engine_id: "claude", status: "not_observed", observation: null },
+    { question_id: "q-2", engine_id: "chatgpt", status: "not_observed", observation: null },
+    { question_id: "q-2", engine_id: "claude", status: "not_observed", observation: null },
+  ],
+  summary: {
+    ...sheet.summary,
+    sets: 2,
+    observed_cells: 0,
+    not_observed_cells: 4,
+    answered_cells: 0,
+    coverage: 0,
+  },
+};
+
 describe("GEO question sheet workbench", () => {
   beforeEach(() => {
     vi.mocked(client.fetchGeoSheet).mockResolvedValue(sheet);
@@ -104,6 +138,9 @@ describe("GEO question sheet workbench", () => {
     vi.mocked(client.reorderGeoQuestions).mockResolvedValue(sheet);
     vi.mocked(client.createGeoEngine).mockResolvedValue(sheet);
     vi.mocked(client.updateGeoEngine).mockResolvedValue(sheet);
+    vi.mocked(client.createGeoSet).mockResolvedValue(sheet);
+    vi.mocked(client.updateGeoSet).mockResolvedValue(sheet);
+    vi.mocked(client.deleteGeoSet).mockResolvedValue(sheet);
     vi.mocked(client.saveGeoGrounding).mockResolvedValue(sheet);
   });
 
@@ -155,14 +192,14 @@ describe("GEO question sheet workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add question" }));
     await waitFor(() => expect(client.createGeoQuestion).toHaveBeenCalledWith(
       "neational",
-      { text: "what are the best calming chews", family: "Category", branded: false, note: "" },
+      { text: "what are the best calming chews", family: "Category", branded: false, note: "", set_id: "set-base" },
       revision,
     ));
     await waitFor(() => expect(screen.queryByLabelText("Question text")).toBeNull());
 
     const firstRow = screen.getByText("best calming chews for dogs").closest("tr")!;
     fireEvent.click(within(firstRow).getByRole("button", { name: "Move question down" }));
-    await waitFor(() => expect(client.reorderGeoQuestions).toHaveBeenCalledWith("neational", ["q-2", "q-1"], revision));
+    await waitFor(() => expect(client.reorderGeoQuestions).toHaveBeenCalledWith("neational", ["q-2", "q-1"], revision, "set-base"));
 
     fireEvent.click(screen.getByRole("button", { name: "AI targets" }));
     fireEvent.change(await screen.findByLabelText("New AI target"), { target: { value: "Grok" } });
@@ -227,6 +264,68 @@ describe("GEO question sheet workbench", () => {
 
     fireEvent.click(within(queue).getByRole("button", { name: /is Neational good for senior dogs/ }));
     expect(screen.getByRole("heading", { name: "is Neational good for senior dogs" })).toBeTruthy();
+  });
+  it("switches between question sets and manages sets from the Sets drawer", async () => {
+    vi.mocked(client.fetchGeoSheet).mockResolvedValue(multiSheet);
+    vi.mocked(client.createGeoSet).mockResolvedValue(multiSheet);
+    vi.mocked(client.updateGeoSet).mockResolvedValue(multiSheet);
+    render(<GeoWorkbenchPage projectId="neational" refreshKey={0} section="sheet" />);
+    await screen.findByText("best calming chews for dogs");
+    expect(screen.queryByText("is Neational good for senior dogs")).toBeNull();
+    expect((screen.getByLabelText("Question set switcher") as HTMLSelectElement).value).toBe("set-base");
+
+    fireEvent.change(screen.getByLabelText("Question set switcher"), { target: { value: "set-brand" } });
+    expect(screen.queryByText("best calming chews for dogs")).toBeNull();
+    expect(screen.getByText("is Neational good for senior dogs")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Question" }));
+    const questionSetSelect = await screen.findByLabelText("Question set");
+    expect((questionSetSelect as HTMLSelectElement).value).toBe("set-brand");
+    fireEvent.change(screen.getByLabelText("Question text"), { target: { value: "Neational vs other brands" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add question" }));
+    await waitFor(() => expect(client.createGeoQuestion).toHaveBeenCalledWith(
+      "neational",
+      { text: "Neational vs other brands", family: "", branded: false, note: "", set_id: "set-brand" },
+      revision,
+    ));
+    await waitFor(() => expect(screen.queryByLabelText("Question text")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Sets" }));
+    fireEvent.change(await screen.findByLabelText("New set name"), { target: { value: "Comparison" } });
+    fireEvent.change(screen.getByLabelText("New set note"), { target: { value: "Head-to-head" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add set" }));
+    await waitFor(() => expect(client.createGeoSet).toHaveBeenCalledWith(
+      "neational",
+      { name: "Comparison", note: "Head-to-head" },
+      revision,
+    ));
+
+    fireEvent.change(screen.getByLabelText("Set name for Branded checks"), { target: { value: "Brand accuracy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save set Branded checks" }));
+    await waitFor(() => expect(client.updateGeoSet).toHaveBeenCalledWith(
+      "neational",
+      "set-brand",
+      { name: "Brand accuracy", note: "Accuracy" },
+      revision,
+    ));
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove set Branded checks" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm remove set Branded checks" }));
+    await waitFor(() => expect(client.deleteGeoSet).toHaveBeenCalledWith("neational", "set-brand", revision));
+  });
+
+  it("filters the Gather queue by set", async () => {
+    vi.mocked(client.fetchGeoSheet).mockResolvedValue(multiSheet);
+    render(<GeoWorkbenchPage projectId="neational" refreshKey={0} section="gather" />);
+    await screen.findByText("Gather answers");
+    const queue = screen.getByLabelText("Capture queue");
+    expect(within(queue).getAllByRole("button")).toHaveLength(4);
+
+    fireEvent.change(screen.getByLabelText("Set filter"), { target: { value: "set-brand" } });
+    expect(within(queue).getAllByRole("button")).toHaveLength(2);
+    expect(within(queue).getAllByText("is Neational good for senior dogs")).toHaveLength(2);
+    expect(within(queue).queryByText("best calming chews for dogs")).toBeNull();
+    expect(screen.getByText(/Branded checks · ChatGPT/)).toBeTruthy();
   });
 });
 

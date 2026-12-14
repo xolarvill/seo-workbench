@@ -4,6 +4,7 @@ import {
   ClipboardPaste,
   Copy,
   ExternalLink,
+  Layers,
   Pencil,
   Plus,
   Settings2,
@@ -15,15 +16,18 @@ import { useState, type FormEvent } from "react";
 import {
   createGeoEngine,
   createGeoQuestion,
+  createGeoSet,
   deleteGeoEngine,
   deleteGeoObservation,
   deleteGeoQuestion,
+  deleteGeoSet,
   fetchGeoSheet,
   reorderGeoQuestions,
   saveGeoGrounding,
   saveGeoObservation,
   updateGeoEngine,
   updateGeoQuestion,
+  updateGeoSet,
 } from "../../api/client";
 import type {
   GeoCell,
@@ -32,6 +36,7 @@ import type {
   GeoObservationInput,
   GeoObservationStatus,
   GeoQuestion,
+  GeoSet,
   GeoSheetView,
   GeoSignals,
 } from "../../api/types";
@@ -50,6 +55,7 @@ type Props = { projectId: string; refreshKey: number; section: GeoSection };
 type DrawerState =
   | { kind: "question"; questionId?: string }
   | { kind: "capture"; questionId: string; engineId: string }
+  | { kind: "sets" }
   | { kind: "engines" }
   | { kind: "grounding" }
   | null;
@@ -266,25 +272,30 @@ function CaptureForm({
 
 function QuestionForm({
   question,
+  sets,
+  defaultSetId,
   onRemove,
   onSave,
   saving,
 }: {
   question?: GeoQuestion;
+  sets: GeoSet[];
+  defaultSetId: string;
   onRemove?: () => Promise<boolean>;
-  onSave: (input: { text: string; family: string; branded: boolean; note: string }) => Promise<boolean>;
+  onSave: (input: { text: string; family: string; branded: boolean; note: string; set_id: string }) => Promise<boolean>;
   saving: boolean;
 }) {
   const [text, setText] = useState(question?.text ?? "");
   const [family, setFamily] = useState(question?.family ?? "");
   const [branded, setBranded] = useState(question?.branded ?? false);
   const [note, setNote] = useState(question?.note ?? "");
+  const [setId, setSetId] = useState(question?.set_id ?? defaultSetId);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!text.trim()) return;
-    await onSave({ text, family, branded, note });
+    if (!text.trim() || !setId) return;
+    await onSave({ text, family, branded, note, set_id: setId });
   };
 
   return (
@@ -293,7 +304,13 @@ function QuestionForm({
         <span>Question — asked verbatim</span>
         <textarea aria-label="Question text" rows={4} value={text} placeholder="What would a buyer ask an AI assistant?" onChange={(event) => setText(event.target.value)} />
       </label>
-      <div className={styles.fieldGrid}>
+      <div className={styles.fieldGrid3}>
+        <label className={styles.field}>
+          <span>Set</span>
+          <select aria-label="Question set" value={setId} onChange={(event) => setSetId(event.target.value)}>
+            {sets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
         <label className={styles.field}>
           <span>Family (loose)</span>
           <input aria-label="Question family" list="geo-family-suggestions" value={family} placeholder="Category, Problem, Comparison, Price/Fit…" onChange={(event) => setFamily(event.target.value)} />
@@ -325,7 +342,7 @@ function QuestionForm({
             <button type="button" className={styles.dangerButton} disabled={saving} onClick={() => setConfirmRemove(true)}>Remove question</button>
           )
         ) : null}
-        <button type="submit" className={styles.primaryButton} disabled={saving || !text.trim()}>{saving ? "Saving…" : question ? "Save question" : "Add question"}</button>
+        <button type="submit" className={styles.primaryButton} disabled={saving || !text.trim() || !setId}>{saving ? "Saving…" : question ? "Save question" : "Add question"}</button>
       </div>
     </form>
   );
@@ -378,6 +395,133 @@ function EngineRow({
           <button type="button" className={styles.dangerButton} disabled={saving} onClick={() => setConfirmRemove(true)}>Remove target</button>
         )}
       </div>
+    </div>
+  );
+}
+
+function SetRow({
+  questionSet,
+  questionCount,
+  active,
+  canRemove,
+  onSelect,
+  onRemove,
+  onUpdate,
+  saving,
+}: {
+  questionSet: GeoSet;
+  questionCount: number;
+  active: boolean;
+  canRemove: boolean;
+  onSelect: () => void;
+  onRemove: () => Promise<boolean>;
+  onUpdate: (patch: { name: string; note: string }) => Promise<boolean>;
+  saving: boolean;
+}) {
+  const [name, setName] = useState(questionSet.name);
+  const [note, setNote] = useState(questionSet.note);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const dirty = name !== questionSet.name || note !== questionSet.note;
+
+  return (
+    <div className={styles.engineRow}>
+      <div className={styles.engineFields}>
+        <label className={styles.field}>
+          <span>Name</span>
+          <input aria-label={`Set name for ${questionSet.name}`} value={name} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label className={styles.field}>
+          <span>Note</span>
+          <input aria-label={`Set note for ${questionSet.name}`} value={note} placeholder="What this group of questions is for" onChange={(event) => setNote(event.target.value)} />
+        </label>
+      </div>
+      <div className={styles.engineActions}>
+        <span className={styles.muted}>{questionCount} question{questionCount === 1 ? "" : "s"}</span>
+        {active ? (
+          <StatusPill value="active set" tone="info" />
+        ) : (
+          <button type="button" className={styles.softButton} aria-label={`View set ${questionSet.name}`} disabled={saving} onClick={onSelect}>View set</button>
+        )}
+        <button type="button" className={styles.softButton} aria-label={`Save set ${questionSet.name}`} disabled={saving || !dirty || !name.trim()} onClick={() => void onUpdate({ name, note })}>Save set</button>
+        {confirmRemove ? (
+          <>
+            <span className={styles.confirmText}>
+              Removes {questionCount} question{questionCount === 1 ? "" : "s"} and their answer cells.
+            </span>
+            <button type="button" className={styles.dangerButton} aria-label={`Confirm remove set ${questionSet.name}`} disabled={saving} onClick={() => void onRemove()}>Confirm remove set</button>
+            <button type="button" className={styles.softButton} onClick={() => setConfirmRemove(false)}>Cancel</button>
+          </>
+        ) : canRemove ? (
+          <button type="button" className={styles.dangerButton} aria-label={`Remove set ${questionSet.name}`} disabled={saving} onClick={() => setConfirmRemove(true)}>Remove set</button>
+        ) : (
+          <span className={styles.muted}>A sheet keeps at least one set</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SetsForm({
+  sheet,
+  activeSetId,
+  onSelect,
+  onAdd,
+  onUpdate,
+  onRemove,
+  saving,
+}: {
+  sheet: GeoSheetView;
+  activeSetId: string;
+  onSelect: (setId: string) => void;
+  onAdd: (input: { name: string; note: string }) => Promise<boolean>;
+  onUpdate: (setId: string, patch: { name: string; note: string }) => Promise<boolean>;
+  onRemove: (setId: string) => Promise<boolean>;
+  saving: boolean;
+}) {
+  const [newName, setNewName] = useState("");
+  const [newNote, setNewNote] = useState("");
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!newName.trim()) return;
+    const ok = await onAdd({ name: newName, note: newNote });
+    if (ok) { setNewName(""); setNewNote(""); }
+  };
+
+  return (
+    <div className={styles.drawerBody}>
+      <p className={styles.captureHint}>Each set owns its own group of questions. AI targets, grounding, and answer cells stay sheet-wide so sets remain comparable.</p>
+      <div className={styles.engineList}>
+        {sheet.sets.map((questionSet) => (
+          <SetRow
+            key={`${questionSet.id}:${questionSet.updated_at ?? ""}`}
+            questionSet={questionSet}
+            questionCount={sheet.questions.filter((question) => question.set_id === questionSet.id).length}
+            active={questionSet.id === activeSetId}
+            canRemove={sheet.sets.length > 1}
+            onSelect={() => onSelect(questionSet.id)}
+            onUpdate={(patch) => onUpdate(questionSet.id, patch)}
+            onRemove={() => onRemove(questionSet.id)}
+            saving={saving}
+          />
+        ))}
+      </div>
+      <form className={styles.addRowForm} onSubmit={submit}>
+        <span className={styles.formSectionLabel}>Add question set</span>
+        <div className={styles.fieldGrid}>
+          <label className={styles.field}>
+            <span>Name</span>
+            <input aria-label="New set name" value={newName} placeholder="e.g. Branded accuracy" onChange={(event) => setNewName(event.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span>Note</span>
+            <input aria-label="New set note" value={newNote} placeholder="Optional scope note" onChange={(event) => setNewNote(event.target.value)} />
+          </label>
+        </div>
+        <div className={styles.formActions}>
+          <button type="submit" className={styles.primaryButton} disabled={saving || !newName.trim()}>Add set</button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -517,8 +661,10 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
   const [drawer, setDrawer] = useState<DrawerState>(null);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [selectedSetId, setSelectedSetId] = useState("");
   const [gatherFilter, setGatherFilter] = useState<"pending" | "all">("pending");
   const [gatherEngine, setGatherEngine] = useState("");
+  const [gatherSet, setGatherSet] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -552,16 +698,20 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
   const cellMap = new Map(sheet.cells.map((cell) => [cellKey(cell.question_id, cell.engine_id), cell]));
   const engineById = new Map(sheet.engines.map((engine) => [engine.id, engine]));
   const questionById = new Map(sheet.questions.map((question) => [question.id, question]));
+  const setById = new Map(sheet.sets.map((item) => [item.id, item]));
+  const activeSet = setById.get(selectedSetId) ?? sheet.sets[0];
+  const activeSetId = activeSet?.id ?? "";
+  const setQuestions = sheet.questions.filter((question) => question.set_id === activeSetId);
   const needle = query.trim().toLowerCase();
-  const filteredQuestions = sheet.questions.filter((question) => !needle || [question.text, question.family, question.note].some((value) => value.toLowerCase().includes(needle)));
+  const filteredQuestions = setQuestions.filter((question) => !needle || [question.text, question.family, question.note].some((value) => value.toLowerCase().includes(needle)));
   const summary = sheet.summary;
 
-  const createQuestion = async (input: { text: string; family: string; branded: boolean; note: string }) => {
+  const createQuestion = async (input: { text: string; family: string; branded: boolean; note: string; set_id: string }) => {
     const ok = await run(() => createGeoQuestion(projectId, input, sheet.revision));
     if (ok) closeDrawer();
     return ok;
   };
-  const editQuestion = async (questionId: string, input: { text: string; family: string; branded: boolean; note: string }) => {
+  const editQuestion = async (questionId: string, input: { text: string; family: string; branded: boolean; note: string; set_id: string }) => {
     const ok = await run(() => updateGeoQuestion(projectId, questionId, input, sheet.revision));
     if (ok) closeDrawer();
     return ok;
@@ -572,12 +722,35 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
     return ok;
   };
   const moveQuestion = async (questionId: string, delta: number) => {
-    const ids = sheet.questions.map((question) => question.id);
+    if (!activeSet) return;
+    const ids = setQuestions.map((question) => question.id);
     const index = ids.indexOf(questionId);
     const target = index + delta;
     if (index < 0 || target < 0 || target >= ids.length) return;
     [ids[index], ids[target]] = [ids[target], ids[index]];
-    await run(() => reorderGeoQuestions(projectId, ids, sheet.revision));
+    await run(() => reorderGeoQuestions(projectId, ids, sheet.revision, activeSet.id));
+  };
+  const createSet = async (input: { name: string; note: string }) => {
+    let createdId = "";
+    const existing = new Set(sheet.sets.map((item) => item.id));
+    const ok = await run(async () => {
+      const next = await createGeoSet(projectId, input, sheet.revision);
+      createdId = next.sets.find((item) => !existing.has(item.id))?.id ?? "";
+      return next;
+    });
+    if (ok && createdId) setSelectedSetId(createdId);
+    return ok;
+  };
+  const editSet = async (setId: string, patch: { name: string; note: string }) => run(() => updateGeoSet(projectId, setId, patch, sheet.revision));
+  const removeSet = async (setId: string) => {
+    let remainingId = "";
+    const ok = await run(async () => {
+      const next = await deleteGeoSet(projectId, setId, sheet.revision);
+      remainingId = next.sets[0]?.id ?? "";
+      return next;
+    });
+    if (ok && setId === activeSetId && remainingId) setSelectedSetId(remainingId);
+    return ok;
   };
   const addEngine = async (input: { label: string; url: string }) => run(() => createGeoEngine(projectId, input, sheet.revision));
   const editEngine = async (engineId: string, patch: { label: string; url: string; anonymous_default: boolean }) => run(() => updateGeoEngine(projectId, engineId, patch, sheet.revision));
@@ -616,6 +789,8 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
             <QuestionForm
               key={question?.id ?? "new"}
               question={question}
+              sets={sheet.sets}
+              defaultSetId={question?.set_id ?? activeSetId}
               saving={saving}
               onSave={(input) => (question ? editQuestion(question.id, input) : createQuestion(input))}
               onRemove={question ? () => removeQuestion(question.id) : undefined}
@@ -650,6 +825,24 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
         </Drawer>
       );
     }
+    if (drawer.kind === "sets") {
+      return (
+        <Drawer eyebrow="Groups" label="Question sets" onClose={closeDrawer} title="Question sets">
+          <div className={styles.drawerBody}>
+            {alert}
+            <SetsForm
+              sheet={sheet}
+              activeSetId={activeSetId}
+              onSelect={(setId) => { setSelectedSetId(setId); closeDrawer(); }}
+              onAdd={createSet}
+              onUpdate={editSet}
+              onRemove={removeSet}
+              saving={saving}
+            />
+          </div>
+        </Drawer>
+      );
+    }
     if (drawer.kind === "engines") {
       return (
         <Drawer eyebrow="Columns" label="AI targets" onClose={closeDrawer} title="AI targets">
@@ -677,7 +870,10 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
   })();
 
   if (section === "gather") {
-    const gatherItems = sheet.questions.flatMap((question) =>
+    const gatherSetQuestions = gatherSet
+      ? sheet.questions.filter((question) => question.set_id === gatherSet)
+      : sheet.questions;
+    const gatherItems = gatherSetQuestions.flatMap((question) =>
       sheet.engines
         .filter((engine) => !gatherEngine || engine.id === gatherEngine)
         .map((engine) => {
@@ -715,9 +911,18 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                   <span><b>{summary.cells}</b> cells</span>
                   <small>·</small>
                   <span><b>{summary.questions}</b> questions</span>
+                  <small>·</small>
+                  <span><b>{summary.sets}</b> sets</span>
                 </div>
               </div>
               <div className={chrome.right}>
+                <label className={chrome.selectLabel}>
+                  <span>Set</span>
+                  <select className={chrome.ghostSelect} aria-label="Set filter" value={gatherSet} onChange={(event) => { setGatherSet(event.target.value); setSelectedKey(null); }}>
+                    <option value="">All sets</option>
+                    {sheet.sets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </label>
                 <label className={chrome.selectLabel}>
                   <span>Engine</span>
                   <select className={chrome.ghostSelect} aria-label="Engine filter" value={gatherEngine} onChange={(event) => { setGatherEngine(event.target.value); setSelectedKey(null); }}>
@@ -764,9 +969,9 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
           ) : !visibleItems.length ? (
             <div className={styles.empty}>
               <ClipboardPaste size={22} aria-hidden="true" />
-              <strong>No pending cells in this view.</strong>
-              <span>Every cell in scope has a capture.</span>
-              <button type="button" className={styles.softButton} onClick={() => setGatherFilter("all")}>Show all cells</button>
+              <strong>{gatherSetQuestions.length ? "No pending cells in this view." : "This set has no questions yet."}</strong>
+              <span>{gatherSetQuestions.length ? "Every cell in scope has a capture." : "Switch sets, or add a question from the Sheet view."}</span>
+              {gatherSetQuestions.length ? <button type="button" className={styles.softButton} onClick={() => setGatherFilter("all")}>Show all cells</button> : null}
             </div>
           ) : (
             <div className={styles.gather}>
@@ -787,6 +992,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                         <small>{status === "not_observed" ? "pending" : STATUS_LABELS[status]}</small>
                       </span>
                       <span className={styles.queueQuestion}>{snippet(item.question.text, 120)}</span>
+                      <span className={styles.muted}>{setById.get(item.question.set_id)?.name ?? ""}</span>
                     </button>
                   );
                 })}
@@ -796,7 +1002,9 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                   <>
                     <header className={styles.consoleHead}>
                       <div>
-                        <span className={styles.eyebrow}>{active.engine.label} · {active.engine.anonymous_default ? "anonymous default" : "signed-in default"}</span>
+                        <span className={styles.eyebrow}>
+                          {setById.get(active.question.set_id)?.name ?? "Unassigned set"} · {active.engine.label} · {active.engine.anonymous_default ? "anonymous default" : "signed-in default"}
+                        </span>
                         <h3>{active.question.text}</h3>
                         <div className={styles.consoleMeta}>
                           {active.question.family ? <span className={styles.familyTag}>{active.question.family}</span> : null}
@@ -847,6 +1055,8 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
               <span className={chrome.barTitle}>GEO base questions</span>
               <span className={chrome.divider} />
               <div className={chrome.summary}>
+                <span><b>{summary.sets}</b> sets</span>
+                <small>·</small>
                 <span><b>{summary.questions}</b> questions</span>
                 <small>×</small>
                 <span><b>{summary.engines}</b> AI targets</span>
@@ -855,10 +1065,25 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
               </div>
             </div>
             <div className={chrome.right}>
+              <label className={chrome.selectLabel}>
+                <span>Set</span>
+                <select
+                  className={chrome.ghostSelect}
+                  aria-label="Question set switcher"
+                  value={activeSetId}
+                  onChange={(event) => { setSelectedSetId(event.target.value); setSelectedKey(null); }}
+                >
+                  {sheet.sets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
               <ExpandingSearch label="Search questions" value={query} onChange={setQuery} placeholder="Question, family or note" />
               <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "question" })}>
                 <Plus aria-hidden="true" size={14} />
                 Question
+              </button>
+              <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "sets" })}>
+                <Layers aria-hidden="true" size={14} />
+                Sets
               </button>
               <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "engines" })}>
                 <Settings2 aria-hidden="true" size={14} />
@@ -869,7 +1094,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                 Grounding
               </button>
               <HelpTooltip label="Sheet grounding">
-                Rows are questions asked verbatim, columns are target AI engines, and cells are manual anonymous-mode captures—not live queries. Unobserved cells are not zero. Edits are revision-checked and saved in strategy/geo-questions.json.
+                Sets group related base questions; within a set, rows are questions asked verbatim, columns are shared AI targets, and cells are manual anonymous-mode captures—not live queries. Unobserved cells are not zero. Edits are revision-checked and saved in strategy/geo-questions.json.
               </HelpTooltip>
             </div>
           </>
@@ -881,17 +1106,18 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
               <span className={chrome.metric}><b>{summary.answered_cells}</b> answered · <b>{summary.no_answer_cells}</b> no answer · <b>{summary.blocked_cells}</b> blocked</span>
               <span className={chrome.metricSeparator}>·</span>
               <span className={chrome.metric}>{sheet.grounding.brand || "No grounding brand"}{sheet.grounding.market ? ` · ${sheet.grounding.market}` : ""}</span>
+              {activeSet ? <><span className={chrome.metricSeparator}>·</span><span className={chrome.metric}>{activeSet.name}{activeSet.note ? ` — ${activeSet.note}` : ""}</span></> : null}
             </div>
             <span className={styles.footerNote}>Manual anonymous captures only · nothing is sent to AI engines</span>
           </>
         }
       >
         <div className={styles.tableScroll}>
-          {!sheet.questions.length ? (
+          {!setQuestions.length ? (
             <div className={styles.empty}>
               <Sparkles size={22} aria-hidden="true" />
-              <strong>No base questions yet.</strong>
-              <span>Add the neutral and branded questions you want every AI engine to answer.</span>
+              <strong>{activeSet ? `No questions in “${activeSet.name}” yet.` : "No base questions yet."}</strong>
+              <span>Add questions to this set, or switch sets above to work on another group.</span>
               <button type="button" className={styles.primaryButton} onClick={() => openDrawer({ kind: "question" })}>Add first question</button>
             </div>
           ) : !filteredQuestions.length ? (
@@ -919,7 +1145,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
               </thead>
               <tbody>
                 {filteredQuestions.map((question) => {
-                  const orderIndex = sheet.questions.findIndex((item) => item.id === question.id);
+                  const orderIndex = setQuestions.findIndex((item) => item.id === question.id);
                   const observed = sheet.engines.filter((engine) => cellMap.get(cellKey(question.id, engine.id))?.observation).length;
                   return (
                     <tr key={question.id}>
@@ -935,7 +1161,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                           <span className={styles.muted}>{observed}/{sheet.engines.length} observed</span>
                           <span className={styles.rowActions}>
                             <button type="button" aria-label="Move question up" disabled={orderIndex <= 0 || saving} onClick={() => void moveQuestion(question.id, -1)}><ArrowUp aria-hidden="true" size={12} /></button>
-                            <button type="button" aria-label="Move question down" disabled={orderIndex >= sheet.questions.length - 1 || saving} onClick={() => void moveQuestion(question.id, 1)}><ArrowDown aria-hidden="true" size={12} /></button>
+                            <button type="button" aria-label="Move question down" disabled={orderIndex >= setQuestions.length - 1 || saving} onClick={() => void moveQuestion(question.id, 1)}><ArrowDown aria-hidden="true" size={12} /></button>
                             <button type="button" aria-label="Edit question" onClick={() => openDrawer({ kind: "question", questionId: question.id })}><Pencil aria-hidden="true" size={12} /></button>
                           </span>
                         </div>
