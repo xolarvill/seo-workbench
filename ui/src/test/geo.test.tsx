@@ -265,18 +265,21 @@ describe("GEO question sheet workbench", () => {
     fireEvent.click(within(queue).getByRole("button", { name: /is Neational good for senior dogs/ }));
     expect(screen.getByRole("heading", { name: "is Neational good for senior dogs" })).toBeTruthy();
   });
-  it("switches between question sets and manages sets from the Sets drawer", async () => {
+  it("switches between question sets and manages sets from the Sets popover", async () => {
     vi.mocked(client.fetchGeoSheet).mockResolvedValue(multiSheet);
     vi.mocked(client.createGeoSet).mockResolvedValue(multiSheet);
     vi.mocked(client.updateGeoSet).mockResolvedValue(multiSheet);
     render(<GeoWorkbenchPage projectId="neational" refreshKey={0} section="sheet" />);
     await screen.findByText("best calming chews for dogs");
     expect(screen.queryByText("is Neational good for senior dogs")).toBeNull();
-    expect((screen.getByLabelText("Question set switcher") as HTMLSelectElement).value).toBe("set-base");
+    expect(screen.queryByLabelText("Question set switcher")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Question set switcher"), { target: { value: "set-brand" } });
+    fireEvent.click(screen.getByRole("button", { name: "Manage question sets" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Use set Branded checks" }));
     expect(screen.queryByText("best calming chews for dogs")).toBeNull();
     expect(screen.getByText("is Neational good for senior dogs")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Manage question sets" }));
+    await waitFor(() => expect(screen.queryByLabelText("New set name")).toBeNull());
 
     fireEvent.click(screen.getByRole("button", { name: "Question" }));
     const questionSetSelect = await screen.findByLabelText("Question set");

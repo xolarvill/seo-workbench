@@ -1100,17 +1100,6 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
               </div>
             </div>
             <div className={chrome.right}>
-              <label className={chrome.selectLabel}>
-                <span>Set</span>
-                <select
-                  className={chrome.ghostSelect}
-                  aria-label="Question set switcher"
-                  value={activeSetId}
-                  onChange={(event) => { setSelectedSetId(event.target.value); setSelectedKey(null); }}
-                >
-                  {sheet.sets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </select>
-              </label>
               <ExpandingSearch label="Search questions" value={query} onChange={setQuery} placeholder="Question, family or note" />
               <button type="button" className={styles.dockButton} onClick={() => openDrawer({ kind: "question" })}>
                 <Plus aria-hidden="true" size={14} />
@@ -1165,7 +1154,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
             <div className={styles.empty}>
               <Sparkles size={22} aria-hidden="true" />
               <strong>{activeSet ? `No questions in “${activeSet.name}” yet.` : "No base questions yet."}</strong>
-              <span>Add questions to this set, or switch sets above to work on another group.</span>
+              <span>Add questions to this set, or open Sets to switch to another group.</span>
               <button type="button" className={styles.primaryButton} onClick={() => openDrawer({ kind: "question" })}>Add first question</button>
             </div>
           ) : !filteredQuestions.length ? (
