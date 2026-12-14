@@ -183,6 +183,7 @@ export const WORKBENCH_EVENT_TYPES = [
   "content.updated",
   "file.changed",
   "file.saved",
+  "geo.updated",
   "integration.updated",
   "job.finished",
   "job.started",

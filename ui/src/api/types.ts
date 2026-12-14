@@ -1117,3 +1117,108 @@ export type ClarityEvidence = {
   warnings?: string[];
   errors?: string[];
 };
+
+export type GeoGrounding = {
+  brand: string;
+  site: string;
+  market: string;
+  audience: string;
+  aliases: string[];
+  disambiguation: string[];
+  notes: string;
+};
+
+export type GeoEngine = {
+  id: string;
+  label: string;
+  url: string;
+  anonymous_default: boolean;
+  note: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type GeoQuestion = {
+  id: string;
+  text: string;
+  family: string;
+  branded: boolean;
+  note: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type GeoSignals = {
+  mentioned: boolean | null;
+  recommended: boolean | null;
+  cited: boolean | null;
+};
+
+export type GeoCapture = {
+  anonymous: boolean;
+  logged_out: boolean;
+  session: string;
+  note: string;
+};
+
+export type GeoObservationStatus = "answered" | "no_answer" | "blocked";
+export type GeoCellStatus = GeoObservationStatus | "not_observed";
+
+export type GeoObservation = {
+  id: string;
+  question_id: string;
+  engine_id: string;
+  status: GeoObservationStatus;
+  answer: string;
+  citations: string[];
+  signals: GeoSignals;
+  capture: GeoCapture;
+  captured_at: string;
+  note: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type GeoCell = {
+  question_id: string;
+  engine_id: string;
+  status: GeoCellStatus;
+  observation: GeoObservation | null;
+};
+
+export type GeoSummary = {
+  questions: number;
+  engines: number;
+  cells: number;
+  observed_cells: number;
+  not_observed_cells: number;
+  answered_cells: number;
+  no_answer_cells: number;
+  blocked_cells: number;
+  coverage: number;
+};
+
+export type GeoSheetView = {
+  ok: boolean;
+  schema_version: string;
+  collection_status: string;
+  store_path: string;
+  grounding_path: string;
+  grounding: GeoGrounding;
+  engines: GeoEngine[];
+  questions: GeoQuestion[];
+  observations: GeoObservation[];
+  cells: GeoCell[];
+  summary: GeoSummary;
+  revision: string;
+};
+
+export type GeoObservationInput = {
+  status?: GeoObservationStatus;
+  answer?: string;
+  citations?: string[];
+  signals?: GeoSignals;
+  capture?: Partial<GeoCapture>;
+  captured_at?: string;
+  note?: string;
+};

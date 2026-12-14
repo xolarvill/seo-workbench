@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  ClipboardPaste,
   Clock3,
   FileChartColumn,
   FileText,
@@ -20,6 +21,7 @@ import {
   ListChecks,
   ListFilter,
   ListTodo,
+  MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
   PanelsTopLeft,
@@ -31,6 +33,7 @@ import {
   Share2,
   ShieldAlert,
   ShieldCheck,
+  Table2,
   Tags,
   UserRound,
   X,
@@ -52,10 +55,11 @@ const navItemClass = "flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5
 const navIdleClass = "text-ink-muted hover:bg-surface-soft hover:text-ink";
 const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
-export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
+export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "geo" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
 export type AuditSection = "automation";
 export type PageSection = "actions" | "inventory" | "links" | "issues";
 export type KeywordSection = "pool" | "clusters" | "research";
+export type GeoSection = "sheet" | "gather";
 export type ContentSection = "brief" | "produce";
 export type ReportSection = "weekly" | "presentation" | "notify";
 export type ConnectionSection = "core" | "optional";
@@ -72,6 +76,8 @@ type AppShellProps = {
   onPageSectionChange?: (section: PageSection) => void;
   activeKeywordSection?: KeywordSection;
   onKeywordSectionChange?: (section: KeywordSection) => void;
+  activeGeoSection?: GeoSection;
+  onGeoSectionChange?: (section: GeoSection) => void;
   activeContentSection?: ContentSection;
   onContentSectionChange?: (section: ContentSection) => void;
   activeReportSection?: ReportSection;
@@ -91,6 +97,7 @@ const navigation: NavigationItem[] = [
   { id: "pages", label: "Pages", icon: PanelsTopLeft },
   { id: "owners", label: "Page owners", icon: UserRound },
   { id: "keywords", label: "Keywords", icon: Tags },
+  { id: "geo", label: "GEO questions", icon: MessagesSquare },
   { id: "link-building", label: "Link building", icon: Link2 },
   { id: "statistics", label: "Statistics", icon: BarChart3 },
   { id: "audits", label: "Audit", icon: ShieldCheck, section: "automation" },
@@ -103,6 +110,11 @@ const keywordSections: NavSection[] = [
   { id: "pool", label: "Query pool", icon: ListFilter },
   { id: "clusters", label: "Clusters", icon: Layers },
   { id: "research", label: "Research", icon: BookOpenText },
+];
+
+const geoSections: NavSection[] = [
+  { id: "sheet", label: "Sheet", icon: Table2 },
+  { id: "gather", label: "Gather", icon: ClipboardPaste },
 ];
 
 const pageSections: NavSection[] = [
@@ -309,6 +321,8 @@ export function AppShell({
   onPageSectionChange,
   activeKeywordSection = "pool",
   onKeywordSectionChange,
+  activeGeoSection = "sheet",
+  onGeoSectionChange,
   activeContentSection = "brief",
   onContentSectionChange,
   activeReportSection = "weekly",
@@ -332,6 +346,7 @@ export function AppShell({
   const expandable: Partial<Record<ViewName, { activeSection: string; sections: ReadonlyArray<NavSection>; subnavLabel: string; onSectionChange: (section: string) => void }>> = {
     pages: { activeSection: activePageSection, sections: pageSections, subnavLabel: "Page sections", onSectionChange: (section) => onPageSectionChange?.(section as PageSection) },
     keywords: { activeSection: activeKeywordSection, sections: keywordSections, subnavLabel: "Keyword sections", onSectionChange: (section) => onKeywordSectionChange?.(section as KeywordSection) },
+    geo: { activeSection: activeGeoSection, sections: geoSections, subnavLabel: "GEO sections", onSectionChange: (section) => onGeoSectionChange?.(section as GeoSection) },
     content: { activeSection: activeContentSection, sections: contentSections, subnavLabel: "Content sections", onSectionChange: (section) => onContentSectionChange?.(section as ContentSection) },
     reports: { activeSection: activeReportSection, sections: reportSections, subnavLabel: "Report sections", onSectionChange: (section) => onReportSectionChange?.(section as ReportSection) },
     integrations: { activeSection: activeConnectionSection, sections: connectionSections, subnavLabel: "Connection sections", onSectionChange: (section) => onConnectionSectionChange?.(section as ConnectionSection) },

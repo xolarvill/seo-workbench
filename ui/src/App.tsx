@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { fetchJobs, startAction, startContentAction, updateContentStatus } from "./api/client";
 import type { ContentJobAction, Job, WorkbenchEvent } from "./api/types";
-import { AppShell, type ConnectionSection, type ContentSection, type KeywordSection, type PageSection, type ReportSection, type ViewName } from "./components/AppShell";
+import { AppShell, type ConnectionSection, type ContentSection, type GeoSection, type KeywordSection, type PageSection, type ReportSection, type ViewName } from "./components/AppShell";
 import { ActionPanel } from "./features/actions/ActionPanel";
 import { ContentWorkbenchPage } from "./features/content/ContentWorkbenchPage";
 import { OverviewPage } from "./features/overview/OverviewPage";
@@ -20,7 +20,8 @@ import { useProjects, useWorkbenchEvents, useWorkspace } from "./hooks/useWorkbe
 const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
-const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
+const GeoWorkbenchPage = lazy(() => import("./features/geo/GeoWorkbenchPage").then((module) => ({ default: module.GeoWorkbenchPage })));
+const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "geo", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
 const PAGE_SECTIONS = new Set<PageSection>(["actions", "inventory", "links", "issues"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
@@ -66,6 +67,10 @@ function viewFromRoute(route: HashRoute): ViewName {
 
 function keywordSectionFromRoute(route: HashRoute): KeywordSection {
   return route.parts[1] === "clusters" ? "clusters" : route.parts[1] === "research" ? "research" : "pool";
+}
+
+function geoSectionFromRoute(route: HashRoute): GeoSection {
+  return route.parts[1] === "gather" ? "gather" : "sheet";
 }
 
 function pageSectionFromRoute(route: HashRoute): PageSection {
@@ -134,6 +139,7 @@ export function App() {
   const activePageSection = pageSectionFromRoute(route);
   const activeInventoryLens = inventoryLensFromRoute(route);
   const activeKeywordSection = keywordSectionFromRoute(route);
+  const activeGeoSection = geoSectionFromRoute(route);
   const activeContentSection = contentSectionFromRoute(route);
   const activeReportSection = reportSectionFromRoute(route);
   const activeConnectionSection = connectionSectionFromRoute(route);
@@ -186,6 +192,12 @@ export function App() {
 
   const navigateKeywordSection = useCallback((section: KeywordSection) => {
     window.location.hash = `/keywords/${section}`;
+    setRoute(hashRoute());
+    setSelectedFile(null);
+  }, []);
+
+  const navigateGeoSection = useCallback((section: GeoSection) => {
+    window.location.hash = section === "sheet" ? "/geo/sheet" : "/geo/gather";
     setRoute(hashRoute());
     setSelectedFile(null);
   }, []);
@@ -288,7 +300,7 @@ export function App() {
       onProjectChange={(projectId) => {
         setSelectedProject(projectId);
         setSelectedFile(null);
-        window.location.hash = activeView === "pages" ? (activePageSection === "actions" ? "/pages" : `/pages/${activePageSection}`) : activeView === "keywords" ? `/keywords/${activeKeywordSection}` : activeView === "content" ? `/content/${activeContentSection}` : activeView === "integrations" ? `/integrations/${activeConnectionSection}` : `/${activeView}`;
+        window.location.hash = activeView === "pages" ? (activePageSection === "actions" ? "/pages" : `/pages/${activePageSection}`) : activeView === "keywords" ? `/keywords/${activeKeywordSection}` : activeView === "geo" ? `/geo/${activeGeoSection}` : activeView === "content" ? `/content/${activeContentSection}` : activeView === "integrations" ? `/integrations/${activeConnectionSection}` : `/${activeView}`;
         setRoute(hashRoute());
       }}
       onNavigate={navigate}
@@ -296,6 +308,8 @@ export function App() {
       onPageSectionChange={navigatePageSection}
       activeKeywordSection={activeKeywordSection}
       onKeywordSectionChange={navigateKeywordSection}
+      activeGeoSection={activeGeoSection}
+      onGeoSectionChange={navigateGeoSection}
       activeContentSection={activeContentSection}
       onContentSectionChange={navigateContentSection}
       activeReportSection={activeReportSection}
@@ -308,6 +322,7 @@ export function App() {
           {activeView === "overview" ? <OverviewPage workspace={workspace} updatedPaths={updatedPaths} onNavigateWorkflow={() => navigate("workflow")} onNavigatePages={navigatePages} onOpenFile={openFile} /> : null}
           {activeView === "owners" ? <OwnersPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} initialView={ownersInitialView} onViewChange={(view) => { window.location.hash = `/owners${view === "cards" ? "?view=cards" : ""}`; setRoute(hashRoute()); }} /> : null}
           {activeView === "keywords" ? <Suspense fallback={<div className="loading-screen"><span>Opening keyword evidence</span></div>}><KeywordsWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} initialQuery={routeParams.get("q") || ""} cluster={routeParams.get("cluster") || ""} section={activeKeywordSection} onSectionChange={navigateKeywordSection} onRefresh={() => runAuditAction("statistics-collect")} onOpenFile={openFile} /></Suspense> : null}
+          {activeView === "geo" ? <Suspense fallback={<div className="loading-screen"><span>Opening GEO sheet</span></div>}><GeoWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} section={activeGeoSection} /></Suspense> : null}
           {activeView === "pages" ? <PagesWorkbenchPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "pages-refresh" && ["queued", "running"].includes(job.status))} syncingSitemap={jobs.some((job) => job.action === "pages-sitemap" && ["queued", "running"].includes(job.status))} initialGroup={routeParams.get("group") || "now"} initialSource={routeParams.get("source") || ""} initialQuery={routeParams.get("q") || ""} section={activePageSection} inventoryLens={activeInventoryLens} onInventoryLensChange={navigateInventoryLens} initialCrawlKey={routeParams.get("key")} initialCrawlRuleId={routeParams.get("rule_id")} initialCrawlTemplate={routeParams.get("template")} jobs={jobs} onRunFullCrawl={() => runAuditAction("tech-audit")} onContinueCrawl={continueTechAudit} onRecrawl={runTechAuditRecrawl} onRefresh={() => runAuditAction("pages-refresh")} onSyncSitemap={() => runAuditAction("pages-sitemap")} onUpdated={() => setRefreshKey((value) => value + 1)} /> : null}
           {activeView === "link-building" ? <LinkBuildingPage projectId={selectedProject} refreshKey={refreshKey} /> : null}
           {activeView === "statistics" ? <StatisticsPage projectId={selectedProject} refreshKey={refreshKey} refreshing={jobs.some((job) => job.action === "statistics-collect" && ["queued", "running"].includes(job.status))} onRefresh={() => runAuditAction("statistics-collect")} onNavigatePages={navigatePages} /> : null}

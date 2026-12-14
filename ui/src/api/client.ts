@@ -719,3 +719,100 @@ export async function updateContentStatus(
   );
   return payload;
 }
+
+export async function fetchGeoSheet(projectId: string): Promise<import("./types").GeoSheetView> {
+  return request<import("./types").GeoSheetView>(`/api/v1/projects/${encodeURIComponent(projectId)}/geo`);
+}
+
+export async function saveGeoGrounding(
+  projectId: string,
+  grounding: Partial<import("./types").GeoGrounding>,
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/grounding`, {
+    method: "PUT",
+    body: JSON.stringify({ ...grounding, base_revision: baseRevision }),
+  });
+}
+
+export async function createGeoQuestion(
+  projectId: string,
+  question: { text: string; family?: string; branded?: boolean; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions`, {
+    method: "POST",
+    body: JSON.stringify({ ...question, base_revision: baseRevision }),
+  });
+}
+
+export async function updateGeoQuestion(
+  projectId: string,
+  questionId: string,
+  patch: { text?: string; family?: string; branded?: boolean; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/${encodeURIComponent(questionId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...patch, base_revision: baseRevision }),
+  });
+}
+
+export async function deleteGeoQuestion(projectId: string, questionId: string, baseRevision: string): Promise<import("./types").GeoSheetView> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/${encodeURIComponent(questionId)}?${query}`, { method: "DELETE" });
+}
+
+export async function reorderGeoQuestions(projectId: string, questionIds: string[], baseRevision: string): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/questions/order`, {
+    method: "PUT",
+    body: JSON.stringify({ question_ids: questionIds, base_revision: baseRevision }),
+  });
+}
+
+export async function createGeoEngine(
+  projectId: string,
+  engine: { label: string; url?: string; anonymous_default?: boolean; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/engines`, {
+    method: "POST",
+    body: JSON.stringify({ ...engine, base_revision: baseRevision }),
+  });
+}
+
+export async function updateGeoEngine(
+  projectId: string,
+  engineId: string,
+  patch: { label?: string; url?: string; anonymous_default?: boolean; note?: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/engines/${encodeURIComponent(engineId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...patch, base_revision: baseRevision }),
+  });
+}
+
+export async function deleteGeoEngine(projectId: string, engineId: string, baseRevision: string): Promise<import("./types").GeoSheetView> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/engines/${encodeURIComponent(engineId)}?${query}`, { method: "DELETE" });
+}
+
+export async function saveGeoObservation(
+  projectId: string,
+  input: import("./types").GeoObservationInput & { question_id: string; engine_id: string },
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/observations`, {
+    method: "PUT",
+    body: JSON.stringify({ ...input, base_revision: baseRevision }),
+  });
+}
+
+export async function deleteGeoObservation(projectId: string, questionId: string, engineId: string, baseRevision: string): Promise<import("./types").GeoSheetView> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/geo/observations/${encodeURIComponent(questionId)}/${encodeURIComponent(engineId)}?${query}`,
+    { method: "DELETE" },
+  );
+}
