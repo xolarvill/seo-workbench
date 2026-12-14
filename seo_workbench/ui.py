@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from watchfiles import Change, awatch
 
-from seo_workbench import state
+from seo_workbench import geo_sheet, state
 from seo_workbench.backlinks import BacklinkViewQuery, query_backlink_workspace
 from seo_workbench.content_indexing import list_due_for_indexing
 from seo_workbench.content_ops import build_content_ops
@@ -373,6 +373,84 @@ class SeoChangeStatusUpdate(BaseModel):
 
     status: Literal["planned", "shipped", "reviewed", "cancelled"]
     note: str = Field(default="", max_length=2_000)
+
+
+REVISION_PATTERN = r"^[0-9a-f]{64}$"
+
+
+class GeoGroundingUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    brand: str | None = Field(default=None, max_length=200)
+    site: str | None = Field(default=None, max_length=500)
+    market: str | None = Field(default=None, max_length=200)
+    audience: str | None = Field(default=None, max_length=200)
+    aliases: list[str] | None = None
+    disambiguation: list[str] | None = None
+    notes: str | None = Field(default=None, max_length=4_000)
+
+
+class GeoQuestionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    text: str = Field(min_length=1, max_length=2_000)
+    family: str = Field(default="", max_length=80)
+    branded: bool = False
+    note: str = Field(default="", max_length=4_000)
+
+
+class GeoQuestionUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    text: str | None = Field(default=None, max_length=2_000)
+    family: str | None = Field(default=None, max_length=80)
+    branded: bool | None = None
+    note: str | None = Field(default=None, max_length=4_000)
+
+
+class GeoQuestionOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    question_ids: list[str] = Field(max_length=500)
+
+
+class GeoEngineCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    label: str = Field(min_length=1, max_length=80)
+    url: str = Field(default="", max_length=500)
+    anonymous_default: bool = True
+    note: str = Field(default="", max_length=4_000)
+
+
+class GeoEngineUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    label: str | None = Field(default=None, max_length=80)
+    url: str | None = Field(default=None, max_length=500)
+    anonymous_default: bool | None = None
+    note: str | None = Field(default=None, max_length=4_000)
+
+
+class GeoObservationSave(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str = Field(pattern=REVISION_PATTERN)
+    question_id: str = Field(min_length=1, max_length=128)
+    engine_id: str = Field(min_length=1, max_length=128)
+    status: Literal["answered", "no_answer", "blocked"] | None = None
+    answer: str | None = None
+    citations: list[str] | None = None
+    signals: dict[str, bool | None] | None = None
+    capture: dict[str, Any] | None = None
+    captured_at: str | None = Field(default=None, max_length=64)
+    note: str | None = Field(default=None, max_length=4_000)
 
 
 class TechnicalIssueStatusUpdate(BaseModel):
@@ -2601,6 +2679,146 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         hub.publish({"type": "keywords.updated", "project_id": project_id, "at": _timestamp()})
         return result
+
+    def _geo_mutate(project_id: str, callback: Any) -> dict[str, Any]:
+        try:
+            result = callback()
+        except RuntimeError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "revision_conflict", "current_revision": str(exc)},
+            ) from exc
+        except (TypeError, ValueError) as exc:
+            status_code = 404 if "not found" in str(exc) else 400
+            raise HTTPException(status_code=status_code, detail=str(exc)) from exc
+        hub.publish({"type": "geo.updated", "project_id": project_id, "at": _timestamp()})
+        return result
+
+    @app.get("/api/v1/projects/{project_id}/geo")
+    def geo_sheet_view(project_id: str) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            return geo_sheet.sheet_view(project_dir)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.put("/api/v1/projects/{project_id}/geo/grounding")
+    def update_geo_grounding(project_id: str, update: GeoGroundingUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision"})
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.update_grounding(project_dir, patch, update.base_revision),
+        )
+
+    @app.post("/api/v1/projects/{project_id}/geo/questions", status_code=201)
+    def create_geo_question(project_id: str, update: GeoQuestionCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.add_question(
+                project_dir,
+                update.text,
+                family=update.family,
+                branded=update.branded,
+                note=update.note,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.patch("/api/v1/projects/{project_id}/geo/questions/{question_id}")
+    def patch_geo_question(project_id: str, question_id: str, update: GeoQuestionUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision"})
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.update_question(project_dir, question_id, patch, update.base_revision),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/geo/questions/{question_id}")
+    def remove_geo_question(project_id: str, question_id: str, base_revision: str) -> dict[str, Any]:
+        if not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.delete_question(project_dir, question_id, base_revision),
+        )
+
+    @app.put("/api/v1/projects/{project_id}/geo/questions/order")
+    def reorder_geo_questions(project_id: str, update: GeoQuestionOrder) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.reorder_questions(project_dir, update.question_ids, update.base_revision),
+        )
+
+    @app.post("/api/v1/projects/{project_id}/geo/engines", status_code=201)
+    def create_geo_engine(project_id: str, update: GeoEngineCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.add_engine(
+                project_dir,
+                update.label,
+                url=update.url,
+                anonymous_default=update.anonymous_default,
+                note=update.note,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.patch("/api/v1/projects/{project_id}/geo/engines/{engine_id}")
+    def patch_geo_engine(project_id: str, engine_id: str, update: GeoEngineUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision"})
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.update_engine(project_dir, engine_id, patch, update.base_revision),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/geo/engines/{engine_id}")
+    def remove_geo_engine(project_id: str, engine_id: str, base_revision: str) -> dict[str, Any]:
+        if not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.delete_engine(project_dir, engine_id, base_revision),
+        )
+
+    @app.put("/api/v1/projects/{project_id}/geo/observations")
+    def save_geo_observation(project_id: str, update: GeoObservationSave) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        payload = update.model_dump(
+            exclude_none=True,
+            exclude={"base_revision", "question_id", "engine_id"},
+        )
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.save_observation(
+                project_dir,
+                update.question_id,
+                update.engine_id,
+                payload,
+                update.base_revision,
+            ),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/geo/observations/{question_id}/{engine_id}")
+    def remove_geo_observation(
+        project_id: str,
+        question_id: str,
+        engine_id: str,
+        base_revision: str,
+    ) -> dict[str, Any]:
+        if not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _geo_mutate(
+            project_id,
+            lambda: geo_sheet.delete_observation(project_dir, question_id, engine_id, base_revision),
+        )
 
     @app.get("/api/v1/projects/{project_id}/pages/view/detail")
     def pages_view_detail(project_id: str, dataset: str = "pages", key: str = "") -> dict[str, Any]:
