@@ -25,6 +25,7 @@ import {
   deleteGeoSet,
   fetchGeoSheet,
   reorderGeoQuestions,
+  reorderGeoSets,
   saveGeoGrounding,
   saveGeoObservation,
   updateGeoEngine,
@@ -405,6 +406,9 @@ function SetRow({
   questionCount,
   active,
   canRemove,
+  index,
+  total,
+  onMove,
   onSelect,
   onRemove,
   onUpdate,
@@ -414,6 +418,9 @@ function SetRow({
   questionCount: number;
   active: boolean;
   canRemove: boolean;
+  index: number;
+  total: number;
+  onMove: (delta: number) => void;
   onSelect: () => void;
   onRemove: () => Promise<boolean>;
   onUpdate: (patch: { name: string; note: string }) => Promise<boolean>;
@@ -484,25 +491,50 @@ function SetRow({
           </div>
           <div className={styles.setRowActions}>
             {active ? <StatusPill value="active" tone="info" /> : null}
-            <button type="button" className={styles.iconButtonSmall} aria-label={`Edit set ${questionSet.name}`} title="Edit set" onClick={beginEdit}>
+            <button
+              type="button"
+              className={styles.iconButtonSmall}
+              aria-label={`Move set ${questionSet.name} up`}
+              title="Move set up"
+              disabled={saving || index <= 0}
+              onClick={() => onMove(-1)}
+            >
+              <ArrowUp aria-hidden="true" size={12} />
+            </button>
+            <button
+              type="button"
+              className={styles.iconButtonSmall}
+              aria-label={`Move set ${questionSet.name} down`}
+              title="Move set down"
+              disabled={saving || index >= total - 1}
+              onClick={() => onMove(1)}
+            >
+              <ArrowDown aria-hidden="true" size={12} />
+            </button>
+            <button type="button" className={styles.iconButtonSmall} aria-label={`Rename set ${questionSet.name}`} title="Rename set" onClick={beginEdit}>
               <Pencil aria-hidden="true" size={12} />
             </button>
-            {canRemove ? (
-              <button type="button" className={cn(styles.iconButtonSmall, styles.dangerIcon)} aria-label={`Remove set ${questionSet.name}`} title="Remove set" onClick={() => { setEditing(false); setConfirmRemove(true); }}>
-                <Trash2 aria-hidden="true" size={12} />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={cn(styles.iconButtonSmall, styles.dangerIcon)}
+              aria-label={`Delete set ${questionSet.name}`}
+              title={canRemove ? "Delete set" : "A sheet must keep at least one set"}
+              disabled={!canRemove}
+              onClick={() => { setEditing(false); setConfirmRemove(true); }}
+            >
+              <Trash2 aria-hidden="true" size={12} />
+            </button>
           </div>
         </>
       )}
       {confirmRemove ? (
         <div className={styles.setConfirm}>
           <span className={styles.confirmText}>
-            Removes {questionCount} question{questionCount === 1 ? "" : "s"} and their answer cells.
+            Deletes {questionCount} question{questionCount === 1 ? "" : "s"} and their answer cells.
           </span>
           <div className={styles.setFormActions}>
             <button type="button" className={styles.softButton} onClick={() => setConfirmRemove(false)}>Cancel</button>
-            <button type="button" className={styles.dangerButton} aria-label={`Confirm remove set ${questionSet.name}`} disabled={saving} onClick={() => void submitRemove()}>Remove set</button>
+            <button type="button" className={styles.dangerButton} aria-label={`Confirm delete set ${questionSet.name}`} disabled={saving} onClick={() => void submitRemove()}>Delete set</button>
           </div>
         </div>
       ) : null}
@@ -516,6 +548,7 @@ function SetsManager({
   onSelect,
   onAdd,
   onUpdate,
+  onMove,
   onRemove,
   saving,
 }: {
@@ -524,6 +557,7 @@ function SetsManager({
   onSelect: (setId: string) => void;
   onAdd: (input: { name: string; note: string }) => Promise<boolean>;
   onUpdate: (setId: string, patch: { name: string; note: string }) => Promise<boolean>;
+  onMove: (setId: string, delta: number) => void;
   onRemove: (setId: string) => Promise<boolean>;
   saving: boolean;
 }) {
@@ -544,13 +578,16 @@ function SetsManager({
         <small>{sheet.sets.length} set{sheet.sets.length === 1 ? "" : "s"} · one group of questions each</small>
       </div>
       <div className={styles.setList}>
-        {sheet.sets.map((questionSet) => (
+        {sheet.sets.map((questionSet, index) => (
           <SetRow
             key={`${questionSet.id}:${questionSet.updated_at ?? ""}`}
             questionSet={questionSet}
             questionCount={sheet.questions.filter((question) => question.set_id === questionSet.id).length}
             active={questionSet.id === activeSetId}
             canRemove={sheet.sets.length > 1}
+            index={index}
+            total={sheet.sets.length}
+            onMove={(delta) => onMove(questionSet.id, delta)}
             onSelect={() => onSelect(questionSet.id)}
             onUpdate={(patch) => onUpdate(questionSet.id, patch)}
             onRemove={() => onRemove(questionSet.id)}
@@ -795,6 +832,14 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
     return ok;
   };
   const editSet = async (setId: string, patch: { name: string; note: string }) => run(() => updateGeoSet(projectId, setId, patch, sheet.revision));
+  const moveSet = async (setId: string, delta: number) => {
+    const ids = sheet.sets.map((item) => item.id);
+    const index = ids.indexOf(setId);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= ids.length) return;
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    await run(() => reorderGeoSets(projectId, ids, sheet.revision));
+  };
   const removeSet = async (setId: string) => {
     let remainingId = "";
     const ok = await run(async () => {
@@ -1118,6 +1163,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey, section }: Props) {
                   onSelect={(setId) => setSelectedSetId(setId)}
                   onAdd={createSet}
                   onUpdate={editSet}
+                  onMove={(setId, delta) => void moveSet(setId, delta)}
                   onRemove={removeSet}
                   saving={saving}
                 />

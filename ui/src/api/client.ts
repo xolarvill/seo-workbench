@@ -746,6 +746,17 @@ export async function createGeoSet(
   });
 }
 
+export async function reorderGeoSets(
+  projectId: string,
+  setIds: string[],
+  baseRevision: string,
+): Promise<import("./types").GeoSheetView> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets/order`, {
+    method: "PUT",
+    body: JSON.stringify({ set_ids: setIds, base_revision: baseRevision }),
+  });
+}
+
 export async function updateGeoSet(
   projectId: string,
   setId: string,

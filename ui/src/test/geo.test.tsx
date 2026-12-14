@@ -16,6 +16,7 @@ vi.mock("../api/client", () => ({
   deleteGeoQuestion: vi.fn(),
   deleteGeoSet: vi.fn(),
   reorderGeoQuestions: vi.fn(),
+  reorderGeoSets: vi.fn(),
   saveGeoGrounding: vi.fn(),
   saveGeoObservation: vi.fn(),
   updateGeoEngine: vi.fn(),
@@ -136,6 +137,7 @@ describe("GEO question sheet workbench", () => {
     vi.mocked(client.createGeoQuestion).mockResolvedValue(sheet);
     vi.mocked(client.updateGeoQuestion).mockResolvedValue(sheet);
     vi.mocked(client.reorderGeoQuestions).mockResolvedValue(sheet);
+    vi.mocked(client.reorderGeoSets).mockResolvedValue(multiSheet);
     vi.mocked(client.createGeoEngine).mockResolvedValue(sheet);
     vi.mocked(client.updateGeoEngine).mockResolvedValue(sheet);
     vi.mocked(client.createGeoSet).mockResolvedValue(sheet);
@@ -303,7 +305,11 @@ describe("GEO question sheet workbench", () => {
       revision,
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit set Branded checks" }));
+    expect((screen.getByRole("button", { name: "Move set Base questions up" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Move set Branded checks up" }));
+    await waitFor(() => expect(client.reorderGeoSets).toHaveBeenCalledWith("neational", ["set-brand", "set-base"], revision));
+
+    fireEvent.click(screen.getByRole("button", { name: "Rename set Branded checks" }));
     fireEvent.change(screen.getByLabelText("Set name for Branded checks"), { target: { value: "Brand accuracy" } });
     fireEvent.click(screen.getByRole("button", { name: "Save set Branded checks" }));
     await waitFor(() => expect(client.updateGeoSet).toHaveBeenCalledWith(
@@ -313,8 +319,8 @@ describe("GEO question sheet workbench", () => {
       revision,
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: "Remove set Branded checks" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm remove set Branded checks" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete set Branded checks" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm delete set Branded checks" }));
     await waitFor(() => expect(client.deleteGeoSet).toHaveBeenCalledWith("neational", "set-brand", revision));
   });
 
