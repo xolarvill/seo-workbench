@@ -1458,15 +1458,44 @@ def cmd_geo(args: argparse.Namespace) -> int:
             return 0
         summary = view["summary"]
         print(
-            f"{summary['questions']} questions x {summary['engines']} engines "
+            f"{summary['sets']} sets · {summary['questions']} questions x {summary['engines']} engines "
             f"({summary['observed_cells']}/{summary['cells']} cells observed)"
         )
+        questions_by_set: dict[str, list[dict[str, Any]]] = {item["id"]: [] for item in view["sets"]}
         for question in view["questions"]:
-            tags = " ".join(tag for tag in (question.get("family") or "", "branded" if question.get("branded") else "") if tag)
-            print(f"{question['id']}  {question['text']}" + (f"  [{tags}]" if tags else ""))
+            questions_by_set.setdefault(question.get("set_id", ""), []).append(question)
+        for question_set in view["sets"]:
+            print(f"set {question_set['id']}  {question_set['name']}")
+            for question in questions_by_set.get(question_set["id"], []):
+                tags = " ".join(tag for tag in (question.get("family") or "", "branded" if question.get("branded") else "") if tag)
+                print(f"  {question['id']}  {question['text']}" + (f"  [{tags}]" if tags else ""))
         return 0
 
-    if command == "question":
+    if command == "set":
+        action = args.set_command
+        if action == "add":
+            view = geo_sheet.add_set(
+                args.project_dir,
+                args.name,
+                note=args.note or "",
+                base_revision=base_revision,
+            )
+            payload = {"ok": True, "set": view["sets"][-1], "revision": view["revision"]}
+        elif action == "update":
+            patch = {}
+            for field, value in (("name", args.name), ("note", args.note)):
+                if value is not None:
+                    patch[field] = value
+            view = geo_sheet.update_set(args.project_dir, args.set_id, patch, base_revision=base_revision)
+            payload = {
+                "ok": True,
+                "set": next(item for item in view["sets"] if item["id"] == args.set_id),
+                "revision": view["revision"],
+            }
+        else:
+            view = geo_sheet.delete_set(args.project_dir, args.set_id, base_revision=base_revision)
+            payload = {"ok": True, "deleted": args.set_id, "revision": view["revision"]}
+    elif command == "question":
         action = args.question_command
         if action == "add":
             view = geo_sheet.add_question(
@@ -1475,6 +1504,7 @@ def cmd_geo(args: argparse.Namespace) -> int:
                 family=args.family or "",
                 branded=args.branded or False,
                 note=args.note or "",
+                set_id=args.set_id,
                 base_revision=base_revision,
             )
             payload = {"ok": True, "question": view["questions"][-1], "revision": view["revision"]}
@@ -1485,6 +1515,7 @@ def cmd_geo(args: argparse.Namespace) -> int:
                 ("family", args.family),
                 ("branded", args.branded),
                 ("note", args.note),
+                ("set_id", args.set_id),
             ):
                 if value is not None:
                     patch[field] = value
@@ -1499,14 +1530,26 @@ def cmd_geo(args: argparse.Namespace) -> int:
             payload = {"ok": True, "deleted": args.question_id, "revision": view["revision"]}
         else:
             view = geo_sheet.sheet_view(args.project_dir)
-            ids = [item["id"] for item in view["questions"]]
-            if args.question_id not in ids:
+            question = next((item for item in view["questions"] if item["id"] == args.question_id), None)
+            if question is None:
                 raise ValueError(f"question not found: {args.question_id}")
+            question_set_id = question.get("set_id")
+            ids = [item["id"] for item in view["questions"] if item.get("set_id") == question_set_id]
+            set_question = args.set_id or question_set_id
+            if set_question != question_set_id:
+                raise ValueError(f"question {args.question_id} is not in set: {set_question}")
             if args.index < 0 or args.index >= len(ids):
                 raise ValueError(f"index must be between 0 and {max(len(ids) - 1, 0)}")
             ids.insert(args.index, ids.pop(ids.index(args.question_id)))
-            view = geo_sheet.reorder_questions(args.project_dir, ids, base_revision=base_revision)
-            payload = {"ok": True, "order": [item["id"] for item in view["questions"]], "revision": view["revision"]}
+            view = geo_sheet.reorder_questions(
+                args.project_dir, ids, base_revision=base_revision, set_id=question_set_id
+            )
+            payload = {
+                "ok": True,
+                "set_id": question_set_id,
+                "order": [item["id"] for item in view["questions"] if item.get("set_id") == question_set_id],
+                "revision": view["revision"],
+            }
     elif command == "engine":
         action = args.engine_command
         if action == "add":
@@ -2268,10 +2311,34 @@ def build_parser() -> argparse.ArgumentParser:
     geo_show.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_show.set_defaults(func=cmd_geo)
 
+    geo_set = subcmd(geo_sub, "set", "Add, rename, edit, or remove question sets")
+    geo_set_sub = geo_set.add_subparsers(dest="set_command", required=True)
+    geo_set_add = subcmd(geo_set_sub, "add", "Add a question set that groups its own questions")
+    geo_set_add.add_argument("name", help="Set display name")
+    geo_set_add.add_argument("--note", help="Operator note about the set")
+    geo_set_add.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_set_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_set_add.set_defaults(func=cmd_geo)
+
+    geo_set_update = subcmd(geo_set_sub, "update", "Update a question set")
+    geo_set_update.add_argument("set_id", help="Set identifier")
+    geo_set_update.add_argument("--name", help="New set display name")
+    geo_set_update.add_argument("--note", help="New operator note about the set")
+    geo_set_update.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_set_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_set_update.set_defaults(func=cmd_geo)
+
+    geo_set_remove = subcmd(geo_set_sub, "remove", "Remove a question set, its questions, and their answer cells")
+    geo_set_remove.add_argument("set_id", help="Set identifier")
+    geo_set_remove.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
+    geo_set_remove.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_set_remove.set_defaults(func=cmd_geo)
+
     geo_question = subcmd(geo_sub, "question", "Add, edit, reorder, or remove base questions")
     geo_question_sub = geo_question.add_subparsers(dest="question_command", required=True)
     geo_question_add = subcmd(geo_question_sub, "add", "Add a base question row")
     geo_question_add.add_argument("text", help="Exact question wording asked to each engine")
+    geo_question_add.add_argument("--set", dest="set_id", help="Question set identifier (defaults to the first set)")
     geo_question_add.add_argument("--family", help="Loose buyer family such as Category, Problem, Comparison, or Price/Fit")
     geo_question_add.add_argument("--branded", action="store_true", help="Mark as a branded accuracy question instead of neutral discovery")
     geo_question_add.add_argument("--note", help="Operator note about the question")
@@ -2283,6 +2350,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_question_update.add_argument("question_id", help="Question identifier")
     geo_question_update.add_argument("--text", help="New exact question wording")
     geo_question_update.add_argument("--family", help="New loose buyer family")
+    geo_question_update.add_argument("--set", dest="set_id", help="Move the question to another set identifier")
     geo_question_branded = geo_question_update.add_mutually_exclusive_group()
     geo_question_branded.add_argument("--branded", action="store_const", const=True, dest="branded", help="Mark as a branded accuracy question")
     geo_question_branded.add_argument("--neutral", action="store_const", const=False, dest="branded", help="Mark as a neutral discovery question")
@@ -2297,9 +2365,10 @@ def build_parser() -> argparse.ArgumentParser:
     geo_question_remove.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_question_remove.set_defaults(func=cmd_geo)
 
-    geo_question_move = subcmd(geo_question_sub, "move", "Move a base question to a zero-based position")
+    geo_question_move = subcmd(geo_question_sub, "move", "Move a base question to a zero-based position within its set")
     geo_question_move.add_argument("question_id", help="Question identifier")
     geo_question_move.add_argument("--index", type=int, required=True, help="Zero-based target position")
+    geo_question_move.add_argument("--set", dest="set_id", help="Expected set identifier of the question")
     geo_question_move.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
     geo_question_move.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_question_move.set_defaults(func=cmd_geo)

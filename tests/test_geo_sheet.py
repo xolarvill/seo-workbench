@@ -408,10 +408,35 @@ def test_geo_cli_edits_sheet_and_captures_answers(tmp_path: Path, capsys: pytest
     assert observed["capture"]["anonymous"] is True
     assert observed["capture"]["note"] == "incognito desktop"
 
+    assert main([*base, "set", "add", "Branded checks", "--note", "Accuracy set", "--json"]) == 0
+    branded_set = json.loads(capsys.readouterr().out)["set"]
+    assert branded_set["name"] == "Branded checks"
+
+    assert main([*base, "question", "add", "does Neational make calming chews", "--set", branded_set["id"], "--branded", "--json"]) == 0
+    branded_question = json.loads(capsys.readouterr().out)["question"]
+    assert branded_question["set_id"] == branded_set["id"]
+
+    assert main([*base, "set", "update", branded_set["id"], "--name", "Brand accuracy", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["set"]["name"] == "Brand accuracy"
+
+    assert main([*base, "question", "update", branded_question["id"], "--set", DEFAULT_SET_ID, "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["question"]["set_id"] == DEFAULT_SET_ID
+
+    assert main([*base, "set", "remove", branded_set["id"], "--json"]) == 0
+    removed_set = json.loads(capsys.readouterr().out)
+    assert removed_set["deleted"] == branded_set["id"]
+    assert branded_question["id"] in [item["id"] for item in sheet_view(project_dir)["questions"]]
+
     assert main([*base, "show", "--json"]) == 0
     view = json.loads(capsys.readouterr().out)
     assert view["summary"]["observed_cells"] == 1
+    assert view["summary"]["sets"] == 1
     assert view["questions"][0]["text"] == "best calming chews for dogs"
+
+    assert main([*base, "show"]) == 0
+    human = capsys.readouterr().out
+    assert "1 sets" in human
+    assert DEFAULT_SET_NAME in human
 
     assert main([*base, "clear", question_id, engine["id"], "--json"]) == 0
     cleared = json.loads(capsys.readouterr().out)
