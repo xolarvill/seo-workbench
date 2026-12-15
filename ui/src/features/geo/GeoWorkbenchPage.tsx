@@ -1079,7 +1079,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
                                     <StatusPill value={status} tone={statusTone(status)} />
                                     <small>{observation.captured_at.slice(0, 10)}</small>
                                   </span>
-                                  {observation.answer ? <span className={styles.cellAnswer}>{snippet(observation.answer)}</span> : null}
+                                  {observation.answer ? <span className={styles.cellAnswer}>{snippet(observation.answer)}</span> : observation.note ? <span className={styles.cellAnswer}>{snippet(observation.note)}</span> : null}
                                   {hasSignals || observation.citations.length > 0 || nonAnonymous ? (
                                     <span className={styles.cellMeta}>
                                       {SIGNAL_LABELS.map(({ key, short, label }) => {

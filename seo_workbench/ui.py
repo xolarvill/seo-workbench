@@ -476,6 +476,7 @@ class GeoObservationSave(BaseModel):
     status: Literal["answered", "no_answer", "blocked"] | None = None
     answer: str | None = None
     citations: list[str] | None = None
+    competitors_mentioned: list[str] | None = None
     signals: dict[str, bool | None] | None = None
     capture: dict[str, Any] | None = None
     captured_at: str | None = Field(default=None, max_length=64)

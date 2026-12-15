@@ -1184,6 +1184,7 @@ export type GeoObservation = {
   status: GeoObservationStatus;
   answer: string;
   citations: string[];
+  competitors_mentioned?: string[];
   signals: GeoSignals;
   capture: GeoCapture;
   captured_at: string;
@@ -1232,6 +1233,7 @@ export type GeoObservationInput = {
   status?: GeoObservationStatus;
   answer?: string;
   citations?: string[];
+  competitors_mentioned?: string[];
   signals?: GeoSignals;
   capture?: Partial<GeoCapture>;
   captured_at?: string;

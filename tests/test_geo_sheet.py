@@ -655,3 +655,73 @@ def test_geo_metrics_indicators_competitor_ranking_and_cited_pages(tmp_path: Pat
     assert "Neutral baseline (2 questions)" in human_out
     assert "Competitor exposure ranking" in human_out
     assert "Top cited pages:" in human_out
+
+
+def test_observation_competitors_mentioned_persists_and_ranks(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from seo_workbench.cli import main
+
+    project_dir = _project(tmp_path)
+    update_grounding(project_dir, {"competitors": ["VIVO", "Ergotron"]}, now=NOW)
+    sheet = add_question(project_dir, "best monitor arm for standing desk", now=NOW)
+    qid = sheet["questions"][0]["id"]
+
+    saved = save_observation(
+        project_dir,
+        qid,
+        "chatgpt",
+        {
+            "status": "answered",
+            "answer": "",
+            "competitors_mentioned": ["VIVO", "Mount-It"],
+            "signals": {"mentioned": False, "recommended": False, "cited": None},
+            "note": "not_mentioned | Competitors: VIVO, Mount-It",
+        },
+        now=NOW,
+    )
+    assert saved["observations"][0]["competitors_mentioned"] == ["VIVO", "Mount-It"]
+
+    # Omitting competitors_mentioned on a subsequent save preserves existing values.
+    updated = save_observation(
+        project_dir,
+        qid,
+        "chatgpt",
+        {
+            "status": "answered",
+            "answer": "",
+            "signals": {"mentioned": False, "recommended": False, "cited": False},
+            "note": "updated citation flag",
+        },
+        now=NOW,
+    )
+    assert updated["observations"][0]["competitors_mentioned"] == ["VIVO", "Mount-It"]
+
+    m = sheet_metrics(project_dir)
+    assert m["neutral"]["up_for_grabs"] == 0
+    vivo_row = next(row for row in m["competitor_ranking"] if row["name"] == "VIVO")
+    assert vivo_row["mentions"] == 1
+    assert vivo_row["missed_by_brand"] == 1
+
+    # CLI --competitor-mentioned works end to end.
+    base = ["--project-dir", str(project_dir), "geo"]
+    assert main(
+        [
+            *base,
+            "observe",
+            qid,
+            "gemini",
+            "--status",
+            "answered",
+            "--mentioned",
+            "no",
+            "--recommended",
+            "no",
+            "--competitor-mentioned",
+            "Ergotron",
+            "--json",
+        ]
+    ) == 0
+    cli_obs = json.loads(capsys.readouterr().out)["observation"]
+    assert cli_obs["competitors_mentioned"] == ["Ergotron"]
+

@@ -828,7 +828,7 @@ def save_observation(
     """Create or replace the manual capture for one question x engine cell."""
     if not isinstance(payload, dict):
         raise ValueError("observation payload must be an object")
-    allowed = {"status", "answer", "citations", "signals", "capture", "captured_at", "note"}
+    allowed = {"status", "answer", "citations", "competitors_mentioned", "signals", "capture", "captured_at", "note"}
     unknown = sorted(set(payload) - allowed)
     if unknown:
         raise ValueError(f"observation payload must contain only: {', '.join(sorted(allowed))}")
@@ -844,6 +844,12 @@ def save_observation(
         "citations",
         limit=MAX_CITATIONS,
         item_limit=MAX_CITATION_LENGTH,
+    )
+    has_competitors = "competitors_mentioned" in payload
+    competitors_mentioned = (
+        _clean_list(payload.get("competitors_mentioned"), "competitors_mentioned")
+        if has_competitors
+        else None
     )
     signals = _clean_signals(payload.get("signals"))
     note = _clean_text(payload.get("note"), "note", MAX_NOTE)
@@ -876,6 +882,11 @@ def save_observation(
             "status": status,
             "answer": answer,
             "citations": citations,
+            "competitors_mentioned": (
+                competitors_mentioned
+                if has_competitors
+                else (existing.get("competitors_mentioned", []) if existing else [])
+            ),
             "signals": signals,
             "capture": capture,
             "captured_at": captured_at,
@@ -1143,7 +1154,8 @@ def _slice_metrics(
             if (signals.get("cited") is True or owned_url_hit) and not mentioned_hit:
                 cited_not_mentioned += 1
             if signals.get("recommended") is not True and not mentioned_hit:
-                if not any(_competitor_mentioned(obs, comp) for comp in competitors):
+                explicit_comps = obs.get("competitors_mentioned") if isinstance(obs.get("competitors_mentioned"), list) else []
+                if not explicit_comps and not any(_competitor_mentioned(obs, comp) for comp in competitors):
                     up_for_grabs += 1
 
     observed_cells = total_cells - counts["not_observed"]

@@ -1663,6 +1663,8 @@ def cmd_geo(args: argparse.Namespace) -> int:
             payload_input["answer"] = answer
         if args.citation:
             payload_input["citations"] = args.citation
+        if args.competitor_mentioned:
+            payload_input["competitors_mentioned"] = args.competitor_mentioned
         if args.captured_at:
             payload_input["captured_at"] = args.captured_at
         signals = {}
@@ -2495,6 +2497,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_observe_answer.add_argument("--answer", help="Pasted answer text")
     geo_observe_answer.add_argument("--answer-file", type=Path, help="Read the pasted answer text from a UTF-8 file")
     geo_observe.add_argument("--citation", action="append", help="Cited source URL/string (repeatable)")
+    geo_observe.add_argument("--competitor-mentioned", action="append", help="Competitor brand explicitly named in the answer (repeatable)")
     geo_observe.add_argument("--captured-at", help="Capture date or timestamp (defaults to now)")
     geo_observe.add_argument("--note", help="Operator note about this cell")
     geo_observe.add_argument("--mentioned", choices=["yes", "no", "unknown"], help="Did the answer mention the brand?")
