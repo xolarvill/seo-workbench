@@ -388,6 +388,7 @@ class GeoGroundingUpdate(BaseModel):
     audience: str | None = Field(default=None, max_length=200)
     aliases: list[str] | None = None
     disambiguation: list[str] | None = None
+    competitors: list[str] | None = None
     notes: str | None = Field(default=None, max_length=4_000)
 
 
@@ -427,6 +428,7 @@ class GeoSetCreate(BaseModel):
     base_revision: str = Field(pattern=REVISION_PATTERN)
     name: str = Field(min_length=1, max_length=80)
     note: str = Field(default="", max_length=4_000)
+    goal: Literal["", "recommendation", "citation", "mixed"] = ""
 
 
 class GeoSetUpdate(BaseModel):
@@ -435,6 +437,7 @@ class GeoSetUpdate(BaseModel):
     base_revision: str = Field(pattern=REVISION_PATTERN)
     name: str | None = Field(default=None, max_length=80)
     note: str | None = Field(default=None, max_length=4_000)
+    goal: Literal["", "recommendation", "citation", "mixed"] | None = None
 
 
 class GeoSetOrder(BaseModel):
@@ -2733,6 +2736,19 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @app.get("/api/v1/projects/{project_id}/geo/metrics")
+    def geo_sheet_metrics(
+        project_id: str,
+        set_id: str | None = None,
+        engine_id: str | None = None,
+    ) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            return geo_sheet.sheet_metrics(project_dir, set_id=set_id, engine_id=engine_id)
+        except ValueError as exc:
+            status_code = 404 if "not found" in str(exc) else 400
+            raise HTTPException(status_code=status_code, detail=str(exc)) from exc
+
     @app.put("/api/v1/projects/{project_id}/geo/grounding")
     def update_geo_grounding(project_id: str, update: GeoGroundingUpdate) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
@@ -2799,6 +2815,7 @@ def create_app(
                 project_dir,
                 update.name,
                 note=update.note,
+                goal=update.goal,
                 base_revision=update.base_revision,
             ),
         )

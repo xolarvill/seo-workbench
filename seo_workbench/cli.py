@@ -1471,6 +1471,52 @@ def cmd_geo(args: argparse.Namespace) -> int:
                 print(f"  {question['id']}  {question['text']}" + (f"  [{tags}]" if tags else ""))
         return 0
 
+    if command == "metrics":
+        metrics = geo_sheet.sheet_metrics(
+            args.project_dir,
+            set_id=args.set_id,
+            engine_id=args.engine_id,
+        )
+        if args.json_output:
+            print_json(metrics)
+            return 0
+
+        def fmt_rate(entry: dict[str, Any]) -> str:
+            if entry["rate"] is None:
+                return f"not observed (0/{entry['denominator']})"
+            return f"{entry['rate'] * 100:.1f}% ({entry['count']}/{entry['denominator']})"
+
+        neutral = metrics["neutral"]
+        print(
+            f"Neutral baseline ({neutral['questions']} questions): "
+            f"coverage {fmt_rate(neutral['coverage'])} | "
+            f"mention {fmt_rate(neutral['mention_rate'])} | "
+            f"recommend {fmt_rate(neutral['recommendation_rate'])} | "
+            f"cited {fmt_rate(neutral['citation_rate'])} | "
+            f"owned-url {fmt_rate(neutral['owned_url_citation_rate'])}"
+        )
+        branded = metrics["branded"]
+        if branded["questions"]:
+            print(
+                f"Branded checks ({branded['questions']} questions): "
+                f"coverage {fmt_rate(branded['coverage'])} | "
+                f"mention {fmt_rate(branded['mention_rate'])} | "
+                f"cited {fmt_rate(branded['citation_rate'])}"
+            )
+        if metrics["competitor_ranking"]:
+            print("Competitor exposure ranking (neutral answered):")
+            for row in metrics["competitor_ranking"]:
+                rank_label = f"#{row['rank']}" if row["rank"] is not None else "-"
+                rate_label = f"{row['exposure_rate'] * 100:.1f}%" if row["exposure_rate"] is not None else "n/a"
+                tag = " [brand]" if row["is_brand"] else f" (missed by brand: {row['missed_by_brand']})"
+                print(f"  {rank_label}  {row['name']}: {row['mentions']}/{row['denominator']} ({rate_label}){tag}")
+        if metrics["cited_pages"]:
+            print("Top cited pages:")
+            for page in metrics["cited_pages"][:10]:
+                scope = "owned" if page["owned"] else "third-party"
+                print(f"  {page['citations']}x  [{scope}]  {page['url']}")
+        return 0
+
     if command == "set":
         action = args.set_command
         if action == "add":
@@ -1478,12 +1524,13 @@ def cmd_geo(args: argparse.Namespace) -> int:
                 args.project_dir,
                 args.name,
                 note=args.note or "",
+                goal=args.goal or "",
                 base_revision=base_revision,
             )
             payload = {"ok": True, "set": view["sets"][-1], "revision": view["revision"]}
         elif action == "update":
             patch = {}
-            for field, value in (("name", args.name), ("note", args.note)):
+            for field, value in (("name", args.name), ("note", args.note), ("goal", args.goal)):
                 if value is not None:
                     patch[field] = value
             view = geo_sheet.update_set(args.project_dir, args.set_id, patch, base_revision=base_revision)
@@ -1601,6 +1648,8 @@ def cmd_geo(args: argparse.Namespace) -> int:
             patch["aliases"] = args.alias
         if args.disambiguation:
             patch["disambiguation"] = args.disambiguation
+        if args.competitor:
+            patch["competitors"] = args.competitor
         view = geo_sheet.update_grounding(args.project_dir, patch, base_revision=base_revision)
         payload = {"ok": True, "grounding": view["grounding"], "revision": view["revision"]}
     elif command == "observe":
@@ -2321,11 +2370,18 @@ def build_parser() -> argparse.ArgumentParser:
     geo_show.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_show.set_defaults(func=cmd_geo)
 
+    geo_metrics = subcmd(geo_sub, "metrics", "Compute quantifiable GEO visibility, citation, and competitor indicators")
+    geo_metrics.add_argument("--set", dest="set_id", help="Scope indicators to one question set")
+    geo_metrics.add_argument("--engine", dest="engine_id", help="Scope indicators to one AI engine")
+    geo_metrics.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    geo_metrics.set_defaults(func=cmd_geo)
+
     geo_set = subcmd(geo_sub, "set", "Add, rename, edit, or remove question sets")
     geo_set_sub = geo_set.add_subparsers(dest="set_command", required=True)
     geo_set_add = subcmd(geo_set_sub, "add", "Add a question set that groups its own questions")
     geo_set_add.add_argument("name", help="Set display name")
     geo_set_add.add_argument("--note", help="Operator note about the set")
+    geo_set_add.add_argument("--goal", choices=geo_sheet.SET_GOALS, help="Optional set focus: recommendation, citation, or mixed")
     geo_set_add.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
     geo_set_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_set_add.set_defaults(func=cmd_geo)
@@ -2334,6 +2390,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_set_update.add_argument("set_id", help="Set identifier")
     geo_set_update.add_argument("--name", help="New set display name")
     geo_set_update.add_argument("--note", help="New operator note about the set")
+    geo_set_update.add_argument("--goal", choices=geo_sheet.SET_GOALS, help="New optional set focus: recommendation, citation, or mixed")
     geo_set_update.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
     geo_set_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     geo_set_update.set_defaults(func=cmd_geo)
@@ -2424,6 +2481,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_grounding.add_argument("--audience", help="Audience or user job behind the questions")
     geo_grounding.add_argument("--alias", action="append", help="Brand alias or alternate spelling (repeatable; replaces the list)")
     geo_grounding.add_argument("--disambiguation", action="append", help="Disambiguation term (repeatable; replaces the list)")
+    geo_grounding.add_argument("--competitor", action="append", help="Competitor brand name for exposure ranking (repeatable; replaces the list)")
     geo_grounding.add_argument("--notes", help="Free-form scope notes")
     geo_grounding.add_argument("--base-revision", help="Expected sheet revision for optimistic concurrency")
     geo_grounding.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")

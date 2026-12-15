@@ -21,6 +21,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, TypeVar
+from urllib.parse import urlsplit
 
 from seo_workbench import state
 from seo_workbench.locks import project_lock
@@ -28,15 +29,17 @@ from seo_workbench_tools.files import atomic_write_text
 
 
 SCHEMA_VERSION = "geo-sheet-v2"
+METRICS_SCHEMA_VERSION = "geo-metrics-v1"
 STORE_PATH = "strategy/geo-questions.json"
 GROUNDING_PATH = "docs/reference/geo-question-sheet.md"
 
 OBSERVATION_STATUSES = ("answered", "no_answer", "blocked")
 SIGNAL_KEYS = ("mentioned", "recommended", "cited")
-SET_FIELDS = ("name", "note")
+SET_GOALS = ("", "recommendation", "citation", "mixed")
+SET_FIELDS = ("name", "note", "goal")
 QUESTION_FIELDS = ("text", "family", "branded", "note", "set_id")
 ENGINE_FIELDS = ("label", "url", "anonymous_default", "note")
-GROUNDING_FIELDS = ("brand", "site", "market", "audience", "aliases", "disambiguation", "notes")
+GROUNDING_FIELDS = ("brand", "site", "market", "audience", "aliases", "disambiguation", "competitors", "notes")
 
 DEFAULT_SET_ID = "set-base"
 DEFAULT_SET_NAME = "Base questions"
@@ -105,10 +108,11 @@ def _empty_sheet(project_dir: Path) -> dict[str, Any]:
             "audience": "",
             "aliases": [],
             "disambiguation": [],
+            "competitors": [],
             "notes": "",
         },
         "engines": [deepcopy(engine) for engine in DEFAULT_ENGINES],
-        "sets": [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": ""}],
+        "sets": [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": "", "goal": ""}],
         "questions": [],
         "observations": [],
         "updated_at": "",
@@ -125,12 +129,13 @@ def _normalize_grounding(raw: Any, project_dir: Path) -> dict[str, Any]:
     grounding.setdefault("audience", "")
     grounding.setdefault("aliases", [])
     grounding.setdefault("disambiguation", [])
+    grounding.setdefault("competitors", [])
     grounding.setdefault("notes", "")
     if not str(grounding.get("brand") or "").strip():
         grounding["brand"] = defaults["brand"]
     if not str(grounding.get("site") or "").strip():
         grounding["site"] = defaults["site"]
-    for key in ("aliases", "disambiguation"):
+    for key in ("aliases", "disambiguation", "competitors"):
         if not isinstance(grounding.get(key), list):
             grounding[key] = []
     return grounding
@@ -148,10 +153,12 @@ def _normalize_sheet(raw: Any, project_dir: Path) -> dict[str, Any]:
     sets = [item for item in data["sets"] if isinstance(item, dict) and str(item.get("id") or "").strip()]
     if not sets:
         # Legacy v1 sheets (or a malformed/sets-less file) open in a default set.
-        sets = [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": ""}]
+        sets = [{"id": DEFAULT_SET_ID, "name": DEFAULT_SET_NAME, "note": "", "goal": ""}]
     for item in sets:
         item.setdefault("name", DEFAULT_SET_NAME)
         item.setdefault("note", "")
+        if item.get("goal") not in SET_GOALS:
+            item["goal"] = ""
     data["sets"] = sets
     set_ids = {str(item["id"]) for item in sets}
     default_set_id = str(sets[0]["id"])
@@ -350,7 +357,7 @@ def update_grounding(
     _allowed_patch(patch, GROUNDING_FIELDS, "grounding")
     cleaned: dict[str, Any] = {}
     for key, value in patch.items():
-        if key in {"aliases", "disambiguation"}:
+        if key in {"aliases", "disambiguation", "competitors"}:
             cleaned[key] = _clean_list(value, key)
         elif key == "notes":
             cleaned[key] = _clean_text(value, key, MAX_NOTE)
@@ -453,11 +460,24 @@ def update_question(
     return sheet_view(project_dir)
 
 
+def _clean_set_goal(value: Any) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("goal must be a string")
+    cleaned = value.strip().lower()
+    if cleaned not in SET_GOALS:
+        choices = ", ".join(goal for goal in SET_GOALS if goal)
+        raise ValueError(f"goal must be one of: {choices} (or empty)")
+    return cleaned
+
+
 def add_set(
     project_dir: Path,
     name: str,
     *,
     note: str = "",
+    goal: str = "",
     base_revision: str | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
@@ -465,6 +485,7 @@ def add_set(
     if not cleaned_name:
         raise ValueError("set name is required")
     cleaned_note = _clean_text(note, "note", MAX_NOTE)
+    cleaned_goal = _clean_set_goal(goal)
 
     def apply(data: dict[str, Any]) -> None:
         if len(data["sets"]) >= MAX_SETS:
@@ -482,6 +503,7 @@ def add_set(
                 "id": set_id,
                 "name": cleaned_name,
                 "note": cleaned_note,
+                "goal": cleaned_goal,
                 "created_at": timestamp,
                 "updated_at": timestamp,
             }
@@ -509,6 +531,8 @@ def update_set(
             if not name:
                 raise ValueError("set name is required")
             cleaned[key] = name
+        elif key == "goal":
+            cleaned[key] = _clean_set_goal(value)
         else:
             cleaned[key] = _clean_text(value, key, MAX_NOTE)
 
@@ -935,6 +959,8 @@ def validate_geo_sheet(data: Any) -> list[str]:
         if set_id in set_ids:
             issues.append(f"duplicate set id: {set_id}")
         set_ids.add(set_id)
+        if "goal" in question_set and question_set.get("goal") not in SET_GOALS:
+            issues.append(f"sets[{index}] has invalid goal: {question_set.get('goal')!r}")
     engine_ids: set[str] = set()
     for index, engine in enumerate(engines):
         if not isinstance(engine, dict) or not str(engine.get("id") or "").strip():
@@ -981,3 +1007,393 @@ def validate_geo_sheet(data: Any) -> list[str]:
             issues.append(f"duplicate observation for cell: {question_id} / {engine_id}")
         seen_cells.add(key)
     return issues
+
+
+def _rate(count: int, denominator: int) -> dict[str, Any]:
+    return {
+        "count": count,
+        "denominator": denominator,
+        "rate": round(count / denominator, 4) if denominator else None,
+    }
+
+
+def _host(raw: str) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    parsed = urlsplit(text)
+    host = (parsed.hostname or "").strip().lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return host
+
+
+def _is_owned_url(raw: str, owned_host: str) -> bool:
+    if not owned_host:
+        return False
+    host = _host(raw)
+    return bool(host) and (host == owned_host or host.endswith(f".{owned_host}"))
+
+
+def _mentions_any(text: str, terms: list[str]) -> bool:
+    if not text:
+        return False
+    for term in terms:
+        cleaned = str(term or "").strip()
+        if cleaned and re.search(rf"(?<!\w){re.escape(cleaned)}(?!\w)", text, re.IGNORECASE):
+            return True
+    return False
+
+
+def _brand_terms(grounding: dict[str, Any]) -> list[str]:
+    terms: list[str] = []
+    for raw in [grounding.get("brand"), *(grounding.get("aliases") or [])]:
+        text = str(raw or "").strip()
+        if text and text.lower() not in {item.lower() for item in terms}:
+            terms.append(text)
+    return terms
+
+
+def _brand_mentioned(obs: dict[str, Any], brand_terms: list[str]) -> bool:
+    signals = obs.get("signals") if isinstance(obs.get("signals"), dict) else {}
+    assessed = signals.get("mentioned")
+    if assessed is True:
+        return True
+    if assessed is False:
+        return False
+    return _mentions_any(str(obs.get("answer") or ""), brand_terms)
+
+
+def _competitor_mentioned(obs: dict[str, Any], competitor: str) -> bool:
+    cleaned = competitor.strip()
+    if not cleaned:
+        return False
+    explicit = obs.get("competitors_mentioned")
+    if isinstance(explicit, list):
+        if cleaned.lower() in {str(item or "").strip().lower() for item in explicit}:
+            return True
+    return _mentions_any(str(obs.get("answer") or ""), [cleaned])
+
+
+def _slice_metrics(
+    questions: list[dict[str, Any]],
+    engines: list[dict[str, Any]],
+    obs_by_key: dict[tuple[str, str], dict[str, Any]],
+    *,
+    brand_terms: list[str],
+    competitors: list[str],
+    owned_host: str,
+) -> dict[str, Any]:
+    total_cells = len(questions) * len(engines)
+    counts = {"answered": 0, "no_answer": 0, "blocked": 0, "not_observed": 0}
+    anonymous_cells = 0
+    signed_in_cells = 0
+    mentioned_assessed = 0
+    mentioned_true = 0
+    recommended_assessed = 0
+    recommended_true = 0
+    cited_assessed = 0
+    cited_true = 0
+    brand_text_hits = 0
+    owned_url_hits = 0
+    cited_not_mentioned = 0
+    up_for_grabs = 0
+
+    for question in questions:
+        qid = str(question.get("id", ""))
+        for engine in engines:
+            eid = str(engine.get("id", ""))
+            obs = obs_by_key.get((qid, eid))
+            if obs is None:
+                counts["not_observed"] += 1
+                continue
+            status = str(obs.get("status") or "answered")
+            if status not in OBSERVATION_STATUSES:
+                status = "answered"
+            counts[status] += 1
+            capture = obs.get("capture") if isinstance(obs.get("capture"), dict) else {}
+            if capture.get("anonymous") and capture.get("logged_out"):
+                anonymous_cells += 1
+            else:
+                signed_in_cells += 1
+            if status != "answered":
+                continue
+
+            signals = obs.get("signals") if isinstance(obs.get("signals"), dict) else {}
+            if signals.get("mentioned") is not None:
+                mentioned_assessed += 1
+                if signals.get("mentioned") is True:
+                    mentioned_true += 1
+            if signals.get("recommended") is not None:
+                recommended_assessed += 1
+                if signals.get("recommended") is True:
+                    recommended_true += 1
+            if signals.get("cited") is not None:
+                cited_assessed += 1
+                if signals.get("cited") is True:
+                    cited_true += 1
+
+            mentioned_hit = bool(brand_terms) and _brand_mentioned(obs, brand_terms)
+            if mentioned_hit:
+                brand_text_hits += 1
+            citations = obs.get("citations") if isinstance(obs.get("citations"), list) else []
+            owned_url_hit = bool(owned_host) and any(_is_owned_url(str(item), owned_host) for item in citations)
+            if owned_url_hit:
+                owned_url_hits += 1
+            if (signals.get("cited") is True or owned_url_hit) and not mentioned_hit:
+                cited_not_mentioned += 1
+            if signals.get("recommended") is not True and not mentioned_hit:
+                if not any(_competitor_mentioned(obs, comp) for comp in competitors):
+                    up_for_grabs += 1
+
+    observed_cells = total_cells - counts["not_observed"]
+    answered = counts["answered"]
+    return {
+        "questions": len(questions),
+        "cells": total_cells,
+        "observed_cells": observed_cells,
+        "not_observed_cells": counts["not_observed"],
+        "answered_cells": answered,
+        "no_answer_cells": counts["no_answer"],
+        "blocked_cells": counts["blocked"],
+        "anonymous_cells": anonymous_cells,
+        "signed_in_cells": signed_in_cells,
+        "coverage": _rate(observed_cells, total_cells),
+        "mention_rate": _rate(mentioned_true, mentioned_assessed),
+        "text_mention_rate": _rate(brand_text_hits, answered) if brand_terms else _rate(0, 0),
+        "recommendation_rate": _rate(recommended_true, recommended_assessed),
+        "citation_rate": _rate(cited_true, cited_assessed),
+        "owned_url_citation_rate": _rate(owned_url_hits, answered) if owned_host else _rate(0, 0),
+        "cited_not_mentioned": cited_not_mentioned,
+        "up_for_grabs": up_for_grabs,
+    }
+
+
+def sheet_metrics(
+    project_dir: Path,
+    *,
+    set_id: str | None = None,
+    engine_id: str | None = None,
+) -> dict[str, Any]:
+    """Compute quantifiable GEO visibility, citation, and competitor indicators."""
+    view = sheet_view(project_dir)
+    grounding = view["grounding"]
+    all_sets = view["sets"]
+    all_engines = view["engines"]
+    all_questions = view["questions"]
+
+    if set_id is not None and not any(item.get("id") == set_id for item in all_sets):
+        raise ValueError(f"set not found: {set_id}")
+    if engine_id is not None and not any(item.get("id") == engine_id for item in all_engines):
+        raise ValueError(f"engine not found: {engine_id}")
+
+    scoped_sets = [item for item in all_sets if set_id is None or item.get("id") == set_id]
+    scoped_engines = [item for item in all_engines if engine_id is None or item.get("id") == engine_id]
+    scoped_set_ids = {str(item.get("id", "")) for item in scoped_sets}
+    scoped_questions = [q for q in all_questions if str(q.get("set_id", "")) in scoped_set_ids]
+
+    obs_by_key = {
+        (str(item.get("question_id", "")), str(item.get("engine_id", ""))): item
+        for item in view["observations"]
+    }
+    brand_terms = _brand_terms(grounding)
+    owned_host = _host(str(grounding.get("site") or ""))
+    competitors = [str(item).strip() for item in (grounding.get("competitors") or []) if str(item).strip()]
+
+    slice_kwargs = {
+        "brand_terms": brand_terms,
+        "competitors": competitors,
+        "owned_host": owned_host,
+    }
+    neutral_questions = [q for q in scoped_questions if not q.get("branded")]
+    branded_questions = [q for q in scoped_questions if q.get("branded")]
+
+    neutral_metrics = _slice_metrics(neutral_questions, scoped_engines, obs_by_key, **slice_kwargs)
+    branded_metrics = _slice_metrics(branded_questions, scoped_engines, obs_by_key, **slice_kwargs)
+    all_metrics = _slice_metrics(scoped_questions, scoped_engines, obs_by_key, **slice_kwargs)
+
+    by_set = []
+    for item in scoped_sets:
+        sid = str(item.get("id", ""))
+        qs = [q for q in scoped_questions if str(q.get("set_id", "")) == sid]
+        by_set.append(
+            {
+                "id": sid,
+                "name": item.get("name", ""),
+                "goal": item.get("goal", ""),
+                "neutral": _slice_metrics([q for q in qs if not q.get("branded")], scoped_engines, obs_by_key, **slice_kwargs),
+                "branded": _slice_metrics([q for q in qs if q.get("branded")], scoped_engines, obs_by_key, **slice_kwargs),
+            }
+        )
+
+    by_engine = []
+    for engine in scoped_engines:
+        by_engine.append(
+            {
+                "id": str(engine.get("id", "")),
+                "label": engine.get("label", ""),
+                "neutral": _slice_metrics(neutral_questions, [engine], obs_by_key, **slice_kwargs),
+                "branded": _slice_metrics(branded_questions, [engine], obs_by_key, **slice_kwargs),
+            }
+        )
+
+    # Competitor exposure ranking over neutral answered cells only.
+    neutral_answered: list[tuple[str, str, dict[str, Any]]] = []
+    for q in neutral_questions:
+        qid = str(q.get("id", ""))
+        for engine in scoped_engines:
+            eid = str(engine.get("id", ""))
+            obs = obs_by_key.get((qid, eid))
+            if obs is not None and str(obs.get("status") or "answered") == "answered":
+                neutral_answered.append((qid, eid, obs))
+
+    neutral_denom = len(neutral_answered)
+    candidates: list[tuple[str, bool]] = []
+    brand_name = str(grounding.get("brand") or "").strip()
+    if brand_name:
+        candidates.append((brand_name, True))
+    seen_candidates = {brand_name.lower()} if brand_name else set()
+    for comp in competitors:
+        if comp.lower() not in seen_candidates:
+            seen_candidates.add(comp.lower())
+            candidates.append((comp, False))
+
+    ranking_rows: list[dict[str, Any]] = []
+    for name, is_brand in candidates:
+        mentions = 0
+        missed_by_brand = 0
+        engine_counts = {str(engine.get("id", "")): 0 for engine in scoped_engines}
+        for _qid, eid, obs in neutral_answered:
+            hit = _brand_mentioned(obs, brand_terms) if is_brand else _competitor_mentioned(obs, name)
+            if hit:
+                mentions += 1
+                engine_counts[eid] = engine_counts.get(eid, 0) + 1
+                if not is_brand and (not brand_terms or not _brand_mentioned(obs, brand_terms)):
+                    missed_by_brand += 1
+        ranking_rows.append(
+            {
+                "rank": None,
+                "name": name,
+                "is_brand": is_brand,
+                "mentions": mentions,
+                "denominator": neutral_denom,
+                "exposure_rate": round(mentions / neutral_denom, 4) if neutral_denom else None,
+                "missed_by_brand": missed_by_brand,
+                "engines": engine_counts,
+            }
+        )
+    ranking_rows.sort(key=lambda row: (-row["mentions"], not row["is_brand"], row["name"].lower()))
+    if neutral_denom:
+        prev_mentions: int | None = None
+        current_rank = 0
+        for idx, row in enumerate(ranking_rows, 1):
+            if row["mentions"] != prev_mentions:
+                current_rank = idx
+                prev_mentions = row["mentions"]
+            row["rank"] = current_rank
+
+    # Cited pages and domains across all scoped answered cells.
+    page_acc: dict[str, dict[str, Any]] = {}
+    domain_acc: dict[str, dict[str, Any]] = {}
+    for q in scoped_questions:
+        qid = str(q.get("id", ""))
+        is_neutral = not q.get("branded")
+        for engine in scoped_engines:
+            eid = str(engine.get("id", ""))
+            obs = obs_by_key.get((qid, eid))
+            if obs is None or str(obs.get("status") or "answered") != "answered":
+                continue
+            citations = obs.get("citations") if isinstance(obs.get("citations"), list) else []
+            seen_urls_in_cell: set[str] = set()
+            for raw_url in citations:
+                url = str(raw_url or "").strip()
+                if not url or url in seen_urls_in_cell:
+                    continue
+                seen_urls_in_cell.add(url)
+                host = _host(url)
+                owned = _is_owned_url(url, owned_host)
+                page_entry = page_acc.setdefault(
+                    url,
+                    {
+                        "url": url,
+                        "host": host,
+                        "owned": owned,
+                        "citations": 0,
+                        "neutral_citations": 0,
+                        "questions": set(),
+                        "engines": set(),
+                    },
+                )
+                page_entry["citations"] += 1
+                if is_neutral:
+                    page_entry["neutral_citations"] += 1
+                page_entry["questions"].add(qid)
+                page_entry["engines"].add(eid)
+                if host:
+                    domain_entry = domain_acc.setdefault(
+                        host,
+                        {
+                            "host": host,
+                            "owned": owned,
+                            "citations": 0,
+                            "pages": set(),
+                            "questions": set(),
+                            "engines": set(),
+                        },
+                    )
+                    domain_entry["citations"] += 1
+                    domain_entry["pages"].add(url)
+                    domain_entry["questions"].add(qid)
+                    domain_entry["engines"].add(eid)
+
+    cited_pages = sorted(
+        (
+            {
+                "url": entry["url"],
+                "host": entry["host"],
+                "owned": entry["owned"],
+                "citations": entry["citations"],
+                "neutral_citations": entry["neutral_citations"],
+                "questions": len(entry["questions"]),
+                "engines": len(entry["engines"]),
+            }
+            for entry in page_acc.values()
+        ),
+        key=lambda item: (-item["citations"], -int(item["owned"]), item["url"]),
+    )
+    cited_domains = sorted(
+        (
+            {
+                "host": entry["host"],
+                "owned": entry["owned"],
+                "citations": entry["citations"],
+                "pages": len(entry["pages"]),
+                "questions": len(entry["questions"]),
+                "engines": len(entry["engines"]),
+            }
+            for entry in domain_acc.values()
+        ),
+        key=lambda item: (-item["citations"], -int(item["owned"]), item["host"]),
+    )
+
+    return {
+        "ok": True,
+        "schema_version": METRICS_SCHEMA_VERSION,
+        "store_path": STORE_PATH,
+        "scope": {"set_id": set_id, "engine_id": engine_id},
+        "grounding": {
+            "brand": grounding.get("brand", ""),
+            "site": grounding.get("site", ""),
+            "owned_host": owned_host,
+            "competitors": competitors,
+        },
+        "neutral": neutral_metrics,
+        "branded": branded_metrics,
+        "all": all_metrics,
+        "by_set": by_set,
+        "by_engine": by_engine,
+        "competitor_ranking": ranking_rows,
+        "cited_pages": cited_pages,
+        "cited_domains": cited_domains,
+        "revision": view["revision"],
+    }

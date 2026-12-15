@@ -16,6 +16,7 @@ Each sheet carries a **grounding** block that frames the question set in project
 | `audience` | Who is asking; the buyer or user job behind the questions. |
 | `aliases` | Other names, legacy names, or spellings the brand appears under. |
 | `disambiguation` | Terms that separate this brand from homonyms or unrelated entities. |
+| `competitors` | Competitor brand names tracked for neutral exposure ranking. |
 | `notes` | Free-form scope notes for the set. |
 
 The grounding block is editable and stored with the sheet. It does not gate capture: an empty field is `unknown`, not a reason to block work.
@@ -24,7 +25,7 @@ The grounding block is editable and stored with the sheet. It does not gate capt
 
 A sheet holds one or more **sets**. A set is a named group of related questions (for example "Neutral discovery", "Branded accuracy", or "Comparison queries"), and each question belongs to exactly one set.
 
-A set is `{id, name, note}` plus timestamps.
+A set is `{id, name, note, goal}` plus timestamps. `goal` is optional (`""`, `recommendation`, `citation`, or `mixed`) and carries no score or weight of its own; it only labels whether a set tests AI recommendation visibility vs. AI citation visibility.
 
 - A sheet always has at least one set. An empty sheet (and a legacy `geo-sheet-v1` file without `sets`) opens with a default set named `Base questions`; existing questions are assigned to it on load.
 - Set names are unique within a sheet (case-insensitive) and non-empty.
@@ -95,6 +96,19 @@ Nothing in this module calls an engine API or browser automation. Captures are a
 - File: `strategy/geo-questions.json` (`schema_version: geo-sheet-v2`), project-scoped. `geo-sheet-v1` files are read as-is and normalized to v2 on load (`sets` gains the default set, questions gain `set_id`).
 - Every write is serialized under the project lock and atomic. Reads expose a `revision` hash; API/UI mutations send `base_revision` and get `409 revision_conflict` instead of overwriting a concurrent agent edit. CLI mutations default to last-write-wins when no revision is given.
 - `./seo --project <id> geo show --json` prints the same view the UI renders; `geo` CLI subcommands and `/api/v1/projects/<id>/geo` routes share this module.
+
+## Quantifiable indicators
+
+`./seo --project <id> geo metrics --json` (and `GET /api/v1/projects/<id>/geo/metrics`, optionally scoped by `set_id` / `engine_id`) computes deterministic indicators directly from the stored sheet (`schema_version: geo-metrics-v1`):
+
+- **Neutral vs. branded split:** Indicators are computed separately for `neutral` (`branded=false`) and `branded` (`branded=true`) rows so branded checks never inflate neutral discovery rates.
+- **Rates with explicit denominators:** Every rate is `{count, denominator, rate}` where `rate` is `null` when `denominator == 0` (`not_observed` is never `0`).
+  - `mention_rate`, `recommendation_rate`, `citation_rate`: computed over `answered` cells where the manual signal (`mentioned`, `recommended`, `cited`) is assessed (`true` / `false`).
+  - `text_mention_rate`: word-boundary match on `grounding.brand` + `aliases` over `answered` cells, respecting explicit human `signals.mentioned` overrides.
+  - `owned_url_citation_rate`: fraction of `answered` cells with at least one citation matching `grounding.site`'s host (or subdomains).
+  - `cited_not_mentioned` & `up_for_grabs`: count of `answered` cells where an owned page was cited without naming the brand, or where no brand/competitor was recommended/mentioned.
+- **Competitor exposure ranking:** Apples-to-apples ranking of `grounding.brand` alongside `grounding.competitors` over neutral `answered` cells (`mentions`, `exposure_rate`, `missed_by_brand`, per-engine counts, and competition rank).
+- **Cited pages & domains:** Frequency table of cited URLs (`owned` vs. third-party, total citations, neutral citations, distinct questions, and distinct engines) and aggregated hosts.
 
 ## Out of scope for the sheet
 

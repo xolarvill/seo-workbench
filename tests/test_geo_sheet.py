@@ -22,6 +22,7 @@ from seo_workbench.geo_sheet import (
     reorder_questions,
     reorder_sets,
     save_observation,
+    sheet_metrics,
     sheet_view,
     update_engine,
     update_grounding,
@@ -479,3 +480,178 @@ def test_validate_project_flags_broken_geo_sheet(tmp_path: Path) -> None:
     result = validate_project(project_dir)
     assert result["ok"] is False
     assert any(issue["code"] == "geo_sheet.invalid" for issue in result["issues"])
+
+
+def test_geo_metrics_indicators_competitor_ranking_and_cited_pages(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from seo_workbench.cli import main
+
+    project_dir = _project(tmp_path)
+    empty = sheet_metrics(project_dir)
+    assert empty["schema_version"] == "geo-metrics-v1"
+    assert empty["neutral"]["coverage"]["rate"] is None
+    assert empty["neutral"]["mention_rate"]["rate"] is None
+    assert empty["competitor_ranking"] == [{"rank": None, "name": "Neational", "is_brand": True, "mentions": 0, "denominator": 0, "exposure_rate": None, "missed_by_brand": 0, "engines": {e["id"]: 0 for e in empty["by_engine"]}}]
+    assert empty["cited_pages"] == []
+
+    update_grounding(
+        project_dir,
+        {
+            "aliases": ["Neational Pets"],
+            "competitors": ["Zesty Paws", "VetriScience"],
+        },
+        now=NOW,
+    )
+    cit_set = add_set(project_dir, "Citation guides", goal="citation", now=NOW)
+    cit_set_id = next(item["id"] for item in cit_set["sets"] if item["name"] == "Citation guides")
+    with pytest.raises(ValueError, match="goal must be one of"):
+        add_set(project_dir, "Invalid", goal="bogus")
+
+    q1 = add_question(project_dir, "best calming chews for dogs", family="Category", now=NOW)["questions"][0]["id"]
+    q2 = add_question(project_dir, "how does l-theanine calm dogs", set_id=cit_set_id, now=NOW)["questions"][1]["id"]
+    q3 = add_question(project_dir, "is Neational safe for puppies", branded=True, now=NOW)["questions"][2]["id"]
+
+    # q1 / chatgpt: competitor + brand recommended, owned + third-party cited
+    save_observation(
+        project_dir,
+        q1,
+        "chatgpt",
+        {
+            "status": "answered",
+            "answer": "Top picks include Neational Pets and Zesty Paws for daily calming.",
+            "citations": ["https://www.neational.com/guides/calming", "https://wirecutter.example/dogs"],
+            "signals": {"mentioned": True, "recommended": True, "cited": True},
+        },
+        now=NOW,
+    )
+    # q1 / claude: competitor Zesty Paws only (missed by brand); also tests word-boundary so "Neational" doesn't match "international"
+    save_observation(
+        project_dir,
+        q1,
+        "claude",
+        {
+            "status": "answered",
+            "answer": "Zesty Paws and VetriScience are popular international options.",
+            "citations": ["https://wirecutter.example/dogs"],
+            "signals": {"mentioned": False, "recommended": False, "cited": False},
+        },
+        now=NOW,
+    )
+    # q2 / chatgpt: owned page cited without naming brand in prose (cited_not_mentioned)
+    save_observation(
+        project_dir,
+        q2,
+        "chatgpt",
+        {
+            "status": "answered",
+            "answer": "L-theanine supports alpha-wave relaxation within 45 minutes.",
+            "citations": ["https://neational.com/science/l-theanine"],
+            "signals": {"mentioned": False, "recommended": False, "cited": True},
+        },
+        now=NOW,
+    )
+    # q2 / claude: up_for_grabs (no vendor recommended or mentioned)
+    save_observation(
+        project_dir,
+        q2,
+        "claude",
+        {
+            "status": "answered",
+            "answer": "Consult your veterinarian about dosing by body weight.",
+            "citations": [],
+            "signals": {"mentioned": None, "recommended": None, "cited": None},
+        },
+        now=NOW,
+    )
+    # q3 / chatgpt (branded): must stay excluded from neutral denominators & competitor ranking
+    save_observation(
+        project_dir,
+        q3,
+        "chatgpt",
+        {
+            "status": "answered",
+            "answer": "Neational is formulated for adult and puppy doses.",
+            "citations": ["https://neational.com/guides/calming"],
+            "signals": {"mentioned": True, "recommended": True, "cited": True},
+        },
+        now=NOW,
+    )
+    # q3 / claude (blocked): non-answered observation
+    save_observation(
+        project_dir,
+        q3,
+        "claude",
+        {
+            "status": "blocked",
+            "answer": "",
+            "capture": {"anonymous": False, "logged_out": False},
+        },
+        now=NOW,
+    )
+
+    m = sheet_metrics(project_dir)
+    neutral = m["neutral"]
+    assert neutral["questions"] == 2
+    assert neutral["answered_cells"] == 4
+    assert neutral["mention_rate"] == {"count": 1, "denominator": 3, "rate": 0.3333}
+    assert neutral["text_mention_rate"] == {"count": 1, "denominator": 4, "rate": 0.25}
+    assert neutral["recommendation_rate"] == {"count": 1, "denominator": 3, "rate": 0.3333}
+    assert neutral["citation_rate"] == {"count": 2, "denominator": 3, "rate": 0.6667}
+    assert neutral["owned_url_citation_rate"] == {"count": 2, "denominator": 4, "rate": 0.5}
+    assert neutral["cited_not_mentioned"] == 1
+    assert neutral["up_for_grabs"] == 2
+
+    branded = m["branded"]
+    assert branded["questions"] == 1
+    assert branded["answered_cells"] == 1
+    assert branded["blocked_cells"] == 1
+    assert branded["signed_in_cells"] == 1
+    assert branded["mention_rate"] == {"count": 1, "denominator": 1, "rate": 1.0}
+
+    ranking = m["competitor_ranking"]
+    assert [(r["rank"], r["name"], r["mentions"], r["missed_by_brand"]) for r in ranking] == [
+        (1, "Zesty Paws", 2, 1),
+        (2, "Neational", 1, 0),
+        (2, "VetriScience", 1, 1),
+    ]
+    assert ranking[0]["exposure_rate"] == 0.5
+
+    assert m["cited_pages"][0]["url"] == "https://wirecutter.example/dogs"
+    assert m["cited_pages"][0]["citations"] == 2
+    assert m["cited_pages"][0]["owned"] is False
+    owned_pages = [item for item in m["cited_pages"] if item["owned"]]
+    assert len(owned_pages) == 3
+    assert m["cited_domains"][0]["host"] == "neational.com"
+    assert m["cited_domains"][0]["owned"] is True
+    assert m["cited_domains"][0]["citations"] == 3
+    assert m["cited_domains"][0]["pages"] == 3
+
+    # Scoped metrics and unknown scope validation.
+    scoped = sheet_metrics(project_dir, set_id=cit_set_id, engine_id="chatgpt")
+    assert scoped["neutral"]["questions"] == 1
+    assert scoped["neutral"]["answered_cells"] == 1
+    assert scoped["neutral"]["cited_not_mentioned"] == 1
+    with pytest.raises(ValueError, match="set not found"):
+        sheet_metrics(project_dir, set_id="set-missing")
+    with pytest.raises(ValueError, match="engine not found"):
+        sheet_metrics(project_dir, engine_id="engine-missing")
+
+    # CLI grounding --competitor, set --goal, and geo metrics --json / human output.
+    base = ["--project-dir", str(project_dir), "geo"]
+    assert main([*base, "grounding", "--competitor", "Zesty Paws", "--competitor", "Honest Paws", "--json"]) == 0
+    g_out = json.loads(capsys.readouterr().out)
+    assert g_out["grounding"]["competitors"] == ["Zesty Paws", "Honest Paws"]
+
+    assert main([*base, "set", "add", "Rec checks", "--goal", "recommendation", "--json"]) == 0
+    rec_set = json.loads(capsys.readouterr().out)["set"]
+    assert rec_set["goal"] == "recommendation"
+
+    assert main([*base, "metrics", "--json"]) == 0
+    cli_json = json.loads(capsys.readouterr().out)
+    assert cli_json["schema_version"] == "geo-metrics-v1"
+    assert [r["name"] for r in cli_json["competitor_ranking"]] == ["Zesty Paws", "Neational", "Honest Paws"]
+
+    assert main([*base, "metrics"]) == 0
+    human_out = capsys.readouterr().out
+    assert "Neutral baseline (2 questions)" in human_out
+    assert "Competitor exposure ranking" in human_out
+    assert "Top cited pages:" in human_out

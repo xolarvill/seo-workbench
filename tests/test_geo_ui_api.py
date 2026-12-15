@@ -30,10 +30,11 @@ def test_geo_api_sheet_editing_and_revision_conflict(tmp_path: Path) -> None:
 
         grounded = client.put(
             "/api/v1/projects/store/geo/grounding",
-            json={"base_revision": revision, "market": "US English", "aliases": ["Store Inc"]},
+            json={"base_revision": revision, "market": "US English", "aliases": ["Store Inc"], "competitors": ["Rival Co"]},
         )
         assert grounded.status_code == 200
         assert grounded.json()["grounding"]["market"] == "US English"
+        assert grounded.json()["grounding"]["competitors"] == ["Rival Co"]
         revision = grounded.json()["revision"]
 
         created = client.post(
@@ -48,12 +49,13 @@ def test_geo_api_sheet_editing_and_revision_conflict(tmp_path: Path) -> None:
 
         created_set = client.post(
             "/api/v1/projects/store/geo/sets",
-            json={"base_revision": revision, "name": "Branded checks", "note": "Accuracy"},
+            json={"base_revision": revision, "name": "Branded checks", "note": "Accuracy", "goal": "recommendation"},
         )
         assert created_set.status_code == 201
         sheet = created_set.json()
         base_set_id = sheet["sets"][0]["id"]
         set_id = next(item["id"] for item in sheet["sets"] if item["name"] == "Branded checks")
+        assert next(item["goal"] for item in sheet["sets"] if item["id"] == set_id) == "recommendation"
         assert sheet["summary"]["sets"] == 2
         revision = sheet["revision"]
 
@@ -130,6 +132,15 @@ def test_geo_api_sheet_editing_and_revision_conflict(tmp_path: Path) -> None:
         assert sheet["summary"]["observed_cells"] == 1
         assert sheet["observations"][0]["signals"]["recommended"] is True
         revision = sheet["revision"]
+
+        metrics_resp = client.get("/api/v1/projects/store/geo/metrics")
+        assert metrics_resp.status_code == 200
+        metrics = metrics_resp.json()
+        assert metrics["schema_version"] == "geo-metrics-v1"
+        assert metrics["neutral"]["recommendation_rate"]["rate"] == 1.0
+        assert metrics["cited_pages"][0]["url"] == "https://example.org/shelf"
+        assert [row["name"] for row in metrics["competitor_ranking"]] == ["Store", "Rival Co"]
+        assert client.get("/api/v1/projects/store/geo/metrics", params={"set_id": "set-missing"}).status_code == 404
 
         reordered = client.put(
             "/api/v1/projects/store/geo/questions/order",
