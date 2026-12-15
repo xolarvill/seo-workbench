@@ -111,9 +111,9 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 
 **When to use:** Optimizing for AEO/GEO (answer-engine direct answers and AI citations) or diagnosing why a brand is missing from ChatGPT, Perplexity, Gemini, or Google AI Overviews while competitors get cited or recommended. Supports both diagnosis-only audits (stop after Step 2 or Step 3 diagnosis) and end-to-end optimization.
 
-1. **Reverse-engineer buyer prompts and freeze an observation set (反推用户问法)**
-   - Skills: [ai-prompt-research](ai-prompt-research/SKILL.md) + [citation research](seo-geo/references/citation-research.md)
-   - Method: Ask 2–3 assistants in fresh sessions (personalization and memory off) for 10–15 exact buyer phrasings across the six prompt families (`Brand`, `Category`, `Comparison`, `Best-for`, `How-to`, `Problem`). Validate candidates against observed demand (GSC queries, site search, sales/support language, community threads), label provenance (`model_generated`, `observed_query`, `customer_language`, `competitor_gap`), keep **neutral** and **branded** prompts separate, and freeze 6–12 prompts as the comparable observation set.
+1. **Create or optimize the GEO baseline question set (创建与优化基准问题集)**
+   - Skills: [geo-questions](geo-questions/SKILL.md) + [ai-prompt-research](ai-prompt-research/SKILL.md) + [citation research](seo-geo/references/citation-research.md)
+   - Method: Ground brand, owned site, and `competitors` watchlist first. Use 2–3 assistants in fresh sessions (personalization and memory off) or GSC/community evidence to build mostly neutral verbatim buyer prompts across the six prompt families (`Brand`, `Category`, `Comparison`, `Best-for`, `How-to`, `Problem`). Separate `--goal recommendation` vs. `--goal citation` sets, keep **neutral** and `--branded` prompts separate, persist via `geo set add` / `geo question add`, freeze observed wording for comparability, and track rates via `./seo --project <id> geo metrics --json`.
    - Gate: `model_generated`-only prompts remain exploratory hypotheses—never measured search demand or a content brief on their own.
    - Skip condition: A frozen, validated observation set for the same topic and market already exists.
 2. **Audit live AI answers, cited sources, and optional competitor matrix**

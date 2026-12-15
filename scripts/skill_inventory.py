@@ -235,7 +235,7 @@ def refresh(inventory: dict, register: list[str]) -> None:
         introduced = {'commit': None, 'date': '2026-10-29', 'path': path,
                       'subject': 'Workbench method adaptation', 'record_status': 'introduced_in_current_change'}
         inventory['files'].append({'id': 'workbench:' + path, 'local_path': path, 'path_history': [path],
-            'kind': 'reference' if '/references/' in path else 'index',
+            'kind': 'reference' if '/references/' in path else 'skill' if path.endswith('/SKILL.md') else 'index',
             'capability': Path(owner).parent.name if owner else 'source-history', 'current_owner_path': owner,
             'source_id': 'workbench', 'upstream_path': None, 'baseline_status': 'workbench_native',
             'imported_upstream_commit': None, 'comparison_upstream_blob_sha': None,

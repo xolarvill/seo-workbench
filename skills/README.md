@@ -52,7 +52,7 @@ Primary daily SEO workflows tied closely to `./seo` collectors, `context/`, `aud
 | [sitemap](sitemap/SKILL.md) | Validate existing XML sitemaps or design scalable sitemap structure |
 | [seo-plan](seo-plan/SKILL.md) | Build a prioritized site-level SEO roadmap |
 
-## Tier 2 — Specialist SEO & AI-Search (26)
+## Tier 2 — Specialist SEO & AI-Search (27)
 
 Load on demand when the task hits AEO/GEO, migrations, links, media, regional/local, commerce, or external data providers:
 
@@ -60,6 +60,7 @@ Load on demand when the task hits AEO/GEO, migrations, links, media, regional/lo
 |---|---|
 | [ai-prompt-research](ai-prompt-research/SKILL.md) | Reverse-engineer and validate buyer AI prompts into a frozen observation set |
 | [ai-visibility-audit](ai-visibility-audit/SKILL.md) | Audit observed AI answers, brand recommendations, and cited sources |
+| [geo-questions](geo-questions/SKILL.md) | Create and optimize mostly neutral GEO baseline question sets for recommendation and citation visibility, and read quantifiable GEO indicators |
 | [seo-geo](seo-geo/SKILL.md) | Diagnose page-level AI crawler access, raw-HTML answer utility, and brand-fact consistency |
 | [headless-precheck](headless-precheck/SKILL.md) | Inspect headless raw HTML vs. rendered parity on target routes |
 | [domain-migration](domain-migration/SKILL.md) | Plan and verify 1-to-1 single-hop redirects / `410` maps for domain or URL moves |
@@ -107,5 +108,5 @@ Load when improving conversion, instrumentation, experiments, commercial copy, o
 
 - Read existing decisions, artifacts, and evidence pointers first; reuse research when its target, market, and scope still apply.
 - For collection, credentials, or CMS delivery, read [Workbench operations](seo/references/workbench-operations.md) and run `./seo --help`.
-- All 57 active entrypoints live at `skills/<capability>/SKILL.md` (12 retired general-marketing and duplicate-CRO skills remain archived under [retired skills](../third_party/skill-history/retired-skills/)). See [the provenance reference](../docs/skill-sources.md), [attribution](../third_party/NOTICE.md), [the migration map](../docs/history/20261029-skill-layout-migration.md), and [the adaptation map](../docs/skill-method-adaptations.json) for source provenance.
+- All 58 active entrypoints live at `skills/<capability>/SKILL.md` (12 retired general-marketing and duplicate-CRO skills remain archived under [retired skills](../third_party/skill-history/retired-skills/)). See [the provenance reference](../docs/skill-sources.md), [attribution](../third_party/NOTICE.md), [the migration map](../docs/history/20261029-skill-layout-migration.md), and [the adaptation map](../docs/skill-method-adaptations.json) for source provenance.
 - Current project facts, evidence eligibility, bounded collectors, project isolation, and user confirmation govern execution over legacy upstream recipes.

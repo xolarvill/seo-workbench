@@ -2,19 +2,19 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+  "local_snapshot_commit": "e9f29bc19379ec30b8137091514d90a811a278d2",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
   "summary": {
-    "tracked_files": 462,
+    "tracked_files": 463,
     "by_source": {
       "claude-seo": 141,
       "openseo-core": 12,
       "openseo-experimental": 9,
       "seomachine": 93,
       "superseo": 125,
-      "workbench": 82
+      "workbench": 83
     },
     "by_kind": {
       "agent_metadata": 1,
@@ -23,21 +23,21 @@
       "license": 19,
       "reference": 326,
       "retired_skill": 12,
-      "skill": 57,
+      "skill": 58,
       "specialist_reference": 11,
       "workflow_reference": 24
     },
     "by_comparison_status": {
       "different": 140,
       "identical": 240,
-      "workbench_native": 82
+      "workbench_native": 83
     },
-    "dependency_occurrences": 1120,
+    "dependency_occurrences": 1132,
     "dependencies_by_status": {
       "example_reference": 7,
       "missing_literal_target": 5,
-      "project_context_reference": 130,
-      "resolved_local": 964,
+      "project_context_reference": 134,
+      "resolved_local": 972,
       "route_or_example": 1,
       "template_reference": 3,
       "upstream_runtime_reference": 10
@@ -161,9 +161,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
         "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -172,8 +172,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "04d8dae1c2ad2797696d694ac2cfaa732686ad3861a4dbc0b5b8b821ccceb276",
-      "local_git_blob_sha": "c06f3193b08007a992bc6178d49af8349d3a5beb",
+      "local_sha256": "b20011ea0c676df0debfcee2b7d2f466ed9ec63126506125ef2d932fdd0ab8b0",
+      "local_git_blob_sha": "9de248ef42c6aa477e23374a73042be8697201b7",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -193,8 +193,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "83c9b6871b5e7ca43ca67a55e79607feb609ea7c759bfb47b21ccac9d87271c8",
-      "local_git_blob_sha": "c6dd62a0f4cc8cb903dad9c3e81acfae56762546",
+      "local_sha256": "e77e5d8d90a0d185c42a81abc7a6242e20bc1ede0e0581d49fc74f2a4898e879",
+      "local_git_blob_sha": "f6b9c2e447a30860eba83b4aa22fcb01c9f2850e",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -220,7 +220,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": false
+      "workingtree_modified": true
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -374,9 +374,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/ai-prompt-research/SKILL.md",
         "record_status": "committed"
       },
@@ -386,7 +386,7 @@
       "derived_from": [
         "openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md"
       ],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "74adc86f5267ed55ed4f61e47e95feb9ab50f823a090393265d6f8d9b1e0c020",
       "local_git_blob_sha": "8c25a48c1cf90ef4236c68733efd69551c4629c3",
       "maintenance_status": "active"
@@ -414,9 +414,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/ai-visibility-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -428,7 +428,7 @@
         "openseo-experimental:skills/chatgpt-business-setup/SKILL.md",
         "openseo-experimental:skills/rank-on-ai/SKILL.md"
       ],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "5dea4b50cc9e22ff650b1bd99aba72b0e5bc2d41f0afdc7d2d6e250b851d02cb",
       "local_git_blob_sha": "3192884994b2b7fce4164d9298f839210c9b002a",
       "maintenance_status": "active"
@@ -3218,6 +3218,44 @@
       },
       "maintenance_status": "active",
       "workingtree_modified": false
+    },
+    {
+      "id": "workbench:skills/geo-questions/SKILL.md",
+      "local_path": "skills/geo-questions/SKILL.md",
+      "path_history": [
+        "skills/geo-questions/SKILL.md"
+      ],
+      "kind": "skill",
+      "capability": "geo-questions",
+      "current_owner_path": "skills/geo-questions/SKILL.md",
+      "source_id": "workbench",
+      "upstream_path": null,
+      "baseline_status": "workbench_native",
+      "imported_upstream_commit": null,
+      "comparison_upstream_blob_sha": null,
+      "comparison_status": "workbench_native",
+      "first_local_record": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/geo-questions/SKILL.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "last_local_change": {
+        "commit": null,
+        "date": "2026-10-29",
+        "path": "skills/geo-questions/SKILL.md",
+        "subject": "Workbench method adaptation",
+        "record_status": "introduced_in_current_change"
+      },
+      "content_changed_since_first_local_record": null,
+      "semantic_review": "portable_method_adaptation",
+      "declared_attribution": [],
+      "derived_from": [],
+      "workingtree_modified": true,
+      "local_sha256": "b37e55f78e41f8bd0fe22e58ec9078b142a9dcc63090ed109b5f45dbcd47699a",
+      "local_git_blob_sha": "fe0f0517255c9ab15d993fc0ecd62e096589e4fc",
+      "maintenance_status": "active"
     },
     {
       "id": "seomachine:.claude/skills/growth-lead/SKILL.md",
@@ -7208,9 +7246,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
         "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -7220,7 +7258,7 @@
       "derived_from": [
         "openseo-experimental:skills/reverse-engineer-seo/SKILL.md"
       ],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "6ce46ac24281c496cfa46ef08864c1729f8db9c194424431574e69fc5160f8f0",
       "local_git_blob_sha": "fbeae2329045bec38b1b677bf31186f694d984ce",
       "maintenance_status": "active"
@@ -7241,24 +7279,24 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": false,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "3c3438bb4638bf5c16a46e4ea466859d8185ecb0dac5b33119172a44e315c3e5",
       "local_git_blob_sha": "0d1eee2fd12c8243fa3d9e9ce22b5f4e1c8d8ab7",
       "maintenance_status": "active"
@@ -7286,9 +7324,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
         "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/references/source-notes.md",
         "record_status": "committed"
       },
@@ -7296,7 +7334,7 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "ec8af686e22b777ef25916d1d9c452b69942da8d630cb4bafad226a7e5c1c57c",
       "local_git_blob_sha": "3f6555cd526a9ce8a5b3a8d669699a22b8da7e9b",
       "maintenance_status": "active"
@@ -7324,9 +7362,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
         "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/references/teardown-framework.md",
         "record_status": "committed"
       },
@@ -7334,7 +7372,7 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "102225775eb9da36444f0f548a077115dd88210f265aadb53094d95b33e01f06",
       "local_git_blob_sha": "a8be8db38652c3c9198d6719b494d01daf15cd28",
       "maintenance_status": "active"
@@ -10825,9 +10863,9 @@
         "path": "skills/claude-seo-extra/seo-geo/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/seo-geo/SKILL.md",
         "record_status": "committed"
       },
@@ -10841,7 +10879,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/seo-geo/references/citation-research.md",
@@ -10866,9 +10904,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
+        "date": "2026-12-09",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/seo-geo/references/citation-research.md",
         "record_status": "committed"
       },
@@ -10881,7 +10919,7 @@
       "local_sha256": "e71dd7d38f6caa11b8a232ad2b37730ba6117ae2fe7501eb3e92c4b24baf1ab0",
       "local_git_blob_sha": "fdedd1bd75c025e914cc92183d73338cc291e5da",
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-google/LICENSE.txt",
@@ -18258,9 +18296,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
+        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
         "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -20357,6 +20395,14 @@
       "from_path": "skills/PLAYBOOKS.md",
       "line": 115,
       "syntax": "markdown_link",
+      "target": "geo-questions/SKILL.md",
+      "resolved_path": "skills/geo-questions/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/PLAYBOOKS.md",
+      "line": 115,
+      "syntax": "markdown_link",
       "target": "ai-prompt-research/SKILL.md",
       "resolved_path": "skills/ai-prompt-research/SKILL.md",
       "status": "resolved_local"
@@ -21285,13 +21331,21 @@
       "from_path": "skills/README.md",
       "line": 63,
       "syntax": "markdown_link",
+      "target": "geo-questions/SKILL.md",
+      "resolved_path": "skills/geo-questions/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/README.md",
+      "line": 64,
+      "syntax": "markdown_link",
       "target": "seo-geo/SKILL.md",
       "resolved_path": "skills/seo-geo/SKILL.md",
       "status": "resolved_local"
     },
     {
       "from_path": "skills/README.md",
-      "line": 64,
+      "line": 65,
       "syntax": "markdown_link",
       "target": "headless-precheck/SKILL.md",
       "resolved_path": "skills/headless-precheck/SKILL.md",
@@ -21299,7 +21353,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 65,
+      "line": 66,
       "syntax": "markdown_link",
       "target": "domain-migration/SKILL.md",
       "resolved_path": "skills/domain-migration/SKILL.md",
@@ -21307,7 +21361,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 66,
+      "line": 67,
       "syntax": "markdown_link",
       "target": "topic-cluster-planning/SKILL.md",
       "resolved_path": "skills/topic-cluster-planning/SKILL.md",
@@ -21315,7 +21369,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 66,
+      "line": 67,
       "syntax": "markdown_link",
       "target": "topic-cluster-planning/references/internal-link-review.md",
       "resolved_path": "skills/topic-cluster-planning/references/internal-link-review.md",
@@ -21323,7 +21377,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 67,
+      "line": 68,
       "syntax": "markdown_link",
       "target": "programmatic-seo/SKILL.md",
       "resolved_path": "skills/programmatic-seo/SKILL.md",
@@ -21331,7 +21385,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 68,
+      "line": 69,
       "syntax": "markdown_link",
       "target": "seo-content/SKILL.md",
       "resolved_path": "skills/seo-content/SKILL.md",
@@ -21339,7 +21393,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 69,
+      "line": 70,
       "syntax": "markdown_link",
       "target": "eeat-audit/SKILL.md",
       "resolved_path": "skills/eeat-audit/SKILL.md",
@@ -21347,7 +21401,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 70,
+      "line": 71,
       "syntax": "markdown_link",
       "target": "seo-sxo/SKILL.md",
       "resolved_path": "skills/seo-sxo/SKILL.md",
@@ -21355,7 +21409,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 71,
+      "line": 72,
       "syntax": "markdown_link",
       "target": "featured-snippet-optimizer/SKILL.md",
       "resolved_path": "skills/featured-snippet-optimizer/SKILL.md",
@@ -21363,7 +21417,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 72,
+      "line": 73,
       "syntax": "markdown_link",
       "target": "seo-competitor-pages/SKILL.md",
       "resolved_path": "skills/seo-competitor-pages/SKILL.md",
@@ -21371,7 +21425,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 73,
+      "line": 74,
       "syntax": "markdown_link",
       "target": "reverse-engineer-seo/SKILL.md",
       "resolved_path": "skills/reverse-engineer-seo/SKILL.md",
@@ -21379,7 +21433,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 74,
+      "line": 75,
       "syntax": "markdown_link",
       "target": "backlinks/SKILL.md",
       "resolved_path": "skills/backlinks/SKILL.md",
@@ -21387,7 +21441,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 75,
+      "line": 76,
       "syntax": "markdown_link",
       "target": "linkbuilding/SKILL.md",
       "resolved_path": "skills/linkbuilding/SKILL.md",
@@ -21395,7 +21449,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 76,
+      "line": 77,
       "syntax": "markdown_link",
       "target": "images/SKILL.md",
       "resolved_path": "skills/images/SKILL.md",
@@ -21403,7 +21457,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 77,
+      "line": 78,
       "syntax": "markdown_link",
       "target": "seo-image-gen/SKILL.md",
       "resolved_path": "skills/seo-image-gen/SKILL.md",
@@ -21411,7 +21465,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 78,
+      "line": 79,
       "syntax": "markdown_link",
       "target": "seo-ecommerce/SKILL.md",
       "resolved_path": "skills/seo-ecommerce/SKILL.md",
@@ -21419,7 +21473,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 79,
+      "line": 80,
       "syntax": "markdown_link",
       "target": "seo-hreflang/SKILL.md",
       "resolved_path": "skills/seo-hreflang/SKILL.md",
@@ -21427,7 +21481,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 80,
+      "line": 81,
       "syntax": "markdown_link",
       "target": "seo-local/SKILL.md",
       "resolved_path": "skills/seo-local/SKILL.md",
@@ -21435,7 +21489,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 81,
+      "line": 82,
       "syntax": "markdown_link",
       "target": "seo-maps/SKILL.md",
       "resolved_path": "skills/seo-maps/SKILL.md",
@@ -21443,7 +21497,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 82,
+      "line": 83,
       "syntax": "markdown_link",
       "target": "seo-dataforseo/SKILL.md",
       "resolved_path": "skills/seo-dataforseo/SKILL.md",
@@ -21451,7 +21505,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 83,
+      "line": 84,
       "syntax": "markdown_link",
       "target": "reddit-serp/SKILL.md",
       "resolved_path": "skills/reddit-serp/SKILL.md",
@@ -21459,7 +21513,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 84,
+      "line": 85,
       "syntax": "markdown_link",
       "target": "youtube-seo/SKILL.md",
       "resolved_path": "skills/youtube-seo/SKILL.md",
@@ -21467,7 +21521,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 85,
+      "line": 86,
       "syntax": "markdown_link",
       "target": "expert-interview/SKILL.md",
       "resolved_path": "skills/expert-interview/SKILL.md",
@@ -21475,7 +21529,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 86,
+      "line": 87,
       "syntax": "markdown_link",
       "target": "seo-flow/SKILL.md",
       "resolved_path": "skills/seo-flow/SKILL.md",
@@ -21483,7 +21537,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 94,
+      "line": 95,
       "syntax": "markdown_link",
       "target": "page-cro/SKILL.md",
       "resolved_path": "skills/page-cro/SKILL.md",
@@ -21491,7 +21545,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 94,
+      "line": 95,
       "syntax": "markdown_link",
       "target": "page-cro/references/conversion-analysis.md",
       "resolved_path": "skills/page-cro/references/conversion-analysis.md",
@@ -21499,7 +21553,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 95,
+      "line": 96,
       "syntax": "markdown_link",
       "target": "ab-test-setup/SKILL.md",
       "resolved_path": "skills/ab-test-setup/SKILL.md",
@@ -21507,7 +21561,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 96,
+      "line": 97,
       "syntax": "markdown_link",
       "target": "analytics-tracking/SKILL.md",
       "resolved_path": "skills/analytics-tracking/SKILL.md",
@@ -21515,7 +21569,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 97,
+      "line": 98,
       "syntax": "markdown_link",
       "target": "copywriting/SKILL.md",
       "resolved_path": "skills/copywriting/SKILL.md",
@@ -21523,7 +21577,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 98,
+      "line": 99,
       "syntax": "markdown_link",
       "target": "copy-editing/SKILL.md",
       "resolved_path": "skills/copy-editing/SKILL.md",
@@ -21531,7 +21585,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 98,
+      "line": 99,
       "syntax": "markdown_link",
       "target": "copy-editing/references/article-editing.md",
       "resolved_path": "skills/copy-editing/references/article-editing.md",
@@ -21539,7 +21593,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 99,
+      "line": 100,
       "syntax": "markdown_link",
       "target": "competitor-alternatives/SKILL.md",
       "resolved_path": "skills/competitor-alternatives/SKILL.md",
@@ -21547,7 +21601,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 100,
+      "line": 101,
       "syntax": "markdown_link",
       "target": "content-strategy/SKILL.md",
       "resolved_path": "skills/content-strategy/SKILL.md",
@@ -21555,7 +21609,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 101,
+      "line": 102,
       "syntax": "markdown_link",
       "target": "product-marketing-context/SKILL.md",
       "resolved_path": "skills/product-marketing-context/SKILL.md",
@@ -21563,7 +21617,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 101,
+      "line": 102,
       "syntax": "backtick_path",
       "target": "context/product-marketing-context.md",
       "resolved_path": null,
@@ -21571,7 +21625,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 102,
+      "line": 103,
       "syntax": "markdown_link",
       "target": "growth-lead/SKILL.md",
       "resolved_path": "skills/growth-lead/SKILL.md",
@@ -21579,7 +21633,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 103,
+      "line": 104,
       "syntax": "markdown_link",
       "target": "free-tool-strategy/SKILL.md",
       "resolved_path": "skills/free-tool-strategy/SKILL.md",
@@ -21587,7 +21641,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 104,
+      "line": 105,
       "syntax": "markdown_link",
       "target": "marketing-ideas/SKILL.md",
       "resolved_path": "skills/marketing-ideas/SKILL.md",
@@ -21595,7 +21649,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 109,
+      "line": 110,
       "syntax": "markdown_link",
       "target": "seo/references/workbench-operations.md",
       "resolved_path": "skills/seo/references/workbench-operations.md",
@@ -21603,7 +21657,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "markdown_link",
       "target": "../third_party/skill-history/retired-skills/",
       "resolved_path": "third_party/skill-history/retired-skills",
@@ -21611,7 +21665,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "markdown_link",
       "target": "../docs/skill-sources.md",
       "resolved_path": "docs/skill-sources.md",
@@ -21619,7 +21673,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "markdown_link",
       "target": "../third_party/NOTICE.md",
       "resolved_path": "third_party/NOTICE.md",
@@ -21627,7 +21681,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "markdown_link",
       "target": "../docs/history/20261029-skill-layout-migration.md",
       "resolved_path": "docs/history/20261029-skill-layout-migration.md",
@@ -21635,7 +21689,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "markdown_link",
       "target": "../docs/skill-method-adaptations.json",
       "resolved_path": "docs/skill-method-adaptations.json",
@@ -21643,7 +21697,7 @@
     },
     {
       "from_path": "skills/README.md",
-      "line": 110,
+      "line": 111,
       "syntax": "backtick_path",
       "target": "skills/<capability>/SKILL.md",
       "resolved_path": null,
@@ -23119,6 +23173,86 @@
       "syntax": "markdown_link",
       "target": "../../../docs/skill-upstream-adoptions.json",
       "resolved_path": "docs/skill-upstream-adoptions.json",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 8,
+      "syntax": "backtick_path",
+      "target": "projects/<id>/strategy/geo-questions.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 26,
+      "syntax": "backtick_path",
+      "target": "projects/<id>/project.json",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 26,
+      "syntax": "backtick_path",
+      "target": "context/target-keywords.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 26,
+      "syntax": "backtick_path",
+      "target": "context/competitors.md",
+      "resolved_path": null,
+      "status": "project_context_reference"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 43,
+      "syntax": "backtick_path",
+      "target": "docs/reference/geo-question-sheet.md",
+      "resolved_path": "docs/reference/geo-question-sheet.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 85,
+      "syntax": "backtick_path",
+      "target": "docs/reference/geo-question-sheet.md",
+      "resolved_path": "docs/reference/geo-question-sheet.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 86,
+      "syntax": "backtick_path",
+      "target": "skills/ai-prompt-research/SKILL.md",
+      "resolved_path": "skills/ai-prompt-research/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 87,
+      "syntax": "backtick_path",
+      "target": "skills/ai-visibility-audit/SKILL.md",
+      "resolved_path": "skills/ai-visibility-audit/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 88,
+      "syntax": "backtick_path",
+      "target": "skills/seo-geo/SKILL.md",
+      "resolved_path": "skills/seo-geo/SKILL.md",
+      "status": "resolved_local"
+    },
+    {
+      "from_path": "skills/geo-questions/SKILL.md",
+      "line": 89,
+      "syntax": "backtick_path",
+      "target": "skills/competitive-landscape/SKILL.md",
+      "resolved_path": "skills/competitive-landscape/SKILL.md",
       "status": "resolved_local"
     },
     {
