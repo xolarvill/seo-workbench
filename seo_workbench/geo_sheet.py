@@ -187,6 +187,12 @@ def _write(project_dir: Path, data: dict[str, Any]) -> bytes:
     return serialized.encode("utf-8")
 
 
+class RevisionConflictError(RuntimeError):
+    def __init__(self, current_revision: str) -> None:
+        self.current_revision = current_revision
+        super().__init__(f"GEO sheet changed in another session (current revision: {current_revision})")
+
+
 def _mutate(
     project_dir: Path,
     base_revision: str | None,
@@ -197,7 +203,7 @@ def _mutate(
     with project_lock(project_dir):
         data, raw = _load(project_dir)
         if base_revision is not None and _revision(raw) != base_revision:
-            raise RuntimeError(_revision(raw))
+            raise RevisionConflictError(_revision(raw))
         result = mutation(data)
         data["schema_version"] = SCHEMA_VERSION
         timestamp = _now(now)
@@ -559,11 +565,12 @@ def delete_set(
             raise ValueError(f"set not found: {set_id}")
         if len(data["sets"]) <= 1:
             raise ValueError("a sheet must keep at least one set")
+        default_set_id = _default_set_id(data)
         data["sets"].pop(index)
         removed_question_ids = {
             str(item.get("id"))
             for item in data["questions"]
-            if str(item.get("set_id") or _default_set_id(data)) == set_id
+            if str(item.get("set_id") or default_set_id) == set_id
         }
         data["questions"] = [item for item in data["questions"] if str(item.get("id")) not in removed_question_ids]
         data["observations"] = [

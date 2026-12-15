@@ -459,6 +459,12 @@ def test_geo_cli_edits_sheet_and_captures_answers(tmp_path: Path, capsys: pytest
     validation = json.loads(capsys.readouterr().out)
     assert validation["ok"] is True
 
+    stale_revision = "0" * 64
+    assert main([*base, "question", "add", "stale question", "--base-revision", stale_revision, "--json"]) == 1
+    conflict = json.loads(capsys.readouterr().out)
+    assert conflict["ok"] is False
+    assert "revision" in conflict["error"].lower()
+
 
 def test_validate_project_flags_broken_geo_sheet(tmp_path: Path) -> None:
     from seo_workbench.validation import validate_project

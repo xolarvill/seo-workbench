@@ -2709,6 +2709,11 @@ def create_app(
     def _geo_mutate(project_id: str, callback: Any) -> dict[str, Any]:
         try:
             result = callback()
+        except geo_sheet.RevisionConflictError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "revision_conflict", "current_revision": exc.current_revision},
+            ) from exc
         except RuntimeError as exc:
             raise HTTPException(
                 status_code=409,
