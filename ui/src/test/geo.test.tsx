@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as client from "../api/client";
-import type { GeoSheetView } from "../api/types";
+import type { GeoMetricsView, GeoSheetView } from "../api/types";
 import { AppShell } from "../components/AppShell";
 import { GeoWorkbenchPage } from "../features/geo/GeoWorkbenchPage";
 
@@ -10,6 +10,7 @@ vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
   return {
     ApiError: actual.ApiError,
+    fetchGeoMetrics: vi.fn(),
     fetchGeoSheet: vi.fn(),
     createGeoEngine: vi.fn(),
     createGeoQuestion: vi.fn(),
@@ -135,10 +136,181 @@ const multiSheet: GeoSheetView = {
   },
 };
 
+const metricsFixture: GeoMetricsView = {
+  ok: true,
+  schema_version: "geo-metrics-v1",
+  store_path: "projects/neational/strategy/geo-questions.json",
+  scope: { set_id: "set-base", engine_id: null },
+  grounding: {
+    brand: "Neational",
+    site: "https://neational.com",
+    owned_host: "neational.com",
+    competitors: ["Chewy", "Zesty Paws"],
+  },
+  neutral: {
+    questions: 1,
+    cells: 2,
+    observed_cells: 1,
+    not_observed_cells: 1,
+    answered_cells: 1,
+    no_answer_cells: 0,
+    blocked_cells: 0,
+    anonymous_cells: 1,
+    signed_in_cells: 0,
+    coverage: { count: 1, denominator: 2, rate: 0.5 },
+    mention_rate: { count: 1, denominator: 1, rate: 1 },
+    text_mention_rate: { count: 1, denominator: 1, rate: 1 },
+    recommendation_rate: { count: 1, denominator: 1, rate: 1 },
+    citation_rate: { count: 1, denominator: 1, rate: 1 },
+    owned_url_citation_rate: { count: 1, denominator: 1, rate: 1 },
+    cited_not_mentioned: 0,
+    up_for_grabs: 0,
+  },
+  branded: {
+    questions: 0,
+    cells: 0,
+    observed_cells: 0,
+    not_observed_cells: 0,
+    answered_cells: 0,
+    no_answer_cells: 0,
+    blocked_cells: 0,
+    anonymous_cells: 0,
+    signed_in_cells: 0,
+    coverage: { count: 0, denominator: 0, rate: null },
+    mention_rate: { count: 0, denominator: 0, rate: null },
+    text_mention_rate: { count: 0, denominator: 0, rate: null },
+    recommendation_rate: { count: 0, denominator: 0, rate: null },
+    citation_rate: { count: 0, denominator: 0, rate: null },
+    owned_url_citation_rate: { count: 0, denominator: 0, rate: null },
+    cited_not_mentioned: 0,
+    up_for_grabs: 0,
+  },
+  all: {
+    questions: 1,
+    cells: 2,
+    observed_cells: 1,
+    not_observed_cells: 1,
+    answered_cells: 1,
+    no_answer_cells: 0,
+    blocked_cells: 0,
+    anonymous_cells: 1,
+    signed_in_cells: 0,
+    coverage: { count: 1, denominator: 2, rate: 0.5 },
+    mention_rate: { count: 1, denominator: 1, rate: 1 },
+    text_mention_rate: { count: 1, denominator: 1, rate: 1 },
+    recommendation_rate: { count: 1, denominator: 1, rate: 1 },
+    citation_rate: { count: 1, denominator: 1, rate: 1 },
+    owned_url_citation_rate: { count: 1, denominator: 1, rate: 1 },
+    cited_not_mentioned: 0,
+    up_for_grabs: 0,
+  },
+  by_set: [],
+  by_engine: [
+    {
+      id: "chatgpt",
+      label: "ChatGPT",
+      neutral: {
+        questions: 1,
+        cells: 1,
+        observed_cells: 1,
+        not_observed_cells: 0,
+        answered_cells: 1,
+        no_answer_cells: 0,
+        blocked_cells: 0,
+        anonymous_cells: 1,
+        signed_in_cells: 0,
+        coverage: { count: 1, denominator: 1, rate: 1 },
+        mention_rate: { count: 1, denominator: 1, rate: 1 },
+        text_mention_rate: { count: 1, denominator: 1, rate: 1 },
+        recommendation_rate: { count: 1, denominator: 1, rate: 1 },
+        citation_rate: { count: 1, denominator: 1, rate: 1 },
+        owned_url_citation_rate: { count: 1, denominator: 1, rate: 1 },
+        cited_not_mentioned: 0,
+        up_for_grabs: 0,
+      },
+      branded: {
+        questions: 0,
+        cells: 0,
+        observed_cells: 0,
+        not_observed_cells: 0,
+        answered_cells: 0,
+        no_answer_cells: 0,
+        blocked_cells: 0,
+        anonymous_cells: 0,
+        signed_in_cells: 0,
+        coverage: { count: 0, denominator: 0, rate: null },
+        mention_rate: { count: 0, denominator: 0, rate: null },
+        text_mention_rate: { count: 0, denominator: 0, rate: null },
+        recommendation_rate: { count: 0, denominator: 0, rate: null },
+        citation_rate: { count: 0, denominator: 0, rate: null },
+        owned_url_citation_rate: { count: 0, denominator: 0, rate: null },
+        cited_not_mentioned: 0,
+        up_for_grabs: 0,
+      },
+    },
+    {
+      id: "claude",
+      label: "Claude",
+      neutral: {
+        questions: 1,
+        cells: 1,
+        observed_cells: 0,
+        not_observed_cells: 1,
+        answered_cells: 0,
+        no_answer_cells: 0,
+        blocked_cells: 0,
+        anonymous_cells: 0,
+        signed_in_cells: 0,
+        coverage: { count: 0, denominator: 1, rate: 0 },
+        mention_rate: { count: 0, denominator: 0, rate: null },
+        text_mention_rate: { count: 0, denominator: 0, rate: null },
+        recommendation_rate: { count: 0, denominator: 0, rate: null },
+        citation_rate: { count: 0, denominator: 0, rate: null },
+        owned_url_citation_rate: { count: 0, denominator: 0, rate: null },
+        cited_not_mentioned: 0,
+        up_for_grabs: 0,
+      },
+      branded: {
+        questions: 0,
+        cells: 0,
+        observed_cells: 0,
+        not_observed_cells: 0,
+        answered_cells: 0,
+        no_answer_cells: 0,
+        blocked_cells: 0,
+        anonymous_cells: 0,
+        signed_in_cells: 0,
+        coverage: { count: 0, denominator: 0, rate: null },
+        mention_rate: { count: 0, denominator: 0, rate: null },
+        text_mention_rate: { count: 0, denominator: 0, rate: null },
+        recommendation_rate: { count: 0, denominator: 0, rate: null },
+        citation_rate: { count: 0, denominator: 0, rate: null },
+        owned_url_citation_rate: { count: 0, denominator: 0, rate: null },
+        cited_not_mentioned: 0,
+        up_for_grabs: 0,
+      },
+    },
+  ],
+  competitor_ranking: [
+    { rank: 1, name: "Neational", is_brand: true, mentions: 1, denominator: 1, exposure_rate: 1, missed_by_brand: 0, engines: { chatgpt: 1 } },
+    { rank: 2, name: "Chewy", is_brand: false, mentions: 1, denominator: 1, exposure_rate: 1, missed_by_brand: 0, engines: { chatgpt: 1 } },
+  ],
+  cited_pages: [
+    { url: "https://neational.com/calming-chews", host: "neational.com", owned: true, citations: 1, neutral_citations: 1, questions: 1, engines: 1 },
+    { url: "https://vetguide.example/dogs", host: "vetguide.example", owned: false, citations: 1, neutral_citations: 1, questions: 1, engines: 1 },
+  ],
+  cited_domains: [
+    { host: "neational.com", owned: true, citations: 1, pages: 1, questions: 1, engines: 1 },
+    { host: "vetguide.example", owned: false, citations: 1, pages: 1, questions: 1, engines: 1 },
+  ],
+  revision,
+};
+
 describe("GEO question sheet workbench", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(client.fetchGeoSheet).mockResolvedValue(sheet);
+    vi.mocked(client.fetchGeoMetrics).mockResolvedValue(metricsFixture);
     vi.mocked(client.saveGeoObservation).mockResolvedValue(sheet);
     vi.mocked(client.createGeoQuestion).mockResolvedValue(sheet);
     vi.mocked(client.updateGeoQuestion).mockResolvedValue(sheet);
@@ -297,10 +469,16 @@ describe("GEO question sheet workbench", () => {
     ));
 
     fireEvent.change(screen.getByLabelText("Grounding aliases"), { target: { value: "Neational\nNeational Pets" } });
+    fireEvent.change(screen.getByLabelText("Grounding competitors"), { target: { value: "Chewy\nZesty Paws" } });
     fireEvent.click(screen.getByRole("button", { name: "Save grounding" }));
     await waitFor(() => expect(client.saveGeoGrounding).toHaveBeenCalledWith(
       "neational",
-      expect.objectContaining({ market: "US English", aliases: ["Neational", "Neational Pets"], brand: "Neational" }),
+      expect.objectContaining({
+        market: "US English",
+        aliases: ["Neational", "Neational Pets"],
+        competitors: ["Chewy", "Zesty Paws"],
+        brand: "Neational",
+      }),
       revision,
     ));
     await waitFor(() => expect(screen.queryByLabelText("Grounding market")).toBeNull());
@@ -339,11 +517,12 @@ describe("GEO question sheet workbench", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Rename set Branded checks" }));
     fireEvent.change(screen.getByLabelText("Set name for Branded checks"), { target: { value: "Brand accuracy" } });
+    fireEvent.change(screen.getByLabelText("Set goal"), { target: { value: "recommendation" } });
     fireEvent.click(screen.getByRole("button", { name: "Save set Branded checks" }));
     await waitFor(() => expect(client.updateGeoSet).toHaveBeenCalledWith(
       "neational",
       "set-brand",
-      { name: "Brand accuracy", note: "Accuracy" },
+      { name: "Brand accuracy", note: "Accuracy", goal: "recommendation" },
       revision,
     ));
 
@@ -366,6 +545,41 @@ describe("GEO question sheet workbench", () => {
 
     await waitFor(() => expect(client.fetchGeoSheet).toHaveBeenCalledTimes(2));
     expect((await screen.findAllByRole("alert"))[0].textContent).toContain("changed in another session");
+  });
+
+  it("switches to Metrics view, renders visibility rates, competitor ranking, and filters cited pages", async () => {
+    vi.mocked(client.fetchGeoSheet).mockResolvedValue(multiSheet);
+    render(<GeoWorkbenchPage projectId="neational" refreshKey={0} />);
+
+    await screen.findByText("best calming chews for dogs");
+    fireEvent.click(screen.getByRole("button", { name: "Metrics" }));
+
+    await waitFor(() => expect(client.fetchGeoMetrics).toHaveBeenCalledWith("neational", { set_id: "set-base" }));
+    const kpiRegion = await screen.findByRole("region", { name: "Neutral visibility indicators" });
+    expect(within(kpiRegion).getByText("50%")).toBeTruthy();
+    expect(within(kpiRegion).getByText("1/2 neutral cells")).toBeTruthy();
+    expect(within(kpiRegion).getAllByText("100%").length).toBeGreaterThanOrEqual(3);
+
+    expect(screen.getByText("Competitor exposure ranking")).toBeTruthy();
+    expect(screen.getByText("Chewy")).toBeTruthy();
+    expect(screen.getByText("By AI target")).toBeTruthy();
+    const claudeRow = screen.getByText("Claude").closest("tr")!;
+    expect(within(claudeRow).getAllByText("—").length).toBe(3);
+
+    expect(screen.getByText("https://neational.com/calming-chews")).toBeTruthy();
+    expect(screen.getByText("https://vetguide.example/dogs")).toBeTruthy();
+
+    const scopeGroup = screen.getByRole("group", { name: "Cited page scope" });
+    fireEvent.click(within(scopeGroup).getByRole("button", { name: "Owned" }));
+    expect(screen.getByText("https://neational.com/calming-chews")).toBeTruthy();
+    expect(screen.queryByText("https://vetguide.example/dogs")).toBeNull();
+
+    fireEvent.click(within(scopeGroup).getByRole("button", { name: "Third-party" }));
+    expect(screen.queryByText("https://neational.com/calming-chews")).toBeNull();
+    expect(screen.getByText("https://vetguide.example/dogs")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "All sets" }));
+    await waitFor(() => expect(client.fetchGeoMetrics).toHaveBeenCalledWith("neational", {}));
   });
 });
 

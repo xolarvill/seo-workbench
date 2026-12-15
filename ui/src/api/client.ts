@@ -724,6 +724,16 @@ export async function fetchGeoSheet(projectId: string): Promise<import("./types"
   return request<import("./types").GeoSheetView>(`/api/v1/projects/${encodeURIComponent(projectId)}/geo`);
 }
 
+export async function fetchGeoMetrics(
+  projectId: string,
+  params: { set_id?: string; engine_id?: string } = {},
+): Promise<import("./types").GeoMetricsView> {
+  const query = queryString(params);
+  return request<import("./types").GeoMetricsView>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/geo/metrics${query ? `?${query}` : ""}`,
+  );
+}
+
 export async function saveGeoGrounding(
   projectId: string,
   grounding: Partial<import("./types").GeoGrounding>,
@@ -737,7 +747,7 @@ export async function saveGeoGrounding(
 
 export async function createGeoSet(
   projectId: string,
-  input: { name: string; note?: string },
+  input: { name: string; note?: string; goal?: import("./types").GeoSetGoal },
   baseRevision: string,
 ): Promise<import("./types").GeoSheetView> {
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets`, {
@@ -760,7 +770,7 @@ export async function reorderGeoSets(
 export async function updateGeoSet(
   projectId: string,
   setId: string,
-  patch: { name?: string; note?: string },
+  patch: { name?: string; note?: string; goal?: import("./types").GeoSetGoal },
   baseRevision: string,
 ): Promise<import("./types").GeoSheetView> {
   return request(`/api/v1/projects/${encodeURIComponent(projectId)}/geo/sets/${encodeURIComponent(setId)}`, {

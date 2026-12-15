@@ -65,14 +65,16 @@
 .field textarea,
 .setsAdd input,
 .engineAdd input,
-.inlineForm input { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid var(--separator-strong); border-radius: 6px; outline: 0; color: var(--ink); background: var(--surface); font: 12px var(--font-ui); }
+.inlineForm input,
+.inlineForm select { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid var(--separator-strong); border-radius: 6px; outline: 0; color: var(--ink); background: var(--surface); font: 12px var(--font-ui); }
 .field textarea { resize: vertical; line-height: 1.5; }
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
 .setsAdd input:focus,
 .engineAdd input:focus,
-.inlineForm input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }
+.inlineForm input:focus,
+.inlineForm select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }
 
 .segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 7px; background: var(--surface-soft); }
 .segmented button,
@@ -120,3 +122,36 @@
 .inlineConfirm { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--separator); border-radius: 7px; background: var(--surface-soft); }
 .inlineConfirm span { color: var(--warning-dark); font-size: 11px; }
 .inlineActions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.goalTag { font-style: normal; color: var(--muted); font: 10px var(--font-mono); }
+
+/* Metrics surface */
+.metricsWrap { display: grid; gap: 16px; max-width: 1080px; padding: 16px 20px; }
+.kpiStrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--separator); border-radius: 8px; overflow: hidden; }
+.kpiCell { display: grid; gap: 4px; padding: 12px 14px; border-right: 1px solid var(--separator); background: var(--surface); }
+.kpiCell:last-child { border-right: 0; }
+.kpiCell span { color: var(--muted); font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.kpiCell strong { color: var(--ink); font: 650 22px/1.1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.kpiCell small { color: var(--muted); font: 11px var(--font-mono); }
+.metricsNote { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; color: var(--ink-muted); font: 11px var(--font-mono); }
+.metricsNote b { color: var(--ink); font-weight: 600; }
+.metricsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.metricsCard { border: 1px solid var(--separator); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.metricsCardHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--separator); }
+.metricsCardHead h3 { margin: 0; color: var(--ink); font: 650 12px var(--font-ui); }
+.metricsCardHead small { color: var(--muted); font: 10px var(--font-mono); }
+.linkButton { padding: 0; border: 0; color: var(--primary-dark); background: transparent; font: 600 11px var(--font-ui); cursor: pointer; }
+.linkButton:hover { text-decoration: underline; }
+.metricsTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.metricsTable th,
+.metricsTable td { padding: 8px 12px; border-bottom: 1px solid var(--separator); text-align: left; }
+.metricsTable th { color: var(--muted); font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.metricsTable tbody tr:last-child td { border-bottom: 0; }
+.brandRow td { background: var(--primary-wash); }
+.brandTag { margin-left: 6px; font-style: normal; color: var(--primary-dark); font: 600 10px var(--font-mono); }
+.monoCell { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.urlCell { max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px var(--font-mono); }
+.inlineFilters { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--surface-soft); }
+.inlineFilters button { height: 22px; padding: 0 8px; border: 0; border-radius: 4px; color: var(--muted); background: transparent; font: 600 11px var(--font-ui); cursor: pointer; }
+.inlineFilters button[aria-pressed="true"] { color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgb(16 24 40 / 8%); }
+.domainStrip { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--separator); color: var(--muted); font: 11px var(--font-mono); }
+.emptyMetrics { margin: 0; padding: 14px 12px; color: var(--muted); font-size: 12px; }

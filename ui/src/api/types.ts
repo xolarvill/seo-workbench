@@ -1118,6 +1118,8 @@ export type ClarityEvidence = {
   errors?: string[];
 };
 
+export type GeoSetGoal = "" | "recommendation" | "citation" | "mixed";
+
 export type GeoGrounding = {
   brand: string;
   site: string;
@@ -1125,6 +1127,7 @@ export type GeoGrounding = {
   audience: string;
   aliases: string[];
   disambiguation: string[];
+  competitors?: string[];
   notes: string;
 };
 
@@ -1142,6 +1145,7 @@ export type GeoSet = {
   id: string;
   name: string;
   note: string;
+  goal?: GeoSetGoal;
   created_at?: string;
   updated_at?: string;
 };
@@ -1232,4 +1236,97 @@ export type GeoObservationInput = {
   capture?: Partial<GeoCapture>;
   captured_at?: string;
   note?: string;
+};
+
+export type GeoRate = {
+  count: number;
+  denominator: number;
+  rate: number | null;
+};
+
+export type GeoSliceMetrics = {
+  questions: number;
+  cells: number;
+  observed_cells: number;
+  not_observed_cells: number;
+  answered_cells: number;
+  no_answer_cells: number;
+  blocked_cells: number;
+  anonymous_cells: number;
+  signed_in_cells: number;
+  coverage: GeoRate;
+  mention_rate: GeoRate;
+  text_mention_rate: GeoRate;
+  recommendation_rate: GeoRate;
+  citation_rate: GeoRate;
+  owned_url_citation_rate: GeoRate;
+  cited_not_mentioned: number;
+  up_for_grabs: number;
+};
+
+export type GeoSetMetrics = {
+  id: string;
+  name: string;
+  goal: GeoSetGoal;
+  neutral: GeoSliceMetrics;
+  branded: GeoSliceMetrics;
+};
+
+export type GeoEngineMetrics = {
+  id: string;
+  label: string;
+  neutral: GeoSliceMetrics;
+  branded: GeoSliceMetrics;
+};
+
+export type GeoCompetitorRank = {
+  rank: number | null;
+  name: string;
+  is_brand: boolean;
+  mentions: number;
+  denominator: number;
+  exposure_rate: number | null;
+  missed_by_brand: number;
+  engines: Record<string, number>;
+};
+
+export type GeoCitedPage = {
+  url: string;
+  host: string;
+  owned: boolean;
+  citations: number;
+  neutral_citations: number;
+  questions: number;
+  engines: number;
+};
+
+export type GeoCitedDomain = {
+  host: string;
+  owned: boolean;
+  citations: number;
+  pages: number;
+  questions: number;
+  engines: number;
+};
+
+export type GeoMetricsView = {
+  ok: boolean;
+  schema_version: string;
+  store_path: string;
+  scope: { set_id: string | null; engine_id: string | null };
+  grounding: {
+    brand: string;
+    site: string;
+    owned_host: string;
+    competitors: string[];
+  };
+  neutral: GeoSliceMetrics;
+  branded: GeoSliceMetrics;
+  all: GeoSliceMetrics;
+  by_set: GeoSetMetrics[];
+  by_engine: GeoEngineMetrics[];
+  competitor_ranking: GeoCompetitorRank[];
+  cited_pages: GeoCitedPage[];
+  cited_domains: GeoCitedDomain[];
+  revision: string;
 };
