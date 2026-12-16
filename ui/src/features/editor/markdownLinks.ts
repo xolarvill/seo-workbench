@@ -40,6 +40,8 @@ export function resolveLocalMarkdownLink(href: string, documentPath?: string): s
 
   if (stack.length === 0 || !ALLOWED_ROOTS.has(stack[0])) return null;
   const resolved = stack.join("/");
-  if (!/\.(?:md|markdown)$/i.test(resolved)) return null;
-  return resolved;
+  if (/\.(?:md|markdown)$/i.test(resolved)) return resolved;
+  const isReportArea = stack[0] === "reports" || (stack[0] === "content" && stack[1] === "reports");
+  if (isReportArea && /\.html?$/i.test(resolved)) return resolved;
+  return null;
 }

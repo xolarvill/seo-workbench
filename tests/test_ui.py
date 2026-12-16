@@ -974,6 +974,113 @@ def test_markdown_api_serves_project_local_images(tmp_path: Path) -> None:
     assert outside.status_code == 400
 
 
+def test_reports_api_indexes_stars_and_serves_html_reports(tmp_path: Path) -> None:
+    client, project_dir = ui_client(tmp_path)
+    reports = project_dir / "reports"
+    reports.mkdir(exist_ok=True)
+    html_report = reports / "20261216_outcome_nov-sheet.html"
+    html_report.write_text(
+        "<!DOCTYPE html><html><head><title>Ignored Title</title></head>"
+        "<body><h1>November <strong>Articles</strong> Sheet</h1></body></html>",
+        encoding="utf-8",
+    )
+    (project_dir / "strategy").mkdir(exist_ok=True)
+    (project_dir / "strategy/outside.html").write_text("<h1>Nope</h1>", encoding="utf-8")
+
+    with client:
+        archive = client.get("/api/v1/projects/store/reports").json()
+        fetched = client.get("/api/v1/projects/store/files/reports/20261216_outcome_nov-sheet.html")
+        starred = client.put(
+            "/api/v1/projects/store/reports/star",
+            json={"path": "reports/20261216_outcome_nov-sheet.html", "starred": True},
+        )
+        saved = client.put(
+            "/api/v1/projects/store/files/reports/20261216_outcome_nov-sheet.html",
+            json={
+                "content": "<h1>Updated Sheet</h1>",
+                "base_revision": fetched.json()["file"]["revision"],
+            },
+        )
+        outside_html = client.get("/api/v1/projects/store/files/strategy/outside.html")
+
+    assert len(archive["sub_reports"]) == 1
+    entry = archive["sub_reports"][0]
+    assert entry["path"] == "reports/20261216_outcome_nov-sheet.html"
+    assert entry["format"] == "html"
+    assert entry["title"] == "November Articles Sheet"
+
+    assert fetched.status_code == 200
+    assert fetched.json()["file"]["starred"] is False
+    assert starred.status_code == 200
+    assert starred.json()["star"]["starred"] is True
+    assert saved.status_code == 200
+    assert html_report.read_text(encoding="utf-8") == "<h1>Updated Sheet</h1>"
+    assert outside_html.status_code == 400
+
+
+def test_markdown_api_serves_project_local_report_assets_with_guards(tmp_path: Path) -> None:
+    client, project_dir = ui_client(tmp_path)
+    report = project_dir / "reports/outcome.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text("# Outcome\n", encoding="utf-8")
+
+    csv_asset = project_dir / "reports/data.csv"
+    csv_asset.write_text("Bucket,Clicks\nPositive,12\n", encoding="utf-8")
+    json_asset = project_dir / "reports/metrics.json"
+    json_asset.write_text('{"clicks": 12}', encoding="utf-8")
+    html_asset = project_dir / "reports/widget.html"
+    html_asset.write_text("<h1>Hello</h1>", encoding="utf-8")
+    svg_asset = project_dir / "reports/diagram.svg"
+    svg_asset.write_text("<svg xmlns='http://www.w3.org/2000/svg'></svg>", encoding="utf-8")
+
+    hidden_csv = project_dir / "reports/.secret.csv"
+    hidden_csv.write_text("a,b\n1,2\n", encoding="utf-8")
+    bad_ext = project_dir / "reports/script.py"
+    bad_ext.write_text("print(1)\n", encoding="utf-8")
+    symlink_csv = project_dir / "reports/link.csv"
+    symlink_csv.symlink_to(csv_asset)
+
+    with client:
+        r_csv = client.get("/api/v1/projects/store/report-asset", params={"source": "./data.csv", "document": "reports/outcome.md"})
+        r_json = client.get("/api/v1/projects/store/report-asset", params={"source": "metrics.json", "document": "reports/outcome.md"})
+        r_html = client.get("/api/v1/projects/store/report-asset", params={"source": "widget.html", "document": "reports/outcome.md"})
+        r_svg = client.get("/api/v1/projects/store/report-asset", params={"source": "diagram.svg", "document": "reports/outcome.md"})
+        r_outside = client.get("/api/v1/projects/store/report-asset", params={"source": "../../project.json", "document": "reports/outcome.md"})
+        r_non_root = client.get("/api/v1/projects/store/report-asset", params={"source": "../project.json", "document": "reports/outcome.md"})
+        r_hidden = client.get("/api/v1/projects/store/report-asset", params={"source": ".secret.csv", "document": "reports/outcome.md"})
+        r_ext = client.get("/api/v1/projects/store/report-asset", params={"source": "script.py", "document": "reports/outcome.md"})
+        r_url = client.get("/api/v1/projects/store/report-asset", params={"source": "https://example.com/data.csv", "document": "reports/outcome.md"})
+        r_symlink = client.get("/api/v1/projects/store/report-asset", params={"source": "link.csv", "document": "reports/outcome.md"})
+        r_missing = client.get("/api/v1/projects/store/report-asset", params={"source": "missing.csv", "document": "reports/outcome.md"})
+
+    assert r_csv.status_code == 200
+    assert r_csv.headers["content-type"].startswith("text/csv")
+    assert r_csv.headers["x-content-type-options"] == "nosniff"
+    assert "content-security-policy" not in r_csv.headers
+    assert r_csv.text == "Bucket,Clicks\nPositive,12\n"
+
+    assert r_json.status_code == 200
+    assert r_json.headers["content-type"].startswith("application/json")
+    assert r_json.headers["x-content-type-options"] == "nosniff"
+
+    assert r_html.status_code == 200
+    assert r_html.headers["content-type"].startswith("text/html")
+    assert r_html.headers["x-content-type-options"] == "nosniff"
+    assert "sandbox allow-scripts" in r_html.headers["content-security-policy"]
+
+    assert r_svg.status_code == 200
+    assert r_svg.headers["content-type"].startswith("image/svg+xml")
+    assert "sandbox allow-scripts" in r_svg.headers["content-security-policy"]
+
+    assert r_outside.status_code == 400
+    assert r_non_root.status_code == 400
+    assert r_hidden.status_code == 400
+    assert r_ext.status_code == 400
+    assert r_url.status_code == 400
+    assert r_symlink.status_code == 404
+    assert r_missing.status_code == 404
+
+
 def test_reports_api_lists_archive_and_serves_weekly_files(tmp_path: Path) -> None:
     client, project_dir = ui_client(tmp_path)
     reports = project_dir / "reports"

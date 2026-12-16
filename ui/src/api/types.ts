@@ -224,6 +224,7 @@ export type SubReportSummary = {
   date: string;
   category: string;
   topic: string;
+  format?: "html" | "markdown";
   title?: string;
   modified_at: string;
   size: number;

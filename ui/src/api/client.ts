@@ -476,6 +476,35 @@ export async function fetchMarkdown(projectId: string, path: string): Promise<Ma
   return payload.file;
 }
 
+export function reportAssetUrl(projectId: string, source: string, documentPath: string): string {
+  const params = new URLSearchParams({ source, document: documentPath });
+  return `/api/v1/projects/${encodeURIComponent(projectId)}/report-asset?${params.toString()}`;
+}
+
+export async function fetchReportAssetText(
+  projectId: string,
+  source: string,
+  documentPath: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const response = await fetch(reportAssetUrl(projectId, source, documentPath), {
+    credentials: "same-origin",
+    signal,
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = `Unable to load report asset (${response.status}).`;
+    try {
+      const parsed = JSON.parse(text) as { detail?: unknown };
+      if (typeof parsed.detail === "string") message = parsed.detail;
+    } catch {
+      // plain text or HTML error response
+    }
+    throw new ApiError(response.status, message, null);
+  }
+  return text;
+}
+
 export async function fetchTutorials(): Promise<TutorialSummary[]> {
   const payload = await request<{ tutorials: TutorialSummary[] }>("/api/v1/tutorials");
   return payload.tutorials;

@@ -100,9 +100,20 @@ MARKDOWN_IMAGE_MEDIA_TYPES = {
     ".webp": "image/webp",
 }
 MAX_MARKDOWN_IMAGE_BYTES = 20 * 1024 * 1024
+REPORT_ASSET_MEDIA_TYPES = {
+    ".csv": "text/csv; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".html": "text/html; charset=utf-8",
+    ".svg": "image/svg+xml",
+}
+MAX_REPORT_ASSET_BYTES = 5 * 1024 * 1024
+REPORT_ASSET_SANDBOX_CSP = (
+    "sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline'; "
+    "script-src 'unsafe-inline'; img-src data: blob:; font-src data:"
+)
 MAX_MARKDOWN_BYTES = 2 * 1024 * 1024
 MAX_TUTORIAL_BYTES = 2 * 1024 * 1024
-WATCHED_SUFFIXES = {".json", ".md", ".markdown", ".html", ".png", ".webp"}
+WATCHED_SUFFIXES = {".csv", ".json", ".md", ".markdown", ".html", ".png", ".webp"}
 EXTENSION_ORIGIN = re.compile(r"^chrome-extension://[a-p]{32}$")
 MAX_BROWSER_CAPTURE_BYTES = 2 * 1024 * 1024
 MAX_GOOGLE_CREDENTIAL_BYTES = 128 * 1024
@@ -1549,7 +1560,9 @@ def _markdown_path(project_dir: Path, relative_path: str) -> Path:
         raise HTTPException(status_code=400, detail="Markdown path is outside an editable project area")
     if any(part.startswith(".") for part in relative.parts):
         raise HTTPException(status_code=400, detail="hidden project paths are not editable")
-    if relative.suffix.lower() not in MARKDOWN_SUFFIXES:
+    suffix = relative.suffix.lower()
+    is_report_area = relative.parts[:1] == ("reports",) or relative.parts[:2] == ("content", "reports")
+    if suffix not in MARKDOWN_SUFFIXES and not (is_report_area and suffix == ".html"):
         raise HTTPException(status_code=400, detail="only Markdown files are editable")
     try:
         return state.safe_project_path(project_dir, relative)
@@ -1557,37 +1570,77 @@ def _markdown_path(project_dir: Path, relative_path: str) -> Path:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-def _markdown_image_path(project_dir: Path, document_path: str, source: str) -> Path:
+def _project_relative_asset_path(
+    project_dir: Path,
+    document_path: str,
+    source: str,
+    *,
+    allowed_media_types: dict[str, str],
+    max_bytes: int,
+    label: str,
+    allowed_roots: set[str] | None = None,
+) -> Path:
     document = _markdown_path(project_dir, document_path)
     parsed = urlsplit(source)
     if parsed.scheme or parsed.netloc:
-        raise HTTPException(status_code=400, detail="Markdown images must use a project-local path")
-    image_source = unquote(parsed.path)
-    if not image_source:
-        raise HTTPException(status_code=400, detail="Markdown image path is empty")
+        raise HTTPException(status_code=400, detail=f"{label} must use a project-local path")
+    asset_source = unquote(parsed.path)
+    if not asset_source:
+        raise HTTPException(status_code=400, detail=f"{label} path is empty")
 
     project_root = project_dir.resolve(strict=False)
-    source_path = Path(image_source)
-    candidate = source_path.resolve(strict=False) if source_path.is_absolute() else (document.parent / source_path).resolve(strict=False)
+    source_path = Path(asset_source)
+    raw_candidate = source_path if source_path.is_absolute() else (document.parent / source_path)
+    if Path(os.path.normpath(str(raw_candidate))).is_symlink():
+        raise HTTPException(status_code=404, detail=f"{label} not found")
+    candidate = raw_candidate.resolve(strict=False)
     if source_path.is_absolute() and not candidate.is_relative_to(project_root):
-        candidate = (project_dir / image_source.lstrip("/")).resolve(strict=False)
+        raw_rooted = project_dir / asset_source.lstrip("/")
+        if Path(os.path.normpath(str(raw_rooted))).is_symlink():
+            raise HTTPException(status_code=404, detail=f"{label} not found")
+        candidate = raw_rooted.resolve(strict=False)
     try:
         relative = candidate.relative_to(project_root)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Markdown image path is outside the project") from exc
+        raise HTTPException(status_code=400, detail=f"{label} path is outside the project") from exc
     if any(part.startswith(".") for part in relative.parts):
-        raise HTTPException(status_code=400, detail="hidden project images are not accessible")
-    if candidate.suffix.lower() not in MARKDOWN_IMAGE_MEDIA_TYPES:
-        raise HTTPException(status_code=400, detail="unsupported Markdown image type")
+        raise HTTPException(status_code=400, detail=f"hidden {label} files are not accessible")
+    if allowed_roots is not None and (not relative.parts or relative.parts[0] not in allowed_roots):
+        raise HTTPException(status_code=400, detail=f"{label} path must be inside an editable project directory")
+    if candidate.suffix.lower() not in allowed_media_types:
+        raise HTTPException(status_code=400, detail=f"unsupported {label} type")
     try:
         path = state.safe_project_path(project_dir, relative)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not path.is_file() or path.is_symlink():
-        raise HTTPException(status_code=404, detail="Markdown image not found")
-    if path.stat().st_size > MAX_MARKDOWN_IMAGE_BYTES:
-        raise HTTPException(status_code=413, detail="Markdown image is too large for the editor")
+        raise HTTPException(status_code=404, detail=f"{label} not found")
+    if path.stat().st_size > max_bytes:
+        raise HTTPException(status_code=413, detail=f"{label} is too large for the editor")
     return path
+
+
+def _markdown_image_path(project_dir: Path, document_path: str, source: str) -> Path:
+    return _project_relative_asset_path(
+        project_dir,
+        document_path,
+        source,
+        allowed_media_types=MARKDOWN_IMAGE_MEDIA_TYPES,
+        max_bytes=MAX_MARKDOWN_IMAGE_BYTES,
+        label="Markdown image",
+    )
+
+
+def _report_asset_path(project_dir: Path, document_path: str, source: str) -> Path:
+    return _project_relative_asset_path(
+        project_dir,
+        document_path,
+        source,
+        allowed_media_types=REPORT_ASSET_MEDIA_TYPES,
+        max_bytes=MAX_REPORT_ASSET_BYTES,
+        label="Report asset",
+        allowed_roots=MARKDOWN_ROOTS,
+    )
 
 
 def _markdown_files(project_dir: Path) -> list[dict[str, Any]]:
@@ -3741,6 +3794,16 @@ def create_app(
         project_dir = _project(project_id, projects_root)
         path = _markdown_image_path(project_dir, document, source)
         return FileResponse(path, media_type=MARKDOWN_IMAGE_MEDIA_TYPES[path.suffix.lower()], filename=path.name)
+
+    @app.get("/api/v1/projects/{project_id}/report-asset")
+    def report_asset(project_id: str, source: str, document: str) -> FileResponse:
+        project_dir = _project(project_id, projects_root)
+        path = _report_asset_path(project_dir, document, source)
+        suffix = path.suffix.lower()
+        headers = {"X-Content-Type-Options": "nosniff"}
+        if suffix in {".html", ".svg"}:
+            headers["Content-Security-Policy"] = REPORT_ASSET_SANDBOX_CSP
+        return FileResponse(path, media_type=REPORT_ASSET_MEDIA_TYPES[suffix], filename=path.name, headers=headers)
 
     @app.put("/api/v1/projects/{project_id}/files/{relative_path:path}")
     def write_file(project_id: str, relative_path: str, update: FileUpdate) -> dict[str, Any]:

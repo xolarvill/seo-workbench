@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import html
+import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -9,7 +11,7 @@ from seo_workbench import state
 from seo_workbench_tools.files import atomic_write_text
 
 WEEKLY_PATTERN = re.compile(r"^(?P<year>\d{4})_week_(?P<week>\d{2})_work_done\.md$")
-SUBREPORT_PATTERN = re.compile(r"^(?P<date>\d{8})_(?P<category>[a-z]+)_(?P<topic>.+)\.md$")
+SUBREPORT_PATTERN = re.compile(r"^(?P<date>\d{8})_(?P<category>[a-z]+)_(?P<topic>.+)\.(?P<ext>md|html)$")
 REPORT_CATEGORIES = ("tech", "content", "ops", "decision", "outcome")
 WEEKLY_TEMPLATE = state.ROOT / "templates" / "weekly_work_done.md"
 RANGE_PATTERN = re.compile(r"（(?P<start>\d{2}-\d{2}) → (?P<end>\d{2}-\d{2})）")
@@ -25,7 +27,10 @@ CODE_SPAN_PATTERN = re.compile(r"`([^`]+)`")
 BOLD_PATTERN = re.compile(r"(?:\*\*|__)(.+?)(?:\*\*|__)")
 ITALIC_PATTERN = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
 ESCAPED_PUNCT_PATTERN = re.compile(r"\\([\\`*_[\]$])")
-SUBREPORT_REF_PATTERN = re.compile(r"(?:reports/)?(\d{8}_[a-z]+_[^)\s`\"'<>]+\.md)")
+SUBREPORT_REF_PATTERN = re.compile(r"(?:reports/)?(\d{8}_[a-z]+_[^)\s`\"'<>]+\.(?:md|html))")
+HTML_H1_PATTERN = re.compile(r"<h1[^>]*>(.*?)</h1>", re.IGNORECASE | re.DOTALL)
+HTML_TITLE_PATTERN = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+HTML_TAG_PATTERN = re.compile(r"<[^>]+>")
 
 
 def list_report_archive(
@@ -53,7 +58,7 @@ def list_report_archive(
     sub_reports: list[dict[str, Any]] = []
     if reports_dir.is_dir() and not reports_dir.is_symlink():
         for path in sorted(reports_dir.iterdir()):
-            if path.is_dir() or path.is_symlink() or path.suffix.lower() != ".md":
+            if path.is_dir() or path.is_symlink() or path.suffix.lower() not in {".md", ".html"}:
                 continue
             match = WEEKLY_PATTERN.match(path.name)
             if match:
@@ -240,6 +245,7 @@ def _subreport_summary(path: Path, report_date: str, category: str, topic: str, 
         "date": report_date,
         "category": category,
         "topic": topic,
+        "format": "html" if path.suffix.lower() == ".html" else "markdown",
         "title": _extract_h1_title(path, topic),
         "modified_at": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
         "size": stat.st_size,
@@ -270,8 +276,8 @@ def report_starred(project_dir: Path, relative_path: str) -> bool | None:
 def _report_path(project_dir: Path, relative_path: str) -> Path:
     relative = Path(relative_path)
     allowed = relative.parts[:1] == ("reports",) or relative.parts[:2] == ("content", "reports")
-    if relative.is_absolute() or not allowed or relative.suffix.lower() not in {".md", ".markdown"} or any(part.startswith(".") for part in relative.parts):
-        raise ValueError("report path must be a visible Markdown file under reports/ or content/reports/")
+    if relative.is_absolute() or not allowed or relative.suffix.lower() not in {".md", ".markdown", ".html"} or any(part.startswith(".") for part in relative.parts):
+        raise ValueError("report path must be a visible Markdown or HTML file under reports/ or content/reports/")
     path = state.safe_project_path(project_dir, relative)
     if not path.is_file() or path.is_symlink():
         raise ValueError(f"report file not found: {relative.as_posix()}")
@@ -404,13 +410,22 @@ def _split_follow_up_parts(raw_text: str) -> tuple[str, str, str]:
 
 def _extract_h1_title(path: Path, fallback_topic: str) -> str:
     try:
-        with path.open(encoding="utf-8") as handle:
-            for _, line in zip(range(30), handle):
-                match = re.match(r"^#\s+(.+)$", line)
+        if path.suffix.lower() == ".html":
+            head = path.read_text(encoding="utf-8")[:32768]
+            for pattern in (HTML_H1_PATTERN, HTML_TITLE_PATTERN):
+                match = pattern.search(head)
                 if match:
-                    cleaned = _strip_inline_markdown(match.group(1))
+                    cleaned = re.sub(r"\s+", " ", html.unescape(HTML_TAG_PATTERN.sub("", match.group(1)))).strip()
                     if cleaned:
                         return cleaned
+        else:
+            with path.open(encoding="utf-8") as handle:
+                for _, line in zip(range(30), handle):
+                    match = re.match(r"^#\s+(.+)$", line)
+                    if match:
+                        cleaned = _strip_inline_markdown(match.group(1))
+                        if cleaned:
+                            return cleaned
     except (OSError, UnicodeDecodeError):
         pass
     return fallback_topic.replace("-", " ").strip()
