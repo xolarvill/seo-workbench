@@ -29,6 +29,7 @@ technology = [
 ]
 ui = [
     "fastapi>=0.128.0,<1",
+    "rich>=13.9.0,<15",
     "uvicorn>=0.35.0,<1",
     "watchfiles>=1.1.0,<2",
 ]
