@@ -3882,15 +3882,45 @@ def _health_check_url(base_url: str) -> bool:
         return False
 
 
-def _active_ui_url(runtime_dir: Path) -> str | None:
-    """The base URL of a UI process that still answers its health probe."""
+def _read_session(runtime_dir: Path) -> dict[str, Any]:
     session_path = runtime_dir / "session.json"
     if not session_path.is_file() or session_path.is_symlink():
-        return None
+        return {}
     try:
-        base_url = str(json.loads(session_path.read_text(encoding="utf-8")).get("base_url", "")).rstrip("/")
-    except (OSError, ValueError, AttributeError):
-        return None
+        data = json.loads(session_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _session_started_timestamp(session: dict[str, Any]) -> float | None:
+    raw = session.get("started_at")
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return float(raw)
+    if isinstance(raw, str) and raw.strip():
+        try:
+            return datetime.fromisoformat(raw.strip()).timestamp()
+        except ValueError:
+            return None
+    return None
+
+
+def _backend_is_stale(started_at: float | None, *, root: Path = state.ROOT) -> bool:
+    """Return True if any Python source under seo_workbench/ or seo_workbench_tools/ changed since launch."""
+    if started_at is None:
+        return False
+    for package_dir in (root / "seo_workbench", root / "seo_workbench_tools"):
+        if package_dir.is_dir():
+            for path in package_dir.rglob("*.py"):
+                if path.is_file() and path.stat().st_mtime > started_at:
+                    return True
+    return False
+
+
+def _active_ui_url(runtime_dir: Path) -> str | None:
+    """The base URL of a UI process that still answers its health probe."""
+    session = _read_session(runtime_dir)
+    base_url = str(session.get("base_url", "")).rstrip("/")
     return base_url if base_url and _health_check_url(base_url) else None
 
 
@@ -3913,6 +3943,7 @@ def _write_session(
     *,
     pid: int | None = None,
     server_pid: int | None = None,
+    mode: str | None = None,
 ) -> Path:
     _secure_runtime_dir(runtime_dir)
     session_path = runtime_dir / "session.json"
@@ -3924,6 +3955,8 @@ def _write_session(
     }
     if server_pid is not None:
         payload["server_pid"] = server_pid
+    if mode:
+        payload["mode"] = mode
     atomic_write_text(session_path, json.dumps(payload, indent=2) + "\n", mode=0o600)
     return session_path
 
@@ -3949,7 +3982,12 @@ def _should_use_tui(*, plain: bool = False) -> bool:
     return importlib.util.find_spec("rich") is not None
 
 
-def stop_ui(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> tuple[bool, str]:
+def stop_ui(
+    runtime_dir: Path = DEFAULT_RUNTIME_DIR,
+    *,
+    wait: bool = False,
+    timeout: float = 5.0,
+) -> tuple[bool, str]:
     """Stop a running local Workbench UI process using its session manifest."""
     session_path = runtime_dir / "session.json"
     try:
@@ -3974,6 +4012,14 @@ def stop_ui(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> tuple[bool, str]:
     session_path.unlink(missing_ok=True)
     if stopped_pid is None:
         return False, "SEO Workbench UI was not running (removed stale session)"
+    if wait:
+        deadline = time.monotonic() + max(0.0, timeout)
+        while time.monotonic() < deadline:
+            try:
+                os.kill(stopped_pid, 0)
+            except OSError:
+                break
+            time.sleep(0.05)
     return True, f"SEO Workbench UI stopped (pid {stopped_pid})"
 
 
@@ -3991,15 +4037,44 @@ def run_ui(
 
     from seo_workbench import frontend_build
 
+    use_tui = _should_use_tui(plain=plain)
     active_url = _active_ui_url(DEFAULT_RUNTIME_DIR)
     if active_url:
+        session = _read_session(DEFAULT_RUNTIME_DIR)
+        started_ts = _session_started_timestamp(session)
+        is_stale = bool(session) and (
+            _backend_is_stale(started_ts) or (build and frontend_build.frontend_needs_build())
+        )
         target_url = f"{active_url}/?project={initial_project}" if initial_project else active_url
-        print(f"SEO Workbench UI is already running: {target_url}  (stop with ./seo stop)")
-        if open_browser:
-            _open_local_url(target_url)
-        return 0
+        if use_tui:
+            if is_stale or session.get("mode") != "tui":
+                stop_ui(DEFAULT_RUNTIME_DIR, wait=True)
+            else:
+                from seo_workbench import ui_tui
 
-    if _should_use_tui(plain=plain):
+                active_port = urlsplit(active_url).port or port
+                raw_spid = session.get("server_pid") or session.get("pid")
+                server_pid = raw_spid if isinstance(raw_spid, int) and not isinstance(raw_spid, bool) else None
+                return ui_tui.run_attached_tui(
+                    url=target_url,
+                    base_url=active_url,
+                    port=active_port,
+                    server_pid=server_pid,
+                    started_at_ts=started_ts,
+                    log_path=DEFAULT_RUNTIME_DIR / "server.log",
+                    no_open=not open_browser,
+                    health_check=_health_check_url,
+                    open_browser=_open_local_url,
+                )
+        elif is_stale:
+            stop_ui(DEFAULT_RUNTIME_DIR, wait=True)
+        else:
+            print(f"SEO Workbench UI is already running: {target_url}  (stop with ./seo stop)")
+            if open_browser:
+                _open_local_url(target_url)
+            return 0
+
+    if use_tui:
         from seo_workbench import ui_tui
 
         port = frontend_build.free_port(port)
@@ -4043,7 +4118,9 @@ def run_ui(
             no_open=not open_browser,
             health_check=_health_check_url,
             open_browser=_open_local_url,
-            write_session=lambda pid, spid: _write_session(DEFAULT_RUNTIME_DIR, port, pid=pid, server_pid=spid),
+            write_session=lambda pid, spid: _write_session(
+                DEFAULT_RUNTIME_DIR, port, pid=pid, server_pid=spid, mode="tui"
+            ),
             clear_session=lambda pid: _clear_session(DEFAULT_RUNTIME_DIR, pid),
             build_fn=build_fn,
         )
@@ -4060,7 +4137,8 @@ def run_ui(
 
     port = frontend_build.free_port(port)
     _secure_runtime_dir(DEFAULT_RUNTIME_DIR)
-    _write_session(DEFAULT_RUNTIME_DIR, port)
+    session_mode = "detached" if os.environ.get("SEO_WORKBENCH_UI_MODE") == "detached" else "plain"
+    _write_session(DEFAULT_RUNTIME_DIR, port, mode=session_mode)
     app = create_app()
     base_url = f"http://localhost:{port}"
     display_url = f"{base_url}/?project={initial_project}" if initial_project else base_url

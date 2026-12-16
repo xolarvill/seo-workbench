@@ -96,7 +96,7 @@ def main() -> int:
     previous = RUNTIME / "session.json"
     session_before = (previous.stat().st_mtime_ns, previous.stat().st_size) if previous.is_file() else None
     log = (RUNTIME / "server.log").open("ab")
-    kwargs: dict[str, object] = {}
+    kwargs: dict[str, object] = {"env": {**os.environ, "SEO_WORKBENCH_UI_MODE": "detached"}}
     if os.name == "posix":
         kwargs["start_new_session"] = True
     else:

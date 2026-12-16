@@ -143,3 +143,17 @@ def test_handle_key_actions() -> None:
     _handle_key("\x03", state, stop_ctrl_c, opened.append)
     assert stop_ctrl_c.is_set()
     assert state.status == "stopping"
+
+
+def test_render_screen_attached_mode_uses_detach_legend() -> None:
+    state = TuiState(url="http://localhost:8765/?project=hexcal", port=8765, status="attached")
+    state.server_pid = 12345
+    state.append_line('INFO:     127.0.0.1:50001 - "GET /api/v1/health HTTP/1.1" 200 OK')
+
+    console = Console(width=100, height=24, record=True, color_system=None)
+    layout = render_screen(state, width=100, height=24, detach_label=True)
+    console.print(layout)
+    output = console.export_text()
+    assert "ATTACHED" in output
+    assert "detach" in output
+    assert "quit" not in output

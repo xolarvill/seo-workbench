@@ -24,7 +24,7 @@ from rich.text import Text
 
 LogLevel = Literal["access", "error", "warning", "system", "info"]
 FilterMode = Literal["all", "warn", "error"]
-ServerStatus = Literal["building", "starting", "running", "stopping", "exited"]
+ServerStatus = Literal["building", "starting", "running", "attached", "stopping", "exited"]
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
 _ACCESS_RE = re.compile(
@@ -276,6 +276,7 @@ def _build_header(snap: dict[str, object], width: int) -> Panel:
         "building": ("◐ BUILDING", "bold yellow"),
         "starting": ("◐ STARTING", "bold cyan"),
         "running": ("● RUNNING", "bold green"),
+        "attached": ("● ATTACHED", "bold green"),
         "stopping": ("○ STOPPING", "bold yellow"),
         "exited": ("■ EXITED", "bold red"),
     }
@@ -361,13 +362,14 @@ def _build_logs_view(state: TuiState, *, width: int, height: int) -> RenderableT
     return out
 
 
-def _build_footer(snap: dict[str, object], width: int) -> Text:
+def _build_footer(snap: dict[str, object], width: int, *, detach_label: bool = False) -> Text:
+    exit_word = "detach" if detach_label else "quit"
     if width >= 92:
-        legend = "q/Ctrl+C quit · o open · ↑/↓/PgUp/PgDn scroll · g/G top/end · f follow · l filter · c clear"
+        legend = f"q/Ctrl+C {exit_word} · o open · ↑/↓/PgUp/PgDn scroll · g/G top/end · f follow · l filter · c clear"
     elif width >= 62:
-        legend = "q quit · o open · ↑/↓ scroll · f follow · l filter · c clear"
+        legend = f"q {exit_word} · o open · ↑/↓ scroll · f follow · l filter · c clear"
     else:
-        legend = "q quit · o open · ↑/↓ · f · l · c"
+        legend = f"q {exit_word} · o open · ↑/↓ · f · l · c"
 
     flash = str(snap.get("flash_message") or "")
     footer = Text(no_wrap=True, overflow="ellipsis", style="bright_white on grey15")
@@ -385,7 +387,13 @@ def _build_footer(snap: dict[str, object], width: int) -> Text:
     return footer
 
 
-def render_screen(state: TuiState, *, width: int, height: int) -> Layout:
+def render_screen(
+    state: TuiState,
+    *,
+    width: int,
+    height: int,
+    detach_label: bool = False,
+) -> Layout:
     """Render the full-screen TUI layout for the given terminal dimensions."""
     safe_w = max(24, width)
     safe_h = max(6, height)
@@ -398,7 +406,7 @@ def render_screen(state: TuiState, *, width: int, height: int) -> Layout:
     root.split_column(
         Layout(_build_header(snap, safe_w), name="header", size=header_h),
         Layout(_build_logs_view(state, width=safe_w, height=body_h), name="logs", ratio=1),
-        Layout(_build_footer(snap, safe_w), name="footer", size=footer_h),
+        Layout(_build_footer(snap, safe_w, detach_label=detach_label), name="footer", size=footer_h),
     )
     return root
 
@@ -743,4 +751,112 @@ def run_tui(
         return exit_code or 1
 
     print("SEO Workbench UI stopped.")
+    return 0
+
+
+def run_attached_tui(
+    *,
+    url: str,
+    base_url: str,
+    port: int,
+    server_pid: int | None,
+    started_at_ts: float | None,
+    log_path: Path,
+    no_open: bool,
+    health_check: Callable[[str], bool],
+    open_browser: Callable[[str], None],
+) -> int:
+    """Attach a fullscreen TUI log viewer to an already-running UI server without stopping it on detach."""
+    state = TuiState(url=url, port=port, status="attached")
+    state.server_pid = server_pid
+    if started_at_ts is not None:
+        elapsed = max(0.0, time.time() - started_at_ts)
+        state.started_at = time.monotonic() - elapsed
+
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    stop_event = threading.Event()
+    console = Console()
+
+    prev_sigint = signal.getsignal(signal.SIGINT)
+    prev_sigterm = signal.getsignal(signal.SIGTERM) if hasattr(signal, "SIGTERM") else None
+
+    def _on_signal(_signum: int, _frame: object) -> None:
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, _on_signal)
+    if prev_sigterm is not None:
+        signal.signal(signal.SIGTERM, _on_signal)
+
+    offset = 0
+    if log_path.is_file():
+        try:
+            with log_path.open("r", encoding="utf-8", errors="replace") as existing:
+                lines = existing.readlines()
+                offset = existing.tell()
+            for line in lines[-200:]:
+                state.append_line(line)
+        except OSError:
+            offset = 0
+
+    server_exited = False
+    last_probe = time.monotonic()
+
+    try:
+        with (
+            Live(
+                render_screen(state, width=console.size.width, height=console.size.height, detach_label=True),
+                console=console,
+                screen=True,
+                auto_refresh=False,
+            ) as live,
+            _KeyReader() as keys,
+        ):
+            if not no_open:
+                open_browser(url)
+
+            def _redraw() -> None:
+                size = console.size
+                live.update(
+                    render_screen(state, width=size.width, height=size.height, detach_label=True),
+                    refresh=True,
+                )
+
+            _redraw()
+
+            while not stop_event.is_set():
+                if log_path.is_file():
+                    try:
+                        file_size = log_path.stat().st_size
+                        if file_size < offset:
+                            offset = 0
+                        if file_size > offset:
+                            with log_path.open("r", encoding="utf-8", errors="replace") as fh:
+                                fh.seek(offset)
+                                for line in fh:
+                                    state.append_line(line)
+                                offset = fh.tell()
+                    except OSError:
+                        pass
+
+                now = time.monotonic()
+                if not server_exited and now - last_probe >= 1.0:
+                    last_probe = now
+                    if not health_check(base_url):
+                        server_exited = True
+                        state.status = "exited"
+                        state.append_line("[seo] Server stopped.")
+
+                key = keys.read_key(0.05)
+                if key is not None:
+                    _handle_key(key, state, stop_event, open_browser)
+                _redraw()
+    finally:
+        signal.signal(signal.SIGINT, prev_sigint)
+        if prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
+
+    if server_exited:
+        print("SEO Workbench UI stopped.")
+    else:
+        print(f"Detached from SEO Workbench UI (still running at {url}; stop with ./seo stop).")
     return 0
