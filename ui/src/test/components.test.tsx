@@ -980,7 +980,7 @@ describe("workbench frontend", () => {
     render(<MarkdownOverlay projectId="shop" path="reports/2026_week_34_work_done.md" onClose={close} />);
     const dialog = await screen.findByRole("dialog", { name: /Markdown preview and editor/ });
     expect(dialog).toBeTruthy();
-    expect(await screen.findByText("Week 34")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Week 34" })).toBeTruthy();
     expect(screen.getByText("reports/2026_week_34_work_done.md")).toBeTruthy();
     expect(screen.queryByText("2026_week_34_work_done.md")).toBeNull();
     expect((screen.getByRole("button", { name: "Saved" }) as HTMLButtonElement).disabled).toBe(true);
@@ -1000,7 +1000,7 @@ describe("workbench frontend", () => {
 
   it("opens the markdown overlay in preview view and allows switching", async () => {
     render(<MarkdownOverlay projectId="shop" path="reports/2026_week_34_work_done.md" onClose={vi.fn()} />);
-    await screen.findByText("Week 34");
+    await screen.findByRole("heading", { name: "Week 34" });
     expect(screen.getByRole("button", { name: "Preview view" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Split view" }));
     expect(screen.getByRole("button", { name: "Split view" }).getAttribute("aria-pressed")).toBe("true");

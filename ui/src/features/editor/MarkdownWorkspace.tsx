@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { ApiError, fetchMarkdown, saveMarkdown, updateReportStar } from "../../api/client";
 import type { MarkdownFile } from "../../api/types";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
+import { HtmlReportPreview } from "./HtmlReportPreview";
 import { resolveLocalMarkdownLink } from "./markdownLinks";
 import { MarkdownPreview } from "./MarkdownPreview";
 import styles from "./MarkdownWorkspace.module.css";
@@ -24,6 +25,24 @@ function storedFontSize(frame: boolean): number {
     // localStorage unavailable; fall back to the default for the frame
   }
   return frame ? 14 : 17;
+}
+
+function extractDocumentTitle(content: string, isHtml: boolean): string | null {
+  if (isHtml) {
+    const snippet = content.slice(0, 32768);
+    for (const pattern of [/<h1[^>]*>([\s\S]*?)<\/h1>/i, /<title[^>]*>([\s\S]*?)<\/title>/i]) {
+      const match = pattern.exec(snippet);
+      if (match) {
+        const cleaned = match[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        if (cleaned) return cleaned;
+      }
+    }
+    return null;
+  }
+  const match = /^\s*#\s+(.+?)\s*#*\s*$/m.exec(content);
+  if (!match) return null;
+  const cleaned = match[1].replace(/[*_`]/g, "").trim();
+  return cleaned || null;
 }
 
 export default function MarkdownWorkspace({ projectId, path, onBack, onOpenFile, frame = false }: { projectId: string; path: string; onBack: () => void; onOpenFile?: (path: string) => void; frame?: boolean }) {
@@ -82,12 +101,31 @@ export default function MarkdownWorkspace({ projectId, path, onBack, onOpenFile,
   }, [file, path, projectId]);
 
   if (!file) return <div className={styles.loading}>{error || "Loading Markdown"}</div>;
+  const isHtml = /\.html?$/i.test(path);
+  const docTitle = extractDocumentTitle(content, isHtml);
+  const previewContent = conflict && mode === "split" ? conflict.disk.content : content;
+  const handleLocalLink = onOpenFile
+    ? (href: string) => {
+        const target = resolveLocalMarkdownLink(href, path);
+        if (!target) return false;
+        onOpenFile(target);
+        return true;
+      }
+    : undefined;
+
   return (
     <section className={frame ? styles.workspaceFrame : styles.workspace} style={{ "--md-font-size": `${fontSize}px` } as CSSProperties} aria-label={`Markdown editor for ${path}`}>
       <header className={styles.toolbar}>
         <button type="button" className={styles.back} onClick={onBack}><ArrowLeft aria-hidden="true" size={17} /> {frame ? "Close" : "Back"}</button>
         <div className={styles.identity}>
-          <span>{file.path}</span>
+          {docTitle ? (
+            <div className={styles.titleMeta}>
+              <strong className={styles.docTitle} title={docTitle}>{docTitle}</strong>
+              <span className={styles.docPath} title={file.path}>{file.path}</span>
+            </div>
+          ) : (
+            <span className={styles.docPath} title={file.path}>{file.path}</span>
+          )}
           {typeof file.starred === "boolean" ? <button type="button" className={styles.reportStar} aria-label={file.starred ? "Remove report star" : "Star report"} aria-pressed={file.starred} title={file.starred ? "Remove report star" : "Star report"} onClick={() => void toggleStar()}><Star aria-hidden="true" size={17} fill={file.starred ? "currentColor" : "none"} /></button> : null}
         </div>
         <div className={styles.modeSwitch} aria-label="Editor view">
@@ -117,17 +155,21 @@ export default function MarkdownWorkspace({ projectId, path, onBack, onOpenFile,
       <div className={`${styles.editorGrid} ${styles[mode]}`}>
         {mode !== "preview" ? <div className={styles.sourcePane}><CodeMirrorEditor value={content} onChange={setContent} onSave={() => void save()} fontSize={fontSize} /></div> : null}
         {mode !== "source" ? (
-          <MarkdownPreview
-            content={conflict && mode === "split" ? conflict.disk.content : content}
-            documentPath={path}
-            projectId={projectId}
-            onLocalLink={onOpenFile ? (href) => {
-              const target = resolveLocalMarkdownLink(href, path);
-              if (!target) return false;
-              onOpenFile(target);
-              return true;
-            } : undefined}
-          />
+          isHtml ? (
+            <HtmlReportPreview
+              content={previewContent}
+              fontSize={fontSize}
+              title={docTitle || file.path}
+              onLocalLink={handleLocalLink}
+            />
+          ) : (
+            <MarkdownPreview
+              content={previewContent}
+              documentPath={path}
+              projectId={projectId}
+              onLocalLink={handleLocalLink}
+            />
+          )
         ) : null}
       </div>
     </section>
