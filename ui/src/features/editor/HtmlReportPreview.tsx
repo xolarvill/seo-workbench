@@ -15,10 +15,10 @@ const REPORT_CSP =
 function buildTokensCss(fontSize: number): string {
   return `
 :root {
-  --canvas: #ffffff;
+  --canvas: #f8fafc;
   --surface: #ffffff;
   --surface-soft: #f2f4f7;
-  --separator: #eaecf0;
+  --separator: #e4e7ec;
   --separator-strong: #d0d5dd;
   --graphite: #101828;
   --ink: #1d2939;
@@ -40,12 +40,14 @@ function buildTokensCss(fontSize: number): string {
   --info: #3b92f6;
   --info-dark: #1d4ed8;
   --info-wash: #eff6ff;
-  --font-ui: "Archivo", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  --font-serif: "Source Serif 4", Charter, Georgia, serif;
-  --font-mono: "Azeret Mono", ui-monospace, monospace;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.02);
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
   --radius-4: 4px;
   --radius-6: 6px;
-  --radius-card: 8px;
+  --radius-card: 10px;
   --md-font-size: ${fontSize}px;
   --background: var(--canvas);
   --card: var(--surface);
@@ -62,20 +64,23 @@ function buildTokensCss(fontSize: number): string {
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0;
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: var(--md-font-size, 15px);
-  line-height: 1.65;
+  font-size: var(--md-font-size, 14px);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 body {
-  padding: 28px clamp(20px, 4vw, 56px) 64px;
+  padding: 24px clamp(16px, 3vw, 40px) 56px;
 }
 h1, h2, h3 {
-  font-family: var(--font-serif);
-  color: var(--ink);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--graphite);
+  line-height: 1.25;
 }
 a { color: var(--primary-dark); }
 code, pre { font-family: var(--font-mono); }

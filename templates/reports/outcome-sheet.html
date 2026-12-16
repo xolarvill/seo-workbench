@@ -6,10 +6,11 @@
   <title>SEO Outcome Sheet — Reusable Report Template</title>
   <style>
     :root {
-      --canvas: #ffffff;
+      --canvas: #f8fafc;
       --surface: #ffffff;
+      --surface-subtle: #f9fafb;
       --surface-soft: #f2f4f7;
-      --separator: #eaecf0;
+      --separator: #e4e7ec;
       --separator-strong: #d0d5dd;
       --graphite: #101828;
       --ink: #1d2939;
@@ -31,89 +32,139 @@
       --info: #3b92f6;
       --info-dark: #1d4ed8;
       --info-wash: #eff6ff;
-      --font-ui: "Archivo", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
-      --font-serif: "Source Serif 4", Charter, Georgia, serif;
-      --font-mono: "Azeret Mono", ui-monospace, monospace;
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.02);
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
       --radius-4: 4px;
       --radius-6: 6px;
-      --radius-card: 8px;
+      --radius-card: 10px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--surface);
+      background: var(--canvas);
       color: var(--ink);
       font-family: var(--font-ui);
-      font-size: 14px;
-      line-height: 1.6;
+      font-size: var(--md-font-size, 14px);
+      line-height: 1.55;
+      text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
     }
 
     .page {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 28px clamp(18px, 3.5vw, 48px) 64px;
+      padding: 24px clamp(16px, 3vw, 36px) 56px;
     }
 
     .hero {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--separator-strong);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px 16px;
+    }
+
+    .hero-copy {
+      min-width: 0;
+      flex: 1 1 420px;
     }
 
     .hero h1 {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: clamp(24px, 2.4vw, 30px);
+      font-family: var(--font-display);
+      font-size: 21px;
       font-weight: 600;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--graphite);
     }
 
     .meta {
-      margin: 8px 0 0;
-      font: 12px var(--font-mono);
+      margin: 4px 0 0;
+      font-size: 12.5px;
       color: var(--muted);
+    }
+
+    .csv-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: none;
+      min-height: 32px;
+      padding: 0 13px;
+      border: 1px solid var(--primary);
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(36, 95, 206, 0.22);
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .csv-btn:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
     }
 
     .takeaway {
       margin: 12px 0 0;
-      color: var(--ink);
-      max-width: 96ch;
+      padding: 11px 14px;
+      border: 1px solid var(--separator);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      background: var(--surface);
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.55;
+      box-shadow: var(--shadow-card);
     }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
-      margin: 20px 0 16px;
+      margin: 16px 0 14px;
     }
 
     .kpi-card {
-      padding: 12px 14px;
+      padding: 14px 16px;
       border: 1px solid var(--separator);
       border-radius: var(--radius-card);
-      background: var(--surface-soft);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
     }
 
     .kpi-label {
-      font-size: 11px;
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--muted);
     }
 
     .kpi-value {
-      margin-top: 2px;
-      font-size: 19px;
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 20px;
       font-weight: 600;
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      letter-spacing: -0.015em;
+      color: var(--graphite);
     }
 
     .kpi-detail {
-      margin-top: 2px;
-      font-size: 11px;
+      margin-top: 3px;
+      font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       color: var(--ink-muted);
     }
@@ -121,15 +172,41 @@
     .kpi-detail[data-tone="danger"] { color: var(--danger-dark); }
     .kpi-detail[data-tone="warning"] { color: var(--warning-dark); }
 
-    .toolbar {
+    .kpi-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1px solid var(--separator);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-pill[data-tone="success"] { border-color: #a7f3d0; background: var(--success-wash); color: var(--success-dark); }
+    .kpi-pill[data-tone="danger"] { border-color: #fecaca; background: var(--danger-wash); color: var(--danger-dark); }
+    .kpi-pill[data-tone="warning"] { border-color: #fde68a; background: var(--warning-wash); color: var(--warning-dark); }
+
+    .toolbar-card {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      padding: 10px 0;
-      border-top: 1px solid var(--separator);
-      border-bottom: 1px solid var(--separator);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
     }
 
     .filter-groups {
@@ -148,27 +225,32 @@
 
     .filter-label {
       margin-right: 2px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted);
     }
 
     .pill {
-      min-height: 26px;
+      min-height: 27px;
       padding: 0 9px;
-      border: 1px solid var(--separator);
-      border-radius: var(--radius-4);
+      border: 1px solid transparent;
+      border-radius: 6px;
       background: var(--surface-soft);
-      color: var(--ink-muted);
+      color: #344054;
+      font-family: var(--font-ui);
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
-    .pill:hover { color: var(--ink); border-color: var(--separator-strong); }
+    .pill:hover {
+      background: var(--separator);
+      color: var(--graphite);
+    }
     .pill[aria-pressed="true"] {
       border-color: var(--primary);
-      background: var(--primary-wash);
-      color: var(--primary-dark);
+      background: var(--primary);
+      color: #ffffff;
     }
 
     .search-box {
@@ -179,39 +261,43 @@
     }
 
     .search-input {
-      width: 220px;
-      min-height: 28px;
-      padding: 0 9px;
+      width: 230px;
+      min-height: 30px;
+      padding: 0 10px;
       border: 1px solid var(--separator-strong);
-      border-radius: var(--radius-4);
-      background: var(--canvas);
+      border-radius: 7px;
+      background: var(--surface-subtle);
       color: var(--ink);
+      font-family: var(--font-ui);
       font-size: 12px;
+      outline: none;
+      transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
     }
     .search-input::placeholder { color: var(--muted-soft); }
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(36, 95, 206, 0.12);
+    }
 
     .count {
-      font: 500 11px var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      font-size: 11.5px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
+      color: var(--ink-muted);
       white-space: nowrap;
     }
 
-    .csv-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 28px;
-      padding: 0 11px;
-      border: 1px solid var(--primary);
-      border-radius: var(--radius-4);
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
+    .table-card {
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
     }
-    .csv-btn:hover { background: var(--primary-dark); }
 
     .table-wrap {
       width: 100%;
@@ -221,15 +307,16 @@
     table.sheet-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.45;
     }
 
     table.sheet-table thead th {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--separator-strong);
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--separator);
       color: var(--ink-muted);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       text-align: left;
@@ -251,26 +338,35 @@
       font: inherit;
       cursor: pointer;
     }
-    .sort-btn:hover { color: var(--ink); }
+    .sort-btn:hover { color: var(--graphite); }
+    .sort-indicator {
+      color: var(--primary-dark);
+      font-size: 11px;
+    }
 
     table.sheet-table tbody td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--separator);
+      padding: 10px 12px;
+      border-bottom: 1px solid #f2f4f7;
       vertical-align: top;
+      color: var(--ink);
     }
-    table.sheet-table tbody tr:hover { background: var(--primary-wash); }
+    table.sheet-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    table.sheet-table tbody tr:hover {
+      background: var(--surface-subtle);
+    }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      min-height: 22px;
-      padding: 1px 8px;
-      border: 1px solid var(--separator-strong);
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
+      padding: 2px 8px;
+      border: 1px solid var(--separator);
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
       white-space: nowrap;
-      background: var(--surface-soft);
+      background: var(--surface-subtle);
       color: var(--ink-muted);
     }
     .status-pill[data-tone="success"] { border-color: #a7f3d0; background: var(--success-wash); color: var(--success-dark); }
@@ -278,8 +374,13 @@
     .status-pill[data-tone="warning"] { border-color: #fde68a; background: var(--warning-wash); color: var(--warning-dark); }
     .status-pill[data-tone="info"] { border-color: #bfdbfe; background: var(--info-wash); color: var(--info-dark); }
 
+    .article-cell {
+      min-width: 240px;
+    }
+
     .article-link {
-      font-weight: 500;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--primary-dark);
       text-decoration: none;
     }
@@ -287,42 +388,75 @@
 
     .sub-text {
       margin-top: 2px;
-      font: 11px var(--font-mono);
-      color: var(--muted);
-      max-width: 260px;
+      font-size: 11px;
+      color: var(--muted-soft);
+      max-width: 280px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .nowrap-cell {
+      white-space: nowrap;
+      color: var(--ink-muted);
     }
 
     .num-cell {
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .extra-note {
-      font: 11px var(--font-mono);
-      color: var(--muted);
+
+    .pre-num {
+      color: var(--muted-soft);
+    }
+    .delta-arrow {
+      color: var(--muted-soft);
+    }
+    .post-num {
+      font-weight: 600;
+      color: var(--graphite);
     }
 
-    .footnote {
-      margin-top: 10px;
+    .cell-sub {
+      margin-top: 1px;
       font-size: 11px;
       color: var(--muted);
     }
 
-    section.section {
-      margin-top: 32px;
-    }
-    section.section h2 {
-      margin: 0 0 10px;
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.25;
-    }
-    .section-subtitle {
-      margin: -4px 0 10px;
+    .note-cell {
+      min-width: 220px;
       font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footnote {
+      margin: 10px 2px 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    section.section-card {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+
+    section.section-card h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--graphite);
+    }
+
+    .section-subtitle {
+      margin: 4px 0 12px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
@@ -332,79 +466,132 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 7px 0;
+      padding: 8px 0;
       border-top: 1px solid var(--separator);
       border-bottom: 1px solid var(--separator);
       font-size: 12px;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted); }
-    .swatch { width: 10px; height: 10px; border-radius: 2px; }
-    .readout { font-variant-numeric: tabular-nums; color: var(--ink); margin-left: auto; }
-    .chart-wrap { padding: 10px 0 4px; overflow-x: auto; }
-    .chart-svg { display: block; width: 100%; max-width: 760px; min-width: 480px; height: auto; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .readout { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink); margin-left: auto; }
+    .chart-wrap { padding: 12px 0 2px; overflow-x: auto; }
+    .chart-svg { display: block; width: 100%; max-width: 780px; min-width: 480px; height: auto; }
 
     .prose-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
     }
-    .prose-list li + li { margin-top: 6px; }
+    .prose-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 82ch;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .step-badge {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--primary-wash);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .prose-body strong {
+      color: var(--graphite);
+      font-weight: 600;
+    }
+
+    .freshness-wrap {
+      margin-top: 12px;
+      border: 1px solid var(--separator);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
 
     table.prose-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 10px;
+      font-size: 12.5px;
     }
     table.prose-table th, table.prose-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--separator);
+      padding: 9px 12px;
+      border-bottom: 1px solid #f2f4f7;
       text-align: left;
       vertical-align: top;
     }
     table.prose-table th {
+      background: var(--surface-subtle);
       color: var(--ink-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      border-bottom-color: var(--separator-strong);
+      border-bottom-color: var(--separator);
+      white-space: nowrap;
+    }
+    table.prose-table tr:last-child td {
+      border-bottom: 0;
     }
     code {
-      padding: 1px 4px;
-      border-radius: 3px;
+      padding: 2px 5px;
+      border-radius: 4px;
       background: var(--surface-soft);
-      font: 12px var(--font-mono);
+      font: 11.5px var(--font-mono);
+      color: var(--ink);
+    }
+
+    @media (max-width: 720px) {
+      .search-box { width: 100%; margin-left: 0; }
+      .search-input { flex: 1; width: auto; }
     }
   </style>
 </head>
 <body>
   <main class="page">
     <header class="hero">
-      <h1 id="reportTitle">SEO Outcome Sheet</h1>
-      <p id="reportMeta" class="meta"></p>
-      <p id="reportTakeaway" class="takeaway"></p>
+      <div class="hero-top">
+        <div class="hero-copy">
+          <h1 id="reportTitle">SEO Outcome Sheet</h1>
+          <p id="reportMeta" class="meta"></p>
+        </div>
+        <button id="csvBtn" type="button" class="csv-btn">Download CSV</button>
+      </div>
+      <p id="reportTakeaway" class="takeaway" hidden></p>
     </header>
 
     <section id="kpiStrip" class="kpis" aria-label="Key metrics"></section>
 
     <section aria-label="Interactive data sheet">
-      <div class="toolbar">
+      <div class="toolbar-card">
         <div id="filterGroups" class="filter-groups"></div>
         <div class="search-box">
-          <input id="searchInput" type="search" class="search-input" placeholder="Filter rows..." aria-label="Filter sheet rows" />
+          <input id="searchInput" type="search" class="search-input" placeholder="Filter by title, slug, or note..." aria-label="Filter sheet rows" />
           <span id="rowCount" class="count"></span>
-          <button id="csvBtn" type="button" class="csv-btn">Download CSV</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table class="sheet-table">
-          <thead id="tableHead"></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table class="sheet-table">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
       </div>
       <p id="sheetFootnote" class="footnote"></p>
     </section>
 
-    <section id="chartSection" class="section" hidden>
+    <section id="chartSection" class="section-card" hidden>
       <h2 id="chartTitle">Batch Comparison</h2>
       <p id="chartSubtitle" class="section-subtitle"></p>
       <div class="chart-bar">
@@ -414,14 +601,14 @@
       <div id="chartMount" class="chart-wrap"></div>
     </section>
 
-    <section id="notesSection" class="section" hidden>
+    <section id="notesSection" class="section-card" hidden>
       <h2>Key Observations &amp; Next Steps</h2>
       <ol id="notesList" class="prose-list"></ol>
     </section>
 
-    <section id="freshnessSection" class="section" hidden>
+    <section id="freshnessSection" class="section-card" hidden>
       <h2>Data Freshness &amp; Collector Verification</h2>
-      <div class="table-wrap">
+      <div class="freshness-wrap">
         <table class="prose-table">
           <thead>
             <tr>
@@ -448,23 +635,30 @@
     "downloadName": "seo-outcome-sheet.csv",
     "kpis": [
       { "label": "Items Tracked", "value": "2", "detail": "1 Positive · 1 Flat" },
-      { "label": "GSC Clicks", "value": "10 → 45", "detail": "+35 clicks", "tone": "success" }
+      { "label": "GSC Clicks", "value": "10 → 45", "detail": "+35 clicks", "tone": "success" },
+      {
+        "label": "Outcome Split",
+        "pills": [
+          { "label": "1 Pos", "tone": "success" },
+          { "label": "1 Flat", "tone": "neutral" }
+        ]
+      }
     ],
     "filters": [
-      { "column": "bucket", "label": "Bucket" },
-      { "column": "batch", "label": "Batch" },
-      { "column": "type", "label": "Type" }
+      { "column": "bucket", "label": "Status", "showCounts": true },
+      { "column": "batch", "label": "Batch", "format": "short-date", "showCounts": false },
+      { "column": "type", "label": "Type", "showCounts": false }
     ],
     "columns": [
       { "key": "bucket", "label": "Status", "kind": "badge" },
       { "key": "article", "label": "Article", "kind": "link", "linkKey": "url", "subKey": "slug" },
-      { "key": "batch", "label": "Batch", "kind": "text" },
-      { "key": "type", "label": "Type", "kind": "text" },
+      { "key": "batch", "label": "Batch", "kind": "short-date" },
+      { "key": "type", "label": "Type", "kind": "text", "nowrap": true },
       { "key": "gsc_post_clicks", "label": "GSC Clicks", "kind": "delta", "preKey": "gsc_pre_clicks", "postKey": "gsc_post_clicks", "align": "right" },
       { "key": "gsc_post_impr", "label": "GSC Impr", "kind": "delta", "preKey": "gsc_pre_impr", "postKey": "gsc_post_impr", "align": "right" },
       { "key": "post_ctr_pct", "label": "CTR", "kind": "percent", "align": "right" },
       { "key": "post_pos", "label": "Pos", "kind": "number", "align": "right" },
-      { "key": "note", "label": "Note", "kind": "text" }
+      { "key": "note", "label": "Note", "kind": "note" }
     ],
     "defaultSort": { "key": "gsc_post_clicks", "dir": "desc" },
     "footnote": "Symmetric windows exclude change day.",
@@ -485,24 +679,52 @@
       document.title = data.title || "SEO Outcome Sheet";
       document.getElementById("reportTitle").textContent = data.title || "SEO Outcome Sheet";
       document.getElementById("reportMeta").textContent = data.meta || "";
-      document.getElementById("reportTakeaway").textContent = data.takeaway || "";
+      const takeawayEl = document.getElementById("reportTakeaway");
+      if (data.takeaway) {
+        takeawayEl.textContent = data.takeaway;
+        takeawayEl.hidden = false;
+      } else {
+        takeawayEl.hidden = true;
+      }
       document.getElementById("sheetFootnote").textContent = data.footnote || "";
 
       const kpiStrip = document.getElementById("kpiStrip");
       (data.kpis || []).forEach(function (kpi) {
         const card = document.createElement("div");
         card.className = "kpi-card";
-        card.innerHTML =
-          '<div class="kpi-label"></div>' +
-          '<div class="kpi-value"></div>' +
-          (kpi.detail ? '<div class="kpi-detail"></div>' : "");
-        card.querySelector(".kpi-label").textContent = kpi.label || "";
-        card.querySelector(".kpi-value").textContent = kpi.value || "";
-        const det = card.querySelector(".kpi-detail");
-        if (det) {
-          det.textContent = kpi.detail || "";
-          if (kpi.tone) det.setAttribute("data-tone", kpi.tone);
+        const lbl = document.createElement("div");
+        lbl.className = "kpi-label";
+        lbl.textContent = kpi.label || "";
+        card.appendChild(lbl);
+
+        if (kpi.value !== undefined && kpi.value !== null && kpi.value !== "") {
+          const valEl = document.createElement("div");
+          valEl.className = "kpi-value";
+          valEl.textContent = kpi.value;
+          card.appendChild(valEl);
         }
+
+        if (kpi.detail) {
+          const det = document.createElement("div");
+          det.className = "kpi-detail";
+          det.textContent = kpi.detail;
+          if (kpi.tone) det.setAttribute("data-tone", kpi.tone);
+          card.appendChild(det);
+        }
+
+        if (Array.isArray(kpi.pills) && kpi.pills.length > 0) {
+          const pillsWrap = document.createElement("div");
+          pillsWrap.className = "kpi-pills";
+          kpi.pills.forEach(function (p) {
+            const pill = document.createElement("span");
+            pill.className = "kpi-pill";
+            if (p.tone) pill.setAttribute("data-tone", p.tone);
+            pill.textContent = p.label || "";
+            pillsWrap.appendChild(pill);
+          });
+          card.appendChild(pillsWrap);
+        }
+
         kpiStrip.appendChild(card);
       });
 
@@ -525,6 +747,18 @@
         return "info";
       }
 
+      function displayBadge(value) {
+        const s = String(value ?? "").trim();
+        if (s === "Flat/Early/Noisy") return "Flat / Noisy";
+        return s || "—";
+      }
+
+      function shortDate(value) {
+        const s = String(value ?? "").trim();
+        const m = /^\d{4}-(\d{2}-\d{2})$/.exec(s);
+        return m ? m[1] : s;
+      }
+
       function fmtNum(val, kind) {
         if (val === null || val === undefined || val === "") return "—";
         const n = Number(val);
@@ -535,6 +769,16 @@
             : n.toLocaleString("en-US", { maximumFractionDigits: 1 });
         }
         return String(val);
+      }
+
+      function formatFilterOption(val, f) {
+        let label = val;
+        if (f.format === "short-date") {
+          label = shortDate(val);
+        } else if (val === "Flat/Early/Noisy") {
+          label = "Flat/Noisy";
+        }
+        return label;
       }
 
       function renderFilters() {
@@ -555,10 +799,12 @@
           group.appendChild(lbl);
 
           const current = state.activeFilters[f.column] || "";
+          const showCounts = f.showCounts !== false;
+
           const allBtn = document.createElement("button");
           allBtn.type = "button";
           allBtn.className = "pill";
-          allBtn.textContent = "All";
+          allBtn.textContent = showCounts && f.showAllCount !== false ? "All (" + rows.length + ")" : "All";
           allBtn.setAttribute("aria-pressed", current === "" ? "true" : "false");
           allBtn.onclick = function () {
             state.activeFilters[f.column] = "";
@@ -570,7 +816,8 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "pill";
-            btn.textContent = val + " (" + cnt + ")";
+            const optLabel = formatFilterOption(val, f);
+            btn.textContent = showCounts ? optLabel + " (" + cnt + ")" : optLabel;
             btn.setAttribute("aria-pressed", current === val ? "true" : "false");
             btn.onclick = function () {
               state.activeFilters[f.column] = current === val ? "" : val;
@@ -620,8 +867,13 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "sort-btn";
-          const arrow = state.sortKey === col.key ? (state.sortDir === 1 ? " ↑" : " ↓") : " ↕";
-          btn.textContent = (col.label || col.key) + arrow;
+          btn.appendChild(document.createTextNode(col.label || col.key));
+          if (state.sortKey === col.key) {
+            const arrow = document.createElement("span");
+            arrow.className = "sort-indicator";
+            arrow.textContent = state.sortDir === 1 ? " ↑" : " ↓";
+            btn.appendChild(arrow);
+          }
           btn.onclick = function () {
             if (state.sortKey === col.key) {
               state.sortDir = -state.sortDir;
@@ -651,9 +903,10 @@
               const span = document.createElement("span");
               span.className = "status-pill";
               span.setAttribute("data-tone", toneFor(val));
-              span.textContent = String(val ?? "—");
+              span.textContent = displayBadge(val);
               td.appendChild(span);
             } else if (col.kind === "link") {
+              td.className = "article-cell";
               const href = col.linkKey ? String(row[col.linkKey] ?? "") : "";
               if (href) {
                 const a = document.createElement("a");
@@ -673,19 +926,43 @@
                 sub.textContent = String(row[col.subKey]);
                 td.appendChild(sub);
               }
+            } else if (col.kind === "short-date") {
+              td.className = "nowrap-cell num-cell";
+              const raw = String(val ?? "").trim();
+              if (raw) {
+                td.title = raw;
+                td.textContent = shortDate(raw);
+              } else {
+                td.textContent = "—";
+              }
             } else if (col.kind === "delta" && col.preKey && col.postKey) {
               td.className = "num-cell";
-              td.textContent = fmtNum(row[col.preKey]) + " → " + fmtNum(row[col.postKey]);
+              const pre = document.createElement("span");
+              pre.className = "pre-num";
+              pre.textContent = fmtNum(row[col.preKey]);
+              const arrow = document.createElement("span");
+              arrow.className = "delta-arrow";
+              arrow.textContent = " → ";
+              const post = document.createElement("span");
+              post.className = "post-num";
+              post.textContent = fmtNum(row[col.postKey]);
+              td.appendChild(pre);
+              td.appendChild(arrow);
+              td.appendChild(post);
               if (col.extraKey && row[col.extraKey] !== undefined && row[col.extraKey] !== row[col.postKey]) {
-                const ex = document.createElement("span");
-                ex.className = "extra-note";
-                ex.textContent = " (" + fmtNum(row[col.extraKey]) + (col.extraSuffix || "") + ")";
+                const ex = document.createElement("div");
+                ex.className = "cell-sub";
+                ex.textContent = fmtNum(row[col.extraKey]) + (col.extraSuffix || "");
                 td.appendChild(ex);
               }
             } else if (col.kind === "number" || col.kind === "percent") {
               td.className = "num-cell";
               td.textContent = fmtNum(val, col.kind);
+            } else if (col.kind === "note") {
+              td.className = "note-cell";
+              td.textContent = val === null || val === undefined || val === "" ? "—" : String(val);
             } else {
+              if (col.nowrap) td.className = "nowrap-cell";
               td.textContent = val === null || val === undefined || val === "" ? "—" : String(val);
             }
             tr.appendChild(td);
@@ -741,7 +1018,7 @@
         const xKey = data.chart.xKey;
         const maxVal = Math.max(10, ...cData.flatMap(function (r) { return series.map(function (s) { return Number(r[s.key]) || 0; }); }));
         const niceMax = Math.ceil(maxVal / 50) * 50;
-        const W = 680, H = 260, pad = { t: 16, r: 20, b: 40, l: 48 };
+        const W = 720, H = 268, pad = { t: 24, r: 20, b: 40, l: 48 };
         const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
         const slotW = pW / cData.length;
         const ns = "http://www.w3.org/2000/svg";
@@ -757,7 +1034,8 @@
           const line = document.createElementNS(ns, "line");
           line.setAttribute("x1", pad.l); line.setAttribute("x2", W - pad.r);
           line.setAttribute("y1", y); line.setAttribute("y2", y);
-          line.setAttribute("stroke", "#eaecf0");
+          line.setAttribute("stroke", t === 0 ? "#d0d5dd" : "#eaecf0");
+          if (t > 0) line.setAttribute("stroke-dasharray", "3 3");
           svg.appendChild(line);
           const txt = document.createElementNS(ns, "text");
           txt.setAttribute("x", pad.l - 8); txt.setAttribute("y", y + 4);
@@ -771,24 +1049,36 @@
           const g = document.createElementNS(ns, "g");
           g.setAttribute("tabindex", "0");
           const xc = pad.l + slotW * (idx + 0.5);
-          const barW = Math.min(34, (slotW * 0.65) / series.length);
-          const startX = xc - (barW * series.length + (series.length - 1) * 6) / 2;
+          const barW = Math.min(36, (slotW * 0.62) / series.length);
+          const startX = xc - (barW * series.length + (series.length - 1) * 8) / 2;
           series.forEach(function (s, si) {
             const v = Number(row[s.key]) || 0;
             const bh = (v / niceMax) * pH;
+            const bx = startX + si * (barW + 8);
+            const by = pad.t + pH - bh;
             const rect = document.createElementNS(ns, "rect");
-            rect.setAttribute("x", startX + si * (barW + 6));
-            rect.setAttribute("y", pad.t + pH - bh);
+            rect.setAttribute("x", bx);
+            rect.setAttribute("y", by);
             rect.setAttribute("width", barW);
             rect.setAttribute("height", Math.max(0, bh));
-            rect.setAttribute("rx", "3");
+            rect.setAttribute("rx", "4");
             rect.setAttribute("fill", s.color || "#245fce");
             g.appendChild(rect);
+
+            const vLbl = document.createElementNS(ns, "text");
+            vLbl.setAttribute("x", bx + barW / 2);
+            vLbl.setAttribute("y", Math.max(12, by - 5));
+            vLbl.setAttribute("text-anchor", "middle");
+            vLbl.setAttribute("fill", "#344054");
+            vLbl.setAttribute("font-size", "11");
+            vLbl.setAttribute("font-weight", "600");
+            vLbl.textContent = String(v);
+            g.appendChild(vLbl);
           });
           const lbl = document.createElementNS(ns, "text");
           lbl.setAttribute("x", xc); lbl.setAttribute("y", H - 14);
           lbl.setAttribute("text-anchor", "middle");
-          lbl.setAttribute("fill", "#667085"); lbl.setAttribute("font-size", "11");
+          lbl.setAttribute("fill", "#475467"); lbl.setAttribute("font-size", "11.5");
           lbl.textContent = String(row[xKey] || "");
           g.appendChild(lbl);
           function show() {
@@ -805,11 +1095,19 @@
       if (Array.isArray(data.observations) && data.observations.length > 0) {
         document.getElementById("notesSection").hidden = false;
         const ol = document.getElementById("notesList");
-        data.observations.forEach(function (item) {
+        data.observations.forEach(function (item, idx) {
           const li = document.createElement("li");
-          li.innerHTML = "<strong></strong> ";
-          li.querySelector("strong").textContent = item.title || "";
-          li.appendChild(document.createTextNode(item.body || ""));
+          const badge = document.createElement("span");
+          badge.className = "step-badge";
+          badge.textContent = String(idx + 1);
+          const body = document.createElement("div");
+          body.className = "prose-body";
+          const strong = document.createElement("strong");
+          strong.textContent = item.title || "";
+          body.appendChild(strong);
+          body.appendChild(document.createTextNode(" " + (item.body || "")));
+          li.appendChild(badge);
+          li.appendChild(body);
           ol.appendChild(li);
         });
       }
@@ -825,6 +1123,12 @@
               const code = document.createElement("code");
               code.textContent = row[k] || "";
               td.appendChild(code);
+            } else if (k === "status") {
+              const pill = document.createElement("span");
+              pill.className = "status-pill";
+              pill.setAttribute("data-tone", toneFor(row[k]));
+              pill.textContent = row[k] || "";
+              td.appendChild(pill);
             } else {
               td.textContent = row[k] || "";
             }
