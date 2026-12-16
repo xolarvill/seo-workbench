@@ -1081,6 +1081,19 @@ def test_markdown_api_serves_project_local_report_assets_with_guards(tmp_path: P
     assert r_missing.status_code == 404
 
 
+def test_outcome_sheet_html_template_is_self_contained_with_valid_json() -> None:
+    import re
+
+    template = state.ROOT / "templates" / "reports" / "outcome-sheet.html"
+    text = template.read_text(encoding="utf-8")
+    assert re.search(r"<(?:script|link)\b[^>]+(?:src|href)\s*=\s*['\"]https?://", text, re.IGNORECASE) is None
+    match = re.search(r'<script type="application/json" id="report-data">\s*(.*?)\s*</script>', text, re.DOTALL)
+    assert match is not None
+    payload = json.loads(match.group(1))
+    assert payload["title"]
+    assert isinstance(payload["rows"], list) and len(payload["rows"]) >= 1
+
+
 def test_reports_api_lists_archive_and_serves_weekly_files(tmp_path: Path) -> None:
     client, project_dir = ui_client(tmp_path)
     reports = project_dir / "reports"

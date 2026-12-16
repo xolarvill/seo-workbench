@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Outcome Sheet — Reusable Report Template</title>
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f2f4f7;
+      --separator: #eaecf0;
+      --separator-strong: #d0d5dd;
+      --graphite: #101828;
+      --ink: #1d2939;
+      --ink-muted: #475467;
+      --muted: #667085;
+      --muted-soft: #98a2b3;
+      --primary: #245fce;
+      --primary-dark: #1d4fa8;
+      --primary-wash: #f2f6ff;
+      --success: #10b981;
+      --success-dark: #047857;
+      --success-wash: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-dark: #b45309;
+      --warning-wash: #fffbeb;
+      --danger: #ef4444;
+      --danger-dark: #b91c1c;
+      --danger-wash: #fef2f2;
+      --info: #3b92f6;
+      --info-dark: #1d4ed8;
+      --info-wash: #eff6ff;
+      --font-ui: "Archivo", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-serif: "Source Serif 4", Charter, Georgia, serif;
+      --font-mono: "Azeret Mono", ui-monospace, monospace;
+      --radius-4: 4px;
+      --radius-6: 6px;
+      --radius-card: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px clamp(18px, 3.5vw, 48px) 64px;
+    }
+
+    .hero {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--separator-strong);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 2.4vw, 30px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .meta {
+      margin: 8px 0 0;
+      font: 12px var(--font-mono);
+      color: var(--muted);
+    }
+
+    .takeaway {
+      margin: 12px 0 0;
+      color: var(--ink);
+      max-width: 96ch;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin: 20px 0 16px;
+    }
+
+    .kpi-card {
+      padding: 12px 14px;
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-card);
+      background: var(--surface-soft);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      margin-top: 2px;
+      font-size: 19px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .kpi-detail {
+      margin-top: 2px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+    .kpi-detail[data-tone="success"] { color: var(--success-dark); }
+    .kpi-detail[data-tone="danger"] { color: var(--danger-dark); }
+    .kpi-detail[data-tone="warning"] { color: var(--warning-dark); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--separator);
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .filter-groups {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-label {
+      margin-right: 2px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .pill {
+      min-height: 26px;
+      padding: 0 9px;
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-4);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill:hover { color: var(--ink); border-color: var(--separator-strong); }
+    .pill[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary-wash);
+      color: var(--primary-dark);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .search-input {
+      width: 220px;
+      min-height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--separator-strong);
+      border-radius: var(--radius-4);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .search-input::placeholder { color: var(--muted-soft); }
+
+    .count {
+      font: 500 11px var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .csv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-4);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .csv-btn:hover { background: var(--primary-dark); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    table.sheet-table thead th {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--separator-strong);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    table.sheet-table thead th[data-align="right"],
+    table.sheet-table tbody td[data-align="right"] {
+      text-align: right;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .sort-btn:hover { color: var(--ink); }
+
+    table.sheet-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--separator);
+      vertical-align: top;
+    }
+    table.sheet-table tbody tr:hover { background: var(--primary-wash); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 1px 8px;
+      border: 1px solid var(--separator-strong);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+    }
+    .status-pill[data-tone="success"] { border-color: #a7f3d0; background: var(--success-wash); color: var(--success-dark); }
+    .status-pill[data-tone="danger"] { border-color: #fecaca; background: var(--danger-wash); color: var(--danger-dark); }
+    .status-pill[data-tone="warning"] { border-color: #fde68a; background: var(--warning-wash); color: var(--warning-dark); }
+    .status-pill[data-tone="info"] { border-color: #bfdbfe; background: var(--info-wash); color: var(--info-dark); }
+
+    .article-link {
+      font-weight: 500;
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+    .article-link:hover { text-decoration: underline; }
+
+    .sub-text {
+      margin-top: 2px;
+      font: 11px var(--font-mono);
+      color: var(--muted);
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .extra-note {
+      font: 11px var(--font-mono);
+      color: var(--muted);
+    }
+
+    .footnote {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    section.section {
+      margin-top: 32px;
+    }
+    section.section h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .section-subtitle {
+      margin: -4px 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chart-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px solid var(--separator);
+      border-bottom: 1px solid var(--separator);
+      font-size: 12px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; }
+    .readout { font-variant-numeric: tabular-nums; color: var(--ink); margin-left: auto; }
+    .chart-wrap { padding: 10px 0 4px; overflow-x: auto; }
+    .chart-svg { display: block; width: 100%; max-width: 760px; min-width: 480px; height: auto; }
+
+    .prose-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .prose-list li + li { margin-top: 6px; }
+
+    table.prose-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    table.prose-table th, table.prose-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--separator);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.prose-table th {
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom-color: var(--separator-strong);
+    }
+    code {
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: var(--surface-soft);
+      font: 12px var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1 id="reportTitle">SEO Outcome Sheet</h1>
+      <p id="reportMeta" class="meta"></p>
+      <p id="reportTakeaway" class="takeaway"></p>
+    </header>
+
+    <section id="kpiStrip" class="kpis" aria-label="Key metrics"></section>
+
+    <section aria-label="Interactive data sheet">
+      <div class="toolbar">
+        <div id="filterGroups" class="filter-groups"></div>
+        <div class="search-box">
+          <input id="searchInput" type="search" class="search-input" placeholder="Filter rows..." aria-label="Filter sheet rows" />
+          <span id="rowCount" class="count"></span>
+          <button id="csvBtn" type="button" class="csv-btn">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="sheet-table">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <p id="sheetFootnote" class="footnote"></p>
+    </section>
+
+    <section id="chartSection" class="section" hidden>
+      <h2 id="chartTitle">Batch Comparison</h2>
+      <p id="chartSubtitle" class="section-subtitle"></p>
+      <div class="chart-bar">
+        <div id="chartLegend" class="legend"></div>
+        <div id="chartReadout" class="readout">Hover or focus a group for values</div>
+      </div>
+      <div id="chartMount" class="chart-wrap"></div>
+    </section>
+
+    <section id="notesSection" class="section" hidden>
+      <h2>Key Observations &amp; Next Steps</h2>
+      <ol id="notesList" class="prose-list"></ol>
+    </section>
+
+    <section id="freshnessSection" class="section" hidden>
+      <h2>Data Freshness &amp; Collector Verification</h2>
+      <div class="table-wrap">
+        <table class="prose-table">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Artifact</th>
+              <th>Generated (UTC)</th>
+              <th>Status</th>
+              <th>Window Coverage</th>
+              <th>Integrity / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="freshnessBody"></tbody>
+        </table>
+      </div>
+      <p id="freshnessNote" class="footnote"></p>
+    </section>
+  </main>
+
+  <script type="application/json" id="report-data">
+  {
+    "title": "SEO Outcome Sheet Template",
+    "meta": "YYYY-MM-DD · Project example · Category outcome · causal_claim=false",
+    "takeaway": "Summary of directional SEO performance across tracked URLs.",
+    "downloadName": "seo-outcome-sheet.csv",
+    "kpis": [
+      { "label": "Items Tracked", "value": "2", "detail": "1 Positive · 1 Flat" },
+      { "label": "GSC Clicks", "value": "10 → 45", "detail": "+35 clicks", "tone": "success" }
+    ],
+    "filters": [
+      { "column": "bucket", "label": "Bucket" },
+      { "column": "batch", "label": "Batch" },
+      { "column": "type", "label": "Type" }
+    ],
+    "columns": [
+      { "key": "bucket", "label": "Status", "kind": "badge" },
+      { "key": "article", "label": "Article", "kind": "link", "linkKey": "url", "subKey": "slug" },
+      { "key": "batch", "label": "Batch", "kind": "text" },
+      { "key": "type", "label": "Type", "kind": "text" },
+      { "key": "gsc_post_clicks", "label": "GSC Clicks", "kind": "delta", "preKey": "gsc_pre_clicks", "postKey": "gsc_post_clicks", "align": "right" },
+      { "key": "gsc_post_impr", "label": "GSC Impr", "kind": "delta", "preKey": "gsc_pre_impr", "postKey": "gsc_post_impr", "align": "right" },
+      { "key": "post_ctr_pct", "label": "CTR", "kind": "percent", "align": "right" },
+      { "key": "post_pos", "label": "Pos", "kind": "number", "align": "right" },
+      { "key": "note", "label": "Note", "kind": "text" }
+    ],
+    "defaultSort": { "key": "gsc_post_clicks", "dir": "desc" },
+    "footnote": "Symmetric windows exclude change day.",
+    "rows": [
+      { "bucket": "Positive", "batch": "2026-11-11", "type": "New", "article": "Example Winning Article", "slug": "example-winning-article", "gsc_pre_clicks": 0, "gsc_post_clicks": 40, "gsc_pre_impr": 0, "gsc_post_impr": 1200, "post_ctr_pct": 3.33, "post_pos": 6.2, "note": "Strong early traction", "url": "https://example.com/blogs/articles/example-winning-article" },
+      { "bucket": "Flat/Early/Noisy", "batch": "2026-11-27", "type": "Update", "article": "Example Pending Article", "slug": "example-pending-article", "gsc_pre_clicks": 10, "gsc_post_clicks": 5, "gsc_pre_impr": 400, "gsc_post_impr": 390, "post_ctr_pct": 1.28, "post_pos": 9.4, "note": "Too early", "url": "https://example.com/blogs/articles/example-pending-article" }
+    ],
+    "chart": null,
+    "observations": [],
+    "freshness": [],
+    "freshnessNote": ""
+  }
+  </script>
+
+  <script>
+    (function () {
+      const data = JSON.parse(document.getElementById("report-data").textContent || "{}");
+      document.title = data.title || "SEO Outcome Sheet";
+      document.getElementById("reportTitle").textContent = data.title || "SEO Outcome Sheet";
+      document.getElementById("reportMeta").textContent = data.meta || "";
+      document.getElementById("reportTakeaway").textContent = data.takeaway || "";
+      document.getElementById("sheetFootnote").textContent = data.footnote || "";
+
+      const kpiStrip = document.getElementById("kpiStrip");
+      (data.kpis || []).forEach(function (kpi) {
+        const card = document.createElement("div");
+        card.className = "kpi-card";
+        card.innerHTML =
+          '<div class="kpi-label"></div>' +
+          '<div class="kpi-value"></div>' +
+          (kpi.detail ? '<div class="kpi-detail"></div>' : "");
+        card.querySelector(".kpi-label").textContent = kpi.label || "";
+        card.querySelector(".kpi-value").textContent = kpi.value || "";
+        const det = card.querySelector(".kpi-detail");
+        if (det) {
+          det.textContent = kpi.detail || "";
+          if (kpi.tone) det.setAttribute("data-tone", kpi.tone);
+        }
+        kpiStrip.appendChild(card);
+      });
+
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      const columns = Array.isArray(data.columns) ? data.columns : [];
+      const filters = Array.isArray(data.filters) ? data.filters : [];
+      const state = {
+        activeFilters: {},
+        query: "",
+        sortKey: data.defaultSort ? data.defaultSort.key : null,
+        sortDir: data.defaultSort && data.defaultSort.dir === "asc" ? 1 : -1,
+      };
+
+      function toneFor(value) {
+        const t = String(value || "").trim().toLowerCase();
+        if (/(positive|gaining|winning|improving|strong|ok|ready|pass)/.test(t)) return "success";
+        if (/(negative|declining|regress|failed|blocked|error|drop)/.test(t)) return "danger";
+        if (/(warn|partial|hold|review|caution)/.test(t)) return "warning";
+        if (/(flat|early|noisy|neutral|insufficient|pending|no data)/.test(t)) return "neutral";
+        return "info";
+      }
+
+      function fmtNum(val, kind) {
+        if (val === null || val === undefined || val === "") return "—";
+        const n = Number(val);
+        if (kind === "percent" && Number.isFinite(n)) return n.toFixed(2) + "%";
+        if (Number.isFinite(n)) {
+          return Number.isInteger(n)
+            ? n.toLocaleString("en-US")
+            : n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+        }
+        return String(val);
+      }
+
+      function renderFilters() {
+        const container = document.getElementById("filterGroups");
+        container.innerHTML = "";
+        filters.forEach(function (f) {
+          const counts = new Map();
+          rows.forEach(function (r) {
+            const val = String(r[f.column] ?? "").trim();
+            if (val) counts.set(val, (counts.get(val) || 0) + 1);
+          });
+          if (counts.size < 2) return;
+          const group = document.createElement("div");
+          group.className = "filter-group";
+          const lbl = document.createElement("span");
+          lbl.className = "filter-label";
+          lbl.textContent = (f.label || f.column) + ":";
+          group.appendChild(lbl);
+
+          const current = state.activeFilters[f.column] || "";
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "pill";
+          allBtn.textContent = "All";
+          allBtn.setAttribute("aria-pressed", current === "" ? "true" : "false");
+          allBtn.onclick = function () {
+            state.activeFilters[f.column] = "";
+            render();
+          };
+          group.appendChild(allBtn);
+
+          counts.forEach(function (cnt, val) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pill";
+            btn.textContent = val + " (" + cnt + ")";
+            btn.setAttribute("aria-pressed", current === val ? "true" : "false");
+            btn.onclick = function () {
+              state.activeFilters[f.column] = current === val ? "" : val;
+              render();
+            };
+            group.appendChild(btn);
+          });
+          container.appendChild(group);
+        });
+      }
+
+      function filteredRows() {
+        const q = state.query.trim().toLowerCase();
+        const list = rows.filter(function (row) {
+          for (const key in state.activeFilters) {
+            const expected = state.activeFilters[key];
+            if (expected && String(row[key] ?? "").trim() !== expected) return false;
+          }
+          if (q) {
+            const hit = Object.values(row).some(function (v) {
+              return String(v ?? "").toLowerCase().includes(q);
+            });
+            if (!hit) return false;
+          }
+          return true;
+        });
+        if (!state.sortKey) return list;
+        const col = columns.find(function (c) { return c.key === state.sortKey; });
+        const valueKey = col && col.kind === "delta" && col.postKey ? col.postKey : state.sortKey;
+        return list.slice().sort(function (a, b) {
+          const av = a[valueKey];
+          const bv = b[valueKey];
+          const an = typeof av === "number" ? av : Number(String(av).replace(/[%,$]/g, ""));
+          const bn = typeof bv === "number" ? bv : Number(String(bv).replace(/[%,$]/g, ""));
+          if (Number.isFinite(an) && Number.isFinite(bn)) return (an - bn) * state.sortDir;
+          return String(av ?? "").localeCompare(String(bv ?? "")) * state.sortDir;
+        });
+      }
+
+      function renderHead() {
+        const thead = document.getElementById("tableHead");
+        thead.innerHTML = "";
+        const tr = document.createElement("tr");
+        columns.forEach(function (col) {
+          const th = document.createElement("th");
+          if (col.align) th.setAttribute("data-align", col.align);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sort-btn";
+          const arrow = state.sortKey === col.key ? (state.sortDir === 1 ? " ↑" : " ↓") : " ↕";
+          btn.textContent = (col.label || col.key) + arrow;
+          btn.onclick = function () {
+            if (state.sortKey === col.key) {
+              state.sortDir = -state.sortDir;
+            } else {
+              state.sortKey = col.key;
+              state.sortDir = col.align === "right" || col.kind === "number" || col.kind === "percent" || col.kind === "delta" ? -1 : 1;
+            }
+            render();
+          };
+          th.appendChild(btn);
+          tr.appendChild(th);
+        });
+        thead.appendChild(tr);
+      }
+
+      function renderBody(list) {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        document.getElementById("rowCount").textContent = list.length + " / " + rows.length;
+        list.forEach(function (row) {
+          const tr = document.createElement("tr");
+          columns.forEach(function (col) {
+            const td = document.createElement("td");
+            if (col.align) td.setAttribute("data-align", col.align);
+            const val = row[col.key];
+            if (col.kind === "badge") {
+              const span = document.createElement("span");
+              span.className = "status-pill";
+              span.setAttribute("data-tone", toneFor(val));
+              span.textContent = String(val ?? "—");
+              td.appendChild(span);
+            } else if (col.kind === "link") {
+              const href = col.linkKey ? String(row[col.linkKey] ?? "") : "";
+              if (href) {
+                const a = document.createElement("a");
+                a.className = "article-link";
+                a.href = href;
+                a.target = "_blank";
+                a.rel = "noreferrer";
+                a.textContent = String(val ?? href);
+                td.appendChild(a);
+              } else {
+                td.textContent = String(val ?? "—");
+              }
+              if (col.subKey && row[col.subKey]) {
+                const sub = document.createElement("div");
+                sub.className = "sub-text";
+                sub.title = String(row[col.subKey]);
+                sub.textContent = String(row[col.subKey]);
+                td.appendChild(sub);
+              }
+            } else if (col.kind === "delta" && col.preKey && col.postKey) {
+              td.className = "num-cell";
+              td.textContent = fmtNum(row[col.preKey]) + " → " + fmtNum(row[col.postKey]);
+              if (col.extraKey && row[col.extraKey] !== undefined && row[col.extraKey] !== row[col.postKey]) {
+                const ex = document.createElement("span");
+                ex.className = "extra-note";
+                ex.textContent = " (" + fmtNum(row[col.extraKey]) + (col.extraSuffix || "") + ")";
+                td.appendChild(ex);
+              }
+            } else if (col.kind === "number" || col.kind === "percent") {
+              td.className = "num-cell";
+              td.textContent = fmtNum(val, col.kind);
+            } else {
+              td.textContent = val === null || val === undefined || val === "" ? "—" : String(val);
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function render() {
+        renderFilters();
+        renderHead();
+        renderBody(filteredRows());
+      }
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.query = e.target.value;
+        renderBody(filteredRows());
+      });
+
+      document.getElementById("csvBtn").addEventListener("click", function () {
+        const current = filteredRows();
+        const keys = rows[0] ? Object.keys(rows[0]) : columns.map(function (c) { return c.key; });
+        function esc(v) {
+          const s = String(v ?? "");
+          return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+        const csv = [keys.map(esc).join(",")].concat(
+          current.map(function (r) { return keys.map(function (k) { return esc(r[k]); }).join(","); })
+        ).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = data.downloadName || "outcome-sheet.csv";
+        a.click();
+      });
+
+      if (data.chart && Array.isArray(data.chart.data) && data.chart.data.length > 0) {
+        const chartSec = document.getElementById("chartSection");
+        chartSec.hidden = false;
+        document.getElementById("chartTitle").textContent = data.chart.title || "Batch Comparison";
+        document.getElementById("chartSubtitle").textContent = data.chart.subtitle || "";
+        const series = data.chart.series || [];
+        const legend = document.getElementById("chartLegend");
+        series.forEach(function (s) {
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          item.innerHTML = '<span class="swatch"></span><span></span>';
+          item.querySelector(".swatch").style.backgroundColor = s.color || "#245fce";
+          item.querySelectorAll("span")[1].textContent = s.label || s.key;
+          legend.appendChild(item);
+        });
+        const cData = data.chart.data;
+        const xKey = data.chart.xKey;
+        const maxVal = Math.max(10, ...cData.flatMap(function (r) { return series.map(function (s) { return Number(r[s.key]) || 0; }); }));
+        const niceMax = Math.ceil(maxVal / 50) * 50;
+        const W = 680, H = 260, pad = { t: 16, r: 20, b: 40, l: 48 };
+        const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
+        const slotW = pW / cData.length;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.setAttribute("class", "chart-svg");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", data.chart.title || "Chart");
+
+        [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+          const val = niceMax * t;
+          const y = pad.t + pH - t * pH;
+          const line = document.createElementNS(ns, "line");
+          line.setAttribute("x1", pad.l); line.setAttribute("x2", W - pad.r);
+          line.setAttribute("y1", y); line.setAttribute("y2", y);
+          line.setAttribute("stroke", "#eaecf0");
+          svg.appendChild(line);
+          const txt = document.createElementNS(ns, "text");
+          txt.setAttribute("x", pad.l - 8); txt.setAttribute("y", y + 4);
+          txt.setAttribute("text-anchor", "end");
+          txt.setAttribute("fill", "#667085"); txt.setAttribute("font-size", "11");
+          txt.textContent = String(Math.round(val));
+          svg.appendChild(txt);
+        });
+
+        cData.forEach(function (row, idx) {
+          const g = document.createElementNS(ns, "g");
+          g.setAttribute("tabindex", "0");
+          const xc = pad.l + slotW * (idx + 0.5);
+          const barW = Math.min(34, (slotW * 0.65) / series.length);
+          const startX = xc - (barW * series.length + (series.length - 1) * 6) / 2;
+          series.forEach(function (s, si) {
+            const v = Number(row[s.key]) || 0;
+            const bh = (v / niceMax) * pH;
+            const rect = document.createElementNS(ns, "rect");
+            rect.setAttribute("x", startX + si * (barW + 6));
+            rect.setAttribute("y", pad.t + pH - bh);
+            rect.setAttribute("width", barW);
+            rect.setAttribute("height", Math.max(0, bh));
+            rect.setAttribute("rx", "3");
+            rect.setAttribute("fill", s.color || "#245fce");
+            g.appendChild(rect);
+          });
+          const lbl = document.createElementNS(ns, "text");
+          lbl.setAttribute("x", xc); lbl.setAttribute("y", H - 14);
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("fill", "#667085"); lbl.setAttribute("font-size", "11");
+          lbl.textContent = String(row[xKey] || "");
+          g.appendChild(lbl);
+          function show() {
+            document.getElementById("chartReadout").textContent =
+              String(row[xKey]) + ": " + series.map(function (s) { return (s.label || s.key) + " " + (row[s.key] ?? 0); }).join(" · ");
+          }
+          g.addEventListener("mouseenter", show);
+          g.addEventListener("focus", show);
+          svg.appendChild(g);
+        });
+        document.getElementById("chartMount").appendChild(svg);
+      }
+
+      if (Array.isArray(data.observations) && data.observations.length > 0) {
+        document.getElementById("notesSection").hidden = false;
+        const ol = document.getElementById("notesList");
+        data.observations.forEach(function (item) {
+          const li = document.createElement("li");
+          li.innerHTML = "<strong></strong> ";
+          li.querySelector("strong").textContent = item.title || "";
+          li.appendChild(document.createTextNode(item.body || ""));
+          ol.appendChild(li);
+        });
+      }
+
+      if (Array.isArray(data.freshness) && data.freshness.length > 0) {
+        document.getElementById("freshnessSection").hidden = false;
+        const fb = document.getElementById("freshnessBody");
+        data.freshness.forEach(function (row) {
+          const tr = document.createElement("tr");
+          ["source", "artifact", "generated_at", "status", "window", "detail"].forEach(function (k) {
+            const td = document.createElement("td");
+            if (k === "artifact" || k === "generated_at") {
+              const code = document.createElement("code");
+              code.textContent = row[k] || "";
+              td.appendChild(code);
+            } else {
+              td.textContent = row[k] || "";
+            }
+            tr.appendChild(td);
+          });
+          fb.appendChild(tr);
+        });
+        document.getElementById("freshnessNote").textContent = data.freshnessNote || "";
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

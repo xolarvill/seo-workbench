@@ -9,6 +9,14 @@ vi.mock("@/api/client", async () => {
   };
 });
 
+vi.mock("mermaid", () => ({
+  default: {
+    initialize: vi.fn(),
+    render: vi.fn(),
+  },
+}));
+
+import mermaid from "mermaid";
 import { fetchMarkdown } from "@/api/client";
 import MarkdownOverlay from "@/features/editor/MarkdownOverlay";
 import { MarkdownPreview } from "@/features/editor/MarkdownPreview";
@@ -95,5 +103,54 @@ describe("HTML-first report viewer & Markdown compatibility", () => {
 
     await waitFor(() => expect(screen.getByText("reports/20261130_outcome_due-changes-acceptance.md")).toBeTruthy());
     expect(screen.getAllByText("Legacy Acceptance Report").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("renders declarative SVG charts and strict mermaid diagrams inside MarkdownPreview with fallback", async () => {
+    vi.mocked(mermaid.render).mockResolvedValueOnce({
+      svg: '<svg data-testid="mermaid-svg"><text>Flow OK</text></svg>',
+      diagramType: "flowchart",
+    } as never);
+
+    const md = [
+      "```chart",
+      JSON.stringify({
+        type: "grouped-bar",
+        title: "Batch Clicks",
+        xKey: "batch",
+        series: [
+          { key: "pre", label: "Pre" },
+          { key: "post", label: "Post" },
+        ],
+        data: [
+          { batch: "11-11", pre: 21, post: 216 },
+          { batch: "11-27", pre: 3, post: 54 },
+        ],
+      }),
+      "```",
+      "",
+      "```chart",
+      "{bad",
+      "```",
+      "",
+      "```mermaid",
+      "flowchart LR\n  A[Draft] --> B[Live]",
+      "```",
+    ].join("\n");
+
+    const { container } = render(<MarkdownPreview content={md} />);
+
+    expect(screen.getByRole("img", { name: "Batch Clicks" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "chart block fallback" })).toBeTruthy();
+    const focusables = container.querySelectorAll("g[tabindex='0']");
+    fireEvent.mouseEnter(focusables[0]);
+    expect(screen.getByText("11-11: Pre 21 · Post 216")).toBeTruthy();
+
+    await waitFor(() => expect(screen.getByText("Flow OK")).toBeTruthy());
+    expect(mermaid.initialize).toHaveBeenCalledWith(expect.objectContaining({ securityLevel: "strict", startOnLoad: false }));
+
+    vi.mocked(mermaid.render).mockRejectedValueOnce(new Error("Parse error on line 1"));
+    render(<MarkdownPreview content={"```mermaid\nbad syntax\n```"} />);
+    await waitFor(() => expect(screen.getByRole("region", { name: "mermaid block fallback" })).toBeTruthy());
+    expect(screen.getByText("Parse error on line 1")).toBeTruthy();
   });
 });
