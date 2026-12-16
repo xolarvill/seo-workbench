@@ -70,12 +70,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Launch the local SEO Workbench UI")
     parser.add_argument("--project", help="Project id to open first")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-build", action="store_true", help="Serve the existing ui/dist bundle without rebuilding it")
+    parser.add_argument("--plain", action="store_true", help="Stream plain logs without the fullscreen TUI")
     parser.add_argument("--foreground", action="store_true", help="Run in this process instead of detaching")
     args = parser.parse_args()
 
-    command = [*_seo_command(), *(["--project", args.project] if args.project else []), "ui", "--no-open", "--port", str(args.port)]
+    extra_flags = [
+        *(["--no-build"] if args.no_build else []),
+        *(["--plain"] if args.plain else []),
+    ]
     if args.foreground:
+        command = [*_seo_command(), *(["--project", args.project] if args.project else []), "ui", "--no-open", "--port", str(args.port), *extra_flags]
         os.execv(command[0], command)
+
+    command = [*_seo_command(), *(["--project", args.project] if args.project else []), "ui", "--no-open", "--plain", "--port", str(args.port), *(["--no-build"] if args.no_build else [])]
 
     existing = _running()
     if existing:

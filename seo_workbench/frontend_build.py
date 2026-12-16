@@ -15,6 +15,7 @@ import socket
 import subprocess
 import tarfile
 import tempfile
+import threading
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -250,7 +251,40 @@ def _write_vite_config(tools_dir: Path) -> Path:
     return path
 
 
-def ensure_frontend(*, force: bool = False, log: Callable[[str], None] = print) -> dict[str, Any]:
+def _drain_build_output(
+    process: subprocess.Popen[str],
+    output_lines: list[str],
+    log: Callable[[str], None],
+) -> None:
+    if process.stdout is None:
+        return
+    try:
+        for raw in iter(process.stdout.readline, ""):
+            line = raw.rstrip("\r\n")
+            output_lines.append(line)
+            if line:
+                log(line)
+    except ValueError:
+        pass
+    finally:
+        try:
+            process.stdout.close()
+        except OSError:
+            pass
+
+
+def frontend_needs_build() -> bool:
+    """Return True when ui/dist is missing or older than ui/ sources."""
+    index = dist_dir() / "index.html"
+    return not index.is_file() or _sources_newer_than(index)
+
+
+def ensure_frontend(
+    *,
+    force: bool = False,
+    log: Callable[[str], None] = print,
+    cancel_event: threading.Event | None = None,
+) -> dict[str, Any]:
     """Make sure ui/dist serves the current sources; build it when missing or stale."""
     index = dist_dir() / "index.html"
     if not force and index.is_file() and not _sources_newer_than(index):
@@ -273,15 +307,39 @@ def ensure_frontend(*, force: bool = False, log: Callable[[str], None] = print) 
         config = _write_vite_config(tools_dir)
         version = _node_version(node) or (0, 0, 0)
         log(f"Building ui/dist with Node {'.'.join(map(str, version))}")
-        result = subprocess.run(
+        process = subprocess.Popen(
             [str(node), str(vite), "build", "--config", str(config)],
             cwd=ui_root(),
             env=_npm_env(node, state.ROOT / ".runtime" / "node" / "cache"),
-            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
+            bufsize=1,
         )
-        if result.returncode != 0:
-            raise FrontendBuildError(f"vite build failed:\n{(result.stderr or result.stdout).strip()[-4_000:]}")
+        output_lines: list[str] = []
+        reader = threading.Thread(
+            target=_drain_build_output,
+            args=(process, output_lines, log),
+            daemon=True,
+        )
+        reader.start()
+        while process.poll() is None:
+            if cancel_event is not None and cancel_event.is_set():
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=2)
+                reader.join(timeout=1)
+                raise FrontendBuildError("web UI build cancelled")
+            reader.join(timeout=0.05)
+        reader.join(timeout=2)
+        if cancel_event is not None and cancel_event.is_set():
+            raise FrontendBuildError("web UI build cancelled")
+        if process.returncode != 0:
+            raise FrontendBuildError(f"vite build failed:\n{chr(10).join(output_lines).strip()[-4_000:]}")
         _prune_dist()
     finally:
         _record_build(ok=(dist_dir() / "index.html").is_file() and not _sources_newer_than(dist_dir() / "index.html"))
@@ -292,9 +350,16 @@ def ensure_frontend(*, force: bool = False, log: Callable[[str], None] = print) 
 def _sources_newer_than(index: Path) -> bool:
     if not index.is_file():
         return True
+    root = ui_root()
+    candidates = [path for path in (root / "src").rglob("*") if path.is_file()]
+    for extra in (root / "index.html", root / "vite.config.ts"):
+        if extra.is_file():
+            candidates.append(extra)
+    if not candidates:
+        return True
     try:
-        newest = max(path.stat().st_mtime for path in (ui_root() / "src").rglob("*") if path.is_file())
-    except (OSError, ValueError):
+        newest = max(path.stat().st_mtime for path in candidates)
+    except OSError:
         return True
     return newest > index.stat().st_mtime
 

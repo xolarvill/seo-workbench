@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import shlex
+import signal
 import subprocess
 import sys
 from datetime import date, datetime
@@ -190,10 +191,10 @@ def cmd_view(args: argparse.Namespace) -> int:
 def cmd_ui(args: argparse.Namespace) -> int:
     if args.project:
         args.project_dir = state.project_dir_from_id(args.project)
-    elif args.command is None or not getattr(args, "project_dir", None):
+    elif args.command in (None, "up") or not getattr(args, "project_dir", None):
         args.project_dir, args.project = _implicit_single_project()
     try:
-        from seo_workbench.ui import run_ui
+        from seo_workbench.ui import _open_local_url, run_ui
     except ImportError as exc:
         missing = exc.name or getattr(exc, "name", None)
         if missing and missing != "seo_workbench.ui":
@@ -203,24 +204,64 @@ def cmd_ui(args: argparse.Namespace) -> int:
                 "--extra ui (add --extra rendered --extra technology as needed)"
             ) from exc
         raise RuntimeError("UI support is not installed; follow docs/reference/setup.md") from exc
-    url = _ui_launch_url(args)
     if args.detach:
         url = _detach_ui(args)
-    _serve(args)
-    print(url, flush=True)
-    _print_ui_hints(url, getattr(args, "project", None))
-    return 0
+        if not args.no_open:
+            _open_local_url(url)
+        print(url, flush=True)
+        _print_ui_hints(url, getattr(args, "project", None))
+        return 0
+    return _serve(args)
 
 
-def _serve(args: argparse.Namespace) -> None:
+def _serve(args: argparse.Namespace) -> int:
     from seo_workbench.ui import run_ui
 
-    run_ui(
+    return run_ui(
         port=args.port,
         open_browser=not args.no_open,
         initial_project=getattr(args, "project", None),
         build=not args.no_build,
+        plain=getattr(args, "plain", False),
     )
+
+
+def cmd_ui_stop(_args: argparse.Namespace) -> int:
+    try:
+        from seo_workbench.ui import stop_ui
+    except ImportError:
+        session_path = state.ROOT / ".runtime" / "ui" / "session.json"
+        try:
+            session = json.loads(session_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            session = {}
+        targets = [
+            target
+            for target in (session.get("pid"), session.get("server_pid"))
+            if isinstance(target, int) and not isinstance(target, bool)
+        ]
+        if not targets:
+            print("SEO Workbench UI is not running", flush=True)
+            return 1
+        sig = signal.SIGTERM if hasattr(signal, "SIGTERM") else signal.SIGINT
+        stopped_pid: int | None = None
+        for target in targets:
+            try:
+                os.kill(target, sig)
+                stopped_pid = target
+                break
+            except OSError:
+                continue
+        session_path.unlink(missing_ok=True)
+        if stopped_pid is None:
+            print("SEO Workbench UI was not running (removed stale session)", flush=True)
+            return 1
+        print(f"SEO Workbench UI stopped (pid {stopped_pid})", flush=True)
+        return 0
+
+    ok, message = stop_ui()
+    print(message, flush=True)
+    return 0 if ok else 1
 
 
 def _implicit_single_project() -> tuple[Path, str | None]:
@@ -239,7 +280,7 @@ def _print_ui_hints(url: str, project: str | None) -> None:
     print("", flush=True)
     print(f"Browser:      {url}", flush=True)
     print(f"This terminal: ./seo view {quoted}".rstrip(), flush=True)
-    print("Background:   ./seo serve   (or ./seo --detach; survives this shell)", flush=True)
+    print("Background:   ./seo --detach   (stop with ./seo stop)", flush=True)
 
 
 def _ui_launch_url(args: argparse.Namespace) -> str:
@@ -259,6 +300,8 @@ def _detach_ui(args: argparse.Namespace) -> str:
     command = [sys.executable, str(state.ROOT / "scripts" / "launch_ui.py"), "--port", str(args.port)]
     if getattr(args, "project", None):
         command += ["--project", args.project]
+    if getattr(args, "no_build", False):
+        command.append("--no-build")
     try:
         result = subprocess.run(command, cwd=str(state.ROOT), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired as exc:
@@ -2600,13 +2643,16 @@ def build_parser() -> argparse.ArgumentParser:
     ui = subcmd(sub, "ui", "Start the optional local-only Workbench web UI")
     _register_ui_flags(ui, with_func=True)
 
-    for name, help_text in (
-        ("up", "Start or reuse the Workbench UI (same as bare `./seo`)"),
-        ("serve", "Start the Workspace UI across all projects"),
-    ):
-        subcmd(sub, name, help_text).set_defaults(
-            func=cmd_ui, port=8765, no_open=False, detach=False, no_build=False, project_dir=None, project=None
-        )
+    up = subcmd(sub, "up", "Start or reuse the Workbench UI (same as bare `./seo`)")
+    _register_ui_flags(up, with_func=True)
+
+    serve = subcmd(sub, "serve", "Start the Workspace UI across all projects")
+    _register_ui_flags(serve, with_func=True)
+    serve.set_defaults(project_dir=None, project=None)
+
+    stop = subcmd(sub, "stop", "Stop the running local Workbench UI server")
+    stop.set_defaults(func=cmd_ui_stop)
+
     view = subcmd(sub, "view", "Print the project workspace that the UI Home screen shows (terminal fallback)")
     view.add_argument("--project", dest="view_project", help="Project id (also `./seo --project <id> view`)")
     view.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
@@ -2617,7 +2663,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _ui_defaults() -> dict[str, Any]:
-    return {"func": cmd_ui, "port": 8765, "no_open": False, "detach": False, "no_build": False, "project_dir": None, "project": None}
+    return {"func": cmd_ui, "port": 8765, "no_open": False, "detach": False, "no_build": False, "plain": False, "project_dir": None, "project": None}
 
 
 def _register_ui_flags(ui: argparse.ArgumentParser, *, with_func: bool = False) -> None:
@@ -2629,6 +2675,7 @@ def _register_ui_flags(ui: argparse.ArgumentParser, *, with_func: bool = False) 
         help="Run the UI in the background, wait until it answers, and print its URL in a page-independent way (for agents and terminals)",
     )
     ui.add_argument("--no-build", action="store_true", help="Serve the existing ui/dist bundle without rebuilding it")
+    ui.add_argument("--plain", action="store_true", help="Stream plain foreground logs without the fullscreen TUI")
     if with_func:
         ui.set_defaults(func=cmd_ui)
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import html
+import importlib.util
 import json
 import os
 import re
@@ -12,11 +13,12 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Annotated, Any, AsyncIterator, Literal
+from typing import Annotated, Any, AsyncIterator, Callable, Literal
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urlencode, urlparse, urlsplit, urlunsplit
 from urllib.request import Request as UrlRequest, urlopen
@@ -3871,6 +3873,15 @@ def active_ui_url(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> str | None:
     return _active_ui_url(runtime_dir)
 
 
+def _health_check_url(base_url: str) -> bool:
+    """Return True when the local UI health endpoint answers ok=True."""
+    try:
+        with urlopen(f"{base_url.rstrip('/')}/api/v1/health", timeout=1) as response:
+            return json.loads(response.read(8192)).get("ok") is True
+    except (OSError, URLError, ValueError, AttributeError):
+        return False
+
+
 def _active_ui_url(runtime_dir: Path) -> str | None:
     """The base URL of a UI process that still answers its health probe."""
     session_path = runtime_dir / "session.json"
@@ -3878,10 +3889,9 @@ def _active_ui_url(runtime_dir: Path) -> str | None:
         return None
     try:
         base_url = str(json.loads(session_path.read_text(encoding="utf-8")).get("base_url", "")).rstrip("/")
-        with urlopen(f"{base_url}/api/v1/health", timeout=1) as response:
-            return base_url if json.loads(response.read(8192)).get("ok") is True else None
-    except (OSError, URLError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError):
         return None
+    return base_url if base_url and _health_check_url(base_url) else None
 
 
 def _open_local_url(url: str) -> None:
@@ -3897,17 +3907,74 @@ def _open_local_url(url: str) -> None:
     webbrowser.open(url)
 
 
-def _write_session(runtime_dir: Path, port: int) -> Path:
+def _write_session(
+    runtime_dir: Path,
+    port: int,
+    *,
+    pid: int | None = None,
+    server_pid: int | None = None,
+) -> Path:
     _secure_runtime_dir(runtime_dir)
     session_path = runtime_dir / "session.json"
-    payload = {
+    payload: dict[str, Any] = {
         "protocol_version": UI_PROTOCOL_VERSION,
-        "pid": os.getpid(),
+        "pid": pid if pid is not None else os.getpid(),
         "base_url": f"http://localhost:{port}",
         "started_at": _timestamp(),
     }
+    if server_pid is not None:
+        payload["server_pid"] = server_pid
     atomic_write_text(session_path, json.dumps(payload, indent=2) + "\n", mode=0o600)
     return session_path
+
+
+def _clear_session(runtime_dir: Path, pid: int) -> None:
+    session_path = runtime_dir / "session.json"
+    try:
+        current = json.loads(session_path.read_text(encoding="utf-8")) if session_path.is_file() else {}
+    except (OSError, json.JSONDecodeError):
+        current = {}
+    if current.get("pid") == pid:
+        session_path.unlink(missing_ok=True)
+
+
+def _should_use_tui(*, plain: bool = False) -> bool:
+    """Return True when foreground UI runs should render in the fullscreen TUI."""
+    if plain:
+        return False
+    if os.environ.get("SEO_WORKBENCH_NO_TUI") == "1":
+        return False
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return False
+    return importlib.util.find_spec("rich") is not None
+
+
+def stop_ui(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> tuple[bool, str]:
+    """Stop a running local Workbench UI process using its session manifest."""
+    session_path = runtime_dir / "session.json"
+    try:
+        session = json.loads(session_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        session = {}
+    pid = session.get("pid")
+    server_pid = session.get("server_pid")
+    targets = [target for target in (pid, server_pid) if isinstance(target, int) and not isinstance(target, bool)]
+    if not targets:
+        return False, "SEO Workbench UI is not running"
+
+    sig = signal.SIGTERM if hasattr(signal, "SIGTERM") else signal.SIGINT
+    stopped_pid: int | None = None
+    for target in targets:
+        try:
+            os.kill(target, sig)
+            stopped_pid = target
+            break
+        except OSError:
+            continue
+    session_path.unlink(missing_ok=True)
+    if stopped_pid is None:
+        return False, "SEO Workbench UI was not running (removed stale session)"
+    return True, f"SEO Workbench UI stopped (pid {stopped_pid})"
 
 
 def run_ui(
@@ -3916,6 +3983,7 @@ def run_ui(
     open_browser: bool = True,
     initial_project: str | None = None,
     build: bool = True,
+    plain: bool = False,
 ) -> int:
     if not 1 <= port <= 65535:
         raise ValueError("UI port must be between 1 and 65535")
@@ -3925,10 +3993,60 @@ def run_ui(
 
     active_url = _active_ui_url(DEFAULT_RUNTIME_DIR)
     if active_url:
-        print(f"SEO Workbench UI is already running: {active_url}")
+        target_url = f"{active_url}/?project={initial_project}" if initial_project else active_url
+        print(f"SEO Workbench UI is already running: {target_url}  (stop with ./seo stop)")
         if open_browser:
-            _open_local_url(active_url)
+            _open_local_url(target_url)
         return 0
+
+    if _should_use_tui(plain=plain):
+        from seo_workbench import ui_tui
+
+        port = frontend_build.free_port(port)
+        _secure_runtime_dir(DEFAULT_RUNTIME_DIR)
+        base_url = f"http://localhost:{port}"
+        display_url = f"{base_url}/?project={initial_project}" if initial_project else base_url
+        build_fn = None
+        if build and frontend_build.frontend_needs_build():
+            def _build_frontend(emit: Callable[[str], None], cancel_event: threading.Event) -> None:
+                try:
+                    result = frontend_build.ensure_frontend(log=emit, cancel_event=cancel_event)
+                except frontend_build.FrontendBuildError as exc:
+                    if (DEFAULT_FRONTEND_DIR / "index.html").is_file() and not cancel_event.is_set():
+                        emit(f"WARNING: using the existing web UI build because it could not be rebuilt: {exc}")
+                        return
+                    raise
+                emit(f"[seo] web UI bundle: {result['status']} ({result['path']})")
+
+            build_fn = _build_frontend
+
+        server_cmd = [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "seo_workbench.ui:create_app",
+            "--factory",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--log-level",
+            "info",
+        ]
+        return ui_tui.run_tui(
+            server_cmd=server_cmd,
+            url=display_url,
+            base_url=base_url,
+            port=port,
+            cwd=state.ROOT,
+            log_path=DEFAULT_RUNTIME_DIR / "server.log",
+            no_open=not open_browser,
+            health_check=_health_check_url,
+            open_browser=_open_local_url,
+            write_session=lambda pid, spid: _write_session(DEFAULT_RUNTIME_DIR, port, pid=pid, server_pid=spid),
+            clear_session=lambda pid: _clear_session(DEFAULT_RUNTIME_DIR, pid),
+            build_fn=build_fn,
+        )
 
     if build:
         try:
@@ -3942,23 +4060,25 @@ def run_ui(
 
     port = frontend_build.free_port(port)
     _secure_runtime_dir(DEFAULT_RUNTIME_DIR)
-    session_path = _write_session(DEFAULT_RUNTIME_DIR, port)
+    _write_session(DEFAULT_RUNTIME_DIR, port)
     app = create_app()
-    url = f"http://localhost:{port}"
-    if initial_project:
-        url += f"/?project={initial_project}"
-    print(f"SEO Workbench UI: {url}")
+    base_url = f"http://localhost:{port}"
+    display_url = f"{base_url}/?project={initial_project}" if initial_project else base_url
+    print(f"SEO Workbench UI: {display_url}  (Ctrl+C to stop)", flush=True)
     if open_browser:
-        timer = threading.Timer(0.8, _open_local_url, args=(url,))
-        timer.daemon = True
-        timer.start()
+        def _open_when_ready() -> None:
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                if _health_check_url(base_url):
+                    _open_local_url(display_url)
+                    return
+                time.sleep(0.25)
+
+        threading.Thread(target=_open_when_ready, daemon=True).start()
     try:
-        uvicorn.run(app, host="127.0.0.1", port=port, log_level="info", access_log=False)
+        uvicorn.run(app, host="127.0.0.1", port=port, log_level="info", access_log=True)
+    except KeyboardInterrupt:
+        pass
     finally:
-        try:
-            current = json.loads(session_path.read_text(encoding="utf-8")) if session_path.is_file() else {}
-        except (OSError, json.JSONDecodeError):
-            current = {}
-        if current.get("pid") == os.getpid():
-            session_path.unlink(missing_ok=True)
+        _clear_session(DEFAULT_RUNTIME_DIR, os.getpid())
     return 0
