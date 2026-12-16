@@ -152,7 +152,15 @@ export default function MarkdownWorkspace({ projectId, path, onBack, onOpenFile,
           <button type="button" onClick={() => setConflict(null)}>Keep editing</button>
         </div>
       ) : null}
-      <div className={`${styles.editorGrid} ${styles[mode]}`}>
+      <div
+        className={`${styles.editorGrid} ${
+          mode === "source"
+            ? styles.editorGridSource
+            : mode === "split"
+              ? styles.editorGridSplit
+              : styles.editorGridPreview
+        }`}
+      >
         {mode !== "preview" ? <div className={styles.sourcePane}><CodeMirrorEditor value={content} onChange={setContent} onSave={() => void save()} fontSize={fontSize} /></div> : null}
         {mode !== "source" ? (
           isHtml ? (

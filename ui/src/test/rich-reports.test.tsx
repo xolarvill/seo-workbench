@@ -49,6 +49,8 @@ describe("HTML-first report viewer & Markdown compatibility", () => {
     const frame = container.querySelector('iframe[title="November Articles Sheet"]') as HTMLIFrameElement;
     expect(frame).toBeTruthy();
     expect(frame.tagName).toBe("IFRAME");
+    expect(frame.parentElement?.className).toContain("editorGridPreview");
+    expect(frame.parentElement?.className).not.toMatch(/\bpreview\b/);
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-popups allow-downloads");
     expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
 
