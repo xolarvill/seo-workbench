@@ -27,7 +27,7 @@ Credential management is limited to fixed local-only provider APIs. Secret value
 
 ## Markdown writes
 
-Editor writes are limited to `context/`, `strategy/`, `content/`, `audits/`, and `reports/`, and use revision-based conflict detection so a concurrent agent edit is never overwritten silently.
+Editor writes are limited to `context/`, `strategy/`, `content/`, `audits/`, and `reports/`, and use revision-based conflict detection so a concurrent agent edit is never overwritten silently. Reports under `reports/` and `content/reports/` also support full-page `.html` files alongside `.md`, rendered in the expanded `Source | Split | Preview` overlay per [`rich-reports.md`](rich-reports.md).
 
 ## Pages workspace
 

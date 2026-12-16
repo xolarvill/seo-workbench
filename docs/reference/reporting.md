@@ -2,7 +2,8 @@
 
 ## Project reports and decision records
 
-- Store project reports and decision records under `projects/<id>/reports/` as `YYYYMMDD_<category>_<topic>.md`.
+- Store project reports and decision records under `projects/<id>/reports/` as `YYYYMMDD_<category>_<topic>.md` or `YYYYMMDD_<category>_<topic>.html`.
+- For visual, table-heavy, or interactive reports (such as outcome sheets or multi-chart reviews), prefer full-page `.html` reports—starting from [`templates/reports/outcome-sheet.html`](../../templates/reports/outcome-sheet.html) or custom HTML—per [`rich-reports.md`](rich-reports.md); existing `.md` reports continue to render automatically in the same viewer.
 - Allowed `<category>` values: `tech`, `content`, `ops`, `decision`, `outcome`.
 - Record the data time zone, decision rationale, evidence pointers, and follow-up dates in the body. Keep repository-wide diagnostics, architecture decisions, and agent or workflow design under root `docs/`, never inside a store's `reports/` or weekly archive.
 - Use five sections in this exact order:
