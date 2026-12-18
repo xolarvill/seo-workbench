@@ -127,16 +127,22 @@ describe("PlansPage", () => {
     vi.mocked(createPlan).mockResolvedValue({ ok: true, plan: baseBoard.plans[0], items: [], revision: "b".repeat(64) });
   });
 
-  it("renders Board, List, and Compare tabs, supports quick status update and plan comparison", async () => {
+  it("renders Plans focus view by default, expands milestones on demand, filters scopes, and supports Compare and Tasks tabs", async () => {
     const openFile = vi.fn();
     render(<PlansPage projectId="shop" refreshKey={0} onOpenFile={openFile} />);
 
-    expect(await screen.findByText("Add comparison block to cat carrier guide")).toBeTruthy();
-    expect(screen.getByText("Add Product JSON-LD")).toBeTruthy();
-    expect(screen.getByText("OWN")).toBeTruthy();
+    // Default tab is Plans in Active scope, with milestones collapsed by default
+    const plansRegion = await screen.findByLabelText("Strategy plans focus view");
+    expect(within(plansRegion).getByText("Claude AEO Plan")).toBeTruthy();
+    expect(within(plansRegion).getByText("Gemini Technical Plan")).toBeTruthy();
+    expect(within(plansRegion).queryByText("Add comparison block to cat carrier guide")).toBeNull();
 
-    // Quick status update from Board
-    const statusSelect = screen.getByLabelText("Status for Add comparison block to cat carrier guide");
+    // Expand milestones on Claude AEO Plan and update status inline
+    const claudeCard = within(plansRegion).getByText("Claude AEO Plan").closest("article")!;
+    fireEvent.click(within(claudeCard).getByRole("button", { name: /Show 1 milestone/i }));
+    expect(within(claudeCard).getByText("Add comparison block to cat carrier guide")).toBeTruthy();
+
+    const statusSelect = within(claudeCard).getByLabelText("Status for Add comparison block to cat carrier guide");
     fireEvent.change(statusSelect, { target: { value: "in_progress" } });
     await waitFor(() => {
       expect(updatePlanItem).toHaveBeenCalledWith(
@@ -146,8 +152,19 @@ describe("PlansPage", () => {
       );
     });
 
-    // Switch to List tab and filter by leverage
-    fireEvent.click(screen.getByRole("tab", { name: /^List/ }));
+    // Inline plan status change supports revoking / cancelling a plan right from Plans view
+    const planStatusSelect = within(claudeCard).getByLabelText("Plan status for Claude AEO Plan");
+    fireEvent.change(planStatusSelect, { target: { value: "cancelled" } });
+    await waitFor(() => {
+      expect(updatePlan).toHaveBeenCalledWith(
+        "shop",
+        "pln-1",
+        expect.objectContaining({ status: "cancelled", actor: "operator" }),
+      );
+    });
+
+    // Switch to Tasks tab and filter by leverage
+    fireEvent.click(screen.getByRole("tab", { name: /^Tasks/ }));
     expect(await screen.findByRole("table", { name: "Strategy tasks list" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Filter plans and tasks" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Leverage" }), { target: { value: "CORRECT" } });
@@ -175,25 +192,49 @@ describe("PlansPage", () => {
         expect.objectContaining({ status: "ongoing", supersede_siblings: true }),
       );
     });
-
-    // Inline plan status change supports revoking / cancelling a plan
-    const planStatusSelect = within(compareRegion).getByLabelText("Plan status for Claude AEO Plan");
-    fireEvent.change(planStatusSelect, { target: { value: "cancelled" } });
-    await waitFor(() => {
-      expect(updatePlan).toHaveBeenCalledWith(
-        "shop",
-        "pln-1",
-        expect.objectContaining({ status: "cancelled", actor: "operator" }),
-      );
-    });
   });
 
-  it("opens Edit plan drawer with status history and revoke reason", async () => {
+  it("filters active vs closed plans using scope pills", async () => {
+    vi.mocked(fetchPlansBoard).mockResolvedValueOnce({
+      ...baseBoard,
+      plans: [
+        ...baseBoard.plans,
+        {
+          id: "pln-3",
+          title: "Completed Oct Launch",
+          goal: "Launch site",
+          goal_key: "launch-site",
+          source_agent: "claude",
+          skill: "topic-cluster-planning",
+          status: "done",
+          summary: "Finished launch plan.",
+          evidence_refs: [],
+          notes: "",
+          created_at: "2026-10-24T12:00:00Z",
+          updated_at: "2026-10-24T12:00:00Z",
+        },
+      ],
+    });
+
     render(<PlansPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
-    await screen.findByText("Add comparison block to cat carrier guide");
-    fireEvent.click(screen.getByRole("tab", { name: /^Compare/ }));
-    const editButtons = await screen.findAllByRole("button", { name: "Edit plan" });
-    fireEvent.click(editButtons[0]);
+    const plansRegion = await screen.findByLabelText("Strategy plans focus view");
+    expect(within(plansRegion).getByText("Claude AEO Plan")).toBeTruthy();
+    expect(within(plansRegion).queryByText("Completed Oct Launch")).toBeNull();
+
+    fireEvent.click(within(plansRegion).getByRole("button", { name: /^Closed \(1\)/ }));
+    expect(within(plansRegion).queryByText("Claude AEO Plan")).toBeNull();
+    expect(within(plansRegion).getByText("Completed Oct Launch")).toBeTruthy();
+
+    fireEvent.click(within(plansRegion).getByRole("button", { name: /^All \(3\)/ }));
+    expect(within(plansRegion).getByText("Claude AEO Plan")).toBeTruthy();
+    expect(within(plansRegion).getByText("Completed Oct Launch")).toBeTruthy();
+  });
+
+  it("opens Edit & history drawer with status history and revoke reason", async () => {
+    render(<PlansPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
+    const plansRegion = await screen.findByLabelText("Strategy plans focus view");
+    const claudeCard = within(plansRegion).getByText("Claude AEO Plan").closest("article")!;
+    fireEvent.click(within(claudeCard).getByRole("button", { name: "Edit & history" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Edit plan pln-1" });
     expect(within(dialog).getByText("Plan status history")).toBeTruthy();
@@ -213,7 +254,7 @@ describe("PlansPage", () => {
 
   it("opens New plan drawer and creates a plan", async () => {
     render(<PlansPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
-    await screen.findByText("Add comparison block to cat carrier guide");
+    await screen.findByLabelText("Strategy plans focus view");
 
     fireEvent.click(screen.getByRole("button", { name: "New plan" }));
     const dialog = await screen.findByRole("dialog", { name: "Create strategy plan" });

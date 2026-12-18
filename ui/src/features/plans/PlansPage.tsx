@@ -1,4 +1,4 @@
-import { Check, ClipboardList, ExternalLink, FileText, Filter, GitCommitVertical, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ClipboardList, ExternalLink, FileText, Filter, GitCommitVertical, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,8 @@ type Props = {
   onOpenFile: (path: string) => void;
 };
 
-type DeskTab = "board" | "list" | "compare";
+type DeskTab = "plans" | "compare" | "tasks";
+type PlanScope = "active" | "all" | "closed";
 
 type DrawerState =
   | { kind: "plan"; planId?: string }
@@ -51,6 +52,16 @@ type DrawerState =
   | null;
 
 const EMPTY_PARAMS: Record<string, never> = {};
+
+const ACTIVE_PLAN_STATUSES = new Set<PlanStatus>(["ongoing", "proposed"]);
+const PLAN_SORT_ORDER: Record<PlanStatus, number> = {
+  ongoing: 0,
+  proposed: 1,
+  done: 2,
+  superseded: 3,
+  cancelled: 4,
+  archived: 5,
+};
 
 const ITEM_STATUS_COLUMNS: Array<{ id: PlanItemStatus; label: string }> = [
   { id: "proposed", label: "Proposed" },
@@ -88,6 +99,15 @@ function formatDateTime(value?: string): string {
   }
 }
 
+function formatDateShort(value?: string): string {
+  if (!value) return "—";
+  try {
+    return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
 export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
   const { data: board, error: loadError, loading, setData: setBoard } = useViewData(
     projectId,
@@ -97,7 +117,9 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
   );
   const { data: changesData } = useSeoChanges(projectId, refreshKey);
 
-  const [tab, setTab] = useState<DeskTab>("board");
+  const [tab, setTab] = useState<DeskTab>("plans");
+  const [scope, setScope] = useState<PlanScope>("active");
+  const [expandedPlans, setExpandedPlans] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [planFilter, setPlanFilter] = useState("");
   const [planStatusFilter, setPlanStatusFilter] = useState("");
@@ -132,11 +154,21 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
     return [...seen];
   }, [items]);
 
+  const hasExplicitPlanScope = Boolean(planFilter || planStatusFilter);
+
+  const matchesScope = (planStatus: PlanStatus | undefined): boolean => {
+    if (hasExplicitPlanScope || scope === "all") return true;
+    const isActive = planStatus ? ACTIVE_PLAN_STATUSES.has(planStatus) : true;
+    return scope === "active" ? isActive : !isActive;
+  };
+
   const filteredItems = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return items.filter((item) => {
+      const parentStatus = planById.get(item.plan_id)?.status;
+      if (!matchesScope(parentStatus)) return false;
       if (planFilter && item.plan_id !== planFilter) return false;
-      if (planStatusFilter && planById.get(item.plan_id)?.status !== planStatusFilter) return false;
+      if (planStatusFilter && parentStatus !== planStatusFilter) return false;
       if (statusFilter && item.status !== statusFilter) return false;
       if (leverageFilter && item.leverage.toLowerCase() !== leverageFilter.toLowerCase()) return false;
       if (priorityFilter && item.priority !== priorityFilter) return false;
@@ -159,7 +191,38 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
       ].join(" ").toLowerCase();
       return haystack.includes(needle);
     });
-  }, [items, planById, planFilter, planStatusFilter, statusFilter, leverageFilter, priorityFilter, sourceFilter, query]);
+  }, [items, planById, scope, hasExplicitPlanScope, planFilter, planStatusFilter, statusFilter, leverageFilter, priorityFilter, sourceFilter, query]);
+
+  const hasItemFilters = Boolean(statusFilter || leverageFilter || priorityFilter);
+
+  const scopedPlans = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const filteredItemPlanIds = new Set(filteredItems.map((i) => i.plan_id));
+    return plans
+      .filter((plan) => {
+        if (!matchesScope(plan.status)) return false;
+        if (planFilter && plan.id !== planFilter) return false;
+        if (planStatusFilter && plan.status !== planStatusFilter) return false;
+        if (sourceFilter) {
+          const src = `${plan.source_agent} ${plan.skill}`.toLowerCase();
+          if (!src.includes(sourceFilter.toLowerCase())) return false;
+        }
+        if (hasItemFilters && !filteredItemPlanIds.has(plan.id)) return false;
+        if (needle) {
+          const planText = `${plan.title} ${plan.goal} ${plan.summary} ${plan.source_agent} ${plan.skill} ${plan.evidence_refs.join(" ")}`.toLowerCase();
+          const hasMatchingItem = items.some(
+            (i) => i.plan_id === plan.id && `${i.title} ${i.urls.join(" ")} ${i.keywords.join(" ")}`.toLowerCase().includes(needle),
+          );
+          if (!planText.includes(needle) && !hasMatchingItem) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const rank = (PLAN_SORT_ORDER[a.status] ?? 9) - (PLAN_SORT_ORDER[b.status] ?? 9);
+        if (rank !== 0) return rank;
+        return (b.created_at || "").localeCompare(a.created_at || "");
+      });
+  }, [plans, items, filteredItems, scope, hasExplicitPlanScope, hasItemFilters, planFilter, planStatusFilter, sourceFilter, query]);
 
   const groupedComparison = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -185,6 +248,10 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
     });
     return [...groups.values()];
   }, [plans, items, planFilter, planStatusFilter, sourceFilter, query]);
+
+  const togglePlanMilestones = (planId: string, currentlyExpanded: boolean) => {
+    setExpandedPlans((prev) => ({ ...prev, [planId]: !currentlyExpanded }));
+  };
 
   const reloadBoard = async () => {
     const fresh = await fetchPlansBoard(projectId);
@@ -265,17 +332,26 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
   };
 
   const tabs: WorkbenchTab<DeskTab>[] = [
-    { id: "board", label: "Board", count: items.length },
-    { id: "list", label: "List", count: filteredItems.length },
-    { id: "compare", label: "Compare", count: plans.length },
+    { id: "plans", label: "Plans", count: scopedPlans.length },
+    { id: "compare", label: "Compare", count: groupedComparison.length },
+    { id: "tasks", label: "Tasks", count: filteredItems.length },
   ];
 
   const editingPlan = drawer?.kind === "plan" && drawer.planId ? planById.get(drawer.planId) || null : null;
   const editingItem = drawer?.kind === "item" && drawer.itemId ? items.find((i) => i.id === drawer.itemId) || null : null;
 
   const activeError = actionError || loadError;
-  const inProgressCount = board?.summary.by_status?.in_progress || 0;
-  const doneCount = board?.summary.by_status?.done || 0;
+  const ongoingCount = plans.filter((p) => p.status === "ongoing").length;
+  const doneCount = plans.filter((p) => p.status === "done").length;
+  const cancelledCount = plans.filter((p) => p.status === "cancelled").length;
+  const supersededCount = plans.filter((p) => p.status === "superseded").length;
+  const activePlansCount = plans.filter((p) => ACTIVE_PLAN_STATUSES.has(p.status)).length;
+  const closedPlans = plans.filter((p) => !ACTIVE_PLAN_STATUSES.has(p.status));
+  const closedBreakdown = [
+    doneCount ? `${doneCount} done` : "",
+    supersededCount ? `${supersededCount} superseded` : "",
+    cancelledCount ? `${cancelledCount} cancelled` : "",
+  ].filter(Boolean).join(", ");
 
   return (
     <section className={styles.page} aria-labelledby="plans-heading">
@@ -319,7 +395,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                     </select>
                   </label>
                   <label className={chrome.field}>
-                    <span>Task status</span>
+                    <span>Milestone status</span>
                     <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                       <option value="">All statuses</option>
                       {ITEM_STATUS_COLUMNS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -353,19 +429,9 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                 </div>
               </GhostPopover>
               <span className={chrome.divider} />
-              <button type="button" className={styles.dockAction} onClick={() => setDrawer({ kind: "plan" })}>
+              <button type="button" className={`${styles.dockAction} ${styles.dockActionPrimary}`} onClick={() => setDrawer({ kind: "plan" })}>
                 <Plus size={13} aria-hidden="true" />
                 New plan
-              </button>
-              <button
-                type="button"
-                className={`${styles.dockAction} ${styles.dockActionPrimary}`}
-                disabled={plans.length === 0}
-                title={plans.length === 0 ? "Create a plan first" : "Add task to a plan"}
-                onClick={() => setDrawer({ kind: "item", defaultPlanId: planFilter || plans[0]?.id })}
-              >
-                <Plus size={13} aria-hidden="true" />
-                New task
               </button>
             </div>
           </>
@@ -375,11 +441,21 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
             <div className={chrome.footerLeft}>
               <span className={chrome.metric}><b>{plans.length}</b> plans</span>
               <span className={chrome.metricSeparator}>·</span>
-              <span className={chrome.metric}><b>{items.length}</b> tasks</span>
-              <span className={chrome.metricSeparator}>·</span>
-              <span className={chrome.metric}><b>{inProgressCount}</b> in progress</span>
+              <span className={chrome.metric}><b>{ongoingCount}</b> ongoing</span>
               <span className={chrome.metricSeparator}>·</span>
               <span className={chrome.metric}><b>{doneCount}</b> done</span>
+              {cancelledCount > 0 ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric}><b>{cancelledCount}</b> cancelled</span>
+                </>
+              ) : null}
+              {supersededCount > 0 ? (
+                <>
+                  <span className={chrome.metricSeparator}>·</span>
+                  <span className={chrome.metric}><b>{supersededCount}</b> superseded</span>
+                </>
+              ) : null}
             </div>
             <span className={chrome.metric}>{board?.store_path || "strategy/plans.json"}</span>
           </>
@@ -391,243 +467,374 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
           <div className={styles.empty}>
             <ClipboardList size={22} />
             <strong>No strategy plans recorded yet</strong>
-            <span>Save strategy plans from any agent via <code>./seo plans add</code> or create one here to organize OWN / CLAIM / EARN / CORRECT tasks across sessions.</span>
+            <span>Save strategy plans from any agent via <code>./seo plans add</code> or create one here to trace ongoing, done, and revoked directions across sessions.</span>
             <button type="button" className={`${styles.dockAction} ${styles.dockActionPrimary}`} onClick={() => setDrawer({ kind: "plan" })}>
               <Plus size={13} aria-hidden="true" />
               Create first plan
             </button>
           </div>
-        ) : tab === "board" ? (
-          <div className={styles.boardWrap} aria-label="Task status board">
-            {ITEM_STATUS_COLUMNS.map((col) => {
-              const columnItems = filteredItems.filter((item) => item.status === col.id);
-              return (
-                <section key={col.id} className={styles.column} aria-label={col.label}>
-                  <header className={styles.columnHeader}>
-                    <strong>{col.label}</strong>
-                    <span>{columnItems.length}</span>
-                  </header>
-                  <div className={styles.columnCards}>
-                    {columnItems.length === 0 ? (
-                      <p className={styles.columnEmpty}>No tasks</p>
-                    ) : columnItems.map((item) => (
-                      <article
-                        key={item.id}
-                        className={styles.card}
-                        tabIndex={0}
-                        onClick={() => setDrawer({ kind: "item", itemId: item.id })}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            setDrawer({ kind: "item", itemId: item.id });
-                          }
-                        }}
-                      >
-                        <div className={styles.cardTop}>
-                          <div className={styles.cardBadges}>
-                            <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
-                            <StatusPill value={item.priority} context="urgency" />
-                          </div>
-                          {item.change_ids.length > 0 ? (
-                            <span className={styles.changeChip} title={item.change_ids.join(", ")}>
-                              <GitCommitVertical size={10} aria-hidden="true" />
-                              {item.change_ids.length}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className={styles.cardTitle}>{item.title}</div>
-                        <div className={styles.cardMeta}>
-                          <span>{item.plan_title || planById.get(item.plan_id)?.title || item.plan_id}</span>
-                          {(() => {
-                            const parentStatus = planById.get(item.plan_id)?.status;
-                            return parentStatus === "cancelled" || parentStatus === "superseded" ? (
-                              <StatusPill value={parentStatus} context="status" />
-                            ) : null;
-                          })()}
-                          {item.source_agent || item.skill ? <span>· {item.source_agent || item.skill}</span> : null}
-                        </div>
-                        {(item.urls.length > 0 || item.keywords.length > 0) ? (
-                          <div className={styles.cardTags}>
-                            {item.urls.slice(0, 2).map((u) => <span key={u} className={styles.tag} title={u}>{u}</span>)}
-                            {item.keywords.slice(0, 2).map((kw) => <span key={kw} className={styles.tag}>{kw}</span>)}
-                          </div>
-                        ) : null}
-                        <div className={styles.cardFooter} onClick={(e) => e.stopPropagation()}>
-                          <span className={styles.cardOwner}>{item.owner || "Unassigned"}</span>
-                          <select
-                            className={styles.quickStatus}
-                            aria-label={`Status for ${item.title}`}
-                            value={item.status}
-                            disabled={saving}
-                            onChange={(e) => void handleQuickItemStatus(item, e.target.value as PlanItemStatus)}
-                          >
-                            {ITEM_STATUS_COLUMNS.map((opt) => (
-                              <option key={opt.id} value={opt.id}>{opt.label}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        ) : tab === "list" ? (
-          <div className={styles.tableScroll}>
-            <TableHover>
-              <table aria-label="Strategy tasks list">
-                <thead>
-                  <tr>
-                    <th>Status</th>
-                    <th>Priority</th>
-                    <th>Leverage</th>
-                    <th>Task</th>
-                    <th>Plan / Source</th>
-                    <th>Owner</th>
-                    <th>URLs & Keywords</th>
-                    <th>Changes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredItems.map((item) => (
-                    <tr
-                      key={item.id}
-                      tabIndex={0}
-                      onClick={() => setDrawer({ kind: "item", itemId: item.id })}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setDrawer({ kind: "item", itemId: item.id });
-                        }
-                      }}
-                    >
-                      <td><StatusPill value={item.status} context="status" /></td>
-                      <td><StatusPill value={item.priority} context="urgency" /></td>
-                      <td><span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span></td>
-                      <td title={item.description || item.title}><strong>{item.title}</strong></td>
-                      <td>
-                        <span>{item.plan_title || item.plan_id}{item.source_agent || item.skill ? ` · ${item.source_agent || item.skill}` : ""}</span>
-                        {(() => {
-                          const parentStatus = planById.get(item.plan_id)?.status;
-                          return parentStatus === "cancelled" || parentStatus === "superseded" ? (
-                            <> <StatusPill value={parentStatus} context="status" /></>
-                          ) : null;
-                        })()}
-                      </td>
-                      <td>{item.owner || "—"}</td>
-                      <td>{[...item.urls, ...item.keywords].slice(0, 2).join(", ") || "—"}</td>
-                      <td>{item.change_ids.join(", ") || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableHover>
-            {filteredItems.length === 0 ? (
-              <div className={styles.empty}>
-                <strong>No tasks match these filters</strong>
-                <button type="button" className={styles.miniButton} onClick={clearFilters}>Clear filters</button>
+        ) : tab === "plans" ? (
+          <div className={styles.plansScroll} aria-label="Strategy plans focus view">
+            <div className={styles.plansColumn}>
+              <div className={styles.scopeBar}>
+                <div className={styles.scopePills} role="group" aria-label="Plan scope">
+                  <button
+                    type="button"
+                    className={styles.scopePill}
+                    data-active={scope === "active"}
+                    onClick={() => setScope("active")}
+                  >
+                    Active ({activePlansCount})
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.scopePill}
+                    data-active={scope === "all"}
+                    onClick={() => setScope("all")}
+                  >
+                    All ({plans.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.scopePill}
+                    data-active={scope === "closed"}
+                    onClick={() => setScope("closed")}
+                  >
+                    Closed ({closedPlans.length})
+                  </button>
+                </div>
+                <span className={styles.scopeCount}>
+                  Showing {scopedPlans.length} of {plans.length} plans
+                </span>
               </div>
-            ) : null}
+
+              {scopedPlans.length === 0 ? (
+                <div className={styles.empty}>
+                  <ClipboardList size={20} />
+                  <strong>No plans in this scope</strong>
+                  <span>Switch scope or clear active filters to inspect other plans.</span>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {scope !== "all" ? (
+                      <button type="button" className={styles.miniButton} onClick={() => setScope("all")}>
+                        Show all plans
+                      </button>
+                    ) : null}
+                    {filterChips.length || query ? (
+                      <button type="button" className={styles.miniButton} onClick={clearFilters}>
+                        Clear filters
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : scopedPlans.map((plan) => {
+                const planItems = items.filter((item) => item.plan_id === plan.id);
+                const doneMilestones = planItems.filter((item) => item.status === "done").length;
+                const pct = planItems.length > 0 ? Math.round((doneMilestones / planItems.length) * 100) : 0;
+                const changeIds = new Set(planItems.flatMap((item) => item.change_ids));
+                const isExpanded = Boolean(expandedPlans[plan.id]);
+                const milestoneCountLabel = `${planItems.length} milestone${planItems.length === 1 ? "" : "s"}`;
+
+                return (
+                  <article key={plan.id} className={styles.planStreamCard} data-status={plan.status}>
+                    <div className={styles.planCardHeader}>
+                      <div className={styles.planCardTitle}>
+                        <strong>{plan.title}</strong>
+                        <span className={styles.planGoalLine}>{plan.goal}</span>
+                        <small>{[formatDateShort(plan.created_at), plan.source_agent, plan.skill].filter(Boolean).join(" · ")}</small>
+                      </div>
+                      <StatusPill value={plan.status} context="status" />
+                    </div>
+
+                    {plan.summary ? <p className={styles.planSummary}>{plan.summary}</p> : null}
+
+                    {plan.evidence_refs.length > 0 ? (
+                      <div className={styles.evidenceList}>
+                        {plan.evidence_refs.map((ref) =>
+                          isLocalReportPath(ref) ? (
+                            <button key={ref} type="button" className={styles.evidenceLink} onClick={() => onOpenFile(ref)}>
+                              <FileText size={11} aria-hidden="true" />
+                              {ref}
+                            </button>
+                          ) : (
+                            <a key={ref} className={styles.evidenceLink} href={ref} target="_blank" rel="noreferrer">
+                              <ExternalLink size={11} aria-hidden="true" />
+                              {ref}
+                            </a>
+                          ),
+                        )}
+                      </div>
+                    ) : null}
+
+                    <div className={styles.milestoneSummaryRow}>
+                      <div className={styles.milestoneProgress}>
+                        <div className={styles.progressTrack} aria-hidden="true">
+                          <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className={styles.milestoneStats}>
+                          {planItems.length > 0 ? `${doneMilestones}/${planItems.length} milestones done` : "No milestones yet"}
+                          {changeIds.size > 0 ? ` · ${changeIds.size} linked change${changeIds.size === 1 ? "" : "s"}` : ""}
+                        </span>
+                      </div>
+                      {planItems.length > 0 ? (
+                        <button
+                          type="button"
+                          className={styles.milestoneToggle}
+                          aria-expanded={isExpanded}
+                          onClick={() => togglePlanMilestones(plan.id, isExpanded)}
+                        >
+                          {isExpanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+                          {isExpanded ? "Hide milestones" : `Show ${milestoneCountLabel}`}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {isExpanded && planItems.length > 0 ? (
+                      <ul className={styles.planItemList}>
+                        {planItems.map((item) => (
+                          <li key={item.id} className={styles.planItemRow}>
+                            <button type="button" className={styles.planItemButton} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
+                              <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
+                              <span>{item.title}</span>
+                            </button>
+                            {item.change_ids.length > 0 ? (
+                              <span className={styles.changeChip} title={item.change_ids.join(", ")}>
+                                <GitCommitVertical size={10} aria-hidden="true" />
+                                {item.change_ids.length}
+                              </span>
+                            ) : null}
+                            <StatusPill value={item.status} context="status" />
+                            <select
+                              className={styles.quickStatus}
+                              aria-label={`Status for ${item.title}`}
+                              value={item.status}
+                              disabled={saving}
+                              onChange={(e) => void handleQuickItemStatus(item, e.target.value as PlanItemStatus)}
+                            >
+                              {ITEM_STATUS_COLUMNS.map((opt) => (
+                                <option key={opt.id} value={opt.id}>{opt.label}</option>
+                              ))}
+                            </select>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
+                    <div className={styles.planCardActions}>
+                      <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "plan", planId: plan.id })}>
+                        Edit & history
+                      </button>
+                      <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "item", defaultPlanId: plan.id })}>
+                        <Plus size={11} aria-hidden="true" /> Milestone
+                      </button>
+                      <select
+                        className={styles.planStatusSelect}
+                        aria-label={`Plan status for ${plan.title}`}
+                        value={plan.status}
+                        disabled={saving}
+                        onChange={(e) => void handleQuickPlanStatus(plan, e.target.value as PlanStatus)}
+                      >
+                        {PLAN_STATUSES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                      {plan.status === "proposed" ? (
+                        <button
+                          type="button"
+                          className={`${styles.miniButton} ${styles.miniButtonPrimary}`}
+                          disabled={saving}
+                          onClick={() => void handleQuickPlanStatus(plan, "ongoing")}
+                        >
+                          <Check size={11} aria-hidden="true" />
+                          Mark ongoing
+                        </button>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+
+              {scope === "active" && !hasExplicitPlanScope && closedPlans.length > 0 ? (
+                <button type="button" className={styles.closedToggleBanner} onClick={() => setScope("all")}>
+                  Show {closedPlans.length} past / closed plan{closedPlans.length === 1 ? "" : "s"} ({closedBreakdown})
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : tab === "tasks" ? (
+          <div className={styles.plansScroll}>
+            <div className={styles.tasksColumn}>
+              <div className={styles.tableScroll}>
+                <TableHover>
+                  <table aria-label="Strategy tasks list">
+                    <thead>
+                      <tr>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Leverage</th>
+                        <th>Milestone</th>
+                        <th>Plan / Source</th>
+                        <th>Owner</th>
+                        <th>URLs & Keywords</th>
+                        <th>Changes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredItems.map((item) => (
+                        <tr
+                          key={item.id}
+                          tabIndex={0}
+                          onClick={() => setDrawer({ kind: "item", itemId: item.id })}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setDrawer({ kind: "item", itemId: item.id });
+                            }
+                          }}
+                        >
+                          <td><StatusPill value={item.status} context="status" /></td>
+                          <td><StatusPill value={item.priority} context="urgency" /></td>
+                          <td><span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span></td>
+                          <td title={item.description || item.title}><strong>{item.title}</strong></td>
+                          <td>
+                            <span>{item.plan_title || item.plan_id}{item.source_agent || item.skill ? ` · ${item.source_agent || item.skill}` : ""}</span>
+                            {(() => {
+                              const parentStatus = planById.get(item.plan_id)?.status;
+                              return parentStatus === "cancelled" || parentStatus === "superseded" ? (
+                                <> <StatusPill value={parentStatus} context="status" /></>
+                              ) : null;
+                            })()}
+                          </td>
+                          <td>{item.owner || "—"}</td>
+                          <td>{[...item.urls, ...item.keywords].slice(0, 2).join(", ") || "—"}</td>
+                          <td>{item.change_ids.join(", ") || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableHover>
+                {filteredItems.length === 0 ? (
+                  <div className={styles.empty}>
+                    <strong>No milestones match these filters</strong>
+                    <button type="button" className={styles.miniButton} onClick={clearFilters}>Clear filters</button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </div>
         ) : (
-          <div className={styles.compareWrap} aria-label="Compare strategy plans">
-            {groupedComparison.map((group) => (
-              <section key={group.goalKey} className={styles.goalGroup}>
-                <header className={styles.goalGroupHeader}>
-                  <div>
-                    <h3>{group.goal}</h3>
-                    <span>goal: {group.goalKey} · {group.plans.length} plan{group.plans.length === 1 ? "" : "s"}</span>
-                  </div>
-                </header>
-                <div className={styles.compareGrid}>
-                  {group.plans.map((plan) => {
-                    const planItems = items.filter((item) => item.plan_id === plan.id);
-                    const hasSiblings = group.plans.length > 1;
-                    return (
-                      <article key={plan.id} className={styles.planCard} data-status={plan.status}>
-                        <div className={styles.planCardHeader}>
-                          <div className={styles.planCardTitle}>
-                            <strong>{plan.title}</strong>
-                            <small>{[plan.source_agent, plan.skill, formatDateTime(plan.created_at)].filter(Boolean).join(" · ")}</small>
+          <div className={styles.plansScroll} aria-label="Compare strategy plans">
+            <div className={styles.compareColumn}>
+              {groupedComparison.map((group) => (
+                <section key={group.goalKey} className={styles.goalGroup}>
+                  <header className={styles.goalGroupHeader}>
+                    <div>
+                      <h3>{group.goal}</h3>
+                      <span>goal: {group.goalKey} · {group.plans.length} plan{group.plans.length === 1 ? "" : "s"}</span>
+                    </div>
+                  </header>
+                  <div className={styles.compareGrid}>
+                    {group.plans.map((plan) => {
+                      const planItems = items.filter((item) => item.plan_id === plan.id);
+                      const hasSiblings = group.plans.length > 1;
+                      const isExpanded = expandedPlans[plan.id] ?? planItems.length <= 3;
+                      return (
+                        <article key={plan.id} className={styles.planCard} data-status={plan.status}>
+                          <div className={styles.planCardHeader}>
+                            <div className={styles.planCardTitle}>
+                              <strong>{plan.title}</strong>
+                              <small>{[plan.source_agent, plan.skill, formatDateTime(plan.created_at)].filter(Boolean).join(" · ")}</small>
+                            </div>
+                            <StatusPill value={plan.status} context="status" />
                           </div>
-                          <StatusPill value={plan.status} context="status" />
-                        </div>
-                        {plan.summary ? <p className={styles.planSummary}>{plan.summary}</p> : null}
-                        {plan.evidence_refs.length > 0 ? (
-                          <div className={styles.evidenceList}>
-                            {plan.evidence_refs.map((ref) =>
-                              isLocalReportPath(ref) ? (
-                                <button key={ref} type="button" className={styles.evidenceLink} onClick={() => onOpenFile(ref)}>
-                                  <FileText size={11} aria-hidden="true" />
-                                  {ref}
-                                </button>
-                              ) : (
-                                <a key={ref} className={styles.evidenceLink} href={ref} target="_blank" rel="noreferrer">
-                                  <ExternalLink size={11} aria-hidden="true" />
-                                  {ref}
-                                </a>
-                              ),
-                            )}
-                          </div>
-                        ) : null}
-                        <ul className={styles.planItemList}>
-                          {planItems.map((item) => (
-                            <li key={item.id} className={styles.planItemRow}>
-                              <button type="button" className={styles.planItemButton} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
-                                <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
-                                <span>{item.title}</span>
-                              </button>
-                              <StatusPill value={item.status} context="status" />
-                              {item.status === "proposed" ? (
-                                <button
-                                  type="button"
-                                  className={styles.miniButton}
-                                  disabled={saving}
-                                  onClick={() => void handleQuickItemStatus(item, "accepted")}
-                                >
-                                  Accept
-                                </button>
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                        <div className={styles.planCardActions}>
-                          <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "plan", planId: plan.id })}>
-                            Edit plan
-                          </button>
-                          <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "item", defaultPlanId: plan.id })}>
-                            <Plus size={11} aria-hidden="true" /> Add task
-                          </button>
-                          <select
-                            className={styles.planStatusSelect}
-                            aria-label={`Plan status for ${plan.title}`}
-                            value={plan.status}
-                            disabled={saving}
-                            onChange={(e) => void handleQuickPlanStatus(plan, e.target.value as PlanStatus)}
-                          >
-                            {PLAN_STATUSES.map((s) => (
-                              <option key={s} value={s}>{s}</option>
-                            ))}
-                          </select>
-                          {plan.status !== "ongoing" && plan.status !== "done" ? (
+                          {plan.summary ? <p className={styles.planSummary}>{plan.summary}</p> : null}
+                          {plan.evidence_refs.length > 0 ? (
+                            <div className={styles.evidenceList}>
+                              {plan.evidence_refs.map((ref) =>
+                                isLocalReportPath(ref) ? (
+                                  <button key={ref} type="button" className={styles.evidenceLink} onClick={() => onOpenFile(ref)}>
+                                    <FileText size={11} aria-hidden="true" />
+                                    {ref}
+                                  </button>
+                                ) : (
+                                  <a key={ref} className={styles.evidenceLink} href={ref} target="_blank" rel="noreferrer">
+                                    <ExternalLink size={11} aria-hidden="true" />
+                                    {ref}
+                                  </a>
+                                ),
+                              )}
+                            </div>
+                          ) : null}
+                          {planItems.length > 3 ? (
                             <button
                               type="button"
-                              className={`${styles.miniButton} ${styles.miniButtonPrimary}`}
-                              disabled={saving}
-                              onClick={() => void handleAcceptPlan(plan, hasSiblings)}
+                              className={styles.milestoneToggle}
+                              aria-expanded={isExpanded}
+                              onClick={() => togglePlanMilestones(plan.id, isExpanded)}
                             >
-                              <Check size={11} aria-hidden="true" />
-                              {hasSiblings ? "Accept & supersede others" : "Mark ongoing"}
+                              {isExpanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+                              {isExpanded ? "Hide milestones" : `Show ${planItems.length} milestones`}
                             </button>
                           ) : null}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+                          {isExpanded ? (
+                            <ul className={styles.planItemList}>
+                              {planItems.map((item) => (
+                                <li key={item.id} className={styles.planItemRow}>
+                                  <button type="button" className={styles.planItemButton} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
+                                    <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
+                                    <span>{item.title}</span>
+                                  </button>
+                                  <StatusPill value={item.status} context="status" />
+                                  {item.status === "proposed" ? (
+                                    <button
+                                      type="button"
+                                      className={styles.miniButton}
+                                      disabled={saving}
+                                      onClick={() => void handleQuickItemStatus(item, "accepted")}
+                                    >
+                                      Accept
+                                    </button>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          <div className={styles.planCardActions}>
+                            <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "plan", planId: plan.id })}>
+                              Edit & history
+                            </button>
+                            <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "item", defaultPlanId: plan.id })}>
+                              <Plus size={11} aria-hidden="true" /> Milestone
+                            </button>
+                            <select
+                              className={styles.planStatusSelect}
+                              aria-label={`Plan status for ${plan.title}`}
+                              value={plan.status}
+                              disabled={saving}
+                              onChange={(e) => void handleQuickPlanStatus(plan, e.target.value as PlanStatus)}
+                            >
+                              {PLAN_STATUSES.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
+                            {plan.status !== "ongoing" && plan.status !== "done" ? (
+                              <button
+                                type="button"
+                                className={`${styles.miniButton} ${styles.miniButtonPrimary}`}
+                                disabled={saving}
+                                onClick={() => void handleAcceptPlan(plan, hasSiblings)}
+                              >
+                                <Check size={11} aria-hidden="true" />
+                                {hasSiblings ? "Accept & supersede others" : "Mark ongoing"}
+                              </button>
+                            ) : null}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
           </div>
         )}
       </WorkbenchFrame>
@@ -958,23 +1165,23 @@ function ItemDrawer({
       open
       size="md"
       surface="canvas"
-      label={item ? `Edit task ${item.id}` : "Create strategy task"}
-      closeLabel="Close task editor"
-      eyebrow={item ? `Task · ${item.id}` : "New strategy task"}
-      title={item ? item.title : "Add strategy task"}
+      label={item ? `Edit milestone ${item.id}` : "Add plan milestone"}
+      closeLabel="Close milestone editor"
+      eyebrow={item ? `Milestone · ${item.id}` : "New plan milestone"}
+      title={item ? item.title : "Add milestone"}
       onClose={onClose}
       footer={
         <div className={styles.drawerActions}>
           {item ? (
             <button type="button" className={styles.dangerButton} disabled={saving} onClick={() => void handleDelete()}>
               <Trash2 size={13} aria-hidden="true" />
-              Delete task
+              Delete milestone
             </button>
           ) : <span />}
           <div style={{ display: "flex", gap: 8 }}>
             <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancel</Button>
             <Button type="submit" form="plan-item-form" size="sm" disabled={saving || !title.trim() || !planId}>
-              {saving ? "Saving…" : item ? "Save task" : "Create task"}
+              {saving ? "Saving…" : item ? "Save milestone" : "Create milestone"}
             </Button>
           </div>
         </div>
