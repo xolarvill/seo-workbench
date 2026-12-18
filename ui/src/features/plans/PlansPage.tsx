@@ -592,7 +592,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                       <ul className={styles.planItemList}>
                         {planItems.map((item) => (
                           <li key={item.id} className={styles.planItemRow}>
-                            <button type="button" className={styles.planItemButton} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
+                            <button type="button" className={styles.planItemButton} title={item.title} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
                               <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
                               <span>{item.title}</span>
                             </button>
@@ -779,7 +779,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                             <ul className={styles.planItemList}>
                               {planItems.map((item) => (
                                 <li key={item.id} className={styles.planItemRow}>
-                                  <button type="button" className={styles.planItemButton} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
+                                  <button type="button" className={styles.planItemButton} title={item.title} onClick={() => setDrawer({ kind: "item", itemId: item.id })}>
                                     <span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span>
                                     <span>{item.title}</span>
                                   </button>
