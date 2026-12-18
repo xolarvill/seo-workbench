@@ -16,7 +16,7 @@
 .starFilter:hover { border-color: var(--separator-strong); color: var(--ink); }
 .starFilter[aria-pressed="true"] { border-color: var(--warning); color: var(--warning-dark); background: var(--warning-wash); }
 
-.groups { display: flex; flex-direction: column; gap: 24px; max-width: 1040px; }
+.groups { display: flex; flex-direction: column; gap: 24px; width: 100%; min-width: 0; }
 .monthGroup { display: flex; flex-direction: column; gap: 6px; }
 .monthHeader { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 6px; border-bottom: 1px solid var(--separator); }
 .monthHeader > span { color: var(--ink-muted); font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }

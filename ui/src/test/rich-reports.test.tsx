@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -154,5 +156,15 @@ describe("HTML-first report viewer & Markdown compatibility", () => {
     render(<MarkdownPreview content={"```mermaid\nbad syntax\n```"} />);
     await waitFor(() => expect(screen.getByRole("region", { name: "mermaid block fallback" })).toBeTruthy());
     expect(screen.getByText("Parse error on line 1")).toBeTruthy();
+  });
+
+  it("keeps Sub-reports list and outcome-sheet template full-width without legacy caps", () => {
+    const subReportCss = readFileSync(path.resolve(__dirname, "../features/reports/SubReportLibrary.module.css"), "utf8");
+    const outcomeTemplate = readFileSync(path.resolve(__dirname, "../../../templates/reports/outcome-sheet.html"), "utf8");
+
+    expect(subReportCss).not.toContain("max-width: 1040px");
+    expect(subReportCss).toMatch(/\.groups\s*\{[^}]*width:\s*100%/);
+    expect(outcomeTemplate).not.toContain("max-width: 82ch");
+    expect(outcomeTemplate).not.toContain("max-width: 780px");
   });
 });

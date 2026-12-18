@@ -476,7 +476,7 @@
     .swatch { width: 10px; height: 10px; border-radius: 3px; }
     .readout { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink); margin-left: auto; }
     .chart-wrap { padding: 12px 0 2px; overflow-x: auto; }
-    .chart-svg { display: block; width: 100%; max-width: 780px; min-width: 480px; height: auto; }
+    .chart-svg { display: block; width: 100%; max-width: 100%; min-width: 480px; height: auto; }
 
     .prose-list {
       list-style: none;
@@ -489,10 +489,15 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      max-width: 82ch;
+      width: 100%;
+      min-width: 0;
       font-size: 13px;
       line-height: 1.55;
       color: var(--ink);
+    }
+    .prose-body {
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .step-badge {
       flex: none;
@@ -1018,7 +1023,7 @@
         const xKey = data.chart.xKey;
         const maxVal = Math.max(10, ...cData.flatMap(function (r) { return series.map(function (s) { return Number(r[s.key]) || 0; }); }));
         const niceMax = Math.ceil(maxVal / 50) * 50;
-        const W = 720, H = 268, pad = { t: 24, r: 20, b: 40, l: 48 };
+        const W = 960, H = 252, pad = { t: 24, r: 20, b: 40, l: 48 };
         const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
         const slotW = pW / cData.length;
         const ns = "http://www.w3.org/2000/svg";
