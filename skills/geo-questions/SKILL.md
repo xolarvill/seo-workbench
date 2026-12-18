@@ -23,14 +23,15 @@ Prefer separate `recommendation` and `citation` sets when the operator wants cri
 
 ## 2. Mode 1 — Create a Baseline Question Set
 
-1. **Ground from real project evidence first:** Inspect `projects/<id>/project.json`, `context/target-keywords.md`, `context/competitors.md`, and available GSC or site content. Never invent search demand or authority metrics; ask only if core brand, market, or ICP positioning is missing.
+1. **Ground from real project evidence first:** Inspect `projects/<id>/project.json`, `context/product-marketing-context.md`, `context/target-keywords.md`, `context/competitors.md`, and available GSC or site content to lock product, ICP, pricing, positioning, and competitive advantages. Never invent search demand or authority metrics; ask only if core brand, market, or ICP positioning is missing.
 2. **Set grounding and competitor watchlist early:** Ensure competitor exposure ranking works from the first capture, and add aliases or disambiguation when the brand name is short or ambiguous:
    ```bash
    ./seo --project <id> geo grounding --brand "<brand>" --site "<url>" --market "<market>" --competitor "<comp1>" --competitor "<comp2>" --json
    ```
    (Re-run with `--alias "<alias>"` and `--disambiguation "<context>"` when needed; repeatable flags replace their list.)
-3. **Draft a lean, high-signal set (typically 8–15 questions):**
+3. **Draft a lean, high-signal set (typically 8–15 questions per set, or larger stratified sets when authorized):**
    - Write verbatim, natural buyer or researcher prompts, not keyword fragments.
+   - Stratify buying questions across customer profiles, budgets, pain points, use cases, and purchasing stages so the set reflects real commercial demand rather than one narrow angle.
    - Avoid leading phrasing, superlatives aimed at one brand, or near-duplicate wordings that skew denominators.
    - Balance across the prompt families matching the set's `--goal`, and record why each prompt belongs via `--note`.
 4. **Persist the set and questions:**
@@ -82,6 +83,7 @@ Read **`neutral`** metrics first and keep **`branded`** checks strictly separate
 
 ## Related references and handoffs
 
+- End-to-end AEO/GEO strategy orchestration: `skills/aeo-strategy/SKILL.md`
 - Schema, optimistic concurrency (`revision`), and full CLI/API contract: `docs/reference/geo-question-sheet.md`
 - Deep buyer-language extraction across query logs and community threads: `skills/ai-prompt-research/SKILL.md`
 - Qualitative diagnosis of captured AI answers and recommendations: `skills/ai-visibility-audit/SKILL.md`

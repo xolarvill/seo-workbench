@@ -15,7 +15,7 @@ For multi-step goals, start from [PLAYBOOKS.md](PLAYBOOKS.md) instead of guessin
 | Page 2 breakthrough or decaying page | `pages refresh` → `keyword-deep-dive` + `semantic-gap-analysis` → `improve-content` + `internal-link-review` → `changes add` | [Page-two breakthrough and content refresh](PLAYBOOKS.md#page-two-breakthrough-and-content-refresh) |
 | New article built for search & AI citations | `keyword-research` / `seo-cluster` → `project-context` → `content-brief` → `write-content` → `schema` / `images` → `import-draft` | [Proof-backed new content](PLAYBOOKS.md#proof-backed-new-content) |
 | `/vs` & alternatives pages + money-page linking | `competitive-landscape` → `competitor-alternatives` + `seo-competitor-pages` → `copywriting` / `page-cro` → `internal-link-review` | [Competitor comparison and commercial routing](PLAYBOOKS.md#competitor-comparison-and-commercial-routing) |
-| AEO/GEO optimization or missing from ChatGPT / Perplexity / AI Overviews | `ai-prompt-research` (反推用户问法) → `ai-visibility-audit` / `competitive-landscape` → `seo-geo` + `featured-snippet-optimizer` / `content-brief` → `reddit-serp` / `youtube-seo` / `linkbuilding` → `changes add` | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
+| AEO/GEO optimization or missing from ChatGPT / Perplexity / AI Overviews | `aeo-strategy` (`product-marketing-context` + `geo-questions` / `ai-prompt-research` → `ai-visibility-audit` / `competitive-landscape` → `seo-geo` + `content-brief` / `improve-content` → `reddit-serp` / `youtube-seo` / `linkbuilding` → `changes add`) | [AI search visibility and GEO](PLAYBOOKS.md#ai-search-visibility-and-geo) |
 | Competitor SEO & AI search teardown | `reverse-engineer-seo` (+ `backlinks` / `seo-dataforseo`) → `ai-prompt-research` + `ai-visibility-audit` + `seo-geo` → `seo-plan` | [Competitor SEO and AI search reverse-engineering](PLAYBOOKS.md#competitor-seo-and-ai-search-reverse-engineering) |
 | Domain move, subdomain consolidation, or URL restructure | `domain-migration` → `sitemap` + `technical-audit` → `drift` + `changes add` | [Domain or URL migration](PLAYBOOKS.md#domain-or-url-migration) |
 | High traffic but low conversion | `statistics collect` → `clarity recordings` → `seo-sxo` / `page-cro` / `analytics-tracking` → `changes add` | [High-traffic, low-conversion diagnosis](PLAYBOOKS.md#high-traffic-low-conversion-diagnosis) |
@@ -52,12 +52,13 @@ Primary daily SEO workflows tied closely to `./seo` collectors, `context/`, `aud
 | [sitemap](sitemap/SKILL.md) | Validate existing XML sitemaps or design scalable sitemap structure |
 | [seo-plan](seo-plan/SKILL.md) | Build a prioritized site-level SEO roadmap |
 
-## Tier 2 — Specialist SEO & AI-Search (27)
+## Tier 2 — Specialist SEO & AI-Search (28)
 
 Load on demand when the task hits AEO/GEO, migrations, links, media, regional/local, commerce, or external data providers:
 
 | Skill | When to use & boundary |
 |---|---|
+| [aeo-strategy](aeo-strategy/SKILL.md) | End-to-end AEO/GEO strategist entrypoint: business grounding, buying questions, competitor leaderboard, leverage sources, and ranked OWN/CLAIM/EARN/CORRECT plan |
 | [ai-prompt-research](ai-prompt-research/SKILL.md) | Reverse-engineer and validate buyer AI prompts into a frozen observation set |
 | [ai-visibility-audit](ai-visibility-audit/SKILL.md) | Audit observed AI answers, brand recommendations, and cited sources |
 | [geo-questions](geo-questions/SKILL.md) | Create and optimize mostly neutral GEO baseline question sets for recommendation and citation visibility, and read quantifiable GEO indicators |
@@ -108,5 +109,5 @@ Load when improving conversion, instrumentation, experiments, commercial copy, o
 
 - Read existing decisions, artifacts, and evidence pointers first; reuse research when its target, market, and scope still apply.
 - For collection, credentials, or CMS delivery, read [Workbench operations](seo/references/workbench-operations.md) and run `./seo --help`.
-- All 58 active entrypoints live at `skills/<capability>/SKILL.md` (12 retired general-marketing and duplicate-CRO skills remain archived under [retired skills](../third_party/skill-history/retired-skills/)). See [the provenance reference](../docs/skill-sources.md), [attribution](../third_party/NOTICE.md), [the migration map](../docs/history/20261029-skill-layout-migration.md), and [the adaptation map](../docs/skill-method-adaptations.json) for source provenance.
+- All 59 active entrypoints live at `skills/<capability>/SKILL.md` (12 retired general-marketing and duplicate-CRO skills remain archived under [retired skills](../third_party/skill-history/retired-skills/)). See [the provenance reference](../docs/skill-sources.md), [attribution](../third_party/NOTICE.md), [the migration map](../docs/history/20261029-skill-layout-migration.md), and [the adaptation map](../docs/skill-method-adaptations.json) for source provenance.
 - Current project facts, evidence eligibility, bounded collectors, project isolation, and user confirmation govern execution over legacy upstream recipes.
