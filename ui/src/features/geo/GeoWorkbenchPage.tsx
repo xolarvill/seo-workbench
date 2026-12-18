@@ -29,7 +29,6 @@ import type {
   GeoObservationInput,
   GeoObservationStatus,
   GeoQuestion,
-  GeoRate,
   GeoSet,
   GeoSetGoal,
   GeoSheetView,
@@ -41,6 +40,7 @@ import { StatusPill, type StatusTone } from "../../components/StatusPill";
 import { ExpandingSearch, GhostIconButton, GhostPopover, WorkbenchFrame, WorkbenchTabs, chrome } from "../../components/WorkbenchChrome";
 import { useViewData } from "../../hooks/useWorkbenchData";
 import { cn } from "../../lib/utils";
+import { GeoMetricsPanel } from "./GeoMetricsView";
 import styles from "./GeoWorkbenchPage.module.css";
 
 type Props = { projectId: string; refreshKey: number };
@@ -550,158 +550,6 @@ function SheetSettings({ sheet, onAddEngine, onUpdateEngine, onRemoveEngine, onS
   );
 }
 
-function fmtPct(rate: GeoRate) {
-  return rate.rate === null ? "—" : `${Math.round(rate.rate * 100)}%`;
-}
-
-function fmtRateCell(rate: GeoRate) {
-  return rate.rate === null ? "—" : `${Math.round(rate.rate * 100)}% (${rate.count}/${rate.denominator})`;
-}
-
-function MetricsPanel({ metrics, loading, error, onOpenSettings }: {
-  metrics: GeoMetricsView | null;
-  loading: boolean;
-  error: string | null;
-  onOpenSettings: () => void;
-}) {
-  const [citationFilter, setCitationFilter] = useState<"all" | "owned" | "third_party">("all");
-  if (error) return <p className={styles.error} role="alert">{error}</p>;
-  if (!metrics) return <div className={styles.loadingState}>{loading ? "Computing GEO indicators…" : "No metrics available."}</div>;
-
-  const neutral = metrics.neutral;
-  const branded = metrics.branded;
-  const mentionMetric = neutral.mention_rate.denominator > 0
-    ? { value: fmtPct(neutral.mention_rate), sub: `${neutral.mention_rate.count}/${neutral.mention_rate.denominator} neutral` }
-    : metrics.grounding.brand && neutral.text_mention_rate.denominator > 0
-      ? { value: fmtPct(neutral.text_mention_rate), sub: `${neutral.text_mention_rate.count}/${neutral.text_mention_rate.denominator} text` }
-      : { value: "—", sub: "0 assessed" };
-  const citedMetric = neutral.citation_rate.denominator > 0
-    ? { value: fmtPct(neutral.citation_rate), sub: `${neutral.citation_rate.count}/${neutral.citation_rate.denominator} neutral` }
-    : metrics.grounding.owned_host && neutral.owned_url_citation_rate.denominator > 0
-      ? { value: fmtPct(neutral.owned_url_citation_rate), sub: `${neutral.owned_url_citation_rate.count}/${neutral.owned_url_citation_rate.denominator} URLs` }
-      : { value: "—", sub: "0 assessed" };
-
-  const visiblePages = metrics.cited_pages.filter((page) =>
-    citationFilter === "all" ? true : citationFilter === "owned" ? page.owned : !page.owned,
-  );
-
-  return (
-    <div className={styles.metricsWrap}>
-      <div className={styles.kpiStrip} role="region" aria-label="Neutral visibility indicators">
-        <div className={styles.kpiCell}>
-          <span>Coverage</span>
-          <strong>{fmtPct(neutral.coverage)}</strong>
-          <small>{neutral.observed_cells}/{neutral.cells} neutral cells</small>
-        </div>
-        <div className={styles.kpiCell}>
-          <span>Mention / exposure</span>
-          <strong>{mentionMetric.value}</strong>
-          <small>{mentionMetric.sub}</small>
-        </div>
-        <div className={styles.kpiCell}>
-          <span>Recommendation</span>
-          <strong>{fmtPct(neutral.recommendation_rate)}</strong>
-          <small>{neutral.recommendation_rate.count}/{neutral.recommendation_rate.denominator} neutral</small>
-        </div>
-        <div className={styles.kpiCell}>
-          <span>Owned citation</span>
-          <strong>{citedMetric.value}</strong>
-          <small>{citedMetric.sub}{neutral.owned_url_citation_rate.denominator ? ` · ${neutral.owned_url_citation_rate.count} URL hits` : ""}</small>
-        </div>
-      </div>
-
-      {branded.questions || neutral.cited_not_mentioned || neutral.up_for_grabs || metrics.all.signed_in_cells ? (
-        <p className={styles.metricsNote}>
-          {branded.questions ? <span>Branded ({branded.questions}): <b>{fmtRateCell(branded.mention_rate)}</b> mention · <b>{fmtRateCell(branded.citation_rate)}</b> cited</span> : null}
-          {neutral.cited_not_mentioned ? <span>Cited without name: <b>{neutral.cited_not_mentioned}</b></span> : null}
-          {neutral.up_for_grabs ? <span>Up for grabs: <b>{neutral.up_for_grabs}</b></span> : null}
-          {metrics.all.signed_in_cells ? <span>Signed-in captures: <b>{metrics.all.signed_in_cells}</b></span> : null}
-        </p>
-      ) : null}
-
-      <div className={styles.metricsGrid}>
-        <section className={styles.metricsCard}>
-          <div className={styles.metricsCardHead}>
-            <h3>Competitor exposure ranking</h3>
-            {!metrics.grounding.competitors.length ? (
-              <button type="button" className={styles.linkButton} onClick={onOpenSettings}>Add competitors in Sheet settings</button>
-            ) : <small>neutral answered</small>}
-          </div>
-          {metrics.competitor_ranking.length ? (
-            <table className={styles.metricsTable}>
-              <thead><tr><th>#</th><th>Brand</th><th>Mentions</th><th>Exposure</th><th>Missed by us</th></tr></thead>
-              <tbody>
-                {metrics.competitor_ranking.map((row) => (
-                  <tr key={row.name} className={row.is_brand ? styles.brandRow : undefined}>
-                    <td className={styles.monoCell}>{row.rank ?? "—"}</td>
-                    <td><strong>{row.name}</strong>{row.is_brand ? <em className={styles.brandTag}>you</em> : null}</td>
-                    <td className={styles.monoCell}>{row.mentions}/{row.denominator}</td>
-                    <td className={styles.monoCell}>{row.exposure_rate === null ? "—" : `${Math.round(row.exposure_rate * 100)}%`}</td>
-                    <td className={styles.monoCell}>{row.is_brand ? "—" : row.missed_by_brand}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : <p className={styles.emptyMetrics}>Set grounding brand &amp; competitors to track exposure.</p>}
-        </section>
-
-        <section className={styles.metricsCard}>
-          <div className={styles.metricsCardHead}>
-            <h3>By AI target</h3>
-            <small>neutral</small>
-          </div>
-          <table className={styles.metricsTable}>
-            <thead><tr><th>Target</th><th>Observed</th><th>Mention</th><th>Recommend</th><th>Cited</th></tr></thead>
-            <tbody>
-              {metrics.by_engine.map((item) => (
-                <tr key={item.id}>
-                  <td><strong>{item.label}</strong></td>
-                  <td className={styles.monoCell}>{item.neutral.observed_cells}/{item.neutral.cells}</td>
-                  <td className={styles.monoCell}>{fmtRateCell(item.neutral.mention_rate)}</td>
-                  <td className={styles.monoCell}>{fmtRateCell(item.neutral.recommendation_rate)}</td>
-                  <td className={styles.monoCell}>{fmtRateCell(item.neutral.citation_rate)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      </div>
-
-      <section className={styles.metricsCard}>
-        <div className={styles.metricsCardHead}>
-          <h3>Cited pages</h3>
-          <div className={styles.inlineFilters} role="group" aria-label="Cited page scope">
-            {([["all", "All"], ["owned", "Owned"], ["third_party", "Third-party"]] as const).map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={citationFilter === key} onClick={() => setCitationFilter(key)}>{label}</button>
-            ))}
-          </div>
-        </div>
-        {metrics.cited_domains.length ? (
-          <p className={styles.domainStrip}>
-            Top domains: {metrics.cited_domains.slice(0, 6).map((item) => `${item.host} (${item.citations}×)`).join(" · ")}
-          </p>
-        ) : null}
-        {visiblePages.length ? (
-          <table className={styles.metricsTable}>
-            <thead><tr><th>Page</th><th>Scope</th><th>Citations</th><th>Questions</th><th>Targets</th></tr></thead>
-            <tbody>
-              {visiblePages.map((page) => (
-                <tr key={page.url}>
-                  <td className={styles.urlCell}><a href={page.url} target="_blank" rel="noreferrer">{page.url}</a></td>
-                  <td><StatusPill value={page.owned ? "owned" : "third-party"} tone={page.owned ? "info" : "neutral"} /></td>
-                  <td className={styles.monoCell}>{page.citations}</td>
-                  <td className={styles.monoCell}>{page.questions}</td>
-                  <td className={styles.monoCell}>{page.engines}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : <p className={styles.emptyMetrics}>No citations recorded in this scope yet.</p>}
-      </section>
-    </div>
-  );
-}
-
 export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
   const { data: sheet, error, loading, setData } = useViewData<GeoSheetView, Record<string, never>>(projectId, EMPTY_PARAMS, refreshKey, fetchGeoView);
   const [query, setQuery] = useState("");
@@ -848,6 +696,14 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
   const clearCapture = async (questionId: string, engineId: string) => {
     const next = await run(() => deleteGeoObservation(projectId, questionId, engineId, sheet.revision));
     if (next && drawer?.kind === "capture") closeDrawer();
+    return Boolean(next);
+  };
+  const addCompetitor = async (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return false;
+    const existing = sheet.grounding.competitors ?? [];
+    if (existing.some((item) => item.toLowerCase() === trimmed.toLowerCase())) return true;
+    const next = await run(() => saveGeoGrounding(projectId, { competitors: [...existing, trimmed] }, sheet.revision));
     return Boolean(next);
   };
 
@@ -1007,7 +863,14 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
         }
       >
         {view === "metrics" ? (
-          <MetricsPanel metrics={metrics} loading={metricsLoading} error={metricsError} onOpenSettings={() => openDrawer({ kind: "settings" })} />
+          <GeoMetricsPanel
+            metrics={metrics}
+            loading={metricsLoading}
+            error={metricsError}
+            saving={saving}
+            onOpenSettings={() => openDrawer({ kind: "settings" })}
+            onAddCompetitor={addCompetitor}
+          />
         ) : (
         <div className={styles.tableScroll}>
           {!setQuestions.length ? (

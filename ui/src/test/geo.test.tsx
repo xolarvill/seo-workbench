@@ -563,7 +563,8 @@ describe("GEO question sheet workbench", () => {
     expect(screen.getByText("Competitor exposure ranking")).toBeTruthy();
     expect(screen.getByText("Chewy")).toBeTruthy();
     expect(screen.getByText("By AI target")).toBeTruthy();
-    const claudeRow = screen.getByText("Claude").closest("tr")!;
+    const targetSection = screen.getByText("By AI target").closest("section")!;
+    const claudeRow = within(targetSection).getByText("Claude").closest("tr")!;
     expect(within(claudeRow).getAllByText("—").length).toBe(3);
 
     expect(screen.getByText("https://neational.com/calming-chews")).toBeTruthy();
@@ -580,6 +581,32 @@ describe("GEO question sheet workbench", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "All sets" }));
     await waitFor(() => expect(client.fetchGeoMetrics).toHaveBeenCalledWith("neational", {}));
+  });
+
+  it("renders per-engine heatmap cells honestly and lets operators add suggested competitors", async () => {
+    vi.mocked(client.fetchGeoSheet).mockResolvedValue({
+      ...multiSheet,
+      grounding: { ...multiSheet.grounding, competitors: ["Chewy"] },
+    });
+    render(<GeoWorkbenchPage projectId="neational" refreshKey={0} />);
+
+    await screen.findByText("best calming chews for dogs");
+    fireEvent.click(screen.getByRole("button", { name: "Metrics" }));
+
+    const chewyRow = (await screen.findByText("Chewy")).closest("tr")!;
+    expect(within(chewyRow).getByTitle("Chewy on ChatGPT: 1/1 (100%)").textContent).toBe("100%");
+    expect(within(chewyRow).getByTitle("Claude: Not observed").textContent).toBe("—");
+
+    const suggestedHeading = screen.getByText("Suggested competitors");
+    const suggestedRegion = suggestedHeading.parentElement!.parentElement!;
+    expect(within(suggestedRegion).getByText("vetguide.example")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add vetguide.example as competitor" }));
+
+    await waitFor(() => expect(client.saveGeoGrounding).toHaveBeenCalledWith(
+      "neational",
+      { competitors: ["Chewy", "vetguide.example"] },
+      revision,
+    ));
   });
 });
 
