@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMarkdown, createSeoChange, evaluateSeoChange, fetchFiles, fetchKeywordView, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditGraph, fetchTechAuditView, fetchTutorial, fetchTutorials, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
+import { createMarkdown, createSeoChange, evaluateSeoChange, fetchFiles, fetchKeywordView, fetchMarkdown, fetchPageDetail, fetchPageView, fetchPresentationStatus, fetchReportArchive, fetchSearchUpdates, fetchSeoChanges, fetchTechAudit, fetchTechAuditDetail, fetchTechAuditGraph, fetchTechAuditView, fetchTutorial, fetchTutorials, syncSearchUpdates, updateContentStatus, updateReportStar, updateSeoChangeStatus, updateTechAuditSchedule, updateTechnicalIssueStatus } from "../api/client";
 import type { FileSummary, Job, PageDetailResponse, PageViewResponse, PresentationStatus, ReportArchive, SeoChangesResponse, TechAuditData, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "../api/types";
 import { AppShell } from "../components/AppShell";
 import { Drawer } from "../components/Drawer";
@@ -31,6 +31,7 @@ vi.mock("../api/client", () => ({
   fetchPageView: vi.fn(),
   fetchPresentationStatus: vi.fn(),
   fetchReportArchive: vi.fn(),
+  fetchSearchUpdates: vi.fn().mockResolvedValue({ ok: true, schema_version: "search-updates-v1", collection_status: "not_collected", store_path: "context/search-updates.json", last_synced_at: "", count: 0, events: [] }),
   fetchSeoChanges: vi.fn(),
   fetchTechAudit: vi.fn(),
   fetchTechAuditDetail: vi.fn(),
@@ -38,6 +39,7 @@ vi.mock("../api/client", () => ({
   fetchTechAuditView: vi.fn(),
   fetchTutorial: vi.fn(),
   fetchTutorials: vi.fn(),
+  syncSearchUpdates: vi.fn(),
   updateContentStatus: vi.fn(),
   updateReportStar: vi.fn(),
   updateSeoChangeStatus: vi.fn(),

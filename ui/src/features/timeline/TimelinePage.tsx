@@ -1,11 +1,12 @@
-import { ArrowUpRight, GitCommitVertical, ListFilter, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, ExternalLink, GitCommitVertical, Globe, ListFilter, LockKeyhole, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import type { SeoChangeRecord } from "../../api/types";
+import { syncSearchUpdates } from "../../api/client";
+import type { SearchUpdateRecord, SeoChangeRecord } from "../../api/types";
 import { Drawer } from "../../components/Drawer";
 import { StatusPill, statusLabel } from "../../components/StatusPill";
 import { SearchField } from "../../components/WorkbenchControls";
-import { useSeoChanges } from "../../hooks/useWorkbenchData";
+import { useSearchUpdates, useSeoChanges } from "../../hooks/useWorkbenchData";
 import styles from "./TimelinePage.module.css";
 
 const changeTypes: Array<{ value: SeoChangeRecord["change_type"] | ""; label: string }> = [
@@ -28,13 +29,17 @@ const statusFilters: Array<{ value: SeoChangeRecord["status"] | ""; label: strin
   { value: "cancelled", label: "Cancelled" },
 ];
 
-function parseDate(value?: string) {
+type TimelineItem =
+  | { kind: "change"; date: string; id: string; change: SeoChangeRecord }
+  | { kind: "update"; date: string; id: string; update: SearchUpdateRecord };
+
+function parseDate(value?: string | null) {
   if (!value) return null;
   const [year, month, day] = value.split("-").map(Number);
   return year && month && day ? new Date(year, month - 1, day) : null;
 }
 
-function formatDate(value?: string) {
+function formatDate(value?: string | null) {
   const date = parseDate(value);
   return date ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(date) : "Not set";
 }
@@ -65,6 +70,11 @@ function urlLabel(value: string) {
 
 function typeLabel(value: SeoChangeRecord["change_type"]) {
   return changeTypes.find((item) => item.value === value)?.label || value.replaceAll("_", " ");
+}
+
+function updateCategoryLabel(update: SearchUpdateRecord) {
+  const prefix = update.source === "google_status" ? "Google" : "External";
+  return `${prefix} · ${update.category.replaceAll("_", " ")}`;
 }
 
 function TimelineEntry({ change, index, onOpen }: { change: SeoChangeRecord; index: number; onOpen: () => void }) {
@@ -102,6 +112,41 @@ function TimelineEntry({ change, index, onOpen }: { change: SeoChangeRecord; ind
         <span className={styles.entryFoot}>
           <span className={styles.entryAction}><span>Open entry</span><ArrowUpRight aria-hidden="true" size={14} /></span>
           <span className={styles.entryReview}>Review {formatDate(change.review_date)}</span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+function UpdateEntry({ update, index, onOpen }: { update: SearchUpdateRecord; index: number; onOpen: () => void }) {
+  const spanLabel = update.ended_at ? `${formatDate(update.started_at)} → ${formatDate(update.ended_at)}` : `Started ${formatDate(update.started_at)} · rolling out`;
+  return (
+    <li className={styles.entry} style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}>
+      <time className={styles.entryDate} dateTime={update.started_at}>
+        <strong>{dayOf(update.started_at)}</strong>
+        <span>{weekdayOf(update.started_at)}</span>
+      </time>
+      <span className={styles.entryNode} data-kind="external" data-status={update.status} aria-hidden="true" />
+      <button
+        type="button"
+        className={styles.entryCard}
+        data-kind="external"
+        data-status={update.status}
+        aria-haspopup="dialog"
+        onClick={onOpen}
+      >
+        <span className={styles.entryTop}>
+          <span className={styles.type}>{updateCategoryLabel(update)}</span>
+          <StatusPill value={update.status} context="status" />
+        </span>
+        <strong className={styles.entryTitle}>{update.title}</strong>
+        <span className={styles.entryMeta}>
+          <span className={styles.entryMobileDate}>{formatDate(update.started_at)}</span>
+          <span>{spanLabel}</span>
+        </span>
+        <span className={styles.entryFoot}>
+          <span className={styles.entryAction}><span>Inspect update</span><ArrowUpRight aria-hidden="true" size={14} /></span>
+          <span className={styles.entryReview}>External confounder</span>
         </span>
       </button>
     </li>
@@ -166,14 +211,67 @@ function EntrySheet({ change, onClose }: { change: SeoChangeRecord | null; onClo
   );
 }
 
+function UpdateSheet({ update, onClose }: { update: SearchUpdateRecord | null; onClose: () => void }) {
+  return (
+    <Drawer
+      open={Boolean(update)}
+      size="md"
+      surface="canvas"
+      label={`Search update ${update?.id ?? ""}`}
+      closeLabel="Close search update"
+      eyebrow={update ? updateCategoryLabel(update) : ""}
+      title={update?.title ?? ""}
+      onClose={onClose}
+    >
+      {update ? (
+        <div className={styles.sheetBody}>
+          <header className={styles.sheetHead}>
+            <span className={styles.type}>{updateCategoryLabel(update)}</span>
+            <div className={styles.sheetStatus}>
+              <StatusPill value={update.status} context="status" />
+              <code>{update.id}</code>
+            </div>
+          </header>
+          <dl className={styles.facts}>
+            <div><dt>Started</dt><dd>{formatDate(update.started_at)}</dd></div>
+            <div><dt>Ended</dt><dd>{update.ended_at ? formatDate(update.ended_at) : "Rolling out"}</dd></div>
+          </dl>
+          {update.summary ? (
+            <section className={styles.block}>
+              <h3>Summary</h3>
+              <p className={styles.note}>{update.summary}</p>
+            </section>
+          ) : null}
+          {update.url ? (
+            <section className={styles.block}>
+              <h3>Reference</h3>
+              <a className={styles.externalLink} href={update.url} target="_blank" rel="noreferrer">
+                {update.url} <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+    </Drawer>
+  );
+}
+
 export function TimelinePage({ projectId, refreshKey }: { projectId: string; refreshKey: number }) {
   const { data, error } = useSeoChanges(projectId, refreshKey);
+  const { data: updatesData, setData: setUpdatesData } = useSearchUpdates(projectId, refreshKey);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<SeoChangeRecord["status"] | "">("");
   const [changeType, setChangeType] = useState<SeoChangeRecord["change_type"] | "">("");
+  const [showUpdates, setShowUpdates] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedUpdateId, setSelectedUpdateId] = useState<string | null>(null);
+
   const changes = data?.changes || [];
-  const filtered = useMemo(() => {
+  const searchUpdates = updatesData?.events || [];
+
+  const filteredChanges = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return changes.filter((change) => {
       if (status && change.status !== status) return false;
@@ -182,17 +280,61 @@ export function TimelinePage({ projectId, refreshKey }: { projectId: string; ref
       return [change.id, change.hypothesis, change.note, ...change.urls].join(" ").toLowerCase().includes(needle);
     });
   }, [changes, changeType, query, status]);
+
+  const filteredUpdates = useMemo(() => {
+    if (!showUpdates || status || changeType) return [];
+    const needle = query.trim().toLowerCase();
+    if (!needle) return searchUpdates;
+    return searchUpdates.filter((item) =>
+      [item.id, item.title, item.category, item.summary].join(" ").toLowerCase().includes(needle),
+    );
+  }, [showUpdates, status, changeType, query, searchUpdates]);
+
+  const combinedItems = useMemo<TimelineItem[]>(() => {
+    const items: TimelineItem[] = [
+      ...filteredChanges.map((change): TimelineItem => ({
+        kind: "change",
+        date: change.changed_at || "",
+        id: change.id,
+        change,
+      })),
+      ...filteredUpdates.map((update): TimelineItem => ({
+        kind: "update",
+        date: update.started_at || "",
+        id: update.id,
+        update,
+      })),
+    ];
+    items.sort((a, b) => (b.date.localeCompare(a.date) || b.id.localeCompare(a.id)));
+    return items;
+  }, [filteredChanges, filteredUpdates]);
+
   const groups = useMemo(() => {
-    const byMonth = new Map<string, SeoChangeRecord[]>();
-    filtered.forEach((change) => {
-      const key = change.changed_at?.slice(0, 7) || "undated";
+    const byMonth = new Map<string, TimelineItem[]>();
+    combinedItems.forEach((item) => {
+      const key = item.date?.slice(0, 7) || "undated";
       const bucket = byMonth.get(key);
-      if (bucket) bucket.push(change);
-      else byMonth.set(key, [change]);
+      if (bucket) bucket.push(item);
+      else byMonth.set(key, [item]);
     });
     return [...byMonth.entries()];
-  }, [filtered]);
+  }, [combinedItems]);
+
   const selected = changes.find((change) => change.id === selectedId) || null;
+  const selectedUpdate = searchUpdates.find((item) => item.id === selectedUpdateId) || null;
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncError(null);
+    try {
+      const res = await syncSearchUpdates(projectId);
+      setUpdatesData(res);
+    } catch (reason) {
+      setSyncError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <section className={styles.page} aria-labelledby="timeline-heading">
@@ -213,18 +355,37 @@ export function TimelinePage({ projectId, refreshKey }: { projectId: string; ref
             {changeTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
         </label>
-        <span className={styles.resultCount}>{filtered.length} / {changes.length}</span>
+        <button
+          type="button"
+          className={styles.toolbarAction}
+          aria-pressed={showUpdates}
+          onClick={() => setShowUpdates((v) => !v)}
+        >
+          <Globe size={13} aria-hidden="true" />
+          Google updates ({searchUpdates.length})
+        </button>
+        <button
+          type="button"
+          className={styles.toolbarAction}
+          disabled={syncing}
+          onClick={() => void handleSync()}
+        >
+          <RefreshCw size={13} aria-hidden="true" className={syncing ? styles.spinning : undefined} />
+          {syncing ? "Syncing…" : "Sync updates"}
+        </button>
+        <span className={styles.resultCount}>{filteredChanges.length} / {changes.length}</span>
       </div>
 
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      {syncError ? <p className={styles.error} role="alert">{syncError}</p> : null}
 
-      {!data ? <p className={styles.loading}>Loading timeline…</p> : changes.length === 0 ? (
+      {!data ? <p className={styles.loading}>Loading timeline…</p> : combinedItems.length === 0 && changes.length === 0 && searchUpdates.length === 0 ? (
         <div className={styles.empty}>
           <span className={styles.emptyMark}><GitCommitVertical aria-hidden="true" size={20} /></span>
           <strong>No changes recorded yet</strong>
-          <p>Entries appear here when this project records a change in its SEO change ledger.</p>
+          <p>Entries appear here when this project records a change in its SEO change ledger or syncs Google Search updates.</p>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : combinedItems.length === 0 ? (
         <div className={styles.empty}>
           <span className={styles.emptyMark}><ListFilter aria-hidden="true" size={20} /></span>
           <strong>No entries match those filters</strong>
@@ -234,10 +395,14 @@ export function TimelinePage({ projectId, refreshKey }: { projectId: string; ref
         <div className={styles.timeline} aria-label="Timeline entries">
           {groups.map(([key, entries]) => (
             <section className={styles.month} key={key}>
-              <p className={styles.monthLabel}>{monthOf(entries[0].changed_at)}<span>{entries.length}</span></p>
+              <p className={styles.monthLabel}>{monthOf(entries[0].date)}<span>{entries.length}</span></p>
               <ol className={styles.entries}>
-                {entries.map((change, index) => (
-                  <TimelineEntry key={change.id} change={change} index={index} onOpen={() => setSelectedId(change.id)} />
+                {entries.map((entry, index) => (
+                  entry.kind === "change" ? (
+                    <TimelineEntry key={entry.id} change={entry.change} index={index} onOpen={() => setSelectedId(entry.id)} />
+                  ) : (
+                    <UpdateEntry key={entry.id} update={entry.update} index={index} onOpen={() => setSelectedUpdateId(entry.id)} />
+                  )
                 ))}
               </ol>
             </section>
@@ -246,6 +411,7 @@ export function TimelinePage({ projectId, refreshKey }: { projectId: string; ref
       )}
 
       <EntrySheet change={selected} onClose={() => setSelectedId(null)} />
+      <UpdateSheet update={selectedUpdate} onClose={() => setSelectedUpdateId(null)} />
     </section>
   );
 }

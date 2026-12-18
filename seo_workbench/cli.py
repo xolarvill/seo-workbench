@@ -73,7 +73,7 @@ from seo_workbench.presentation import (
 )
 from seo_workbench.report_archive import REPORT_CATEGORIES, list_report_archive, scaffold_weekly_report
 from seo_workbench.seo_changes import CHANGE_STATUSES, CHANGE_TYPES, list_changes, record_change, update_change_status
-from seo_workbench import geo_sheet, plans_board
+from seo_workbench import geo_sheet, plans_board, search_updates
 from seo_workbench.seo_outcomes import evaluate_change, evaluate_change_with_fresh_gsc
 from seo_workbench.statistics_pipeline import collect_statistics
 from seo_workbench.technology import collect_from_state as collect_technology_from_state
@@ -1678,6 +1678,65 @@ def cmd_plans(args: argparse.Namespace) -> int:
     raise ValueError(f"unsupported plans subcommand: {command}")
 
 
+def cmd_updates(args: argparse.Namespace) -> int:
+    command = getattr(args, "updates_command", "")
+    try:
+        if command == "sync":
+            result = search_updates.sync_google_updates(args.project_dir, timeout=args.timeout)
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(
+                f"Synced {result['synced_count']} Google updates ({result['total_count']} stored; "
+                f"last_synced_at={result['last_synced_at']})"
+            )
+            return 0
+
+        if command == "list":
+            result = search_updates.list_search_updates(
+                args.project_dir,
+                category=args.category or "",
+                source=args.source or "",
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(f"{result['count']} search updates (last_synced_at={result['last_synced_at'] or 'never'})")
+            for event in result["events"]:
+                span = event["started_at"] + (f" -> {event['ended_at']}" if event.get("ended_at") else " (rolling out)")
+                print(f"  {event['id']}  [{event['category']}]  {span}  {event['title']}")
+            return 0
+
+        if command == "add":
+            result = search_updates.add_search_update(
+                args.project_dir,
+                title=args.title,
+                started_at=args.started_at,
+                ended_at=args.ended_at,
+                category=args.category,
+                url=args.url or "",
+                summary=args.summary or "",
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            event = result["event"]
+            print(f"{event['id']}: {event['title']} ({event['started_at']})")
+            return 0
+
+        if command == "delete":
+            result = search_updates.delete_search_update(args.project_dir, args.event_id)
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(f"deleted {result['deleted_event_id']}")
+            return 0
+    except KeyError as exc:
+        raise ValueError(exc.args[0] if exc.args else str(exc)) from exc
+
+    raise ValueError(f"unsupported updates subcommand: {command}")
+
+
 def cmd_geo(args: argparse.Namespace) -> int:
     command = getattr(args, "geo_command", "")
     base_revision = getattr(args, "base_revision", None)
@@ -2706,6 +2765,35 @@ def build_parser() -> argparse.ArgumentParser:
     plans_items_delete.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
     plans_items_delete.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     plans_items_delete.set_defaults(func=cmd_plans)
+
+    updates = subcmd(sub, "updates", "Track Google Search algorithm updates and external search confounders")
+    updates_sub = updates.add_subparsers(dest="updates_command", required=True)
+
+    updates_sync = subcmd(updates_sub, "sync", "Sync official incidents from the Google Search Status Dashboard feed")
+    updates_sync.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds (default: 15)")
+    updates_sync.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    updates_sync.set_defaults(func=cmd_updates)
+
+    updates_list = subcmd(updates_sub, "list", "List stored Google Search and manual external updates")
+    updates_list.add_argument("--category", choices=search_updates.CATEGORIES, help="Filter by update category")
+    updates_list.add_argument("--source", choices=search_updates.SOURCES, help="Filter by update source")
+    updates_list.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    updates_list.set_defaults(func=cmd_updates)
+
+    updates_add = subcmd(updates_sub, "add", "Record a manual external search event (SERP shift, competitor move, seasonal peak)")
+    updates_add.add_argument("--title", required=True, help="Short event title")
+    updates_add.add_argument("--started-at", dest="started_at", required=True, help="Start date (YYYY-MM-DD)")
+    updates_add.add_argument("--ended-at", dest="ended_at", help="Optional end date (YYYY-MM-DD); omit while ongoing")
+    updates_add.add_argument("--category", choices=search_updates.CATEGORIES, default="algorithm", help="Event category (default: algorithm)")
+    updates_add.add_argument("--url", help="Optional reference URL")
+    updates_add.add_argument("--summary", help="Optional concise event summary")
+    updates_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    updates_add.set_defaults(func=cmd_updates)
+
+    updates_delete = subcmd(updates_sub, "delete", "Delete a stored search update event")
+    updates_delete.add_argument("event_id", help="Search update event identifier")
+    updates_delete.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    updates_delete.set_defaults(func=cmd_updates)
 
     geo = subcmd(sub, "geo", "Edit the GEO base-question sheet and record manual anonymous AI answer captures")
     geo_sub = geo.add_subparsers(dest="geo_command", required=True)

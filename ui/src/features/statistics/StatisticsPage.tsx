@@ -1,7 +1,7 @@
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { fetchStatistics } from "../../api/client";
+import { fetchStatistics, syncSearchUpdates } from "../../api/client";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { ProgressiveLoadingStatus, ProgressiveSkeletonCard } from "../../components/ProgressiveLoading";
 import { StatusPill, statusTone, type StatusTone } from "../../components/StatusPill";
@@ -104,6 +104,8 @@ export function StatisticsPage({ projectId, refreshKey, refreshing, onRefresh, o
   const [data, setData] = useState<StatisticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [syncingUpdates, setSyncingUpdates] = useState(false);
+  const [updatesError, setUpdatesError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,6 +117,20 @@ export function StatisticsPage({ projectId, refreshKey, refreshing, onRefresh, o
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [projectId, refreshKey]);
+
+  const handleSyncUpdates = async () => {
+    setSyncingUpdates(true);
+    setUpdatesError(null);
+    try {
+      await syncSearchUpdates(projectId);
+      const refreshed = await fetchStatistics(projectId);
+      setData(refreshed);
+    } catch (reason) {
+      setUpdatesError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSyncingUpdates(false);
+    }
+  };
 
   const portfolio = asRecord(data?.portfolio);
   const stats = asRecord(portfolio?.statistics);
@@ -136,6 +152,9 @@ export function StatisticsPage({ projectId, refreshKey, refreshing, onRefresh, o
   const coverageSources = asRecord(coverage?.sources);
   const regimes = asRecord(data?.regimes);
   const regimeItems = asRecords(regimes?.regimes);
+  const searchUpdates = data?.search_updates;
+  const overlappingUpdates = searchUpdates?.overlapping || [];
+  const recentUpdates = searchUpdates?.recent || [];
   const business = asRecord(data?.business);
   const businessWindows = asRecord(business?.windows);
   const organicCommerce = asRecord(businessWindows?.current);
@@ -166,6 +185,41 @@ export function StatisticsPage({ projectId, refreshKey, refreshing, onRefresh, o
             <Card title="Measurement regimes" subtitle="read-only" help={<><strong>Comparability guard.</strong><ul><li>Records changes that alter what a metric means: property, tracking, consent, currency, template scope.</li><li>A break inside a comparison window makes it incomparable — the gate refuses to compare across it.</li><li>Read-only here; record changes from the CLI.</li></ul></>}>
               {regimes?.error ? <p className={styles.error}>{stringify(regimes.error)}</p> : null}
               {regimeItems.length === 0 ? <p className={styles.empty}>No measurement regimes recorded. Add regimes from the CLI when GSC, GA4, Shopify or consent definitions change.</p> : regimeItems.map((regime) => <div className={styles.coverageRow} key={stringify(regime.id || regime.effective_at)}><span>{stringify(regime.source)}</span><strong>{stringify(regime.effective_at)}</strong><small>{stringify(regime.description)}</small></div>)}
+            </Card>
+
+            <Card
+              title="Search & algorithm updates"
+              subtitle={overlappingUpdates.length ? <StatusPill value={`${overlappingUpdates.length} overlapping`} context="evidence" tone="warning" /> : searchUpdates?.status ? <StatusPill value={searchUpdates.status} context="evidence" /> : "not collected"}
+              action={<GhostIconButton label={syncingUpdates ? "Syncing Google updates" : "Sync Google updates"} disabled={syncingUpdates} onClick={() => void handleSyncUpdates()}><RefreshCw aria-hidden="true" size={15} className={syncingUpdates ? styles.spinning : undefined} /></GhostIconButton>}
+              help={<><strong>External confounder · non-blocking.</strong><ul><li>Synced from Google Search Status Dashboard (plus optional manual events).</li><li>Overlapping core or spam updates may explain traffic shifts without breaking comparability.</li></ul></>}
+            >
+              {updatesError ? <p className={styles.error}>{updatesError}</p> : null}
+              {searchUpdates?.window ? (
+                <p className={styles.meta}>Active GSC span: {searchUpdates.window.start_date} → {searchUpdates.window.end_date}</p>
+              ) : null}
+              {overlappingUpdates.length > 0 ? (
+                overlappingUpdates.map((item) => (
+                  <div className={styles.coverageRow} key={item.id}>
+                    <span>{item.title}</span>
+                    <StatusPill value={item.status} context="status" />
+                    <small>{item.started_at}{item.ended_at ? ` → ${item.ended_at}` : " (rolling out)"} · {item.overlap_days}d overlap · {item.category}</small>
+                  </div>
+                ))
+              ) : recentUpdates.length > 0 ? (
+                <>
+                  <p className={styles.meta}>No updates overlapped the active comparison window.</p>
+                  {recentUpdates.slice(0, 3).map((item) => (
+                    <div className={styles.coverageRow} key={item.id}>
+                      <span>{item.title}</span>
+                      <StatusPill value={item.status} context="status" />
+                      <small>{item.started_at}{item.ended_at ? ` → ${item.ended_at}` : " (rolling out)"} · {item.category}</small>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <p className={styles.empty}>No search updates synced yet — click sync or run <code>./seo updates sync</code>.</p>
+              )}
+              {searchUpdates?.last_synced_at ? <p className={styles.meta}>Last synced {whenLabel(searchUpdates.last_synced_at)}</p> : null}
             </Card>
 
             <Card title="Organic commerce funnel" subtitle={<StatusPill value={commerceTracking?.status || business?.status} context="evidence" />} help={<><strong>GA4 Organic Search landing-page-associated totals.</strong><ul><li>Views, carts, checkouts and purchases are aggregates for sessions that began on each landing page.</li><li>Tracking coverage checks standard ecommerce events across all traffic; funnel totals remain Organic Search.</li><li>This is not a user path or causal attribution. Shopify revenue remains separate all-channel context.</li></ul></>}>

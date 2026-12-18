@@ -462,6 +462,61 @@ export type StatisticsRegime = {
   [key: string]: unknown;
 };
 
+export type SearchUpdateCategory =
+  | "ranking"
+  | "indexing"
+  | "crawling"
+  | "serving"
+  | "algorithm"
+  | "serp"
+  | "competitor"
+  | "seasonal"
+  | "other";
+
+export type SearchUpdateRecord = {
+  id: string;
+  source: "google_status" | "manual";
+  title: string;
+  category: SearchUpdateCategory | string;
+  started_at: string;
+  ended_at: string | null;
+  status: "rolling_out" | "completed";
+  url: string;
+  summary: string;
+};
+
+export type OverlappingSearchUpdate = {
+  id: string;
+  source: string;
+  title: string;
+  category: string;
+  status: string;
+  started_at: string;
+  ended_at: string | null;
+  overlap_days: number;
+  url: string;
+};
+
+export type SearchUpdatesResponse = {
+  ok: boolean;
+  schema_version: string;
+  collection_status: string;
+  store_path: string;
+  last_synced_at: string;
+  count: number;
+  events: SearchUpdateRecord[];
+};
+
+export type StatisticsSearchUpdates = {
+  status: string;
+  last_synced_at: string;
+  count: number;
+  window: { start_date: string; end_date: string } | null;
+  overlapping: OverlappingSearchUpdate[];
+  recent: SearchUpdateRecord[];
+  error?: string;
+};
+
 export type StatisticsResponse = {
   ok: boolean;
   portfolio: {
@@ -484,6 +539,7 @@ export type StatisticsResponse = {
     error?: string;
     regimes: StatisticsRegime[];
   };
+  search_updates?: StatisticsSearchUpdates;
   business: {
     status: string;
     currency?: string;

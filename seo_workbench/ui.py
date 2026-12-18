@@ -28,7 +28,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from watchfiles import Change, awatch
 
-from seo_workbench import geo_sheet, plans_board, state
+from seo_workbench import geo_sheet, plans_board, search_updates, state
 from seo_workbench.backlinks import BacklinkViewQuery, query_backlink_workspace
 from seo_workbench.content_indexing import list_due_for_indexing
 from seo_workbench.content_ops import build_content_ops
@@ -413,6 +413,17 @@ class GeoQuestionCreate(BaseModel):
     family: str = Field(default="", max_length=80)
     branded: bool = False
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
     set_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
@@ -477,6 +488,17 @@ class PlanItemCreate(BaseModel):
     note: str = Field(default="", max_length=4_000)
 
 
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
+
+
 class PlanItemUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -494,6 +516,17 @@ class PlanItemUpdate(BaseModel):
     evidence_refs: list[str] | None = Field(default=None, max_length=100)
     actor: str = Field(default="", max_length=240)
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
     set_id: str | None = Field(default=None, max_length=128)
 
 
@@ -511,6 +544,17 @@ class GeoSetCreate(BaseModel):
     base_revision: str = Field(pattern=REVISION_PATTERN)
     name: str = Field(min_length=1, max_length=80)
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
     goal: Literal["", "recommendation", "citation", "mixed"] = ""
 
 
@@ -573,6 +617,17 @@ class PlanItemCreate(BaseModel):
     note: str = Field(default="", max_length=4_000)
 
 
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
+
+
 class PlanItemUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -590,6 +645,17 @@ class PlanItemUpdate(BaseModel):
     evidence_refs: list[str] | None = Field(default=None, max_length=100)
     actor: str = Field(default="", max_length=240)
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
     goal: Literal["", "recommendation", "citation", "mixed"] | None = None
 
 
@@ -608,6 +674,17 @@ class GeoEngineCreate(BaseModel):
     url: str = Field(default="", max_length=500)
     anonymous_default: bool = True
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
 
 
 class GeoEngineUpdate(BaseModel):
@@ -671,6 +748,17 @@ class PlanItemCreate(BaseModel):
     note: str = Field(default="", max_length=4_000)
 
 
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
+
+
 class PlanItemUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -688,6 +776,17 @@ class PlanItemUpdate(BaseModel):
     evidence_refs: list[str] | None = Field(default=None, max_length=100)
     actor: str = Field(default="", max_length=240)
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
 
 
 class GeoObservationSave(BaseModel):
@@ -757,6 +856,17 @@ class PlanItemCreate(BaseModel):
     note: str = Field(default="", max_length=4_000)
 
 
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
+
+
 class PlanItemUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -774,6 +884,17 @@ class PlanItemUpdate(BaseModel):
     evidence_refs: list[str] | None = Field(default=None, max_length=100)
     actor: str = Field(default="", max_length=240)
     note: str = Field(default="", max_length=4_000)
+
+
+class SearchUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=240)
+    started_at: str = Field(min_length=10, max_length=10)
+    ended_at: str | None = Field(default=None, max_length=10)
+    category: Literal["ranking", "indexing", "crawling", "serving", "algorithm", "serp", "competitor", "seasonal", "other"] = "algorithm"
+    url: str = Field(default="", max_length=500)
+    summary: str = Field(default="", max_length=600)
 
 
 class TechnicalIssueStatusUpdate(BaseModel):
@@ -3429,6 +3550,30 @@ def create_app(
             regimes = list_regimes(project_dir)
         except ValueError as exc:
             regimes = {"collection_status": "invalid", "count": 0, "regimes": [], "error": str(exc)}
+        search_updates_summary: dict[str, Any]
+        try:
+            updates_data = search_updates.list_search_updates(project_dir)
+            gsc_latest = _load_optional_json(project_dir, "audits/gsc/search-analytics/latest.json") or {}
+            windows = gsc_latest.get("windows") if isinstance(gsc_latest.get("windows"), dict) else {}
+            prev_req = ((windows.get("previous") or {}).get("page") or {}).get("request") or {}
+            curr_req = ((windows.get("current") or {}).get("page") or {}).get("request") or {}
+            win_start = str(prev_req.get("startDate") or curr_req.get("startDate") or "")
+            win_end = str(curr_req.get("endDate") or "")
+            overlap = (
+                search_updates.overlapping_updates(project_dir, start_date=win_start, end_date=win_end)
+                if win_start and win_end
+                else []
+            )
+            search_updates_summary = {
+                "status": updates_data.get("collection_status", "not_collected"),
+                "last_synced_at": updates_data.get("last_synced_at", ""),
+                "count": updates_data.get("count", 0),
+                "window": {"start_date": win_start, "end_date": win_end} if win_start and win_end else None,
+                "overlapping": overlap,
+                "recent": updates_data.get("events", [])[:5],
+            }
+        except ValueError as exc:
+            search_updates_summary = {"status": "invalid", "last_synced_at": "", "count": 0, "window": None, "overlapping": [], "recent": [], "error": str(exc)}
         return {
             "ok": True,
             "portfolio": {
@@ -3445,10 +3590,61 @@ def create_app(
                 "sources": sources,
             },
             "regimes": regimes,
+            "search_updates": search_updates_summary,
             "business": _business_summary(
                 _load_optional_json(project_dir, "audits/business-signals/latest.json")
             ),
         }
+
+    @app.get("/api/v1/projects/{project_id}/search-updates")
+    def get_search_updates(project_id: str, category: str = "", source: str = "") -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            return search_updates.list_search_updates(project_dir, category=category, source=source)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/v1/projects/{project_id}/search-updates/sync")
+    def sync_project_search_updates(project_id: str) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            result = search_updates.sync_google_updates(project_dir)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        hub.publish({"type": "search-updates.updated", "project_id": project_id, "at": _timestamp()})
+        return result
+
+    @app.post("/api/v1/projects/{project_id}/search-updates", status_code=201)
+    def create_project_search_update(project_id: str, update: SearchUpdateCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            result = search_updates.add_search_update(
+                project_dir,
+                title=update.title,
+                started_at=update.started_at,
+                ended_at=update.ended_at,
+                category=update.category,
+                url=update.url,
+                summary=update.summary,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        hub.publish({"type": "search-updates.updated", "project_id": project_id, "at": _timestamp()})
+        return result
+
+    @app.delete("/api/v1/projects/{project_id}/search-updates/{event_id}")
+    def remove_project_search_update(project_id: str, event_id: str) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            result = search_updates.delete_search_update(project_dir, event_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=exc.args[0] if exc.args else str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        hub.publish({"type": "search-updates.updated", "project_id": project_id, "at": _timestamp()})
+        return result
 
     @app.post("/api/v1/projects/{project_id}/seo-changes", status_code=201)
     def create_seo_change(project_id: str, update: SeoChangeCreate) -> dict[str, Any]:

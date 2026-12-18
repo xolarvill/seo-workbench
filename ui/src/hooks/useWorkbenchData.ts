@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
-import { fetchFiles, fetchPresentationStatus, fetchProjects, fetchReportArchive, fetchSeoChanges, fetchTechAudit, fetchWorkspace } from "../api/client";
-import type { FileSummary, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangesResponse, TechAuditData, WorkbenchEvent, Workspace } from "../api/types";
+import { fetchFiles, fetchPresentationStatus, fetchProjects, fetchReportArchive, fetchSearchUpdates, fetchSeoChanges, fetchTechAudit, fetchWorkspace } from "../api/client";
+import type { FileSummary, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SearchUpdatesResponse, SeoChangesResponse, TechAuditData, WorkbenchEvent, Workspace } from "../api/types";
 
 export function useDebouncedValue<T>(value: T, delay = 250): T {
   const [debounced, setDebounced] = useState(value);
@@ -178,6 +178,24 @@ export function useTechAudit(projectId: string | null, refreshKey: number) {
   return { data, error, loading, refresh };
 }
 
+export function useSearchUpdates(projectId: string | null, refreshKey: number) {
+  const [data, setData] = useState<SearchUpdatesResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
+
+  const refresh = useCallback(() => {
+    if (!projectId) return;
+    const request = ++requestId.current;
+    fetchSearchUpdates(projectId)
+      .then((value) => { if (request === requestId.current) { setData(value); setError(null); } })
+      .catch((reason: Error) => { if (request === requestId.current) setError(reason.message); });
+  }, [projectId]);
+
+  useEffect(() => { requestId.current += 1; setData(null); setError(null); }, [projectId]);
+  useEffect(refresh, [refresh, refreshKey]);
+  return { data, error, refresh, setData };
+}
+
 export const WORKBENCH_EVENT_TYPES = [
   "browser.capture.saved",
   "content.updated",
@@ -188,7 +206,9 @@ export const WORKBENCH_EVENT_TYPES = [
   "job.finished",
   "job.started",
   "job.updated",
+  "plans.updated",
   "report.star.updated",
+  "search-updates.updated",
   "seo-change.created",
   "seo-change.evaluated",
   "seo-change.updated",

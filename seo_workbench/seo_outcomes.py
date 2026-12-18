@@ -12,6 +12,7 @@ from seo_workbench import state
 from seo_workbench.business_signals import METRICS as BUSINESS_METRICS
 from seo_workbench.gsc import collect_change_performance
 from seo_workbench.measurement_regimes import comparison_breaks
+from seo_workbench.search_updates import overlapping_updates
 from seo_workbench.seo_changes import get_change, list_changes
 from seo_workbench.statistics_history import load_daily_history, load_history_coverage
 from seo_workbench.statistics_methods import moving_block_did, moving_block_differences, percentile
@@ -104,6 +105,9 @@ def evaluate_change(
     if regime_breaks["gsc"]:
         gsc_check["comparable"] = False
         gsc_check["issues"].append("GSC measurement regime changed inside the outcome range")
+    external_confounders = overlapping_updates(
+        project_dir, start_date=comparison_start, end_date=comparison_end
+    )
     checks = {"gsc": gsc_check}
     if required_business and business_source.is_file():
         business = _read_json(business_source, "business signal artifact")
@@ -157,6 +161,7 @@ def evaluate_change(
         "interpretation": "Statistically bounded per-metric pre/post evidence; metrics without sufficient evidence are reported as insufficient_data instead of vetoing the outcome. Matched controls are observational when available. Concurrent demand, SERP, campaign, stock, price, and site changes may contribute.",
         "comparability": window_check,
         "measurement_regimes": regime_breaks,
+        "external_confounders": external_confounders,
         "metrics": {"previous": previous_metrics, "current": current_metrics, "delta": deltas},
         "expected_metric_signals": signals,
         "metric_verdicts": verdicts,

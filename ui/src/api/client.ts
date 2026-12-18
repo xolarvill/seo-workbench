@@ -972,3 +972,29 @@ export async function deletePlanItem(
     { method: "DELETE" },
   );
 }
+
+export async function fetchSearchUpdates(projectId: string): Promise<import("./types").SearchUpdatesResponse> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/search-updates`);
+}
+
+export async function syncSearchUpdates(
+  projectId: string,
+): Promise<import("./types").SearchUpdatesResponse & { synced_count: number; total_count: number }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/search-updates/sync`, { method: "POST" });
+}
+
+export async function createSearchUpdate(
+  projectId: string,
+  input: { title: string; started_at: string; ended_at?: string | null; category?: string; url?: string; summary?: string },
+): Promise<{ ok: boolean; event: import("./types").SearchUpdateRecord }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/search-updates`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteSearchUpdate(projectId: string, eventId: string): Promise<{ ok: boolean; deleted_event_id: string }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/search-updates/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+  });
+}
