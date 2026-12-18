@@ -73,7 +73,7 @@ from seo_workbench.presentation import (
 )
 from seo_workbench.report_archive import REPORT_CATEGORIES, list_report_archive, scaffold_weekly_report
 from seo_workbench.seo_changes import CHANGE_STATUSES, CHANGE_TYPES, list_changes, record_change, update_change_status
-from seo_workbench import geo_sheet
+from seo_workbench import geo_sheet, plans_board
 from seo_workbench.seo_outcomes import evaluate_change, evaluate_change_with_fresh_gsc
 from seo_workbench.statistics_pipeline import collect_statistics
 from seo_workbench.technology import collect_from_state as collect_technology_from_state
@@ -1491,6 +1491,193 @@ def cmd_changes_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_json_arg(raw: str) -> Any:
+    text = raw.strip()
+    if text.startswith("@"):
+        file_path = Path(text[1:])
+        text = file_path.read_text(encoding="utf-8")
+    return json.loads(text)
+
+
+def cmd_plans(args: argparse.Namespace) -> int:
+    command = getattr(args, "plans_command", "")
+    base_revision = getattr(args, "base_revision", None)
+    try:
+        if command == "list":
+            result = plans_board.list_plans(
+                args.project_dir,
+                status=args.status or "",
+                goal=args.goal or "",
+                source=args.source or "",
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(f"{result['count']} plans")
+            for plan in result["plans"]:
+                counts = plan.get("item_counts") or {}
+                src = " / ".join(p for p in (plan.get("source_agent"), plan.get("skill")) if p) or "unspecified"
+                print(f"  {plan['id']}  [{plan['status']}]  {plan['title']}  (goal: {plan['goal']} · {src} · {counts.get('total', 0)} items)")
+            return 0
+
+        if command == "add":
+            items = _load_json_arg(args.items_json) if args.items_json else None
+            result = plans_board.add_plan(
+                args.project_dir,
+                title=args.title,
+                goal=args.goal,
+                source_agent=args.source or "",
+                skill=args.skill or "",
+                status=args.status or "proposed",
+                summary=args.summary or "",
+                goal_key=args.goal_key or "",
+                evidence_refs=args.evidence or [],
+                notes=args.notes or "",
+                items=items,
+                base_revision=base_revision,
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            plan = result["plan"]
+            print(f"{plan['id']}: {plan['title']} [{plan['status']}] ({len(result['items'])} items)")
+            return 0
+
+        if command == "update":
+            patch: dict[str, Any] = {}
+            for field in ("title", "goal", "goal_key", "source", "skill", "status", "summary", "notes"):
+                val = getattr(args, field, None)
+                if val is not None:
+                    patch["source_agent" if field == "source" else field] = val
+            if getattr(args, "evidence", None) is not None:
+                patch["evidence_refs"] = args.evidence
+            result = plans_board.update_plan(
+                args.project_dir,
+                args.plan_id,
+                patch,
+                supersede_siblings=bool(getattr(args, "supersede_siblings", False)),
+                base_revision=base_revision,
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(f"{result['plan']['id']}: {result['plan']['status']}")
+            return 0
+
+        if command == "delete":
+            result = plans_board.delete_plan(
+                args.project_dir,
+                args.plan_id,
+                delete_items=not bool(getattr(args, "keep_items", False)),
+                base_revision=base_revision,
+            )
+            if args.json_output:
+                print_json(result)
+                return 0
+            print(f"deleted {result['deleted_plan_id']} ({result['deleted_items']} items)")
+            return 0
+
+        if command == "compare":
+            plan_ids = [item.strip() for item in (args.ids or "").split(",") if item.strip()] or None
+            result = plans_board.compare_plans(args.project_dir, goal=args.goal or "", plan_ids=plan_ids)
+            if args.json_output:
+                print_json(result)
+                return 0
+            for group in result["groups"]:
+                print(f"Goal: {group['goal']} ({group['goal_key']})")
+                for plan in group["plans"]:
+                    counts = plan.get("item_counts") or {}
+                    print(f"  {plan['id']}  [{plan['status']}]  {plan['title']}  ({plan.get('source_agent') or 'agent'}: {counts.get('total', 0)} items)")
+            return 0
+
+        if command == "items":
+            subcmd_name = getattr(args, "items_command", "")
+            if subcmd_name == "list":
+                result = plans_board.list_items(
+                    args.project_dir,
+                    plan_id=args.plan or "",
+                    status=args.status or "",
+                    leverage=args.leverage or "",
+                    source=args.source or "",
+                    priority=args.priority or "",
+                    owner=args.owner or "",
+                    url=args.url or "",
+                    keyword=args.keyword or "",
+                    query=args.query or "",
+                )
+                if args.json_output:
+                    print_json(result)
+                    return 0
+                print(f"{result['count']} items")
+                for item in result["items"]:
+                    print(f"  {item['id']}  [{item['status']}]  [{item['leverage']}]  ({item['priority']})  {item['title']}")
+                return 0
+
+            if subcmd_name == "add":
+                result = plans_board.add_item(
+                    args.project_dir,
+                    plan_id=args.plan,
+                    title=args.title,
+                    description=args.description or "",
+                    leverage=args.leverage or "OWN",
+                    status=args.status or "proposed",
+                    priority=args.priority or "medium",
+                    owner=args.owner or "",
+                    urls=args.url or [],
+                    keywords=args.keyword or [],
+                    change_ids=args.change_id or [],
+                    evidence_refs=args.evidence or [],
+                    actor=args.actor or "",
+                    note=args.note or "",
+                    base_revision=base_revision,
+                )
+                if args.json_output:
+                    print_json(result)
+                    return 0
+                item = result["item"]
+                print(f"{item['id']}: {item['title']} [{item['status']}]")
+                return 0
+
+            if subcmd_name == "update":
+                patch = {}
+                for field in ("title", "description", "status", "priority", "leverage", "owner"):
+                    val = getattr(args, field, None)
+                    if val is not None:
+                        patch[field] = val
+                if getattr(args, "add_url", None):
+                    patch["add_urls"] = args.add_url
+                if getattr(args, "add_keyword", None):
+                    patch["add_keywords"] = args.add_keyword
+                if getattr(args, "add_change_id", None):
+                    patch["add_change_ids"] = args.add_change_id
+                result = plans_board.update_item(
+                    args.project_dir,
+                    args.item_id,
+                    patch,
+                    actor=args.actor or "",
+                    note=args.note or "",
+                    base_revision=base_revision,
+                )
+                if args.json_output:
+                    print_json(result)
+                    return 0
+                item = result["item"]
+                print(f"{item['id']}: {item['status']}")
+                return 0
+
+            if subcmd_name == "delete":
+                result = plans_board.delete_item(args.project_dir, args.item_id, base_revision=base_revision)
+                if args.json_output:
+                    print_json(result)
+                    return 0
+                print(f"deleted {result['deleted_item_id']}")
+                return 0
+    except KeyError as exc:
+        raise ValueError(exc.args[0] if exc.args else str(exc)) from exc
+
+    raise ValueError(f"unsupported plans subcommand: {command}")
+
+
 def cmd_geo(args: argparse.Namespace) -> int:
     command = getattr(args, "geo_command", "")
     base_revision = getattr(args, "base_revision", None)
@@ -2408,6 +2595,117 @@ def build_parser() -> argparse.ArgumentParser:
     changes_evaluate.add_argument("--business-json", type=Path, help="Explicit business-signals artifact path")
     changes_evaluate.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     changes_evaluate.set_defaults(func=cmd_changes_evaluate)
+
+    plans = subcmd(sub, "plans", "Manage persistent strategy plans and trackable action items")
+    plans_sub = plans.add_subparsers(dest="plans_command", required=True)
+
+    plans_list = subcmd(plans_sub, "list", "List stored strategy plans")
+    plans_list.add_argument("--status", choices=plans_board.PLAN_STATUSES, help="Filter plans by status")
+    plans_list.add_argument("--goal", help="Filter plans by goal or goal key substring")
+    plans_list.add_argument("--source", help="Filter plans by source agent or skill")
+    plans_list.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_list.set_defaults(func=cmd_plans)
+
+    plans_add = subcmd(plans_sub, "add", "Add a strategy plan and optional initial tasks")
+    plans_add.add_argument("--title", required=True, help="Plan title")
+    plans_add.add_argument("--goal", required=True, help="Target commercial or SEO goal")
+    plans_add.add_argument("--source", help="Originating agent or author identifier")
+    plans_add.add_argument("--skill", help="Originating skill name")
+    plans_add.add_argument("--status", choices=plans_board.PLAN_STATUSES, default="proposed", help="Initial plan status (default: proposed)")
+    plans_add.add_argument("--summary", help="Concise strategy summary and thesis")
+    plans_add.add_argument("--goal-key", dest="goal_key", help="Canonical key grouping competing plans for the same goal")
+    plans_add.add_argument("--evidence", action="append", default=[], help="Supporting report path or URL; repeat for multiple")
+    plans_add.add_argument("--notes", help="Additional operator notes")
+    plans_add.add_argument("--items-json", dest="items_json", help="JSON array of initial tasks (or @path/to/items.json)")
+    plans_add.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_add.set_defaults(func=cmd_plans)
+
+    plans_update = subcmd(plans_sub, "update", "Update a strategy plan's metadata or status")
+    plans_update.add_argument("plan_id", help="Plan identifier")
+    plans_update.add_argument("--title", help="Updated plan title")
+    plans_update.add_argument("--goal", help="Updated plan goal")
+    plans_update.add_argument("--goal-key", dest="goal_key", help="Updated goal grouping key")
+    plans_update.add_argument("--source", help="Updated originating agent or author")
+    plans_update.add_argument("--skill", help="Updated originating skill")
+    plans_update.add_argument("--status", choices=plans_board.PLAN_STATUSES, help="New plan status")
+    plans_update.add_argument("--summary", help="Updated summary")
+    plans_update.add_argument("--notes", help="Updated notes")
+    plans_update.add_argument("--evidence", action="append", default=None, help="Replace evidence references; repeat for multiple")
+    plans_update.add_argument("--supersede-siblings", action="store_true", help="Mark competing plans with the same goal key as superseded when activating")
+    plans_update.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_update.set_defaults(func=cmd_plans)
+
+    plans_delete = subcmd(plans_sub, "delete", "Delete a strategy plan")
+    plans_delete.add_argument("plan_id", help="Plan identifier")
+    plans_delete.add_argument("--keep-items", action="store_true", help="Keep child tasks instead of deleting them with the plan")
+    plans_delete.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_delete.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_delete.set_defaults(func=cmd_plans)
+
+    plans_compare = subcmd(plans_sub, "compare", "Compare competing strategy plans grouped by goal")
+    plans_compare.add_argument("--goal", help="Filter comparison by goal or goal key substring")
+    plans_compare.add_argument("--ids", help="Comma-separated list of plan IDs to compare")
+    plans_compare.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_compare.set_defaults(func=cmd_plans)
+
+    plans_items = subcmd(plans_sub, "items", "List, add, update, or delete strategy tasks")
+    plans_items_sub = plans_items.add_subparsers(dest="items_command", required=True)
+
+    plans_items_list = subcmd(plans_items_sub, "list", "List strategy board tasks with filters")
+    plans_items_list.add_argument("--plan", help="Filter by plan ID")
+    plans_items_list.add_argument("--status", choices=plans_board.ITEM_STATUSES, help="Filter by task status")
+    plans_items_list.add_argument("--leverage", help="Filter by leverage category (OWN, CLAIM, EARN, CORRECT, or custom)")
+    plans_items_list.add_argument("--source", help="Filter by source agent or skill")
+    plans_items_list.add_argument("--priority", choices=plans_board.ITEM_PRIORITIES, help="Filter by priority")
+    plans_items_list.add_argument("--owner", help="Filter by owner")
+    plans_items_list.add_argument("--url", help="Filter by target URL substring")
+    plans_items_list.add_argument("--keyword", help="Filter by target keyword substring")
+    plans_items_list.add_argument("--query", help="Free-text search across title, description, URLs, and keywords")
+    plans_items_list.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_items_list.set_defaults(func=cmd_plans)
+
+    plans_items_add = subcmd(plans_items_sub, "add", "Add a task item to an existing strategy plan")
+    plans_items_add.add_argument("--plan", required=True, help="Parent plan identifier")
+    plans_items_add.add_argument("--title", required=True, help="Task title")
+    plans_items_add.add_argument("--description", help="Detailed action specification")
+    plans_items_add.add_argument("--leverage", default="OWN", help="Leverage category: OWN, CLAIM, EARN, CORRECT, or custom")
+    plans_items_add.add_argument("--status", choices=plans_board.ITEM_STATUSES, default="proposed", help="Initial status (default: proposed)")
+    plans_items_add.add_argument("--priority", choices=plans_board.ITEM_PRIORITIES, default="medium", help="Priority (default: medium)")
+    plans_items_add.add_argument("--owner", help="Assigned owner")
+    plans_items_add.add_argument("--url", action="append", default=[], help="Target page URL; repeat for multiple")
+    plans_items_add.add_argument("--keyword", action="append", default=[], help="Target keyword; repeat for multiple")
+    plans_items_add.add_argument("--change-id", dest="change_id", action="append", default=[], help="Linked seo-changes ledger ID; repeat for multiple")
+    plans_items_add.add_argument("--evidence", action="append", default=[], help="Supporting report path or URL; repeat for multiple")
+    plans_items_add.add_argument("--actor", help="Author or agent recording the task")
+    plans_items_add.add_argument("--note", help="Initial history note")
+    plans_items_add.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_items_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_items_add.set_defaults(func=cmd_plans)
+
+    plans_items_update = subcmd(plans_items_sub, "update", "Update a strategy task item")
+    plans_items_update.add_argument("item_id", help="Task item identifier")
+    plans_items_update.add_argument("--title", help="New task title")
+    plans_items_update.add_argument("--description", help="New task description")
+    plans_items_update.add_argument("--status", choices=plans_board.ITEM_STATUSES, help="New task status")
+    plans_items_update.add_argument("--priority", choices=plans_board.ITEM_PRIORITIES, help="New task priority")
+    plans_items_update.add_argument("--leverage", help="New leverage category")
+    plans_items_update.add_argument("--owner", help="Assigned owner")
+    plans_items_update.add_argument("--add-url", dest="add_url", action="append", default=[], help="Append a target URL; repeat for multiple")
+    plans_items_update.add_argument("--add-keyword", dest="add_keyword", action="append", default=[], help="Append a target keyword; repeat for multiple")
+    plans_items_update.add_argument("--add-change-id", dest="add_change_id", action="append", default=[], help="Link a shipped seo-changes ID; repeat for multiple")
+    plans_items_update.add_argument("--actor", help="Agent or person making this update")
+    plans_items_update.add_argument("--note", help="Status change or progress note")
+    plans_items_update.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_items_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_items_update.set_defaults(func=cmd_plans)
+
+    plans_items_delete = subcmd(plans_items_sub, "delete", "Delete a strategy task item")
+    plans_items_delete.add_argument("item_id", help="Task item identifier")
+    plans_items_delete.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
+    plans_items_delete.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
+    plans_items_delete.set_defaults(func=cmd_plans)
 
     geo = subcmd(sub, "geo", "Edit the GEO base-question sheet and record manual anonymous AI answer captures")
     geo_sub = geo.add_subparsers(dest="geo_command", required=True)

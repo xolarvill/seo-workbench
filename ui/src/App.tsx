@@ -22,7 +22,8 @@ const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
 const KeywordsWorkbenchPage = lazy(() => import("./features/keywords/KeywordsWorkbenchPage").then((module) => ({ default: module.KeywordsWorkbenchPage })));
 const GeoWorkbenchPage = lazy(() => import("./features/geo/GeoWorkbenchPage").then((module) => ({ default: module.GeoWorkbenchPage })));
-const VIEWS = new Set<ViewName>(["overview", "timeline", "owners", "keywords", "geo", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
+const PlansPage = lazy(() => import("./features/plans/PlansPage").then((module) => ({ default: module.PlansPage })));
+const VIEWS = new Set<ViewName>(["overview", "timeline", "plans", "owners", "keywords", "geo", "pages", "link-building", "statistics", "workflow", "content", "reports", "audits", "integrations", "tutorials"]);
 const PAGE_SECTIONS = new Set<PageSection>(["actions", "inventory", "links", "issues"]);
 const WORKBENCH_MIN_WIDTH = 1100;
 const WORKBENCH_MIN_HEIGHT = 640;
@@ -339,6 +340,7 @@ export function App() {
           ) : null}
           {activeView === "reports" ? <ReportsPage projectId={selectedProject} jobs={jobs} refreshKey={refreshKey} section={activeReportSection} onOpenFile={openFile} onRunContentAction={runContentAction} onRunPresentation={() => runAuditAction("presentation-weekly")} /> : null}
           {activeView === "timeline" ? <TimelinePage projectId={selectedProject} refreshKey={refreshKey} /> : null}
+          {activeView === "plans" ? <Suspense fallback={<div className="loading-screen"><span>Opening plans board</span></div>}><PlansPage projectId={selectedProject} refreshKey={refreshKey} onOpenFile={openFile} /></Suspense> : null}
           {activeView === "audits" ? (
             <TechnicalAuditSchedule projectId={selectedProject} refreshKey={refreshKey} />
           ) : null}

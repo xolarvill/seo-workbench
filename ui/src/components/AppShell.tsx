@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  ClipboardList,
   Clock3,
   FileChartColumn,
   FileText,
@@ -56,7 +57,7 @@ const navItemClass = "flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5
 const navIdleClass = "text-ink-muted hover:bg-surface-soft hover:text-ink";
 const navActiveClass = "bg-surface-soft font-semibold text-ink";
 
-export type ViewName = "overview" | "timeline" | "owners" | "keywords" | "geo" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
+export type ViewName = "overview" | "timeline" | "plans" | "owners" | "keywords" | "geo" | "pages" | "link-building" | "statistics" | "workflow" | "content" | "reports" | "audits" | "integrations" | "tutorials";
 export type AuditSection = "automation";
 export type PageSection = "actions" | "inventory" | "links" | "issues";
 export type KeywordSection = "pool" | "clusters" | "research";
@@ -92,6 +93,7 @@ type NavigationItem = { id: ViewName; label: string; icon: LucideIcon; section?:
 const navigation: NavigationItem[] = [
   { id: "overview", label: "Home", icon: House },
   { id: "timeline", label: "Timeline", icon: GitCommitVertical },
+  { id: "plans", label: "Plans", icon: ClipboardList },
   { id: "pages", label: "Pages", icon: PanelsTopLeft },
   { id: "owners", label: "Page owners", icon: UserRound },
   { id: "keywords", label: "Keywords", icon: Tags },

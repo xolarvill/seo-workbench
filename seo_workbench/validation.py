@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from seo_workbench.content_pipeline import validate_queue_item
-from seo_workbench import geo_sheet, state
+from seo_workbench import geo_sheet, plans_board, state
 
 
 VALID_PROJECT_TYPES = {"shopify", "shopify-headless", "general", "existing", ""}
@@ -81,4 +81,13 @@ def validate_project(project_dir: Path) -> dict[str, Any]:
         else:
             for problem in geo_sheet.validate_geo_sheet(geo_data):
                 issues.append(_issue("error", "geo_sheet.invalid", problem, geo_sheet.STORE_PATH))
+    plans_path = state.safe_project_path(project_dir, plans_board.STORE_PATH)
+    if plans_path.exists():
+        try:
+            plans_data = state.read_json(plans_path)
+        except (OSError, ValueError) as exc:
+            issues.append(_issue("error", "plans_board.invalid_json", str(exc), plans_board.STORE_PATH))
+        else:
+            for problem in plans_board.validate_plans_board(plans_data):
+                issues.append(_issue("error", "plans_board.invalid", problem, plans_board.STORE_PATH))
     return {"ok": not any(issue["severity"] == "error" for issue in issues), "issues": issues}

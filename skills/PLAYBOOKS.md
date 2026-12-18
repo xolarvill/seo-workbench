@@ -22,7 +22,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
 3. **Run targeted specialist checks only where findings point**
    - Skills: [technical-audit](technical-audit/SKILL.md) for crawling/indexing/SSR parity, [headless-precheck](headless-precheck/SKILL.md) for raw vs. rendered diffs, [sitemap](sitemap/SKILL.md) for sitemap coverage, and [page-audit](page-audit/SKILL.md) for representative template pages.
 4. **Persist tracked issues and action plan**
-   - Command: `./seo --project <id> tech-audit issues list --status open --json` (update status/owner via `tech-audit issues status`, or log content/page actions in the project report).
+   - Command: `./seo --project <id> tech-audit issues list --status open --json` (update status/owner via `tech-audit issues status`) and save multi-step remediation plans via `./seo --project <id> plans add --title "..." --goal "..." --skill site-audit --items-json ... --json`.
 
 **Stop / done:** `FATAL` issues are isolated with concrete fixes and verification checks; `REVENUE` blockers sit at the top of the report/ledger; uncollected coverage is separated from confirmed defects.
 
@@ -135,7 +135,7 @@ Use these playbooks when a user goal spans discovery, diagnosis, execution, and 
      - **EARN**: editorial mentions, reviews, roundups, videos, and community threads—prioritizing placements that influence multiple buying questions.
      - **CORRECT**: inaccurate, outdated, or conflicting brand facts on owned mirrors or third-party pages.
    - Rank every opportunity by **commercial impact**, **number of buying questions affected**, **strength of supporting evidence**, **implementation difficulty**, and **time required to execute**.
-   - When strategy or roadmap output is requested, assemble a concrete **time-boxed execution plan** (typically 30–60 days; optionally hand off broader site sequencing to [seo-plan](seo-plan/SKILL.md)) listing exact URLs, content briefs, claimable profiles, target publications/threads, technical fixes, and measurable objectives.
+   - When strategy or roadmap output is requested, assemble a concrete **time-boxed execution plan** (typically 30–60 days; optionally hand off broader site sequencing to [seo-plan](seo-plan/SKILL.md)) listing exact URLs, content briefs, claimable profiles, target publications/threads, technical fixes, and measurable objectives, and persist it to the Plans board (`./seo --project <id> plans add --title "..." --goal "..." --skill aeo-strategy --evidence <report> --items-json ... --json`).
 5. **Execute authorized on-site updates and prepare human-reviewable off-site queues**
    - On-site (`OWN` / owned `CORRECT`, applying [reader-experience-review](reader-experience-review/SKILL.md) to all reader-facing prose):
      - Existing page ranks top 5 with an observable direct-answer or snippet slot → [featured-snippet-optimizer](featured-snippet-optimizer/SKILL.md) (self-contained answer block) + [improve-content](improve-content/SKILL.md)

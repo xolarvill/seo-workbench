@@ -902,3 +902,73 @@ export async function deleteGeoObservation(projectId: string, questionId: string
     { method: "DELETE" },
   );
 }
+
+export async function fetchPlansBoard(projectId: string): Promise<import("./types").PlansBoardResponse> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/plans`);
+}
+
+export async function createPlan(
+  projectId: string,
+  input: import("./types").PlanCreateInput,
+): Promise<{ ok: boolean; plan: import("./types").PlanRecord; items: import("./types").PlanItemRecord[]; revision: string }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/plans`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updatePlan(
+  projectId: string,
+  planId: string,
+  patch: import("./types").PlanUpdateInput,
+): Promise<{ ok: boolean; plan: import("./types").PlanRecord; revision: string }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(planId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePlan(
+  projectId: string,
+  planId: string,
+  baseRevision?: string,
+): Promise<{ ok: boolean; deleted_plan_id: string; deleted_items: number; revision: string }> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(planId)}${query ? `?${query}` : ""}`,
+    { method: "DELETE" },
+  );
+}
+
+export async function createPlanItem(
+  projectId: string,
+  input: import("./types").PlanItemCreateInput,
+): Promise<{ ok: boolean; item: import("./types").PlanItemRecord; revision: string }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/plans/items`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updatePlanItem(
+  projectId: string,
+  itemId: string,
+  patch: import("./types").PlanItemUpdateInput,
+): Promise<{ ok: boolean; item: import("./types").PlanItemRecord; revision: string }> {
+  return request(`/api/v1/projects/${encodeURIComponent(projectId)}/plans/items/${encodeURIComponent(itemId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePlanItem(
+  projectId: string,
+  itemId: string,
+  baseRevision?: string,
+): Promise<{ ok: boolean; deleted_item_id: string; revision: string }> {
+  const query = queryString({ base_revision: baseRevision });
+  return request(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/plans/items/${encodeURIComponent(itemId)}${query ? `?${query}` : ""}`,
+    { method: "DELETE" },
+  );
+}

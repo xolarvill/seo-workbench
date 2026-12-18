@@ -1350,3 +1350,140 @@ export type GeoMetricsView = {
   cited_domains: GeoCitedDomain[];
   revision: string;
 };
+
+export type PlanStatus = "proposed" | "active" | "superseded" | "archived";
+export type PlanItemStatus = "proposed" | "accepted" | "in_progress" | "blocked" | "done";
+export type PlanItemPriority = "critical" | "high" | "medium" | "low";
+
+export type PlanHistoryEntry = {
+  at: string;
+  from_status: string | null;
+  to_status: string;
+  actor: string;
+  note: string;
+};
+
+export type PlanItemRecord = {
+  id: string;
+  plan_id: string;
+  plan_title?: string;
+  source_agent?: string;
+  skill?: string;
+  title: string;
+  description: string;
+  leverage: string;
+  status: PlanItemStatus;
+  priority: PlanItemPriority;
+  owner: string;
+  urls: string[];
+  keywords: string[];
+  change_ids: string[];
+  evidence_refs: string[];
+  created_at: string;
+  updated_at: string;
+  history: PlanHistoryEntry[];
+};
+
+export type PlanRecord = {
+  id: string;
+  title: string;
+  goal: string;
+  goal_key: string;
+  source_agent: string;
+  skill: string;
+  status: PlanStatus;
+  summary: string;
+  evidence_refs: string[];
+  notes: string;
+  created_at: string;
+  updated_at: string;
+  item_counts?: Record<string, number>;
+};
+
+export type LinkedChangeSummary = {
+  id: string;
+  status: string;
+  changed_at: string;
+  hypothesis: string;
+  change_type: string;
+};
+
+export type PlansBoardResponse = {
+  ok: boolean;
+  schema_version: string;
+  collection_status: string;
+  store_path: string;
+  revision: string;
+  updated_at: string;
+  plans: PlanRecord[];
+  items: PlanItemRecord[];
+  linked_changes: Record<string, LinkedChangeSummary>;
+  summary: {
+    plans: number;
+    active_plans: number;
+    items: number;
+    by_status: Record<string, number>;
+    by_leverage: Record<string, number>;
+  };
+};
+
+export type PlanCreateInput = {
+  title: string;
+  goal: string;
+  goal_key?: string;
+  source_agent?: string;
+  skill?: string;
+  status?: PlanStatus;
+  summary?: string;
+  evidence_refs?: string[];
+  notes?: string;
+  base_revision?: string;
+};
+
+export type PlanUpdateInput = {
+  title?: string;
+  goal?: string;
+  goal_key?: string;
+  source_agent?: string;
+  skill?: string;
+  status?: PlanStatus;
+  summary?: string;
+  evidence_refs?: string[];
+  notes?: string;
+  supersede_siblings?: boolean;
+  base_revision?: string;
+};
+
+export type PlanItemCreateInput = {
+  plan_id: string;
+  title: string;
+  description?: string;
+  leverage?: string;
+  status?: PlanItemStatus;
+  priority?: PlanItemPriority;
+  owner?: string;
+  urls?: string[];
+  keywords?: string[];
+  change_ids?: string[];
+  evidence_refs?: string[];
+  actor?: string;
+  note?: string;
+  base_revision?: string;
+};
+
+export type PlanItemUpdateInput = {
+  plan_id?: string;
+  title?: string;
+  description?: string;
+  leverage?: string;
+  status?: PlanItemStatus;
+  priority?: PlanItemPriority;
+  owner?: string;
+  urls?: string[];
+  keywords?: string[];
+  change_ids?: string[];
+  evidence_refs?: string[];
+  actor?: string;
+  note?: string;
+  base_revision?: string;
+};

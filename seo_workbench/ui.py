@@ -28,7 +28,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from watchfiles import Change, awatch
 
-from seo_workbench import geo_sheet, state
+from seo_workbench import geo_sheet, plans_board, state
 from seo_workbench.backlinks import BacklinkViewQuery, query_backlink_workspace
 from seo_workbench.content_indexing import list_due_for_indexing
 from seo_workbench.content_ops import build_content_ops
@@ -424,6 +424,76 @@ class GeoQuestionUpdate(BaseModel):
     family: str | None = Field(default=None, max_length=80)
     branded: bool | None = None
     note: str | None = Field(default=None, max_length=4_000)
+
+
+class PlanCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str = Field(min_length=1, max_length=240)
+    goal: str = Field(min_length=1, max_length=240)
+    goal_key: str = Field(default="", max_length=120)
+    source_agent: str = Field(default="", max_length=240)
+    skill: str = Field(default="", max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] = "proposed"
+    summary: str = Field(default="", max_length=4_000)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    notes: str = Field(default="", max_length=4_000)
+    items: list[dict[str, Any]] | None = None
+
+
+class PlanUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    goal: str | None = Field(default=None, min_length=1, max_length=240)
+    goal_key: str | None = Field(default=None, max_length=120)
+    source_agent: str | None = Field(default=None, max_length=240)
+    skill: str | None = Field(default=None, max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] | None = None
+    summary: str | None = Field(default=None, max_length=4_000)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=4_000)
+    supersede_siblings: bool = False
+
+
+class PlanItemCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=4_000)
+    leverage: str = Field(default="OWN", max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] = "proposed"
+    priority: Literal["critical", "high", "medium", "low"] = "medium"
+    owner: str = Field(default="", max_length=240)
+    urls: list[str] = Field(default_factory=list, max_length=100)
+    keywords: list[str] = Field(default_factory=list, max_length=100)
+    change_ids: list[str] = Field(default_factory=list, max_length=100)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
+
+
+class PlanItemUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str | None = Field(default=None, min_length=1, max_length=80)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    description: str | None = Field(default=None, max_length=4_000)
+    leverage: str | None = Field(default=None, max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] | None = None
+    priority: Literal["critical", "high", "medium", "low"] | None = None
+    owner: str | None = Field(default=None, max_length=240)
+    urls: list[str] | None = Field(default=None, max_length=100)
+    keywords: list[str] | None = Field(default=None, max_length=100)
+    change_ids: list[str] | None = Field(default=None, max_length=100)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
     set_id: str | None = Field(default=None, max_length=128)
 
 
@@ -450,6 +520,76 @@ class GeoSetUpdate(BaseModel):
     base_revision: str = Field(pattern=REVISION_PATTERN)
     name: str | None = Field(default=None, max_length=80)
     note: str | None = Field(default=None, max_length=4_000)
+
+
+class PlanCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str = Field(min_length=1, max_length=240)
+    goal: str = Field(min_length=1, max_length=240)
+    goal_key: str = Field(default="", max_length=120)
+    source_agent: str = Field(default="", max_length=240)
+    skill: str = Field(default="", max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] = "proposed"
+    summary: str = Field(default="", max_length=4_000)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    notes: str = Field(default="", max_length=4_000)
+    items: list[dict[str, Any]] | None = None
+
+
+class PlanUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    goal: str | None = Field(default=None, min_length=1, max_length=240)
+    goal_key: str | None = Field(default=None, max_length=120)
+    source_agent: str | None = Field(default=None, max_length=240)
+    skill: str | None = Field(default=None, max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] | None = None
+    summary: str | None = Field(default=None, max_length=4_000)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=4_000)
+    supersede_siblings: bool = False
+
+
+class PlanItemCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=4_000)
+    leverage: str = Field(default="OWN", max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] = "proposed"
+    priority: Literal["critical", "high", "medium", "low"] = "medium"
+    owner: str = Field(default="", max_length=240)
+    urls: list[str] = Field(default_factory=list, max_length=100)
+    keywords: list[str] = Field(default_factory=list, max_length=100)
+    change_ids: list[str] = Field(default_factory=list, max_length=100)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
+
+
+class PlanItemUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str | None = Field(default=None, min_length=1, max_length=80)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    description: str | None = Field(default=None, max_length=4_000)
+    leverage: str | None = Field(default=None, max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] | None = None
+    priority: Literal["critical", "high", "medium", "low"] | None = None
+    owner: str | None = Field(default=None, max_length=240)
+    urls: list[str] | None = Field(default=None, max_length=100)
+    keywords: list[str] | None = Field(default=None, max_length=100)
+    change_ids: list[str] | None = Field(default=None, max_length=100)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
     goal: Literal["", "recommendation", "citation", "mixed"] | None = None
 
 
@@ -480,6 +620,76 @@ class GeoEngineUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=4_000)
 
 
+class PlanCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str = Field(min_length=1, max_length=240)
+    goal: str = Field(min_length=1, max_length=240)
+    goal_key: str = Field(default="", max_length=120)
+    source_agent: str = Field(default="", max_length=240)
+    skill: str = Field(default="", max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] = "proposed"
+    summary: str = Field(default="", max_length=4_000)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    notes: str = Field(default="", max_length=4_000)
+    items: list[dict[str, Any]] | None = None
+
+
+class PlanUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    goal: str | None = Field(default=None, min_length=1, max_length=240)
+    goal_key: str | None = Field(default=None, max_length=120)
+    source_agent: str | None = Field(default=None, max_length=240)
+    skill: str | None = Field(default=None, max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] | None = None
+    summary: str | None = Field(default=None, max_length=4_000)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=4_000)
+    supersede_siblings: bool = False
+
+
+class PlanItemCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=4_000)
+    leverage: str = Field(default="OWN", max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] = "proposed"
+    priority: Literal["critical", "high", "medium", "low"] = "medium"
+    owner: str = Field(default="", max_length=240)
+    urls: list[str] = Field(default_factory=list, max_length=100)
+    keywords: list[str] = Field(default_factory=list, max_length=100)
+    change_ids: list[str] = Field(default_factory=list, max_length=100)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
+
+
+class PlanItemUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str | None = Field(default=None, min_length=1, max_length=80)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    description: str | None = Field(default=None, max_length=4_000)
+    leverage: str | None = Field(default=None, max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] | None = None
+    priority: Literal["critical", "high", "medium", "low"] | None = None
+    owner: str | None = Field(default=None, max_length=240)
+    urls: list[str] | None = Field(default=None, max_length=100)
+    keywords: list[str] | None = Field(default=None, max_length=100)
+    change_ids: list[str] | None = Field(default=None, max_length=100)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
+
+
 class GeoObservationSave(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -494,6 +704,76 @@ class GeoObservationSave(BaseModel):
     capture: dict[str, Any] | None = None
     captured_at: str | None = Field(default=None, max_length=64)
     note: str | None = Field(default=None, max_length=4_000)
+
+
+class PlanCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str = Field(min_length=1, max_length=240)
+    goal: str = Field(min_length=1, max_length=240)
+    goal_key: str = Field(default="", max_length=120)
+    source_agent: str = Field(default="", max_length=240)
+    skill: str = Field(default="", max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] = "proposed"
+    summary: str = Field(default="", max_length=4_000)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    notes: str = Field(default="", max_length=4_000)
+    items: list[dict[str, Any]] | None = None
+
+
+class PlanUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    goal: str | None = Field(default=None, min_length=1, max_length=240)
+    goal_key: str | None = Field(default=None, max_length=120)
+    source_agent: str | None = Field(default=None, max_length=240)
+    skill: str | None = Field(default=None, max_length=240)
+    status: Literal["proposed", "active", "superseded", "archived"] | None = None
+    summary: str | None = Field(default=None, max_length=4_000)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=4_000)
+    supersede_siblings: bool = False
+
+
+class PlanItemCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=4_000)
+    leverage: str = Field(default="OWN", max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] = "proposed"
+    priority: Literal["critical", "high", "medium", "low"] = "medium"
+    owner: str = Field(default="", max_length=240)
+    urls: list[str] = Field(default_factory=list, max_length=100)
+    keywords: list[str] = Field(default_factory=list, max_length=100)
+    change_ids: list[str] = Field(default_factory=list, max_length=100)
+    evidence_refs: list[str] = Field(default_factory=list, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
+
+
+class PlanItemUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_revision: str | None = Field(default=None, pattern=REVISION_PATTERN)
+    plan_id: str | None = Field(default=None, min_length=1, max_length=80)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    description: str | None = Field(default=None, max_length=4_000)
+    leverage: str | None = Field(default=None, max_length=40)
+    status: Literal["proposed", "accepted", "in_progress", "blocked", "done"] | None = None
+    priority: Literal["critical", "high", "medium", "low"] | None = None
+    owner: str | None = Field(default=None, max_length=240)
+    urls: list[str] | None = Field(default=None, max_length=100)
+    keywords: list[str] | None = Field(default=None, max_length=100)
+    change_ids: list[str] | None = Field(default=None, max_length=100)
+    evidence_refs: list[str] | None = Field(default=None, max_length=100)
+    actor: str = Field(default="", max_length=240)
+    note: str = Field(default="", max_length=4_000)
 
 
 class TechnicalIssueStatusUpdate(BaseModel):
@@ -2972,6 +3252,125 @@ def create_app(
         return _geo_mutate(
             project_id,
             lambda: geo_sheet.delete_observation(project_dir, question_id, engine_id, base_revision),
+        )
+
+    def _plans_mutate(project_id: str, callback: Any) -> dict[str, Any]:
+        try:
+            result = callback()
+        except plans_board.RevisionConflictError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "revision_conflict", "current_revision": exc.current_revision},
+            ) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=exc.args[0] if exc.args else str(exc)) from exc
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        hub.publish({"type": "plans.updated", "project_id": project_id, "at": _timestamp()})
+        return result
+
+    @app.get("/api/v1/projects/{project_id}/plans")
+    def get_plans_board(project_id: str) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        try:
+            return plans_board.board_view(project_dir)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/v1/projects/{project_id}/plans", status_code=201)
+    def create_plan(project_id: str, update: PlanCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.add_plan(
+                project_dir,
+                title=update.title,
+                goal=update.goal,
+                goal_key=update.goal_key,
+                source_agent=update.source_agent,
+                skill=update.skill,
+                status=update.status,
+                summary=update.summary,
+                evidence_refs=update.evidence_refs,
+                notes=update.notes,
+                items=update.items,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.patch("/api/v1/projects/{project_id}/plans/{plan_id}")
+    def patch_plan(project_id: str, plan_id: str, update: PlanUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision", "supersede_siblings"})
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.update_plan(
+                project_dir,
+                plan_id,
+                patch,
+                supersede_siblings=update.supersede_siblings,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/plans/{plan_id}")
+    def remove_plan(project_id: str, plan_id: str, base_revision: str | None = None) -> dict[str, Any]:
+        if base_revision is not None and not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.delete_plan(project_dir, plan_id, base_revision=base_revision),
+        )
+
+    @app.post("/api/v1/projects/{project_id}/plans/items", status_code=201)
+    def create_plan_item(project_id: str, update: PlanItemCreate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.add_item(
+                project_dir,
+                plan_id=update.plan_id,
+                title=update.title,
+                description=update.description,
+                leverage=update.leverage,
+                status=update.status,
+                priority=update.priority,
+                owner=update.owner,
+                urls=update.urls,
+                keywords=update.keywords,
+                change_ids=update.change_ids,
+                evidence_refs=update.evidence_refs,
+                actor=update.actor,
+                note=update.note,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.patch("/api/v1/projects/{project_id}/plans/items/{item_id}")
+    def patch_plan_item(project_id: str, item_id: str, update: PlanItemUpdate) -> dict[str, Any]:
+        project_dir = _project(project_id, projects_root)
+        patch = update.model_dump(exclude_none=True, exclude={"base_revision", "actor", "note"})
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.update_item(
+                project_dir,
+                item_id,
+                patch,
+                actor=update.actor,
+                note=update.note,
+                base_revision=update.base_revision,
+            ),
+        )
+
+    @app.delete("/api/v1/projects/{project_id}/plans/items/{item_id}")
+    def remove_plan_item(project_id: str, item_id: str, base_revision: str | None = None) -> dict[str, Any]:
+        if base_revision is not None and not re.fullmatch(REVISION_PATTERN, base_revision):
+            raise HTTPException(status_code=400, detail="base_revision must be a 64-character hex digest")
+        project_dir = _project(project_id, projects_root)
+        return _plans_mutate(
+            project_id,
+            lambda: plans_board.delete_item(project_dir, item_id, base_revision=base_revision),
         )
 
     @app.get("/api/v1/projects/{project_id}/pages/view/detail")
