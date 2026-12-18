@@ -11,6 +11,7 @@ from urllib.parse import quote, urljoin, urlsplit
 
 from seo_workbench import state
 from seo_workbench.content_ops import build_content_ops
+from seo_workbench.locale_grouping import group_locale_rows
 from seo_workbench.seo_changes import get_change, list_changes
 from seo_workbench.tech_audit import link_scope, normalize_url, page_template, page_type
 from seo_workbench.tech_issues import list_issue_register
@@ -89,6 +90,7 @@ class PageWorkspaceQuery:
     direction: PageDirection = "asc"
     limit: int = 50
     offset: int = 0
+    group_locales: bool = False
 
     def __post_init__(self) -> None:
         if self.dataset not in PAGE_VIEW_COLUMNS:
@@ -121,9 +123,17 @@ def query_page_workspace(project_dir: Path, query: PageWorkspaceQuery) -> dict[s
             ).items()
         )
     )
-    rows = _filter(rows, query)
-    rows.sort(key=lambda row: _sort_value(row, query.sort), reverse=query.direction == "desc")
-    rows.sort(key=lambda row: row.get(query.sort) is None)
+    if query.dataset == "pages" and query.group_locales:
+        rows = group_locale_rows(rows, mode="seo", query_text=query.query, search_fn=_search_text)
+        rows = _filter_grouped_pages(rows, query)
+        sort_fields = {"clicks", "impressions", "opportunity_impressions"}
+        use_totals = query.sort in sort_fields
+        rows.sort(key=lambda row: _sort_value(row, query.sort, use_locale_totals=use_totals), reverse=query.direction == "desc")
+        rows.sort(key=lambda row: _effective_metric(row, query.sort, use_locale_totals=use_totals) is None)
+    else:
+        rows = _filter(rows, query)
+        rows.sort(key=lambda row: _sort_value(row, query.sort), reverse=query.direction == "desc")
+        rows.sort(key=lambda row: row.get(query.sort) is None)
     total = len(rows)
     return {
         "ok": True,
@@ -563,23 +573,36 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]] | None:
     return rows if all(isinstance(row, dict) for row in rows) else None
 
 
+def _matches_page_facets(row: dict[str, Any], query: PageWorkspaceQuery) -> bool:
+    if query.group and str(row.get("group", "")).casefold() != query.group.casefold():
+        return False
+    if query.source and not (
+        str(row.get("source", "")).casefold() == query.source.casefold()
+        or bool((row.get("sources") or {}).get(query.source))
+    ):
+        return False
+    if query.page_type and str(row.get("page_type", "")).casefold() != query.page_type.casefold():
+        return False
+    if query.decision and str(row.get("decision", "")).casefold() != query.decision.casefold():
+        return False
+    if query.status and str(row.get("status", "")).casefold() != query.status.casefold():
+        return False
+    return True
+
+
+def _filter_grouped_pages(rows: list[dict[str, Any]], query: PageWorkspaceQuery) -> list[dict[str, Any]]:
+    if not (query.group or query.source or query.page_type or query.decision or query.status):
+        return rows
+    return [
+        row
+        for row in rows
+        if _matches_page_facets(row, query)
+        or any(_matches_page_facets(child, query) for child in row.get("locale_children") or [])
+    ]
+
+
 def _filter(rows: list[dict[str, Any]], query: PageWorkspaceQuery) -> list[dict[str, Any]]:
-    result = rows
-    if query.group:
-        result = [row for row in result if str(row.get("group", "")).casefold() == query.group.casefold()]
-    if query.source:
-        result = [
-            row
-            for row in result
-            if str(row.get("source", "")).casefold() == query.source.casefold()
-            or bool((row.get("sources") or {}).get(query.source))
-        ]
-    if query.page_type:
-        result = [row for row in result if str(row.get("page_type", "")).casefold() == query.page_type.casefold()]
-    if query.decision:
-        result = [row for row in result if str(row.get("decision", "")).casefold() == query.decision.casefold()]
-    if query.status:
-        result = [row for row in result if str(row.get("status", "")).casefold() == query.status.casefold()]
+    result = [row for row in rows if _matches_page_facets(row, query)]
     needle = query.query.casefold().strip()
     if needle:
         result = [row for row in result if needle in _search_text(row)]
@@ -591,11 +614,19 @@ def _search_text(row: dict[str, Any]) -> str:
     return " ".join(str(value) for value in values).casefold()
 
 
-def _sort_value(row: dict[str, Any], field: str) -> tuple[Any, ...]:
+def _effective_metric(row: dict[str, Any], field: str, *, use_locale_totals: bool = False) -> Any:
+    if use_locale_totals and isinstance(row.get("locale_totals"), dict):
+        total = row["locale_totals"].get(field)
+        if total is not None:
+            return total
+    return row.get(field)
+
+
+def _sort_value(row: dict[str, Any], field: str, *, use_locale_totals: bool = False) -> tuple[Any, ...]:
     if field == "urgency":
         due_date = str(row.get("due_date", ""))
         return ({"critical": 0, "high": 1, "medium": 2, "low": 3}.get(str(row.get(field, "")), 4), -float(row.get("native_priority", 0) or 0), not bool(due_date), due_date, str(row.get("title", "")).casefold())
-    value = row.get(field)
+    value = _effective_metric(row, field, use_locale_totals=use_locale_totals)
     if value is None:
         return (1, "")
     if isinstance(value, (int, float)):

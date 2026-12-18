@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
+  ChevronRight,
   Database,
   ExternalLink,
   Filter,
   Globe,
   History,
+  Languages,
   ListChecks,
   ListTree,
   LocateFixed,
@@ -63,6 +66,16 @@ import { appHref } from "../../routes";
 import { LinkBubbleMap, LinkGraphLegend, LinkTree, type MapZoomSignal, type TreeExpandSignal } from "../technical-audit/LinkGraphView";
 import { PageInspectorDrawer, type InspectorTarget } from "./PageInspectorDrawer";
 import styles from "./PagesWorkbenchPage.module.css";
+
+const LOCALE_GROUP_KEY = "seo-workbench:pages-group-locales";
+
+function readStoredLocaleGrouping() {
+  try {
+    return window.localStorage.getItem(LOCALE_GROUP_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 export type InventoryLens = "seo" | "crawl" | "conflicts";
 
@@ -246,8 +259,27 @@ function stringifyDash(value: unknown, max = 120): string {
   return result.length > max ? `${result.slice(0, max - 1)}…` : result;
 }
 
-function pageCellValue(row: PageViewRow, column: PageViewColumn) {
+function formatCompactMetric(value: unknown, digits = 0) {
+  return typeof value === "number" ? value.toLocaleString(undefined, { maximumFractionDigits: digits }) : null;
+}
+
+function pageCellValue(row: PageViewRow, column: PageViewColumn, isGrouped = false) {
   const value = row[column.id];
+  if (isGrouped && (column.id === "clicks" || column.id === "impressions" || column.id === "opportunity_impressions") && row.locale_totals) {
+    const total = row.locale_totals[column.id];
+    const ownText = value === null || value === undefined || value === "" ? "—" : stringify(value);
+    const totalText = formatCompactMetric(total);
+    if (totalText !== null) {
+      return (
+        <span className={styles.metricWithTotal}>
+          <span>{ownText}</span>
+          <span className={styles.combinedTotal} title={`Combined across EN + ${row.locale_totals.locale_count} localized page(s)`}>
+            Σ {totalText}
+          </span>
+        </span>
+      );
+    }
+  }
   if (value === null || value === undefined || value === "") {
     return <span className={styles.notObserved} title={NOT_OBSERVED_HELP}>Not observed</span>;
   }
@@ -267,8 +299,23 @@ function pageCellValue(row: PageViewRow, column: PageViewColumn) {
   return stringify(value);
 }
 
-function crawlCellValue(row: TechAuditViewRow, column: TechAuditViewColumn) {
+function crawlCellValue(row: TechAuditViewRow, column: TechAuditViewColumn, isGrouped = false) {
   const value = row[column.id];
+  if (isGrouped && (column.id === "gsc_clicks" || column.id === "gsc_impressions") && row.locale_totals) {
+    const total = row.locale_totals[column.id];
+    const ownText = value === null || value === undefined || value === "" ? "—" : stringifyDash(value);
+    const totalText = formatCompactMetric(total);
+    if (totalText !== null) {
+      return (
+        <span className={styles.metricWithTotal}>
+          <span>{ownText}</span>
+          <span className={styles.combinedTotal} title={`Combined across EN + ${row.locale_totals.locale_count} localized page(s)`}>
+            Σ {totalText}
+          </span>
+        </span>
+      );
+    }
+  }
   if (column.id === "url") {
     const label = stringifyDash(value, 140);
     return <span className={styles.urlCell}><span>{label}</span><ExternalLink size={11} aria-hidden="true" /></span>;
@@ -376,6 +423,8 @@ export function PagesWorkbenchPage({
   const [inspector, setInspector] = useState<InspectorTarget | null>(null);
   const [pageSize, setPageSize] = useState(50);
   const [offset, setOffset] = useState(0);
+  const [groupLocales, setGroupLocales] = useState<boolean>(readStoredLocaleGrouping);
+  const [collapsedLocaleGroups, setCollapsedLocaleGroups] = useState<Set<string>>(() => new Set());
   const [refreshPending, setRefreshPending] = useState(false);
   const [sitemapPending, setSitemapPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -446,7 +495,33 @@ export function PagesWorkbenchPage({
     }
   }, [activeLens, activeSection, pageDataset]);
 
+  const toggleLocaleGrouping = () => {
+    setGroupLocales((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(LOCALE_GROUP_KEY, String(next));
+      } catch {
+        // Ignore storage write restrictions.
+      }
+      return next;
+    });
+    setCollapsedLocaleGroups(new Set());
+    setOffset(0);
+  };
+
+  const toggleLocaleGroup = (rowKey: string) => {
+    setCollapsedLocaleGroups((current) => {
+      const next = new Set(current);
+      if (next.has(rowKey)) next.delete(rowKey);
+      else next.add(rowKey);
+      return next;
+    });
+  };
+
   // Pages dataset query.
+  const seoGroupingActive = activeSection === "inventory" && activeLens === "seo" && groupLocales;
+  const crawlGroupingActive = activeSection === "inventory" && activeLens === "crawl" && groupLocales;
+
   const pageParams = useMemo<PageViewParams>(() => ({
     dataset: pageDataset,
     group: pageDataset === "actions" ? group : "",
@@ -459,7 +534,8 @@ export function PagesWorkbenchPage({
     direction: pageDirection,
     limit: pageSize,
     offset,
-  }), [pageDataset, group, debouncedPageQuery, source, pageType, decision, pageStatus, pageSort, pageDirection, pageSize, offset]);
+    group_locales: seoGroupingActive || undefined,
+  }), [pageDataset, group, debouncedPageQuery, source, pageType, decision, pageStatus, pageSort, pageDirection, pageSize, offset, seoGroupingActive]);
 
   const { data: pageData, error: pageError, loading: pageLoading, setError: setPageError } = useViewData(
     projectId,
@@ -515,7 +591,8 @@ export function PagesWorkbenchPage({
     direction: crawlDirection,
     limit: pageSize,
     offset,
-  }), [activeCrawlDataset, runId, debouncedCrawlQuery, crawlFilterParams, crawlSort, crawlDirection, pageSize, offset]);
+    group_locales: crawlGroupingActive || undefined,
+  }), [activeCrawlDataset, runId, debouncedCrawlQuery, crawlFilterParams, crawlSort, crawlDirection, pageSize, offset, crawlGroupingActive]);
 
   const {
     data: crawlData,
@@ -1071,6 +1148,19 @@ export function PagesWorkbenchPage({
           <WorkbenchTabs label="Inventory lens" value={activeLens} items={inventoryTabs} onChange={selectLens} />
         </div>
         <div className={chrome.right}>
+          {activeLens === "seo" || activeLens === "crawl" ? (
+            <button
+              type="button"
+              className={styles.textControl}
+              data-active={groupLocales ? "true" : undefined}
+              aria-pressed={groupLocales}
+              title="Group non-English pages with independent data under their English version"
+              onClick={toggleLocaleGrouping}
+            >
+              <Languages aria-hidden="true" size={14} />
+              Group languages
+            </button>
+          ) : null}
           {activeLens === "crawl" ? (
             <>
               <ExpandingSearch label="Search crawled URLs" value={crawlQuery} onChange={(value) => { setCrawlQuery(value); setOffset(0); }} placeholder="URL, title or H1" />
@@ -1395,46 +1485,82 @@ export function PagesWorkbenchPage({
           <tbody>
             {crawlLoading && !crawlData ? (
               <ProgressiveSkeletonRows columns={crawlTableColumns} />
-            ) : crawlData?.rows.map((row) => (
-              <tr
-                key={row.row_key}
-                tabIndex={0}
-                className={selected.has(row.row_key) ? styles.selectedRow : undefined}
-                aria-selected={activeCrawlDataset === "pages" ? selected.has(row.row_key) : undefined}
-                onClick={() => openCrawlInspector(row)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    openCrawlInspector(row);
-                  }
-                }}
-              >
-                {activeCrawlDataset === "pages" ? (
-                  <td className={styles.selectColumn} onClick={(event) => event.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${row.url || row.row_key}`}
-                      checked={selected.has(row.row_key)}
-                      onChange={() => setSelected((current) => {
-                        const next = new Set(current);
-                        if (next.has(row.row_key)) next.delete(row.row_key);
-                        else if (next.size < 1_000) next.add(row.row_key);
-                        return next;
-                      })}
-                    />
-                  </td>
-                ) : null}
-                {visibleCrawlColumns.map((column) => {
-                  const numeric = crawlNumericColumns.has(column.id);
-                  const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
-                  return (
-                    <td key={column.id} className={classes} title={stringifyDash(row[column.id], 400)}>
-                      {crawlCellValue(row, column)}
+            ) : crawlData?.rows.map((row) => {
+              const children = crawlGroupingActive ? (row.locale_children || []) : [];
+              const expanded = children.length > 0 && !collapsedLocaleGroups.has(row.row_key);
+              const renderCrawlRow = (targetRow: TechAuditViewRow, isChild: boolean) => (
+                <tr
+                  key={isChild ? `child:${row.row_key}:${targetRow.row_key}` : targetRow.row_key}
+                  tabIndex={0}
+                  className={[selected.has(targetRow.row_key) ? styles.selectedRow : "", isChild ? styles.localeChildRow : ""].filter(Boolean).join(" ") || undefined}
+                  aria-selected={activeCrawlDataset === "pages" ? selected.has(targetRow.row_key) : undefined}
+                  onClick={() => openCrawlInspector(targetRow)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openCrawlInspector(targetRow);
+                    }
+                  }}
+                >
+                  {activeCrawlDataset === "pages" ? (
+                    <td className={styles.selectColumn} onClick={(event) => event.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${targetRow.url || targetRow.row_key}`}
+                        checked={selected.has(targetRow.row_key)}
+                        onChange={() => setSelected((current) => {
+                          const next = new Set(current);
+                          if (next.has(targetRow.row_key)) next.delete(targetRow.row_key);
+                          else if (next.size < 1_000) next.add(targetRow.row_key);
+                          return next;
+                        })}
+                      />
                     </td>
-                  );
-                })}
-              </tr>
-            ))}
+                  ) : null}
+                  {visibleCrawlColumns.map((column, colIndex) => {
+                    const numeric = crawlNumericColumns.has(column.id);
+                    const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
+                    const cellContent = crawlCellValue(targetRow, column, crawlGroupingActive && !isChild);
+                    return (
+                      <td key={column.id} className={classes} title={stringifyDash(targetRow[column.id], 400)}>
+                        {colIndex === 0 && !isChild && children.length > 0 ? (
+                          <span className={styles.localeParentCell}>
+                            <button
+                              type="button"
+                              className={styles.localeExpand}
+                              aria-label={expanded ? `Collapse ${children.length} localized pages` : `Expand ${children.length} localized pages`}
+                              aria-expanded={expanded}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                toggleLocaleGroup(targetRow.row_key);
+                              }}
+                            >
+                              {expanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+                            </button>
+                            {cellContent}
+                            <span className={styles.localeGroupBadge} title={`${children.length} localized version(s) with independent data`}>
+                              +{children.length}
+                            </span>
+                          </span>
+                        ) : colIndex === 0 && (isChild || targetRow.locale) ? (
+                          <span className={isChild ? styles.localeChildCell : styles.localeParentCell}>
+                            {isChild ? <span className={styles.localeChildBranch} aria-hidden="true">↳</span> : null}
+                            {targetRow.locale ? <span className={styles.localeBadge}>{String(targetRow.locale).toUpperCase()}</span> : null}
+                            {cellContent}
+                          </span>
+                        ) : cellContent}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+              return (
+                <Fragment key={row.row_key}>
+                  {renderCrawlRow(row, false)}
+                  {expanded ? children.map((child) => renderCrawlRow(child, true)) : null}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </TableHover>
@@ -1570,29 +1696,66 @@ export function PagesWorkbenchPage({
                 <tbody>
                   {pageLoading && !pageData ? (
                     <ProgressiveSkeletonRows columns={pageTableColumns} />
-                  ) : pageData?.rows.map((row) => (
-                    <tr
-                      key={row.row_key}
-                      tabIndex={0}
-                      onClick={() => openPageInspector(row)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          openPageInspector(row);
-                        }
-                      }}
-                    >
-                      {visiblePageColumns.map((column) => {
-                        const numeric = pageNumericColumns.has(column.id);
-                        const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
-                        return (
-                          <td className={classes} key={column.id} title={stringify(row[column.id], 400)}>
-                            {pageCellValue(row, column)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
+                  ) : pageData?.rows.map((row) => {
+                    const children = seoGroupingActive ? (row.locale_children || []) : [];
+                    const expanded = children.length > 0 && !collapsedLocaleGroups.has(row.row_key);
+                    const renderPageRow = (targetRow: PageViewRow, isChild: boolean) => (
+                      <tr
+                        key={isChild ? `child:${row.row_key}:${targetRow.row_key}` : targetRow.row_key}
+                        tabIndex={0}
+                        className={isChild ? styles.localeChildRow : undefined}
+                        onClick={() => openPageInspector(targetRow)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            openPageInspector(targetRow);
+                          }
+                        }}
+                      >
+                        {visiblePageColumns.map((column, colIndex) => {
+                          const numeric = pageNumericColumns.has(column.id);
+                          const classes = [column.id === "url" ? styles.urlColumn : "", numeric ? styles.numeric : ""].filter(Boolean).join(" ") || undefined;
+                          const cellContent = pageCellValue(targetRow, column, seoGroupingActive && !isChild);
+                          return (
+                            <td className={classes} key={column.id} title={stringify(targetRow[column.id], 400)}>
+                              {colIndex === 0 && !isChild && children.length > 0 ? (
+                                <span className={styles.localeParentCell}>
+                                  <button
+                                    type="button"
+                                    className={styles.localeExpand}
+                                    aria-label={expanded ? `Collapse ${children.length} localized pages` : `Expand ${children.length} localized pages`}
+                                    aria-expanded={expanded}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      toggleLocaleGroup(targetRow.row_key);
+                                    }}
+                                  >
+                                    {expanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+                                  </button>
+                                  {cellContent}
+                                  <span className={styles.localeGroupBadge} title={`${children.length} localized version(s) with independent data`}>
+                                    +{children.length}
+                                  </span>
+                                </span>
+                              ) : colIndex === 0 && (isChild || targetRow.locale) ? (
+                                <span className={isChild ? styles.localeChildCell : styles.localeParentCell}>
+                                  {isChild ? <span className={styles.localeChildBranch} aria-hidden="true">↳</span> : null}
+                                  {targetRow.locale ? <span className={styles.localeBadge}>{String(targetRow.locale).toUpperCase()}</span> : null}
+                                  {cellContent}
+                                </span>
+                              ) : cellContent}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                    return (
+                      <Fragment key={row.row_key}>
+                        {renderPageRow(row, false)}
+                        {expanded ? children.map((child) => renderPageRow(child, true)) : null}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </TableHover>

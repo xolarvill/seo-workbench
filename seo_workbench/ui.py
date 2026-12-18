@@ -2576,6 +2576,7 @@ def create_app(
         direction: str = "asc",
         limit: int = 50,
         offset: int = 0,
+        group_locales: bool = False,
     ) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
         try:
@@ -2607,6 +2608,7 @@ def create_app(
                 direction=direction,  # type: ignore[arg-type]
                 limit=limit,
                 offset=offset,
+                group_locales=group_locales,
             )
             return query_tech_audit(project_dir, query).as_dict()
         except (TypeError, ValueError) as exc:
@@ -2646,6 +2648,7 @@ def create_app(
         direction: str = "asc",
         limit: int = 50,
         offset: int = 0,
+        group_locales: bool = False,
     ) -> dict[str, Any]:
         project_dir = _project(project_id, projects_root)
         try:
@@ -2661,6 +2664,7 @@ def create_app(
                 direction=direction,  # type: ignore[arg-type]
                 limit=limit,
                 offset=offset,
+                group_locales=group_locales,
             )
             return query_page_workspace(project_dir, query)
         except (TypeError, ValueError) as exc:

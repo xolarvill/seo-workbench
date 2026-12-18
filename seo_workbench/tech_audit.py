@@ -194,6 +194,7 @@ class TechAuditViewQuery:
     template: str = ""
     status_classes: tuple[int, ...] = ()
     workflow_status: str = ""
+    group_locales: bool = False
 
     def __post_init__(self) -> None:
         if self.dataset not in TECH_AUDIT_VIEW_COLUMNS:
@@ -1798,7 +1799,11 @@ def query_tech_audit(project_dir: Path, query: TechAuditViewQuery) -> TechAuditV
     rows = list(cached_rows)
 
     query_text = query.query.casefold().strip()
-    if query_text:
+    if query.dataset == "pages" and query.group_locales:
+        from seo_workbench.locale_grouping import group_locale_rows
+
+        rows = group_locale_rows(rows, mode="crawl", query_text=query.query, search_fn=_viewer_query_text)
+    elif query_text:
         rows = [row for row in rows if query_text in _viewer_query_text(row)]
     if query.status_codes or query.status_classes:
         rows = [

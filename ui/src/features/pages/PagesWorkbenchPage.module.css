@@ -805,3 +805,90 @@
 @media (prefers-reduced-motion: reduce) {
   .spinning, .liveDot { animation: none; transition: none; }
 }
+
+.localeParentCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.localeExpand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--separator-strong);
+  border-radius: 5px;
+  color: var(--ink-muted);
+  background: var(--surface-soft);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.localeExpand:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.localeGroupBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: var(--primary-dark);
+  background: var(--primary-wash);
+  font: 650 10px/1 var(--font-mono);
+  flex: 0 0 auto;
+}
+
+.localeBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 4px;
+  color: var(--ink-muted);
+  background: var(--surface);
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+
+.localeChildRow {
+  background: var(--canvas);
+}
+
+.localeChildCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 18px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.localeChildBranch {
+  color: var(--muted-soft);
+  font: 600 11px/1 var(--font-mono);
+  flex: 0 0 auto;
+}
+
+.metricWithTotal {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.combinedTotal {
+  color: var(--primary-dark);
+  font: 600 10px/1 var(--font-mono);
+  white-space: nowrap;
+}

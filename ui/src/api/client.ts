@@ -572,6 +572,7 @@ export type TechAuditViewParams = {
   direction?: "asc" | "desc";
   limit?: number;
   offset?: number;
+  group_locales?: boolean;
 };
 
 export async function fetchTechAuditView(projectId: string, params: TechAuditViewParams): Promise<TechAuditViewResponse> {
@@ -609,6 +610,7 @@ export type PageViewParams = {
   direction?: "asc" | "desc";
   limit?: number;
   offset?: number;
+  group_locales?: boolean;
 };
 
 export async function fetchPageView(projectId: string, params: PageViewParams): Promise<PageViewResponse> {
@@ -628,6 +630,7 @@ export type BacklinkViewParams = {
   direction?: "asc" | "desc";
   limit?: number;
   offset?: number;
+  group_locales?: boolean;
 };
 
 export async function fetchBacklinkView(projectId: string, params: BacklinkViewParams = {}): Promise<BacklinkViewResponse> {

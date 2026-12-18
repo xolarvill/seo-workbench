@@ -719,9 +719,23 @@ export type TechAuditDataset = "pages" | "links" | "issues";
 
 export type TechAuditViewColumn = ViewColumn;
 
+export type LocaleTotals = {
+  locale_count: number;
+  clicks?: number | null;
+  impressions?: number | null;
+  ctr?: number | null;
+  position?: number | null;
+  opportunity_impressions?: number | null;
+  gsc_clicks?: number | null;
+  gsc_impressions?: number | null;
+};
+
 export type TechAuditViewRow = {
   row_key: string;
   url?: string;
+  locale?: string;
+  locale_children?: TechAuditViewRow[];
+  locale_totals?: LocaleTotals;
   [key: string]: unknown;
 };
 
@@ -825,6 +839,9 @@ export type PageViewRow = {
   url?: string;
   title?: string;
   statistics?: PortfolioStatistics;
+  locale?: string;
+  locale_children?: PageViewRow[];
+  locale_totals?: LocaleTotals;
   [key: string]: unknown;
 };
 
