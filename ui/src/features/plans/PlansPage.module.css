@@ -319,9 +319,29 @@
   background: var(--canvas);
 }
 
-.planCard[data-status="active"] {
+.planCard[data-status="ongoing"] {
   border-color: var(--primary);
   background: var(--surface);
+}
+
+.planCard[data-status="done"] {
+  border-color: var(--success, #2d8a4e);
+}
+
+.planCard[data-status="cancelled"] {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.planStatusSelect {
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .planCardHeader {

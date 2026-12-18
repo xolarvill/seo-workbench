@@ -61,7 +61,7 @@ const ITEM_STATUS_COLUMNS: Array<{ id: PlanItemStatus; label: string }> = [
 ];
 
 const PRIORITIES: PlanItemPriority[] = ["critical", "high", "medium", "low"];
-const PLAN_STATUSES: PlanStatus[] = ["proposed", "active", "superseded", "archived"];
+const PLAN_STATUSES: PlanStatus[] = ["proposed", "ongoing", "done", "cancelled", "superseded", "archived"];
 const LEVERAGES = ["OWN", "CLAIM", "EARN", "CORRECT"];
 
 function fetchBoard(projectId: string, _params: Record<string, never>) {
@@ -100,6 +100,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
   const [tab, setTab] = useState<DeskTab>("board");
   const [query, setQuery] = useState("");
   const [planFilter, setPlanFilter] = useState("");
+  const [planStatusFilter, setPlanStatusFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [leverageFilter, setLeverageFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
@@ -135,6 +136,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
     const needle = query.trim().toLowerCase();
     return items.filter((item) => {
       if (planFilter && item.plan_id !== planFilter) return false;
+      if (planStatusFilter && planById.get(item.plan_id)?.status !== planStatusFilter) return false;
       if (statusFilter && item.status !== statusFilter) return false;
       if (leverageFilter && item.leverage.toLowerCase() !== leverageFilter.toLowerCase()) return false;
       if (priorityFilter && item.priority !== priorityFilter) return false;
@@ -157,13 +159,14 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
       ].join(" ").toLowerCase();
       return haystack.includes(needle);
     });
-  }, [items, planFilter, statusFilter, leverageFilter, priorityFilter, sourceFilter, query]);
+  }, [items, planById, planFilter, planStatusFilter, statusFilter, leverageFilter, priorityFilter, sourceFilter, query]);
 
   const groupedComparison = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const groups = new Map<string, { goalKey: string; goal: string; plans: PlanRecord[] }>();
     plans.forEach((plan) => {
       if (planFilter && plan.id !== planFilter) return;
+      if (planStatusFilter && plan.status !== planStatusFilter) return;
       if (sourceFilter) {
         const src = `${plan.source_agent} ${plan.skill}`.toLowerCase();
         if (!src.includes(sourceFilter.toLowerCase())) return;
@@ -181,7 +184,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
       else groups.set(key, { goalKey: key, goal: plan.goal, plans: [plan] });
     });
     return [...groups.values()];
-  }, [plans, items, planFilter, sourceFilter, query]);
+  }, [plans, items, planFilter, planStatusFilter, sourceFilter, query]);
 
   const reloadBoard = async () => {
     const fresh = await fetchPlansBoard(projectId);
@@ -206,13 +209,32 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
     }
   };
 
+  const handleQuickPlanStatus = async (plan: PlanRecord, nextStatus: PlanStatus) => {
+    if (plan.status === nextStatus) return;
+    setActionError(null);
+    setSaving(true);
+    try {
+      await updatePlan(projectId, plan.id, {
+        status: nextStatus,
+        actor: "operator",
+        base_revision: board?.revision,
+      });
+      await reloadBoard();
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleAcceptPlan = async (plan: PlanRecord, supersedeSiblings: boolean) => {
     setActionError(null);
     setSaving(true);
     try {
       await updatePlan(projectId, plan.id, {
-        status: "active",
+        status: "ongoing",
         supersede_siblings: supersedeSiblings,
+        actor: "operator",
         base_revision: board?.revision,
       });
       await reloadBoard();
@@ -225,6 +247,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
 
   const filterChips: FilterChip[] = [
     planFilter ? { key: "plan", label: "Plan", value: planById.get(planFilter)?.title || planFilter, onRemove: () => setPlanFilter("") } : null,
+    planStatusFilter ? { key: "planStatus", label: "Plan status", value: planStatusFilter, onRemove: () => setPlanStatusFilter("") } : null,
     statusFilter ? { key: "status", label: "Status", value: statusFilter.replaceAll("_", " "), onRemove: () => setStatusFilter("") } : null,
     leverageFilter ? { key: "leverage", label: "Leverage", value: leverageFilter, onRemove: () => setLeverageFilter("") } : null,
     priorityFilter ? { key: "priority", label: "Priority", value: priorityFilter, onRemove: () => setPriorityFilter("") } : null,
@@ -234,6 +257,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
   const clearFilters = () => {
     setQuery("");
     setPlanFilter("");
+    setPlanStatusFilter("");
     setStatusFilter("");
     setLeverageFilter("");
     setPriorityFilter("");
@@ -288,7 +312,14 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                     </select>
                   </label>
                   <label className={chrome.field}>
-                    <span>Status</span>
+                    <span>Plan status</span>
+                    <select value={planStatusFilter} onChange={(e) => setPlanStatusFilter(e.target.value)}>
+                      <option value="">All plan statuses</option>
+                      {PLAN_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </label>
+                  <label className={chrome.field}>
+                    <span>Task status</span>
                     <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                       <option value="">All statuses</option>
                       {ITEM_STATUS_COLUMNS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -407,6 +438,12 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                         <div className={styles.cardTitle}>{item.title}</div>
                         <div className={styles.cardMeta}>
                           <span>{item.plan_title || planById.get(item.plan_id)?.title || item.plan_id}</span>
+                          {(() => {
+                            const parentStatus = planById.get(item.plan_id)?.status;
+                            return parentStatus === "cancelled" || parentStatus === "superseded" ? (
+                              <StatusPill value={parentStatus} context="status" />
+                            ) : null;
+                          })()}
                           {item.source_agent || item.skill ? <span>· {item.source_agent || item.skill}</span> : null}
                         </div>
                         {(item.urls.length > 0 || item.keywords.length > 0) ? (
@@ -469,7 +506,15 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                       <td><StatusPill value={item.priority} context="urgency" /></td>
                       <td><span className={styles.leverageBadge} data-leverage={item.leverage}>{item.leverage}</span></td>
                       <td title={item.description || item.title}><strong>{item.title}</strong></td>
-                      <td>{item.plan_title || item.plan_id}{item.source_agent || item.skill ? ` · ${item.source_agent || item.skill}` : ""}</td>
+                      <td>
+                        <span>{item.plan_title || item.plan_id}{item.source_agent || item.skill ? ` · ${item.source_agent || item.skill}` : ""}</span>
+                        {(() => {
+                          const parentStatus = planById.get(item.plan_id)?.status;
+                          return parentStatus === "cancelled" || parentStatus === "superseded" ? (
+                            <> <StatusPill value={parentStatus} context="status" /></>
+                          ) : null;
+                        })()}
+                      </td>
                       <td>{item.owner || "—"}</td>
                       <td>{[...item.urls, ...item.keywords].slice(0, 2).join(", ") || "—"}</td>
                       <td>{item.change_ids.join(", ") || "—"}</td>
@@ -554,7 +599,18 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                           <button type="button" className={styles.miniButton} onClick={() => setDrawer({ kind: "item", defaultPlanId: plan.id })}>
                             <Plus size={11} aria-hidden="true" /> Add task
                           </button>
-                          {plan.status !== "active" ? (
+                          <select
+                            className={styles.planStatusSelect}
+                            aria-label={`Plan status for ${plan.title}`}
+                            value={plan.status}
+                            disabled={saving}
+                            onChange={(e) => void handleQuickPlanStatus(plan, e.target.value as PlanStatus)}
+                          >
+                            {PLAN_STATUSES.map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                          {plan.status !== "ongoing" && plan.status !== "done" ? (
                             <button
                               type="button"
                               className={`${styles.miniButton} ${styles.miniButtonPrimary}`}
@@ -562,7 +618,7 @@ export function PlansPage({ projectId, refreshKey, onOpenFile }: Props) {
                               onClick={() => void handleAcceptPlan(plan, hasSiblings)}
                             >
                               <Check size={11} aria-hidden="true" />
-                              {hasSiblings ? "Accept & supersede others" : "Activate plan"}
+                              {hasSiblings ? "Accept & supersede others" : "Mark ongoing"}
                             </button>
                           ) : null}
                         </div>
@@ -634,6 +690,7 @@ function PlanDrawer({
   const [summary, setSummary] = useState(plan?.summary || "");
   const [evidenceText, setEvidenceText] = useState((plan?.evidence_refs || []).join("\n"));
   const [notes, setNotes] = useState(plan?.notes || "");
+  const [statusNote, setStatusNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -654,6 +711,8 @@ function PlanDrawer({
           summary,
           evidence_refs,
           notes,
+          actor: "operator",
+          status_note: statusNote.trim() || undefined,
           base_revision: revision,
         });
       } else {
@@ -758,6 +817,12 @@ function PlanDrawer({
           <span>Notes</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Assumptions, caveats, or review criteria…" />
         </label>
+        {plan ? (
+          <label className={`${styles.formField} ${styles.formFieldFull}`}>
+            <span>Status change / revoke reason</span>
+            <input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="Optional note explaining why status changed (e.g. cancelled due to low buyer intent)" />
+          </label>
+        ) : null}
       </form>
       {plan && plan.evidence_refs.length > 0 ? (
         <div className={styles.drawerSection}>
@@ -775,6 +840,23 @@ function PlanDrawer({
               ),
             )}
           </div>
+        </div>
+      ) : null}
+      {plan && plan.history && plan.history.length > 0 ? (
+        <div className={styles.drawerSection}>
+          <h4>Plan status history</h4>
+          <ul className={styles.historyList}>
+            {plan.history.map((entry, idx) => (
+              <li key={`${entry.at}-${idx}`}>
+                <div>
+                  <strong>{entry.from_status ? `${entry.from_status} -> ${entry.to_status}` : entry.to_status}</strong>
+                  {entry.actor ? ` · ${entry.actor}` : ""}
+                </div>
+                {entry.note ? <span>{entry.note}</span> : null}
+                <time>{formatDateTime(entry.at)}</time>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
     </Drawer>

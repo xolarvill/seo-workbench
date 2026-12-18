@@ -1533,6 +1533,7 @@ def cmd_plans(args: argparse.Namespace) -> int:
                 goal_key=args.goal_key or "",
                 evidence_refs=args.evidence or [],
                 notes=args.notes or "",
+                created_at=getattr(args, "created_at", None),
                 items=items,
                 base_revision=base_revision,
             )
@@ -1556,6 +1557,8 @@ def cmd_plans(args: argparse.Namespace) -> int:
                 args.plan_id,
                 patch,
                 supersede_siblings=bool(getattr(args, "supersede_siblings", False)),
+                actor=getattr(args, "actor", "") or "",
+                status_note=getattr(args, "status_note", "") or "",
                 base_revision=base_revision,
             )
             if args.json_output:
@@ -2659,7 +2662,7 @@ def build_parser() -> argparse.ArgumentParser:
     plans_sub = plans.add_subparsers(dest="plans_command", required=True)
 
     plans_list = subcmd(plans_sub, "list", "List stored strategy plans")
-    plans_list.add_argument("--status", choices=plans_board.PLAN_STATUSES, help="Filter plans by status")
+    plans_list.add_argument("--status", choices=(*plans_board.PLAN_STATUSES, *plans_board.PLAN_STATUS_ALIASES.keys()), help="Filter plans by status (proposed, ongoing, done, cancelled, superseded, archived)")
     plans_list.add_argument("--goal", help="Filter plans by goal or goal key substring")
     plans_list.add_argument("--source", help="Filter plans by source agent or skill")
     plans_list.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
@@ -2670,11 +2673,12 @@ def build_parser() -> argparse.ArgumentParser:
     plans_add.add_argument("--goal", required=True, help="Target commercial or SEO goal")
     plans_add.add_argument("--source", help="Originating agent or author identifier")
     plans_add.add_argument("--skill", help="Originating skill name")
-    plans_add.add_argument("--status", choices=plans_board.PLAN_STATUSES, default="proposed", help="Initial plan status (default: proposed)")
+    plans_add.add_argument("--status", choices=(*plans_board.PLAN_STATUSES, *plans_board.PLAN_STATUS_ALIASES.keys()), default="proposed", help="Initial plan status (default: proposed)")
     plans_add.add_argument("--summary", help="Concise strategy summary and thesis")
     plans_add.add_argument("--goal-key", dest="goal_key", help="Canonical key grouping competing plans for the same goal")
     plans_add.add_argument("--evidence", action="append", default=[], help="Supporting report path or URL; repeat for multiple")
     plans_add.add_argument("--notes", help="Additional operator notes")
+    plans_add.add_argument("--created-at", dest="created_at", help="Optional original plan date (YYYY-MM-DD or ISO-8601) for historical backfill")
     plans_add.add_argument("--items-json", dest="items_json", help="JSON array of initial tasks (or @path/to/items.json)")
     plans_add.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
     plans_add.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
@@ -2687,11 +2691,13 @@ def build_parser() -> argparse.ArgumentParser:
     plans_update.add_argument("--goal-key", dest="goal_key", help="Updated goal grouping key")
     plans_update.add_argument("--source", help="Updated originating agent or author")
     plans_update.add_argument("--skill", help="Updated originating skill")
-    plans_update.add_argument("--status", choices=plans_board.PLAN_STATUSES, help="New plan status")
+    plans_update.add_argument("--status", choices=(*plans_board.PLAN_STATUSES, *plans_board.PLAN_STATUS_ALIASES.keys()), help="New plan status (proposed, ongoing, done, cancelled, superseded, archived)")
     plans_update.add_argument("--summary", help="Updated summary")
     plans_update.add_argument("--notes", help="Updated notes")
     plans_update.add_argument("--evidence", action="append", default=None, help="Replace evidence references; repeat for multiple")
-    plans_update.add_argument("--supersede-siblings", action="store_true", help="Mark competing plans with the same goal key as superseded when activating")
+    plans_update.add_argument("--supersede-siblings", action="store_true", help="Mark competing plans with the same goal key as superseded when setting ongoing")
+    plans_update.add_argument("--actor", help="Agent or operator recording this plan update")
+    plans_update.add_argument("--reason", dest="status_note", help="Reason for changing or revoking the plan status")
     plans_update.add_argument("--base-revision", help="Expected board revision for optimistic concurrency")
     plans_update.add_argument("--json", action="store_true", dest="json_output", help="Print structured JSON output")
     plans_update.set_defaults(func=cmd_plans)

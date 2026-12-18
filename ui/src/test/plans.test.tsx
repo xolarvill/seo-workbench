@@ -39,6 +39,7 @@ const baseBoard: PlansBoardResponse = {
       notes: "",
       created_at: "2026-12-18T09:00:00Z",
       updated_at: "2026-12-18T10:00:00Z",
+      history: [{ at: "2026-12-18T09:00:00Z", from_status: null, to_status: "proposed", actor: "claude", note: "Created plan" }],
     },
     {
       id: "pln-2",
@@ -101,6 +102,9 @@ const baseBoard: PlansBoardResponse = {
   summary: {
     plans: 2,
     active_plans: 0,
+    ongoing_plans: 0,
+    done_plans: 0,
+    cancelled_plans: 0,
     items: 2,
     by_status: { proposed: 1, accepted: 0, in_progress: 1, blocked: 0, done: 0 },
     by_leverage: { OWN: 1, CORRECT: 1 },
@@ -119,7 +123,7 @@ describe("PlansPage", () => {
     vi.mocked(fetchPlansBoard).mockResolvedValue(baseBoard);
     vi.mocked(fetchSeoChanges).mockResolvedValue(emptyChanges);
     vi.mocked(updatePlanItem).mockResolvedValue({ ok: true, item: { ...baseBoard.items[0], status: "accepted" }, revision: "b".repeat(64) });
-    vi.mocked(updatePlan).mockResolvedValue({ ok: true, plan: { ...baseBoard.plans[0], status: "active" }, revision: "b".repeat(64) });
+    vi.mocked(updatePlan).mockResolvedValue({ ok: true, plan: { ...baseBoard.plans[0], status: "ongoing" }, revision: "b".repeat(64) });
     vi.mocked(createPlan).mockResolvedValue({ ok: true, plan: baseBoard.plans[0], items: [], revision: "b".repeat(64) });
   });
 
@@ -168,7 +172,41 @@ describe("PlansPage", () => {
       expect(updatePlan).toHaveBeenCalledWith(
         "shop",
         "pln-1",
-        expect.objectContaining({ status: "active", supersede_siblings: true }),
+        expect.objectContaining({ status: "ongoing", supersede_siblings: true }),
+      );
+    });
+
+    // Inline plan status change supports revoking / cancelling a plan
+    const planStatusSelect = within(compareRegion).getByLabelText("Plan status for Claude AEO Plan");
+    fireEvent.change(planStatusSelect, { target: { value: "cancelled" } });
+    await waitFor(() => {
+      expect(updatePlan).toHaveBeenCalledWith(
+        "shop",
+        "pln-1",
+        expect.objectContaining({ status: "cancelled", actor: "operator" }),
+      );
+    });
+  });
+
+  it("opens Edit plan drawer with status history and revoke reason", async () => {
+    render(<PlansPage projectId="shop" refreshKey={0} onOpenFile={vi.fn()} />);
+    await screen.findByText("Add comparison block to cat carrier guide");
+    fireEvent.click(screen.getByRole("tab", { name: /^Compare/ }));
+    const editButtons = await screen.findAllByRole("button", { name: "Edit plan" });
+    fireEvent.click(editButtons[0]);
+
+    const dialog = await screen.findByRole("dialog", { name: "Edit plan pln-1" });
+    expect(within(dialog).getByText("Plan status history")).toBeTruthy();
+    expect(within(dialog).getByText("Created plan")).toBeTruthy();
+    fireEvent.change(within(dialog).getByLabelText("Status"), { target: { value: "cancelled" } });
+    fireEvent.change(within(dialog).getByLabelText("Status change / revoke reason"), { target: { value: "No longer relevant" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save plan" }));
+
+    await waitFor(() => {
+      expect(updatePlan).toHaveBeenCalledWith(
+        "shop",
+        "pln-1",
+        expect.objectContaining({ status: "cancelled", actor: "operator", status_note: "No longer relevant" }),
       );
     });
   });

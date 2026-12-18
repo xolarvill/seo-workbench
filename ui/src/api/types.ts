@@ -1407,7 +1407,7 @@ export type GeoMetricsView = {
   revision: string;
 };
 
-export type PlanStatus = "proposed" | "active" | "superseded" | "archived";
+export type PlanStatus = "proposed" | "ongoing" | "done" | "cancelled" | "superseded" | "archived";
 export type PlanItemStatus = "proposed" | "accepted" | "in_progress" | "blocked" | "done";
 export type PlanItemPriority = "critical" | "high" | "medium" | "low";
 
@@ -1453,6 +1453,7 @@ export type PlanRecord = {
   notes: string;
   created_at: string;
   updated_at: string;
+  history?: PlanHistoryEntry[];
   item_counts?: Record<string, number>;
 };
 
@@ -1477,9 +1478,13 @@ export type PlansBoardResponse = {
   summary: {
     plans: number;
     active_plans: number;
+    ongoing_plans?: number;
+    done_plans?: number;
+    cancelled_plans?: number;
     items: number;
     by_status: Record<string, number>;
     by_leverage: Record<string, number>;
+    by_plan_status?: Record<string, number>;
   };
 };
 
@@ -1493,6 +1498,7 @@ export type PlanCreateInput = {
   summary?: string;
   evidence_refs?: string[];
   notes?: string;
+  created_at?: string;
   base_revision?: string;
 };
 
@@ -1507,6 +1513,8 @@ export type PlanUpdateInput = {
   evidence_refs?: string[];
   notes?: string;
   supersede_siblings?: boolean;
+  actor?: string;
+  status_note?: string;
   base_revision?: string;
 };
 

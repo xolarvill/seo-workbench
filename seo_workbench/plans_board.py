@@ -25,7 +25,8 @@ from seo_workbench_tools.files import atomic_write_text
 SCHEMA_VERSION = "plans-board-v1"
 STORE_PATH = "strategy/plans.json"
 
-PLAN_STATUSES = ("proposed", "active", "superseded", "archived")
+PLAN_STATUSES = ("proposed", "ongoing", "done", "cancelled", "superseded", "archived")
+PLAN_STATUS_ALIASES = {"active": "ongoing", "revoked": "cancelled", "canceled": "cancelled"}
 ITEM_STATUSES = ("proposed", "accepted", "in_progress", "blocked", "done")
 ITEM_PRIORITIES = ("critical", "high", "medium", "low")
 DEFAULT_LEVERAGES = ("OWN", "CLAIM", "EARN", "CORRECT")
@@ -134,6 +135,37 @@ def _clean_choice(value: Any, field: str, choices: tuple[str, ...], default: str
     return cleaned
 
 
+def _clean_plan_status(value: Any, default: str = "proposed") -> str:
+    if value is None or str(value).strip() == "":
+        return default
+    raw = str(value).strip().lower()
+    cleaned = PLAN_STATUS_ALIASES.get(raw, raw)
+    if cleaned not in PLAN_STATUSES:
+        raise ValueError(f"status must be one of: {', '.join(PLAN_STATUSES)}")
+    return cleaned
+
+
+def _clean_created_at(value: Any, fallback: str) -> str:
+    if value is None or str(value).strip() == "":
+        return fallback
+    text = str(value).strip()
+    if len(text) == 10:
+        from datetime import date as _date
+
+        try:
+            day = _date.fromisoformat(text)
+            return datetime(day.year, day.month, day.day, 12, 0, tzinfo=timezone.utc).isoformat()
+        except ValueError as exc:
+            raise ValueError("created_at must be YYYY-MM-DD or ISO-8601 timestamp") from exc
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("created_at must be YYYY-MM-DD or ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
 def _normalize_board(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise ValueError(f"{STORE_PATH} must be a JSON object")
@@ -143,6 +175,13 @@ def _normalize_board(raw: Any) -> dict[str, Any]:
     for key in ("plans", "items"):
         if not isinstance(data.get(key), list):
             data[key] = []
+    for plan in data["plans"]:
+        if isinstance(plan, dict):
+            raw_status = str(plan.get("status") or "proposed").strip().lower()
+            if raw_status in PLAN_STATUS_ALIASES:
+                plan["status"] = PLAN_STATUS_ALIASES[raw_status]
+            if not isinstance(plan.get("history"), list):
+                plan["history"] = []
     return data
 
 
@@ -260,7 +299,7 @@ def validate_plans_board(data: Any) -> list[str]:
             issues.append(f"plans[{index}] is missing a title")
         if not str(plan.get("goal") or "").strip():
             issues.append(f"plans[{index}] is missing a goal")
-        status = str(plan.get("status") or "proposed")
+        status = _clean_plan_status(plan.get("status") or "proposed")
         if status not in PLAN_STATUSES:
             issues.append(f"plans[{index}] has invalid status: {status}")
 
@@ -332,6 +371,11 @@ def board_view(project_dir: Path) -> dict[str, Any]:
         linked_changes = {}
 
     plans.sort(key=lambda p: (str(p.get("updated_at") or ""), str(p.get("id") or "")), reverse=True)
+    plan_status_counts = {s: 0 for s in PLAN_STATUSES}
+    for p in plans:
+        st = str(p.get("status") or "proposed")
+        plan_status_counts[st] = plan_status_counts.get(st, 0) + 1
+    ongoing_count = plan_status_counts.get("ongoing", 0)
     return {
         "ok": True,
         "schema_version": SCHEMA_VERSION,
@@ -344,7 +388,11 @@ def board_view(project_dir: Path) -> dict[str, Any]:
         "linked_changes": linked_changes,
         "summary": {
             "plans": len(plans),
-            "active_plans": sum(1 for p in plans if p.get("status") == "active"),
+            "active_plans": ongoing_count,
+            "ongoing_plans": ongoing_count,
+            "done_plans": plan_status_counts.get("done", 0),
+            "cancelled_plans": plan_status_counts.get("cancelled", 0),
+            "by_plan_status": plan_status_counts,
             "items": len(items),
             "by_status": status_counts,
             "by_leverage": leverage_counts,
@@ -364,6 +412,7 @@ def add_plan(
     goal_key: str = "",
     evidence_refs: list[str] | None = None,
     notes: str = "",
+    created_at: str | None = None,
     items: list[dict[str, Any]] | None = None,
     base_revision: str | None = None,
     now: datetime | None = None,
@@ -372,7 +421,7 @@ def add_plan(
     clean_goal = _clean_text(goal, "goal", MAX_TITLE, required=True)
     clean_source = _clean_text(source_agent, "source_agent", MAX_TITLE)
     clean_skill = _clean_text(skill, "skill", MAX_TITLE)
-    clean_status = _clean_choice(status, "status", PLAN_STATUSES, "proposed")
+    clean_status = _clean_plan_status(status, "proposed")
     clean_summary = _clean_text(summary, "summary", MAX_TEXT)
     clean_goal_key = slugify_goal(_clean_text(goal_key, "goal_key", 120) or clean_goal)
     clean_evidence = _clean_string_list(evidence_refs, "evidence_refs", item_limit=1_000)
@@ -381,6 +430,8 @@ def add_plan(
     def mutate(data: dict[str, Any], timestamp: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         if len(data["plans"]) >= MAX_PLANS:
             raise ValueError(f"cannot exceed {MAX_PLANS} plans")
+        plan_created_at = _clean_created_at(created_at, timestamp)
+        actor = clean_source or clean_skill
         plan = {
             "id": _new_id("pln"),
             "title": clean_title,
@@ -392,8 +443,17 @@ def add_plan(
             "summary": clean_summary,
             "evidence_refs": clean_evidence,
             "notes": clean_notes,
-            "created_at": timestamp,
+            "created_at": plan_created_at,
             "updated_at": timestamp,
+            "history": [
+                {
+                    "at": plan_created_at,
+                    "from_status": None,
+                    "to_status": clean_status,
+                    "actor": actor,
+                    "note": "Created plan",
+                }
+            ],
         }
         created_items: list[dict[str, Any]] = []
         if items is not None:
@@ -405,7 +465,7 @@ def add_plan(
                 if not isinstance(raw_item, dict):
                     raise ValueError("each item must be an object")
                 created_items.append(
-                    _build_item(plan["id"], raw_item, timestamp, default_actor=clean_source or clean_skill)
+                    _build_item(plan["id"], raw_item, plan_created_at, default_actor=actor)
                 )
         data["plans"].append(plan)
         data["items"].extend(created_items)
@@ -421,13 +481,19 @@ def update_plan(
     patch: dict[str, Any],
     *,
     supersede_siblings: bool = False,
+    actor: str = "",
+    status_note: str = "",
     base_revision: str | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
+    clean_actor = _clean_text(actor, "actor", MAX_TITLE)
+    clean_note = _clean_text(status_note, "status_note", MAX_TEXT)
+
     def mutate(data: dict[str, Any], timestamp: str) -> dict[str, Any]:
         plan = next((p for p in data["plans"] if isinstance(p, dict) and p.get("id") == plan_id), None)
         if plan is None:
             raise KeyError(f"plan not found: {plan_id}")
+        previous_status = _clean_plan_status(plan.get("status") or "proposed")
         if "title" in patch and patch["title"] is not None:
             plan["title"] = _clean_text(patch["title"], "title", MAX_TITLE, required=True)
         if "goal" in patch and patch["goal"] is not None:
@@ -441,26 +507,48 @@ def update_plan(
         if "skill" in patch and patch["skill"] is not None:
             plan["skill"] = _clean_text(patch["skill"], "skill", MAX_TITLE)
         if "status" in patch and patch["status"] is not None:
-            plan["status"] = _clean_choice(patch["status"], "status", PLAN_STATUSES, "proposed")
+            plan["status"] = _clean_plan_status(patch["status"], previous_status)
         if "summary" in patch and patch["summary"] is not None:
             plan["summary"] = _clean_text(patch["summary"], "summary", MAX_TEXT)
         if "notes" in patch and patch["notes"] is not None:
             plan["notes"] = _clean_text(patch["notes"], "notes", MAX_TEXT)
         if "evidence_refs" in patch and patch["evidence_refs"] is not None:
             plan["evidence_refs"] = _clean_string_list(patch["evidence_refs"], "evidence_refs", item_limit=1_000)
+
+        new_status = _clean_plan_status(plan.get("status") or previous_status)
+        if new_status != previous_status or clean_note:
+            plan.setdefault("history", []).append(
+                {
+                    "at": timestamp,
+                    "from_status": previous_status,
+                    "to_status": new_status,
+                    "actor": clean_actor,
+                    "note": clean_note or f"Status changed from {previous_status} to {new_status}",
+                }
+            )
         plan["updated_at"] = timestamp
 
-        if supersede_siblings and plan.get("status") == "active":
+        if supersede_siblings and new_status == "ongoing":
             goal_key = str(plan.get("goal_key") or "")
             for sibling in data["plans"]:
                 if (
                     isinstance(sibling, dict)
                     and sibling.get("id") != plan_id
                     and str(sibling.get("goal_key") or "") == goal_key
-                    and sibling.get("status") in {"proposed", "active"}
+                    and sibling.get("status") in {"proposed", "ongoing"}
                 ):
+                    prev_sib = str(sibling.get("status") or "proposed")
                     sibling["status"] = "superseded"
                     sibling["updated_at"] = timestamp
+                    sibling.setdefault("history", []).append(
+                        {
+                            "at": timestamp,
+                            "from_status": prev_sib,
+                            "to_status": "superseded",
+                            "actor": clean_actor,
+                            "note": f"Superseded by {plan_id}",
+                        }
+                    )
         return deepcopy(plan)
 
     plan, revision = _mutate(project_dir, base_revision, mutate, now=now)
@@ -646,7 +734,7 @@ def list_plans(
     view = board_view(project_dir)
     plans = view["plans"]
     if status:
-        clean = _clean_choice(status, "status", PLAN_STATUSES, status)
+        clean = _clean_plan_status(status, status)
         plans = [p for p in plans if p.get("status") == clean]
     if goal.strip():
         needle = goal.strip().casefold()

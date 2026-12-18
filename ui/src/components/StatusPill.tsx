@@ -62,7 +62,7 @@ export function statusTone(value: unknown, context: StatusContext): StatusTone {
   if (["unreviewed", "hold", "discovered", "in_production", "needs_decision", "needs_mapping", "demand_check", "held"].includes(text)) return "warning";
   if (text === "drop" || text === "dropped") return "danger";
   if (["fixed", "verified", "resolved", "done", "reviewed", "accepted", "active", "completed", "defend", "approved", "indexed", "succeeded", "complete"].includes(text)) return "success";
-  if (["critical", "error", "failed", "blocked", "rejected", "indexing_issue"].includes(text)) return "danger";
+  if (["critical", "error", "failed", "blocked", "rejected", "indexing_issue", "cancelled", "revoked"].includes(text)) return "danger";
   if (["high", "planned", "in_progress", "rolling_out", "review", "refresh", "consolidate_review", "revision_requested", "submitted_for_indexing"].includes(text)) return "warning";
   if (["proposed", "superseded", "archived", "not_collected", "not_observed", "no_snapshot", "insufficient_data", "monitor", "wait_for_data"].includes(text)) return "neutral";
   return "info";

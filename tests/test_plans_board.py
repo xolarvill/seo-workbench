@@ -109,13 +109,31 @@ def test_plans_board_crud_history_filtering_compare_and_revision_lock(tmp_path: 
     assert len(cmp["groups"]) == 1
     assert {p["id"] for p in cmp["groups"][0]["plans"]} == {plan1_id, plan2_id}
 
-    plans_board.update_plan(project_dir, plan1_id, {"status": "active"}, supersede_siblings=True, now=NOW)
+    plans_board.update_plan(project_dir, plan1_id, {"status": "ongoing"}, supersede_siblings=True, actor="victor", status_note="Selected over Gemini plan", now=NOW)
     board = plans_board.board_view(project_dir)
     by_id = {p["id"]: p for p in board["plans"]}
-    assert by_id[plan1_id]["status"] == "active"
+    assert by_id[plan1_id]["status"] == "ongoing"
     assert by_id[plan2_id]["status"] == "superseded"
+    assert by_id[plan1_id]["history"][-1]["to_status"] == "ongoing"
+    assert by_id[plan1_id]["history"][-1]["actor"] == "victor"
+    assert by_id[plan1_id]["history"][-1]["note"] == "Selected over Gemini plan"
+    assert by_id[plan2_id]["history"][-1]["to_status"] == "superseded"
     assert change["id"] in board["linked_changes"]
     assert validate_project(project_dir)["ok"] is True
+
+    # Cancel / revoke plan with reason and verify CLI + done status
+    revoked = plans_board.update_plan(
+        project_dir,
+        plan1_id,
+        {"status": "revoked"},
+        actor="victor",
+        status_note="Revoked after traffic review",
+        now=NOW,
+    )
+    assert revoked["plan"]["status"] == "cancelled"
+    assert revoked["plan"]["history"][-1]["from_status"] == "ongoing"
+    assert revoked["plan"]["history"][-1]["to_status"] == "cancelled"
+    assert revoked["plan"]["history"][-1]["note"] == "Revoked after traffic review"
 
 
 def test_plans_cli_and_api_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -134,6 +152,10 @@ def test_plans_cli_and_api_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixt
             "Grow organic clicks",
             "--source",
             "claude",
+            "--created-at",
+            "2026-10-24",
+            "--status",
+            "done",
             "--items-json",
             items_json,
             "--json",
@@ -143,6 +165,30 @@ def test_plans_cli_and_api_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixt
     created = json.loads(capsys.readouterr().out)
     plan_id = created["plan"]["id"]
     item_id = created["items"][0]["id"]
+    assert created["plan"]["status"] == "done"
+    assert created["plan"]["created_at"].startswith("2026-10-24")
+    assert created["plan"]["history"][0]["to_status"] == "done"
+
+    rc = cli.main(
+        [
+            "--project-dir",
+            str(project_dir),
+            "plans",
+            "update",
+            plan_id,
+            "--status",
+            "cancelled",
+            "--actor",
+            "victor",
+            "--reason",
+            "Superseded by fresh audit",
+            "--json",
+        ]
+    )
+    assert rc == 0
+    cancelled = json.loads(capsys.readouterr().out)
+    assert cancelled["plan"]["status"] == "cancelled"
+    assert cancelled["plan"]["history"][-1]["note"] == "Superseded by fresh audit"
 
     rc = cli.main(
         [
@@ -183,16 +229,17 @@ def test_plans_cli_and_api_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixt
 
         conflict = client.patch(
             f"/api/v1/projects/shop/plans/{plan_id}",
-            json={"base_revision": rev, "status": "active"},
+            json={"base_revision": rev, "status": "ongoing"},
         )
         assert conflict.status_code == 409
 
         ok_patch = client.patch(
             f"/api/v1/projects/shop/plans/{plan_id}",
-            json={"base_revision": rev2, "status": "active"},
+            json={"base_revision": rev2, "status": "ongoing", "actor": "victor", "status_note": "Resumed"},
         )
         assert ok_patch.status_code == 200
-        assert ok_patch.json()["plan"]["status"] == "active"
+        assert ok_patch.json()["plan"]["status"] == "ongoing"
+        assert ok_patch.json()["plan"]["history"][-1]["note"] == "Resumed"
 
         removed = client.delete(f"/api/v1/projects/shop/plans/items/{item_id}")
         assert removed.status_code == 200
