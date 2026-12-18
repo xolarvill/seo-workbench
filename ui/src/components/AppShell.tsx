@@ -1,4 +1,5 @@
 import {
+  AppWindow,
   BarChart3,
   BellRing,
   BookOpenText,
@@ -23,6 +24,7 @@ import {
   MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRight,
   PanelsTopLeft,
   PenLine,
   Plug,
@@ -42,6 +44,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useOverlayMode } from "@/lib/overlayMode";
 import { cn } from "@/lib/utils";
 
 import type { ProjectSummary } from "../api/types";
@@ -324,6 +327,7 @@ export function AppShell({
   const [openViews, setOpenViews] = useState<Set<ViewName>>(() => new Set([activeView]));
   const [collapsed, setCollapsed] = useState(readCollapsedState);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { mode: overlayMode, setMode: setOverlayMode } = useOverlayMode();
   const [query, setQuery] = useState("");
   const [navEdges, setNavEdges] = useState({ top: false, bottom: false, atStart: true });
   const navRef = useRef<HTMLDivElement>(null);
@@ -551,37 +555,69 @@ export function AppShell({
         >
           <DialogHeader>
             <DialogTitle asChild><h3>Settings</h3></DialogTitle>
-            <DialogDescription id="settings-description">Choose the project this workspace uses.</DialogDescription>
+            <DialogDescription id="settings-description">Choose the project and interface preferences for this workspace.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-2">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Project</p>
-            <div role="radiogroup" aria-label="Project" className="grid max-h-[50vh] gap-1 overflow-y-auto">
-              {projects.length > 0 ? projects.map((item) => {
-                const selected = item.id === selectedProject;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => {
-                      onProjectChange(item.id);
-                      setSettingsOpen(false);
-                    }}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                      selected ? "border-primary bg-primary-wash" : "border-separator hover:border-separator-strong hover:bg-surface-soft",
-                    )}
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-graphite font-mono text-[11px] font-medium text-white">{(item.name || item.id).slice(0, 1).toUpperCase()}</span>
-                    <span className="grid min-w-0 flex-1 gap-0.5">
-                      <span className="truncate text-[13px] font-semibold text-ink">{item.name || item.id}</span>
-                      <small className="truncate text-[11px] font-normal text-muted-foreground">{displayHost(item.url)}</small>
-                    </span>
-                    {selected ? <Check aria-hidden="true" size={16} className="shrink-0 text-primary" /> : null}
-                  </button>
-                );
-              }) : <p className="py-4 text-center text-xs text-muted-foreground">No projects available.</p>}
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Project</p>
+              <div role="radiogroup" aria-label="Project" className="grid max-h-[42vh] gap-1 overflow-y-auto">
+                {projects.length > 0 ? projects.map((item) => {
+                  const selected = item.id === selectedProject;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        onProjectChange(item.id);
+                        setSettingsOpen(false);
+                      }}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        selected ? "border-primary bg-primary-wash" : "border-separator hover:border-separator-strong hover:bg-surface-soft",
+                      )}
+                    >
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-graphite font-mono text-[11px] font-medium text-white">{(item.name || item.id).slice(0, 1).toUpperCase()}</span>
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="truncate text-[13px] font-semibold text-ink">{item.name || item.id}</span>
+                        <small className="truncate text-[11px] font-normal text-muted-foreground">{displayHost(item.url)}</small>
+                      </span>
+                      {selected ? <Check aria-hidden="true" size={16} className="shrink-0 text-primary" /> : null}
+                    </button>
+                  );
+                }) : <p className="py-4 text-center text-xs text-muted-foreground">No projects available.</p>}
+              </div>
+            </div>
+            <div className="grid gap-2 border-t border-separator pt-3">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Detail panels</p>
+              <div role="radiogroup" aria-label="Detail panel layout" className="grid grid-cols-2 gap-2">
+                {([
+                  { id: "drawer", label: "Side drawer", detail: "Inset panel on the right", icon: PanelRight },
+                  { id: "dialog", label: "Centered dialog", detail: "Focused popup window", icon: AppWindow },
+                ] as const).map(({ id, label, detail, icon: Icon }) => {
+                  const selected = overlayMode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setOverlayMode(id)}
+                      className={cn(
+                        "flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        selected ? "border-primary bg-primary-wash" : "border-separator hover:border-separator-strong hover:bg-surface-soft",
+                      )}
+                    >
+                      <Icon aria-hidden="true" size={16} className={cn("mt-0.5 shrink-0", selected ? "text-primary" : "text-ink-muted")} />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="text-[12.5px] font-semibold text-ink">{label}</span>
+                        <small className="text-[11px] font-normal leading-tight text-muted-foreground">{detail}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </DialogContent>

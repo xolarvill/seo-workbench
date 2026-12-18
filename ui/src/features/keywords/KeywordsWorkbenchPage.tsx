@@ -213,7 +213,7 @@ function KeywordDrawer({ row, data, busy, onClose, onSave, onHandoff, onCollectM
   const [note, setNote] = useState(row.note || "");
   const dataForSeoAvailable = Boolean(data.sources.dataforseo);
 
-  return <Drawer label="Keyword details" closeLabel="Close keyword details" eyebrow={row.source || "keyword"} title={row.keyword} onClose={onClose}>
+  return <Drawer size="lg" label="Keyword details" closeLabel="Close keyword details" eyebrow={row.source || "keyword"} title={row.keyword} onClose={onClose}>
       <div className={styles.drawerPills}><StatusPill value={row.decision || "unreviewed"} context="status" /><StatusPill value={row.stage || "needs_decision"} context="status" />{row.managed === false ? <StatusPill value="Query candidate" context="evidence" /> : null}{row.mapping_conflict ? <StatusPill value="ownership conflict" context="status" tone="danger" /> : null}</div>
       <Stepper row={row} />
       <section><h3>Strategy and ownership<HelpTooltip label="Strategy and ownership">Decisions and assignment: Decision, Cluster, Target URL, Content item — the owner contract for this query.</HelpTooltip></h3><div className={styles.editForm}>

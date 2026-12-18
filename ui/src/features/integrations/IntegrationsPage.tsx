@@ -6,7 +6,6 @@ import {
   KeyRound,
   RefreshCw,
   Trash2,
-  X,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
@@ -64,8 +63,8 @@ import {
 } from "../../api/client";
 import type { BingIntegration, ClarityIntegration, DataForSeoIntegration, FeishuIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
+import { Drawer } from "../../components/Drawer";
 import { StatusPill, statusLabel, statusTone, type StatusTone } from "../../components/StatusPill";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../components/ui/sheet";
 import type { ConnectionSection } from "../../components/AppShell";
 import { cn } from "../../lib/utils";
 import styles from "./IntegrationsPage.module.css";
@@ -575,27 +574,21 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
           : null}
       </div>
 
-      <Sheet
+      <Drawer
         open={Boolean(activeProvider)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSelectedProvider(null);
-            setError(null);
-            setNotice(null);
-          }
+        size="xl"
+        surface="canvas"
+        label={`Configure ${activeProvider?.label ?? "source"}`}
+        closeLabel="Close configuration"
+        eyebrow={`${section === "core" ? "Core sources" : "Optional providers"} · ${activeProvider?.label ?? ""}`}
+        bodyClassName={styles.sheetBody}
+        onClose={() => {
+          setSelectedProvider(null);
+          setError(null);
+          setNotice(null);
         }}
       >
-        <SheetContent side="right" className={cn(styles.sheet, "w-full gap-0 border-separator p-0 sm:max-w-[720px]")}>
-          <SheetTitle className="srOnly">Configure {activeProvider?.label ?? "source"}</SheetTitle>
-          <SheetDescription className="srOnly">{activeProvider?.subtitle ?? "Source"}. Credentials stay in this project's local runtime.</SheetDescription>
-          <div className={styles.sheetBar}>
-            <span className={styles.sheetKicker}>{section === "core" ? "Core sources" : "Optional providers"} · {activeProvider?.label ?? ""}</span>
-            <SheetClose asChild>
-              <button type="button" className={styles.sheetClose} aria-label="Close configuration"><X aria-hidden="true" size={17} /></button>
-            </SheetClose>
-          </div>
-          <div className={styles.sheetBody}>
-            {activeProvider ? banners : null}
+        {activeProvider ? banners : null}
 
       {section === "core" ? <>
       {activeProvider?.id === "bing" && bing ? (
@@ -971,9 +964,7 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
           ) : activeProvider?.id === "feishu" ? <div className={styles.state}>Loading Feishu status</div> : null}
         </>
       )}
-          </div>
-        </SheetContent>
-      </Sheet>
+      </Drawer>
     </section>
   );
 }

@@ -1,12 +1,11 @@
-import { ArrowUpRight, GitCommitVertical, ListFilter, LockKeyhole, X } from "lucide-react";
+import { ArrowUpRight, GitCommitVertical, ListFilter, LockKeyhole } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { SeoChangeRecord } from "../../api/types";
+import { Drawer } from "../../components/Drawer";
 import { StatusPill, statusLabel } from "../../components/StatusPill";
 import { SearchField } from "../../components/WorkbenchControls";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../components/ui/sheet";
 import { useSeoChanges } from "../../hooks/useWorkbenchData";
-import { cn } from "../../lib/utils";
 import styles from "./TimelinePage.module.css";
 
 const changeTypes: Array<{ value: SeoChangeRecord["change_type"] | ""; label: string }> = [
@@ -114,20 +113,20 @@ function EntrySheet({ change, onClose }: { change: SeoChangeRecord | null; onClo
   const updates = change?.updates || [];
   const metrics = change?.expected_metrics || [];
   return (
-    <Sheet open={Boolean(change)} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent side="right" className={cn(styles.sheet, "w-full gap-0 border-separator p-0 sm:max-w-[560px]")}>
-        <SheetTitle className="srOnly">Timeline entry {change?.id ?? ""}</SheetTitle>
-        <SheetDescription className="srOnly">Read-only record of a planned, shipped, or reviewed SEO change.</SheetDescription>
-        <div className={styles.sheetBar}>
-          <span className={styles.sheetKicker}>Change ledger · {change ? statusLabel(change.status) : ""}</span>
-          <SheetClose asChild>
-            <button type="button" className={styles.sheetClose} aria-label="Close timeline entry"><X aria-hidden="true" size={17} /></button>
-          </SheetClose>
-        </div>
-        {change ? <div className={styles.sheetBody}>
+    <Drawer
+      open={Boolean(change)}
+      size="md"
+      surface="canvas"
+      label={`Timeline entry ${change?.id ?? ""}`}
+      closeLabel="Close timeline entry"
+      eyebrow={`Change ledger · ${change ? statusLabel(change.status) : ""}`}
+      title={change?.hypothesis ?? ""}
+      onClose={onClose}
+    >
+      {change ? (
+        <div className={styles.sheetBody}>
           <header className={styles.sheetHead}>
             <span className={styles.type}>{typeLabel(change.change_type)}</span>
-            <strong className={styles.sheetTitle}>{change.hypothesis}</strong>
             <div className={styles.sheetStatus}>
               <StatusPill value={change.status} context="status" />
               <code>{change.id}</code>
@@ -161,9 +160,9 @@ function EntrySheet({ change, onClose }: { change: SeoChangeRecord | null; onClo
             </ol>
           </section> : null}
           <p className={styles.readOnly}><LockKeyhole aria-hidden="true" size={14} /> Read-only ledger. Status changes are recorded by the workspace, not from this page.</p>
-        </div> : null}
-      </SheetContent>
-    </Sheet>
+        </div>
+      ) : null}
+    </Drawer>
   );
 }
 

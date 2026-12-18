@@ -662,6 +662,7 @@ export function PageInspectorDrawer({
 
   return (
     <Drawer
+      size="lg"
       label="Page inspector"
       closeLabel="Close page inspector"
       eyebrow={eyebrow}

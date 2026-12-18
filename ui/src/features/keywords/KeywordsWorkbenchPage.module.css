@@ -55,7 +55,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .empty { min-height: 180px; display: grid; flex: 1 1 auto; place-items: center; align-content: center; gap: 7px; padding: 24px; color: var(--muted); text-align: center; }
 .empty strong { color: var(--ink); }
 
-.drawerPills { margin-top: 14px; }
+.drawerPills { margin-top: 0; }
 .sectionHeading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .sectionHeading h3 { margin-bottom: 3px; }
 .sectionHeading p { margin: 0; color: var(--muted); font: 10px var(--font-mono); }

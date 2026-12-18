@@ -863,7 +863,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
     if (drawer.kind === "question") {
       const question = drawer.questionId ? questionById.get(drawer.questionId) : undefined;
       return (
-        <Drawer eyebrow="GEO question" label={question ? "Edit question" : "Add question"} onClose={closeDrawer} title={question ? "Edit question" : "New question"}>
+        <Drawer size="md" eyebrow="GEO question" label={question ? "Edit question" : "Add question"} onClose={closeDrawer} title={question ? "Edit question" : "New question"}>
           <div className={styles.drawerBody}>
             {alert}
             <QuestionForm
@@ -887,6 +887,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
       const next = nextPendingCell(sheet, question.set_id, { questionId: question.id, engineId: engine.id });
       return (
         <Drawer
+          size="md"
           eyebrow={`${setById.get(question.set_id)?.name ?? activeSet?.name ?? "Sheet"} · ${engine.label}`}
           label="Capture answer"
           onClose={closeDrawer}
@@ -909,7 +910,7 @@ export function GeoWorkbenchPage({ projectId, refreshKey }: Props) {
       );
     }
     return (
-      <Drawer eyebrow="Sheet settings" label="Sheet settings" onClose={closeDrawer} title="AI targets & grounding">
+      <Drawer size="md" eyebrow="Sheet settings" label="Sheet settings" onClose={closeDrawer} title="AI targets & grounding">
         <div className={styles.drawerBody}>
           {alert}
           <SheetSettings

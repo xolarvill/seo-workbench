@@ -81,6 +81,78 @@ describe("shared workbench controls", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Test drawer" })).toBeNull());
     await waitFor(() => expect(opener).toBe(document.activeElement));
   });
+
+  it("toggles Drawer between inset side-drawer and centered dialog modes and persists preference", async () => {
+    render(
+      <Drawer label="Inspector" eyebrow="Detail" title="Inspect item" footer={<button type="button">Save</button>} onClose={vi.fn()}>
+        <p>Body content</p>
+      </Drawer>,
+    );
+
+    const dialog = await screen.findByRole("dialog", { name: "Inspector" });
+    expect(dialog.getAttribute("data-mode")).toBe("drawer");
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Switch to dialog view" }));
+    expect(dialog.getAttribute("data-mode")).toBe("dialog");
+    expect(window.localStorage.getItem("seo-workbench:overlay-mode")).toBe("dialog");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Switch to side drawer" }));
+    expect(dialog.getAttribute("data-mode")).toBe("drawer");
+    expect(window.localStorage.getItem("seo-workbench:overlay-mode")).toBe("drawer");
+  });
+
+  it("switches Detail panel layout from AppShell Settings", async () => {
+    render(
+      <AppShell
+        projects={[project]}
+        selectedProject="shop"
+        activeView="overview"
+        onProjectChange={vi.fn()}
+        onNavigate={vi.fn()}
+      >
+        <p>Workspace</p>
+      </AppShell>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const group = await screen.findByRole("radiogroup", { name: "Detail panel layout" });
+    const drawerRadio = within(group).getByRole("radio", { name: /Side drawer/ });
+    const dialogRadio = within(group).getByRole("radio", { name: /Centered dialog/ });
+    expect(drawerRadio.getAttribute("aria-checked")).toBe("true");
+    expect(dialogRadio.getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(dialogRadio);
+    expect(dialogRadio.getAttribute("aria-checked")).toBe("true");
+    expect(window.localStorage.getItem("seo-workbench:overlay-mode")).toBe("dialog");
+  });
+
+  it("marks parent drawers as nested while a child drawer is open", async () => {
+    function NestedHarness() {
+      const [childOpen, setChildOpen] = useState(false);
+      return (
+        <Drawer label="Parent drawer" eyebrow="Parent" title="Parent" onClose={vi.fn()}>
+          <button type="button" onClick={() => setChildOpen(true)}>Open child</button>
+          <Drawer open={childOpen} label="Child drawer" eyebrow="Child" title="Child" onClose={() => setChildOpen(false)}>
+            <p>Nested content</p>
+          </Drawer>
+        </Drawer>
+      );
+    }
+
+    render(<NestedHarness />);
+    const parent = await screen.findByRole("dialog", { name: "Parent drawer" });
+    expect(parent.getAttribute("data-nested-drawer-open")).toBeNull();
+
+    fireEvent.click(within(parent).getByRole("button", { name: "Open child" }));
+    const child = await screen.findByRole("dialog", { name: "Child drawer" });
+    expect(child).toBeTruthy();
+    await waitFor(() => expect(parent.getAttribute("data-nested-drawer-open")).toBe("true"));
+
+    fireEvent.click(within(child).getByRole("button", { name: "Close details" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Child drawer" })).toBeNull());
+    await waitFor(() => expect(parent.getAttribute("data-nested-drawer-open")).toBeNull());
+  });
 });
 
 const workspace: Workspace = {

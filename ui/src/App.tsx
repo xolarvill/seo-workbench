@@ -16,6 +16,7 @@ import { TechnicalAuditSchedule } from "./features/technical-audit/TechnicalAudi
 import { TutorialsPage } from "./features/tutorials/TutorialsPage";
 import { WorkflowPage } from "./features/workflow/WorkflowPage";
 import { useProjects, useWorkbenchEvents, useWorkspace } from "./hooks/useWorkbenchData";
+import { DrawerStackProvider, OverlayModeProvider } from "./lib/overlayMode";
 
 const MarkdownOverlay = lazy(() => import("./features/editor/MarkdownOverlay"));
 const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage").then((module) => ({ default: module.IntegrationsPage })));
@@ -282,7 +283,9 @@ export function App() {
   if (!selectedProject || (!workspace && loading)) return <div className="loading-screen"><span>Opening local workbench</span></div>;
 
   return (
-    <AppShell
+    <OverlayModeProvider>
+      <DrawerStackProvider>
+        <AppShell
       projects={projects}
       selectedProject={selectedProject}
       activeView={activeView}
@@ -356,5 +359,7 @@ export function App() {
         }}
       />
     </AppShell>
+      </DrawerStackProvider>
+    </OverlayModeProvider>
   );
 }
