@@ -17,10 +17,12 @@ import clarityLogo from "../../assets/brands/clarity.png";
 import dataForSeoLogo from "../../assets/brands/dataforseo.png";
 import feishuLogo from "../../assets/brands/feishu.svg";
 import ga4Logo from "../../assets/brands/ga4.svg";
+import gitLogo from "../../assets/brands/git.svg";
 import gscLogo from "../../assets/brands/gsc.png";
 import shopifyLogo from "../../assets/brands/shopify.svg";
 import {
   ApiError,
+  configureGitBackup,
   deleteBingCredentials,
   deleteCruxKey,
   deleteDataForSeoCredentials,
@@ -32,6 +34,7 @@ import {
   deleteGscProfile,
   deleteShopifyCredentials,
   deleteShopifyCrawlerAccess,
+  disconnectGitBackupRemote,
   fetchBingIntegration,
   fetchBingSites,
   fetchClarityIntegration,
@@ -39,11 +42,15 @@ import {
   fetchFeishuChats,
   fetchFeishuIntegration,
   fetchGa4Properties,
+  fetchGitBackupIntegration,
   fetchGoogleIntegration,
   fetchGscProperties,
   fetchShopifyIntegration,
   importGa4Credentials,
   importGscCredentials,
+  previewGitBackupScope,
+  pullGitBackup,
+  pushGitBackup,
   reuseGoogleCredential,
   saveBingBinding,
   saveBingCredentials,
@@ -56,12 +63,14 @@ import {
   saveShopifyCredentials,
   saveShopifyCrawlerAccess,
   sendFeishuTestMessage,
+  updateGitBackupScope,
   verifyBingConnection,
   verifyCruxKey,
   verifyFeishuConnection,
+  verifyGitBackupRemote,
   verifyShopifyCredentials,
 } from "../../api/client";
-import type { BingIntegration, ClarityIntegration, DataForSeoIntegration, FeishuIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
+import type { BingIntegration, ClarityIntegration, DataForSeoIntegration, FeishuIntegration, GitBackupIntegration, GoogleIntegration, ShopifyIntegration } from "../../api/types";
 import { confirmAction } from "../../components/ActionButton";
 import { Drawer } from "../../components/Drawer";
 import { StatusPill, statusLabel, statusTone, type StatusTone } from "../../components/StatusPill";
@@ -71,6 +80,7 @@ import styles from "./IntegrationsPage.module.css";
 import { BingPanel } from "./BingPanel";
 import { ClarityPanel } from "./ClarityPanel";
 import { FeishuPanel } from "./FeishuPanel";
+import { GitBackupPanel } from "./GitBackupPanel";
 import { CruxPanel, Ga4Panel, GscPanel } from "./GooglePanels";
 
 
@@ -80,7 +90,7 @@ function messageFrom(error: unknown): string {
   return "The integration request could not be completed.";
 }
 
-type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "bing" | "ga4" | "dataforseo" | "clarity" | "feishu";
+type ProviderId = "shopify" | "shopify-crawler" | "crux" | "gsc" | "bing" | "ga4" | "dataforseo" | "clarity" | "feishu" | "git-backup";
 
 type ProviderEntry = {
   id: ProviderId;
@@ -202,6 +212,7 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
   const [bing, setBing] = useState<BingIntegration | null>(null);
   const [dataForSeo, setDataForSeo] = useState<DataForSeoIntegration | null>(null);
   const [feishu, setFeishu] = useState<FeishuIntegration | null>(null);
+  const [gitBackup, setGitBackup] = useState<GitBackupIntegration | null>(null);
   const [clarity, setClarity] = useState<ClarityIntegration | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<ProviderId | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -229,6 +240,7 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       setBing(null);
       setClarity(null);
       setFeishu(null);
+      setGitBackup(null);
       setShopDomain("");
       setShopifyToken("");
       setCrawlerDomain("");
@@ -265,11 +277,17 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
     let active = true;
     setDataForSeo(null);
     setFeishu(null);
-    Promise.all([fetchDataForSeoIntegration(projectId), fetchFeishuIntegration(projectId)])
-      .then(([dfsResult, feishuResult]) => {
+    setGitBackup(null);
+    Promise.all([
+      fetchDataForSeoIntegration(projectId),
+      fetchFeishuIntegration(projectId),
+      fetchGitBackupIntegration(projectId, true),
+    ])
+      .then(([dfsResult, feishuResult, backupResult]) => {
         if (!active) return;
         setDataForSeo(dfsResult);
         setFeishu(feishuResult);
+        setGitBackup(backupResult);
       })
       .catch((reason) => { if (active) setError(messageFrom(reason)); });
     return () => { active = false; };
@@ -515,6 +533,22 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
       meta: feishu?.chat_id ? `Bound · ${feishu.chat_name || feishu.chat_id}` : feishu?.app_id ? `${feishu.app_id} · Not bound` : "No app credentials",
       status: feishu?.status,
       logo: feishuLogo,
+    },
+    {
+      id: "git-backup",
+      label: "Git Backup",
+      subtitle: "Per-project cloud repository",
+      meta: gitBackup
+        ? !gitBackup.applicable
+          ? "Default scaffold (not applicable)"
+          : gitBackup.configured
+            ? `${gitBackup.branch} · ${gitBackup.scope.profile} · ${gitBackup.changes.clean ? "Synced" : `${gitBackup.changes.total} pending`}`
+            : gitBackup.initialized
+              ? `${gitBackup.branch} · Local only`
+              : "No remote repo"
+        : "Separate backup repo",
+      status: gitBackup?.status,
+      logo: gitLogo,
     },
   ];
   const providers = section === "core" ? coreProviders : optionalProviders;
@@ -962,6 +996,124 @@ export function IntegrationsPage({ projectId, projectUrl, projectName, refreshKe
               onNotice={setNotice}
             />
           ) : activeProvider?.id === "feishu" ? <div className={styles.state}>Loading Feishu status</div> : null}
+          {activeProvider?.id === "git-backup" && gitBackup ? (
+            <GitBackupPanel
+              projectId={projectId}
+              backup={gitBackup}
+              busy={busy}
+              onConfigure={async (payload) => {
+                setBusy("git-backup-config");
+                setError(null);
+                setNotice(null);
+                try {
+                  setGitBackup(await configureGitBackup(projectId, payload));
+                  setNotice("Git backup configuration saved.");
+                  return true;
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                  return false;
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onUpdateScope={async (payload) => {
+                setBusy("git-backup-scope");
+                setError(null);
+                setNotice(null);
+                try {
+                  const result = await updateGitBackupScope(projectId, payload);
+                  setGitBackup(result.integration);
+                  setNotice(
+                    result.pruned_files.length > 0
+                      ? `Backup scope saved and untracked ${result.pruned_files.length} ignored file(s).`
+                      : "Backup scope saved.",
+                  );
+                  return true;
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                  return false;
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onPreviewScope={(payload) => previewGitBackupScope(projectId, payload)}
+              onVerify={async () => {
+                setBusy("git-backup-verify");
+                setError(null);
+                setNotice(null);
+                try {
+                  const result = await verifyGitBackupRemote(projectId);
+                  setGitBackup(result.integration);
+                  setNotice(`Remote reachable (${result.remote_branches.length} branch${result.remote_branches.length === 1 ? "" : "es"}).`);
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onPush={async (message) => {
+                setBusy("git-backup-push");
+                setError(null);
+                setNotice(null);
+                try {
+                  const result = await pushGitBackup(projectId, { message, push: true });
+                  setGitBackup(result.integration);
+                  setNotice(
+                    result.committed
+                      ? `Backed up and pushed commit ${result.commit || ""} (${result.changed_count} files).`
+                      : "No new file changes to commit; remote is up to date.",
+                  );
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onPull={async () => {
+                setBusy("git-backup-pull");
+                setError(null);
+                setNotice(null);
+                try {
+                  const result = await pullGitBackup(projectId);
+                  setGitBackup(result.integration);
+                  setNotice("Pulled latest updates from remote backup repository.");
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onRefresh={async () => {
+                setBusy("git-backup-refresh");
+                setError(null);
+                setNotice(null);
+                try {
+                  setGitBackup(await fetchGitBackupIntegration(projectId, true));
+                  setNotice("Git backup status refreshed.");
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onDisconnect={async () => {
+                setBusy("git-backup-disconnect");
+                setError(null);
+                setNotice(null);
+                try {
+                  setGitBackup(await disconnectGitBackupRemote(projectId));
+                  setNotice("Remote backup repository disconnected. Local files and history remain intact.");
+                } catch (reason) {
+                  setError(messageFrom(reason));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              onBusyChange={setBusy}
+              onError={setError}
+              onNotice={setNotice}
+            />
+          ) : activeProvider?.id === "git-backup" ? <div className={styles.state}>Loading Git backup status</div> : null}
         </>
       )}
       </Drawer>

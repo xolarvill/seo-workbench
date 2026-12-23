@@ -16,3 +16,4 @@ identify the integration they configure.
 | `dataforseo.png` | DataForSEO | DataForSEO favicon, 512 px — https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512.png |
 | `feishu.svg` | Feishu / Lark | Minimal geometric wing emblem in Feishu brand colors (`#00D6B9` / `#3370FF`) |
 | `brave.svg` | Brave Search | Minimal geometric lion shield emblem in Brave brand orange (`#FB542B`) |
+| `git.svg` | Git Backup | Minimal geometric branch emblem in Git orange (`#F05032`) |

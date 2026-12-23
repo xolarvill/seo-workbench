@@ -2,11 +2,13 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  configureGitBackup,
   deleteBingCredentials,
   deleteFeishuBinding,
   deleteFeishuCredentials,
   deleteGa4Profile,
   deleteGscProfile,
+  disconnectGitBackupRemote,
   fetchBingIntegration,
   fetchBingSites,
   fetchClarityEvidence,
@@ -15,11 +17,15 @@ import {
   fetchFeishuChats,
   fetchFeishuIntegration,
   fetchGa4Properties,
+  fetchGitBackupIntegration,
   fetchGoogleIntegration,
   fetchGscProperties,
   fetchShopifyIntegration,
   importGa4Credentials,
   importGscCredentials,
+  previewGitBackupScope,
+  pullGitBackup,
+  pushGitBackup,
   reuseGoogleCredential,
   saveBingBinding,
   saveBingCredentials,
@@ -32,28 +38,33 @@ import {
   saveShopifyCrawlerAccess,
   saveShopifyCredentials,
   sendFeishuTestMessage,
+  updateGitBackupScope,
   verifyBingConnection,
   verifyCruxKey,
   verifyFeishuConnection,
+  verifyGitBackupRemote,
 } from "../api/client";
-import type { BingIntegration, DataForSeoIntegration, FeishuIntegration, GoogleIntegration, ShopifyIntegration } from "../api/types";
+import type { BingIntegration, DataForSeoIntegration, FeishuIntegration, GitBackupIntegration, GoogleIntegration, ShopifyIntegration } from "../api/types";
 import { IntegrationsPage } from "../features/integrations/IntegrationsPage";
 
 vi.mock("../api/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("../api/client")>();
   return {
     ...original,
+    configureGitBackup: vi.fn(),
     deleteBingCredentials: vi.fn(),
     deleteFeishuBinding: vi.fn(),
     deleteFeishuCredentials: vi.fn(),
     deleteGa4Profile: vi.fn(),
     deleteGscProfile: vi.fn(),
+    disconnectGitBackupRemote: vi.fn(),
     fetchBingIntegration: vi.fn(),
     fetchBingSites: vi.fn(),
     fetchClarityIntegration: vi.fn(),
     fetchClarityEvidence: vi.fn(),
     fetchFeishuChats: vi.fn(),
     fetchFeishuIntegration: vi.fn(),
+    fetchGitBackupIntegration: vi.fn(),
     fetchGoogleIntegration: vi.fn(),
     fetchDataForSeoIntegration: vi.fn(),
     fetchGa4Properties: vi.fn(),
@@ -61,6 +72,9 @@ vi.mock("../api/client", async (importOriginal) => {
     fetchShopifyIntegration: vi.fn(),
     importGa4Credentials: vi.fn(),
     importGscCredentials: vi.fn(),
+    previewGitBackupScope: vi.fn(),
+    pullGitBackup: vi.fn(),
+    pushGitBackup: vi.fn(),
     reuseGoogleCredential: vi.fn(),
     saveBingBinding: vi.fn(),
     saveBingCredentials: vi.fn(),
@@ -73,9 +87,11 @@ vi.mock("../api/client", async (importOriginal) => {
     saveGscBinding: vi.fn(),
     saveShopifyCredentials: vi.fn(),
     sendFeishuTestMessage: vi.fn(),
+    updateGitBackupScope: vi.fn(),
     verifyBingConnection: vi.fn(),
     verifyCruxKey: vi.fn(),
     verifyFeishuConnection: vi.fn(),
+    verifyGitBackupRemote: vi.fn(),
   };
 });
 
@@ -196,6 +212,68 @@ const inapplicableShopify: ShopifyIntegration = {
   crawler_access: { ...emptyShopify.crawler_access, status: "not_applicable" },
 };
 
+const emptyGitBackup: GitBackupIntegration = {
+  access: "local_only",
+  applicable: true,
+  status: "not_configured",
+  git_available: true,
+  initialized: false,
+  configured: false,
+  remote_name: "origin",
+  remote_url: null,
+  branch: "main",
+  scope: {
+    profile: "curated",
+    categories: {
+      core: true,
+      reports: true,
+      content_text: true,
+      curated_audits: true,
+      content_media: false,
+      raw_audits: false,
+    },
+    extra_excludes: [],
+    extra_includes: [],
+    max_file_mb: 50,
+  },
+  categories: [
+    { id: "core", label: "Core project context", description: "project.json and strategy", locked: true },
+    { id: "reports", label: "Reports & presentations", description: "reports/", locked: false },
+    { id: "content_text", label: "Content text & pipeline", description: "draft markdown", locked: false },
+    { id: "curated_audits", label: "Curated audits & metrics", description: "latest summaries", locked: false },
+    { id: "content_media", label: "Media & binary assets", description: "assets and uploads", locked: false },
+    { id: "raw_audits", label: "Raw crawl & full audit dumps", description: "raw dumps", locked: false },
+  ],
+  presets: ["curated", "reports-only", "full", "custom"],
+  changes: { clean: true, staged: 0, modified: 0, untracked: 0, total: 0, sample: [] },
+  sync: { ahead: 0, behind: 0, has_upstream: false, head_commit: null, head_subject: null, head_committed_at: null },
+  safety: { runtime_ignored: true, forbidden_tracked: [], tracked_ignored_count: 0, tracked_ignored_sample: [] },
+  timestamps: { last_verified_at: null, last_push_at: null, last_pull_at: null, last_error: null },
+  security: { forced_exclusions: [".runtime/", "**/.runtime/", ".env", ".env.*"], credential_storage: "external_git_config" },
+  preview: {
+    scope: {
+      profile: "curated",
+      categories: {
+        core: true,
+        reports: true,
+        content_text: true,
+        curated_audits: true,
+        content_media: false,
+        raw_audits: false,
+      },
+      extra_excludes: [],
+      extra_includes: [],
+      max_file_mb: 50,
+    },
+    eligible_files: 12,
+    eligible_bytes: 24576,
+    ignored_files: 40,
+    ignored_bytes: 104857600,
+    oversized_files: [],
+    category_breakdown: [],
+  },
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(fetchGoogleIntegration).mockResolvedValue(emptyIntegration);
@@ -204,6 +282,7 @@ beforeEach(() => {
   vi.mocked(fetchDataForSeoIntegration).mockResolvedValue(emptyDataForSeo);
   vi.mocked(fetchFeishuIntegration).mockResolvedValue(emptyFeishu);
   vi.mocked(fetchFeishuChats).mockResolvedValue({ chats: [], warning: null, integration: emptyFeishu });
+  vi.mocked(fetchGitBackupIntegration).mockResolvedValue(emptyGitBackup);
   vi.mocked(fetchGscProperties).mockResolvedValue([]);
   vi.mocked(fetchGa4Properties).mockResolvedValue([]);
   vi.mocked(fetchClarityIntegration).mockResolvedValue({ configured: false, status: "needs_config", runtime_ready: true, credential_verified: false, identity_verified: false });
@@ -599,5 +678,105 @@ describe("SEO integrations page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send test message" }));
     expect(sendFeishuTestMessage).toHaveBeenCalledWith("store");
     expect(await screen.findByText("Test message delivered (message ID: om_test_999).")).toBeTruthy();
+  });
+
+  it("configures Git Backup, updates granularity scope, pushes, and pulls", async () => {
+    const connectedBackup: GitBackupIntegration = {
+      ...emptyGitBackup,
+      status: "needs_sync",
+      initialized: true,
+      configured: true,
+      remote_url: "git@github.com:org/store-seo.git",
+      changes: { clean: false, staged: 0, modified: 1, untracked: 2, total: 3, sample: ["reports/w50.md"] },
+    };
+    const syncedBackup: GitBackupIntegration = {
+      ...connectedBackup,
+      status: "ready",
+      changes: { clean: true, staged: 0, modified: 0, untracked: 0, total: 0, sample: [] },
+      sync: { ...connectedBackup.sync, head_commit: "abc1234", head_subject: "Weekly backup" },
+    };
+    vi.mocked(configureGitBackup).mockResolvedValue(connectedBackup);
+    vi.mocked(updateGitBackupScope).mockResolvedValue({
+      ok: true,
+      pruned_files: [],
+      integration: {
+        ...connectedBackup,
+        scope: {
+          ...connectedBackup.scope,
+          profile: "reports-only",
+          categories: {
+            core: true,
+            reports: true,
+            content_text: false,
+            curated_audits: false,
+            content_media: false,
+            raw_audits: false,
+          },
+        },
+      },
+    });
+    vi.mocked(pushGitBackup).mockResolvedValue({
+      ok: true,
+      committed: true,
+      pushed: true,
+      commit: "abc1234",
+      changed_count: 3,
+      integration: syncedBackup,
+    });
+    vi.mocked(pullGitBackup).mockResolvedValue({
+      ok: true,
+      pulled: true,
+      integration: syncedBackup,
+    });
+
+    render(<IntegrationsPage projectId="store" refreshKey={0} section="optional" onRunAction={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /^Configure Git Backup/ }));
+    expect(await screen.findByRole("heading", { name: "Git Backup" })).toBeTruthy();
+    expect(screen.getByText(/Eligible: 12 files/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Remote repository URL"), {
+      target: { value: "git@github.com:org/store-seo.git" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Initialize & connect" }));
+    await waitFor(() => expect(configureGitBackup).toHaveBeenCalledWith("store", expect.objectContaining({
+      remote_url: "git@github.com:org/store-seo.git",
+      branch: "main",
+      profile: "curated",
+    })));
+    expect(await screen.findByText("Git backup configuration saved.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Backup preset"), { target: { value: "reports-only" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save scope" }));
+    await waitFor(() => expect(updateGitBackupScope).toHaveBeenCalledWith("store", expect.objectContaining({
+      profile: "reports-only",
+    })));
+    expect(await screen.findByText("Backup scope saved.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Backup commit message"), { target: { value: "Weekly backup" } });
+    fireEvent.click(screen.getByRole("button", { name: "Backup & push" }));
+    await waitFor(() => expect(pushGitBackup).toHaveBeenCalledWith("store", {
+      message: "Weekly backup",
+      push: true,
+    }));
+    expect(await screen.findByText("Backed up and pushed commit abc1234 (3 files).")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pull updates" }));
+    await waitFor(() => expect(pullGitBackup).toHaveBeenCalledWith("store"));
+    expect(await screen.findByText("Pulled latest updates from remote backup repository.")).toBeTruthy();
+  });
+
+  it("shows not applicable notice for the default project", async () => {
+    vi.mocked(fetchGitBackupIntegration).mockResolvedValue({
+      ...emptyGitBackup,
+      applicable: false,
+      status: "not_applicable",
+    });
+
+    render(<IntegrationsPage projectId="default" refreshKey={0} section="optional" onRunAction={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /^Configure Git Backup/ }));
+    expect(await screen.findByText("Not available for the default project.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Backup & push" })).toBeNull();
   });
 });

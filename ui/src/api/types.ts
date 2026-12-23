@@ -193,6 +193,126 @@ export type FeishuTestMessageResult = {
   chat_id: string;
 };
 
+export type GitBackupProfile = "curated" | "reports-only" | "full" | "custom";
+
+export type GitBackupCategory = {
+  id: string;
+  label: string;
+  description: string;
+  locked: boolean;
+};
+
+export type GitBackupScope = {
+  profile: GitBackupProfile;
+  categories: Record<string, boolean>;
+  extra_excludes: string[];
+  extra_includes: string[];
+  max_file_mb: number;
+};
+
+export type GitBackupOversizedFile = {
+  path: string;
+  size_bytes: number;
+  size_mb: number;
+};
+
+export type GitBackupCategoryBreakdown = {
+  id: string;
+  label: string;
+  enabled: boolean;
+  eligible_files: number;
+  eligible_bytes: number;
+  ignored_files: number;
+  ignored_bytes: number;
+};
+
+export type GitBackupPreview = {
+  scope: GitBackupScope;
+  eligible_files: number;
+  eligible_bytes: number;
+  ignored_files: number;
+  ignored_bytes: number;
+  oversized_files: GitBackupOversizedFile[];
+  category_breakdown: GitBackupCategoryBreakdown[];
+};
+
+export type GitBackupIntegration = {
+  access: "local_only";
+  applicable: boolean;
+  status: string;
+  git_available: boolean;
+  initialized: boolean;
+  configured: boolean;
+  remote_name: string;
+  remote_url: string | null;
+  branch: string;
+  scope: GitBackupScope;
+  categories: GitBackupCategory[];
+  presets: GitBackupProfile[];
+  changes: {
+    clean: boolean;
+    staged: number;
+    modified: number;
+    untracked: number;
+    total: number;
+    sample: string[];
+  };
+  sync: {
+    ahead: number;
+    behind: number;
+    has_upstream: boolean;
+    head_commit: string | null;
+    head_subject: string | null;
+    head_committed_at: string | null;
+  };
+  safety: {
+    runtime_ignored: boolean;
+    forbidden_tracked: string[];
+    tracked_ignored_count: number;
+    tracked_ignored_sample: string[];
+  };
+  timestamps: {
+    last_verified_at: string | null;
+    last_push_at: string | null;
+    last_pull_at: string | null;
+    last_error: string | null;
+  };
+  security: {
+    forced_exclusions: string[];
+    credential_storage: string;
+  };
+  preview?: GitBackupPreview;
+};
+
+export type GitBackupVerifyResult = {
+  ok: boolean;
+  reachable: boolean;
+  remote_url: string;
+  remote_branches: string[];
+  integration: GitBackupIntegration;
+};
+
+export type GitBackupPushResult = {
+  ok: boolean;
+  committed?: boolean;
+  pushed?: boolean;
+  commit?: string | null;
+  message?: string | null;
+  changed_count: number;
+  dry_run?: boolean;
+  would_commit?: boolean;
+  would_push?: boolean;
+  changed_files?: string[];
+  oversized_files?: GitBackupOversizedFile[];
+  integration: GitBackupIntegration;
+};
+
+export type GitBackupScopeResult = {
+  ok: boolean;
+  pruned_files: string[];
+  integration: GitBackupIntegration;
+};
+
 export type FileSummary = {
   path: string;
   name: string;

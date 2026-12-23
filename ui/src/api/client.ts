@@ -1,4 +1,4 @@
-import type { BacklinkViewResponse, BingIntegration, BingSite, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FeishuChatsResult, FeishuIntegration, FeishuTestMessageResult, FileSummary, Ga4Property, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
+import type { BacklinkViewResponse, BingIntegration, BingSite, ContentJobAction, ContentQueueSummary, ContentQueueItem, CruxVerifyResult, DataForSeoIntegration, FeishuChatsResult, FeishuIntegration, FeishuTestMessageResult, FileSummary, Ga4Property, GitBackupIntegration, GitBackupPreview, GitBackupProfile, GitBackupPushResult, GitBackupScopeResult, GitBackupVerifyResult, GoogleIntegration, GscProperty, Job, KeywordDataset, KeywordHandoff, KeywordPatch, KeywordViewResponse, MarkdownFile, PageDataset, PageDetailResponse, PageViewResponse, PresentationStatus, ProjectSummary, ReportArchive, ReportArchiveParams, SeoChangeCreate, SeoChangesResponse, ShopifyIntegration, StatisticsResponse, TechAuditData, TechAuditDataset, TechAuditDetailResponse, TechAuditGraphResponse, TechAuditSchedule, TechAuditViewResponse, TutorialDocument, TutorialSummary, Workspace } from "./types";
 
 
 export class ApiError extends Error {
@@ -314,6 +314,99 @@ export async function deleteBingCredentials(projectId: string): Promise<BingInte
 export async function fetchFeishuIntegration(projectId: string): Promise<FeishuIntegration> {
   const payload = await request<{ integration: FeishuIntegration }>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/feishu`,
+  );
+  return payload.integration;
+}
+
+export async function fetchGitBackupIntegration(projectId: string, preview = false): Promise<GitBackupIntegration> {
+  const query = preview ? "?preview=true" : "";
+  const payload = await request<{ integration: GitBackupIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup${query}`,
+  );
+  return payload.integration;
+}
+
+export async function configureGitBackup(
+  projectId: string,
+  body: {
+    remote_url?: string | null;
+    branch?: string;
+    profile?: GitBackupProfile;
+    categories?: Record<string, boolean>;
+    extra_excludes?: string[];
+    extra_includes?: string[];
+    max_file_mb?: number;
+  },
+): Promise<GitBackupIntegration> {
+  const payload = await request<{ integration: GitBackupIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/config`,
+    { method: "PUT", body: JSON.stringify(body) },
+  );
+  return payload.integration;
+}
+
+export async function updateGitBackupScope(
+  projectId: string,
+  body: {
+    profile?: GitBackupProfile;
+    categories?: Record<string, boolean>;
+    extra_excludes?: string[];
+    extra_includes?: string[];
+    max_file_mb?: number;
+    prune_ignored?: boolean;
+  },
+): Promise<GitBackupScopeResult> {
+  return request<GitBackupScopeResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/scope`,
+    { method: "PUT", body: JSON.stringify(body) },
+  );
+}
+
+export async function previewGitBackupScope(
+  projectId: string,
+  body: {
+    profile?: GitBackupProfile;
+    categories?: Record<string, boolean>;
+    extra_excludes?: string[];
+    extra_includes?: string[];
+    max_file_mb?: number;
+  },
+): Promise<GitBackupPreview> {
+  const payload = await request<{ preview: GitBackupPreview }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/scope/preview`,
+    { method: "POST", body: JSON.stringify(body) },
+  );
+  return payload.preview;
+}
+
+export async function verifyGitBackupRemote(projectId: string): Promise<GitBackupVerifyResult> {
+  return request<GitBackupVerifyResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/verify`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export async function pushGitBackup(
+  projectId: string,
+  body: { message?: string; push?: boolean; dry_run?: boolean; allow_large?: boolean } = {},
+): Promise<GitBackupPushResult> {
+  return request<GitBackupPushResult>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/push`,
+    { method: "POST", body: JSON.stringify(body) },
+  );
+}
+
+export async function pullGitBackup(projectId: string): Promise<{ ok: boolean; pulled: boolean; integration: GitBackupIntegration }> {
+  return request<{ ok: boolean; pulled: boolean; integration: GitBackupIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/pull`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export async function disconnectGitBackupRemote(projectId: string): Promise<GitBackupIntegration> {
+  const payload = await request<{ integration: GitBackupIntegration }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/integrations/git-backup/remote`,
+    { method: "DELETE" },
   );
   return payload.integration;
 }
