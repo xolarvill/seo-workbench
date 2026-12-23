@@ -198,3 +198,24 @@ def test_cli_reconfigures_output_streams_for_gbk_text(monkeypatch: pytest.Monkey
     cli._configure_output_encoding()
     assert out.kwargs == {"errors": "replace"}
     assert err.kwargs == {"errors": "replace"}
+
+
+def test_detached_ui_launcher_requests_a_hidden_console_on_windows() -> None:
+    import importlib.util
+    import os
+    import subprocess
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "launch_ui.py"
+    spec = importlib.util.spec_from_file_location("launch_ui_under_test", script)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    kwargs = module._detached_popen_kwargs()
+    assert kwargs["env"]["PYTHONUTF8"] == "1"
+    if os.name == "nt":
+        flags = int(kwargs["creationflags"])
+        assert flags & subprocess.CREATE_NO_WINDOW
+        assert not flags & subprocess.DETACHED_PROCESS
+    else:
+        assert kwargs["start_new_session"] is True

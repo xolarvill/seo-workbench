@@ -66,6 +66,23 @@ def _orphaned() -> bool:
     return True
 
 
+def _detached_popen_kwargs() -> dict[str, object]:
+    """Spawn flags that keep the background UI alive without opening a console window.
+
+    ``DETACHED_PROCESS`` leaves the process with no console; uv's venv python
+    trampoline then re-execs the base interpreter, which makes Windows allocate
+    a fresh console for the server (an empty Windows Terminal window). Using
+    ``CREATE_NO_WINDOW`` keeps a hidden console attached so children never pop one open.
+    """
+    child_env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+    kwargs: dict[str, object] = {"env": child_env}
+    if os.name == "posix":
+        kwargs["start_new_session"] = True
+    else:
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    return kwargs
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -101,13 +118,14 @@ def main() -> int:
     previous = RUNTIME / "session.json"
     session_before = (previous.stat().st_mtime_ns, previous.stat().st_size) if previous.is_file() else None
     log = (RUNTIME / "server.log").open("ab")
-    child_env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
-    kwargs: dict[str, object] = {"env": child_env}
-    if os.name == "posix":
-        kwargs["start_new_session"] = True
-    else:
-        kwargs["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **kwargs)
+    process = subprocess.Popen(
+        command,
+        cwd=ROOT,
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        **_detached_popen_kwargs(),
+    )
     log.close()
 
     # The parent CLI may still have the previous (dead) session on disk; wait for
