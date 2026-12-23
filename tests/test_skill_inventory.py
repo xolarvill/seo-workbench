@@ -158,3 +158,11 @@ def test_check_returns_missing_material_instead_of_crashing(tmp_path, monkeypatc
                             'local_sha256': 'missing'}], 'dependencies': []}
     errors = skill_inventory.check(inventory, strict=True)
     assert 'stale or missing file: skills/missing.md' in errors
+
+
+def test_inventory_hashing_normalizes_windows_crlf_line_endings(tmp_path):
+    lf = tmp_path / 'lf.md'
+    crlf = tmp_path / 'crlf.md'
+    lf.write_bytes(b'line one\nline two\n')
+    crlf.write_bytes(b'line one\r\nline two\r\n')
+    assert skill_inventory.normalized_content(lf) == skill_inventory.normalized_content(crlf)

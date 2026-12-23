@@ -162,6 +162,16 @@ def render_summary(inventory: dict) -> str:
     return '\n'.join(rows) + '\n'
 
 
+def normalized_content(path: Path) -> bytes:
+    """Read provenance bytes with Git's LF line-ending canonical form.
+
+    Working trees on Windows may hold CRLF copies (core.autocrlf / editors) while
+    Git stores LF; hashing raw worktree bytes made refresh pass locally and fail
+    on the Linux CI checkout with stale hashes.
+    """
+    return path.read_bytes().replace(b'\r\n', b'\n')
+
+
 def committed_blob(commit: str, path: str) -> bytes | None:
     """Read a Git blob as bytes; a new/untracked path has no committed blob."""
     result = subprocess.run(['git', 'show', f'{commit}:{path}'], cwd=ROOT,
@@ -197,6 +207,7 @@ def history_record(paths: list[str], *, first: bool = False) -> dict | None:
 
 def refresh_history(row: dict, data: bytes) -> None:
     """Preserve source identity while deriving history fields from real Git data."""
+    data = data.replace(b'\r\n', b'\n')
     path = row['local_path']
     paths = list(dict.fromkeys([*row.get('path_history', []), path]))
     first = row['first_local_record']
@@ -208,8 +219,12 @@ def refresh_history(row: dict, data: bytes) -> None:
     if latest:
         row['last_local_change'] = latest
     baseline = committed_blob(first['commit'], first.get('path', path)) if first.get('commit') else None
+    if baseline is not None:
+        baseline = baseline.replace(b'\r\n', b'\n')
     row['content_changed_since_first_local_record'] = data != baseline if baseline is not None else None
     head = committed_blob('HEAD', path)
+    if head is not None:
+        head = head.replace(b'\r\n', b'\n')
     row['workingtree_modified'] = head is None or data != head
 
 
@@ -248,7 +263,7 @@ def refresh(inventory: dict, register: list[str]) -> None:
         if row.get('current_owner_path'):
             row['current_owner_path'] = row['current_owner_path'].replace('\\', '/')
         path = row['local_path']
-        data = local_path(path).read_bytes()
+        data = normalized_content(local_path(path))
         digest = hashlib.sha256(data).hexdigest()
         refresh_history(row, data)
         row['local_sha256'] = digest
@@ -270,7 +285,7 @@ def refresh(inventory: dict, register: list[str]) -> None:
         'by_comparison_status': dict(sorted(Counter(r['comparison_status'] for r in inventory['files']).items())),
         'dependency_occurrences': len(inventory['dependencies']),
         'dependencies_by_status': dict(sorted(Counter(r['status'] for r in inventory['dependencies']).items()))}
-    MANIFEST.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    MANIFEST.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     doc = ROOT / 'docs/skill-sources.md'
     text = doc.read_text(encoding='utf-8').split('## 入口与上游文件映射')[0]
     start = text.index('## 当前清点范围')
@@ -279,7 +294,7 @@ def refresh(inventory: dict, register: list[str]) -> None:
     text = re.sub(r'当前 \d+ 个受维护文件均有记录[：；][^\n]+',
                   f"当前 {len(inventory['files'])} 个受维护文件均有记录；原材料与派生方法保持独立来源身份。", text)
     text = re.sub(r'当前登记 \d+ 处字面路径引用：', f"当前登记 {len(inventory['dependencies'])} 处字面路径引用：", text)
-    doc.write_text(text.rstrip() + '\n\n' + render_tables(inventory), encoding='utf-8')
+    doc.write_text(text.rstrip() + '\n\n' + render_tables(inventory), encoding='utf-8', newline='\n')
 
 
 def check(inventory: dict, strict: bool) -> list[str]:
@@ -292,7 +307,7 @@ def check(inventory: dict, strict: bool) -> list[str]:
         errors.append('duplicate local path or source ID')
     for row in files:
         path = local_path(row['local_path'])
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row['local_sha256']:
+        if not path.is_file() or hashlib.sha256(normalized_content(path)).hexdigest() != row['local_sha256']:
             errors.append('stale or missing file: ' + row['local_path'])
     available = [row for row in files if local_path(row['local_path']).is_file()]
     actual = dependencies(available)
