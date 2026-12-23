@@ -15,6 +15,13 @@ projects/default/       Default runtime project directory
 
 Every project has a `project.json` manifest. The retired workflow state file is migrated automatically and its action log is preserved under the project's `.runtime/` directory.
 
+## Two-Repository Separation
+
+- The **root repository** (`README.md`, `AGENTS.md`, `seo_workbench/`, `skills/`, `docs/`, `templates/`, `ui/`) holds only generic, reusable workbench code and SEO methods.
+- Each **named project directory** (`projects/<id>/`) holds everything specific to that brand or client—including project-specific `README.md`, `AGENTS.md`, `skills/`, `docs/`, `context/`, `strategy/`, `content/`, `reports/`, and `audits/`.
+
+Because the root repository ignores `projects/*/` (except the `projects/default/` scaffold), back up each active project to its own private or company Git repository with `./seo --project <id> backup init --remote <url>` and push curated updates regularly (see [`project-git-backup.md`](project-git-backup.md)).
+
 ## Harness Contract
 
 Agents should use the same local files and commands:

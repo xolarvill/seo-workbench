@@ -29,6 +29,7 @@ SEO is a long-term, multi-track job. SEO Workbench keeps your site audits, keywo
 - **Change & Result Tracking** — Log every SEO change you make and check later whether clicks, conversions, or revenue improved.
 - **Weekly Workflow** — Stay on track with one living weekly report where unfinished tasks carry forward automatically.
 - **Work Integrations** — Connect natively with Feishu/Lark, or plug into Slack, Notion, and other team tools through your agent whenever you're ready.
+- **Per-Project Git Cloud Backup** — Keep each brand's own `README.md`, `AGENTS.md`, skills, docs, reports, and curated data inside `projects/<id>/`—completely separate from the main repo—and back them up regularly to your private or company Git repository.
 
 ## Quick Start
 
@@ -61,6 +62,7 @@ Your agent handles the workspace setup automatically using [the agent setup guid
 - [SEO Iteration Loop](docs/reference/SEO迭代闭环.md) — Weekly review, change tracking, and outcomes
 - [Google Integrations](docs/reference/google-integrations.md) & [Shopify Integrations](docs/reference/shopify-integrations.md) — Connecting Search Console, CrUX, and store data
 - [Architecture Overview](docs/reference/independent-workbench.md) — How local projects and the workbench fit together
+- [Per-Project Git Cloud Backup](docs/reference/project-git-backup.md) — Keeping project-specific files isolated under `projects/<id>/` and backing them up regularly to a separate Git repo
 
 ## Credits & License
 

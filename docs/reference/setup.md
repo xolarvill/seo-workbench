@@ -149,3 +149,4 @@ Never block Day-1 onboarding on credentials. Once the baseline audit and UI are 
 - Shopify Admin API: [shopify-integrations.md](shopify-integrations.md)
 - Feishu / Lark notifications & assets: [feishu-integrations.md](feishu-integrations.md)
 - Paid backlink snapshots (DataForSEO BYOK): requires explicit user confirmation before paid runs.
+- **Per-project Git cloud backup (recommended)**: Because `projects/<id>/` is gitignored by the main repo, suggest binding an independent private or company Git repository (`./seo --project <id> backup init --remote <url>`) and backing up curated project content regularly (weekly or after major milestones). Keep all brand-specific `README.md`, `AGENTS.md`, `skills/`, and `docs/` inside `projects/<id>/`. See [project-git-backup.md](project-git-backup.md).

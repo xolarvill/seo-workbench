@@ -29,6 +29,7 @@ SEO 是一项长期、多线并行的复杂工作。SEO Workbench 把站点审�
 - **改动与结果追踪** — 记录每一次上线改动，并在复盘窗口到期后验证点击、转化或收入是否真正提升。
 - **每周推进工作流** — 用一份持续更新的周报稳步推进任务，未完成事项会自动结转到下一周。
 - **办公工具集成** — 原生支持飞书/Lark，也可随时通过你的 AI 助手接入 Slack、Notion 等团队协作工具。
+- **按项目独立 Git 云端备份** — 每个品牌的专属 `README.md`、`AGENTS.md`、skills、docs、报告和精选数据都独立存放在 `projects/<id>/` 下（与主仓库完全隔离），建议定期备份到你的私有或公司 Git 仓库。
 
 ## 快速开始
 
@@ -61,6 +62,7 @@ cd seo-workbench
 - [SEO 迭代闭环](docs/reference/SEO迭代闭环.md) — 周度复盘、改动台账与效果评估
 - [Google 集成](docs/reference/google-integrations.md) & [Shopify 集成](docs/reference/shopify-integrations.md) — 连接 Search Console、CrUX 与店铺数据
 - [独立工作台架构](docs/reference/independent-workbench.md) — 本地项目目录与工作台运行方式
+- [按项目独立 Git 云端备份](docs/reference/project-git-backup.md) — 项目专属文件隔离规范与定期备份到独立 Git 仓库的方法
 
 ## 致谢与协议
 

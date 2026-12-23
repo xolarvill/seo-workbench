@@ -44,7 +44,7 @@ CATEGORIES: tuple[dict[str, Any], ...] = (
     {
         "id": "core",
         "label": "Core project context",
-        "description": "project.json, AGENTS.md, skills/, context/, strategy/, .gitignore, and .seo-backup.json.",
+        "description": "project.json, README.md, AGENTS.md, skills/, docs/, context/, strategy/, .gitignore, and .seo-backup.json.",
         "locked": True,
     },
     {

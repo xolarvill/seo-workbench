@@ -4,6 +4,23 @@ Each named project under `projects/<id>/` can be managed as its own independent 
 
 `projects/default` is the distributable scaffold tracked by the main repository and cannot be initialized, pushed, pulled, or cloned as a separate backup repo.
 
+## Project-Specific Files vs. Workbench Root
+
+Keep generic tool code and reusable workflows in the root `seo-workbench` repository, and keep everything specific to a brand or client inside `projects/<id>/`:
+
+- **Root repository (`seo-workbench`)**: `README.md`, `AGENTS.md`, `seo_workbench/`, `skills/`, `docs/`, `ui/` — generic tool code, shared SEO playbooks, and repo-wide architecture docs only.
+- **Project directory (`projects/<id>/`)**: project-specific `README.md`, `AGENTS.md`, `skills/`, `docs/`, helper scripts, `project.json`, `context/`, `strategy/`, `content/`, `reports/`, and `audits/`.
+
+Do **not** place brand-specific `README.md`, `AGENTS.md`, skills, or docs in the workbench root. Putting them under `projects/<id>/` keeps them isolated from the public tool repo and automatically included in the project's `core` Git backup category.
+
+## Recommended Backup Cadence
+
+Because the main `seo-workbench` repository ignores `projects/<id>/`, local project work is **not** backed up when you push the main repo. For ongoing projects:
+
+- Bind a dedicated private or company Git repository early (`./seo --project <id> backup init --remote <url>` or **Connections → Optional → Git Backup**).
+- Push curated backups regularly—at least at **weekly wrap-up** and after major strategy, report, or content milestones (`./seo --project <id> backup push`).
+- Agents should check `project_git_backup` status in `doctor --json` and remind the operator when backup is unconfigured or unpushed changes accumulate, without silently pushing to a remote.
+
 ## Files Created Inside Each Project
 
 - `.git/` — independent Git repository pinned to `projects/<id>/` (`GIT_CEILING_DIRECTORIES` prevents commands from ever touching the parent `seo-workbench` repo).
@@ -24,7 +41,7 @@ The default preset is **`curated`**, which backs up reports, strategy, content t
 
 Categories:
 
-- **`core`** (locked on): `project.json`, `AGENTS.md`, `skills/`, `context/`, `strategy/`, `.gitignore`, `.seo-backup.json`.
+- **`core`** (locked on): `project.json`, `README.md`, `AGENTS.md`, `skills/`, `docs/`, `context/`, `strategy/`, `.gitignore`, `.seo-backup.json`.
 - **`reports`**: `reports/` (excludes `reports/evidence/` unless `content_media` is enabled).
 - **`content_text`**: `content/blog-pipeline.jsonl`, `content/reports/`, and text/markdown/HTML drafts in `content/drafts/`.
 - **`curated_audits`**: `audits/outcomes/`, `audits/statistics/`, `audits/keywords/`, `audits/pages/`, `audits/backlinks/`, `audits/metadata/`, `audits/publish/`, `audits/content-qc/`, `audits/gtm/`, audit markdown reports, and `latest*.json` snapshots inside `tech-audit`, `crux`, `technology`, `performance`, `diffs`, `ga4`, `business-signals`, `shopify-orders`, and `clarity`.

@@ -4,7 +4,7 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 
 ## Start
 
-- Work from the user's goal, the active project's `AGENTS.md`, decisions, artifacts, and evidence.
+- Work from the user's goal, the active project's `AGENTS.md`, `README.md`, and `skills/` (when present), plus its decisions, artifacts, and evidence.
 - The product bet: the agent carries the work and the trivial decisions; the human carries intent and authority. See [`docs/reference/workbench-philosophy.md`](docs/reference/workbench-philosophy.md).
 - Optimize for customer acquisition and revenue, not vanity visibility or checklist theater. Think in systems across traditional search and AI retrieval—how engines discover, interpret, compare, and recommend brands—to find root causes rather than patching symptoms.
 - Don't work under the presumption that the user should know and understand every part of the workbench project or SEO industry. A SEO project is usually highly complicated for an average operator. Explaination for a complicated question should be based on a clear logic chain.
@@ -12,7 +12,7 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 - Classify opportunities by leverage: **OWN** (pages, content, and technical access you control), **CLAIM** (directories, listings, and profiles you can update), **EARN** (third-party mentions, reviews, and sources cited across multiple buying questions), and **CORRECT** (inaccurate or outdated brand facts across owned or external pages). Prioritize by commercial impact, breadth of buying queries affected, evidence strength, difficulty, and time to execute.
 - For multi-step or ambiguous tasks, briefly state goal, scope, and acceptance criteria before acting; execute small, clear tasks directly.
 - Safe local autonomy: run read-only inspection, `pytest`, `./seo validate --json`, `./seo doctor --json`, `scripts/skill_inventory.py`, `npm run ui:typecheck`, and `npm run ui:test` without asking at each step.
-- For substantive SEO work, select skills from [`skills/README.md`](skills/README.md) (or [`skills/PLAYBOOKS.md`](skills/PLAYBOOKS.md) for multi-step flows) and read them before applying the method. Skip SEO skills for pure engineering changes unless SEO semantics change.
+- For substantive SEO work, select generic methods from root [`skills/README.md`](skills/README.md) (or [`skills/PLAYBOOKS.md`](skills/PLAYBOOKS.md) for multi-step flows) and also check `projects/<id>/skills/` for project-specific skills; read them before applying the method. Skip SEO skills for pure engineering changes unless SEO semantics change.
 - Reuse sufficiently current research, and keep durable decisions, evidence pointers, and gaps in the task artifact.
 - When a project has a site repo, its git history is the source of ship dates. The workbench `changes` ledger is the timeline, not a retrospective summary written later.
 - Precedence: the user's current instruction > `AGENTS.md` > `docs/` > examples inside `skills/`. Put new domain invariants in `docs/reference/` first; promote here only if they change every action.
@@ -38,7 +38,8 @@ Agent-neutral SEO workflow repo. Use local `./seo` CLI (`seo-workbench` console 
 
 - **Honest evidence**: Never fabricate raw metrics, citations, or observations, and do not equate `not_observed`/`insufficient_data` with zero. When evidence is partial or uncollected, state the caveat once briefly and still provide a practical directional recommendation.
 - **Secrets & PII**: Keep OAuth clients, tokens, keys, and bindings under ignored `.runtime/` (`0600`, dirs `0700`). Never persist credentials, auth headers, tokens, or visitor/customer/order identifiers in artifacts, logs, or argv.
-- **Project isolation & public hygiene**: Isolate stores under `projects/<id>/` (`--project <id>` default, `--project-dir` explicit). Repo-wide architecture, diagnostics, and workflow docs live under root `docs/` and stay free of private store evidence and local session IDs.
+- **Project isolation & public hygiene**: Isolate stores under `projects/<id>/` (`--project <id>` default, `--project-dir` explicit). Any brand- or project-specific `README.md`, `AGENTS.md`, `skills/`, `docs/`, helper scripts, strategy, reports, and evidence MUST live inside `projects/<id>/`—never in the repo root (`README.md`, `AGENTS.md`, `skills/`, `docs/`), which belongs strictly to the generic `seo-workbench` tool. Root `docs/` stays free of private store evidence and local session IDs.
+- **Regular project Git backup**: Because `projects/<id>/` is gitignored by the main repo, remind the user to bind an independent private/company Git repository when unconfigured (`./seo --project <id> backup init --remote <url>`) and to push curated backups regularly (for example, during weekly wrap-ups or after major strategy, report, or content milestones via `./seo --project <id> backup push` or **Connections → Optional → Git Backup**). Never auto-push to a remote without user confirmation.
 - **Authorized scope & legacy recipes**: Skill selection never expands authorized scope; never auto-publish, auto-redirect, auto-post, or mutate external sites without explicit confirmation. Project facts and Workbench rules override conflicting upstream skill recipes or archived scripts.
 - **Prose authority**: All reader-facing prose uses [`reader-experience-review`](skills/reader-experience-review/SKILL.md) as the single expression method—never add a competing style policy or extra mandatory prose pass.
 
@@ -64,7 +65,7 @@ Load the reference before substantive work or contract changes in that area; ski
 | UI surfaces | [`docs/reference/ui-local-surface.md`](docs/reference/ui-local-surface.md) | Reuse shared UI primitives and never mutate external sites from Pages |
 | Skill layout and provenance | [`docs/skill-sources.md`](docs/skill-sources.md), [`docs/history/20261029-skill-layout-migration.md`](docs/history/20261029-skill-layout-migration.md) | Keep one canonical entrypoint per skill and preserve source IDs |
 | CLI, state, or repository contract | [`docs/reference/independent-workbench.md`](docs/reference/independent-workbench.md), [`README.md`](README.md) | Run `validate --json` after contract changes |
-| Per-project Git cloud backup | [`docs/reference/project-git-backup.md`](docs/reference/project-git-backup.md) | Never initialize backup Git inside `projects/default` or track `.runtime/`/`.env*` |
+| Per-project Git cloud backup | [`docs/reference/project-git-backup.md`](docs/reference/project-git-backup.md) | Keep project-specific `README.md`/`AGENTS.md`/`skills/`/`docs/` under `projects/<id>/`; remind the user to back up regularly; never initialize backup Git inside `projects/default` or track `.runtime/`/`.env*` |
 
 ## Chat replies
 
