@@ -42,6 +42,12 @@ profile 复用 Feishu profile 结构，只保留素材所需的部分：
 
 选图规则：候选按商品锚点、素材评级与 Blog 复用计数过滤；封面优先横向全景或工作台场景、主体清楚；正文图解释对应段落，封面与正文不反复用同一素材；caption/alt 描述实际画面，未核实的代际不写成新一代产品，商品图或客户布置不当作本次实测；选中素材必须来自候选或登记过的历史缓存，保存 table + record ID 与来源，不编造引用。
 
+## 中间文件与目录约定
+
+- 临时下载、格式转换中间产物、候选审核拼图等步骤性媒体一律放在 `projects/<id>/content/staging/`（始终 gitignore、可人工浏览）；不要把原始 PNG 母版或 v1–v8 迭代混进 `content/assets/`、`reports/` 或 `.runtime/`。
+- `content/assets/<item_id>.json` 只保存最终采用的素材交付 manifest 与已接受素材；选图规范、视觉要求等编辑文档放 `context/`（如 `context/image-guidelines.md`）。
+- 项目备份只通过 `./seo --project <id> backup push` 执行，不要在 `projects/<id>/` 里直接 `git add .`。详见 [project-git-backup.md](project-git-backup.md)。
+
 ## 稳定获取与可恢复性
 
 1. **实时来源**：先确认 CLI profile、身份、Base 权限、表与字段。附件走 `base +record-download-attachment`；临时下载 URL 不进入正文。

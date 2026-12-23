@@ -29,7 +29,7 @@ Read the matching canonical skill before specialist work. Use available API evid
 
 Combine related observations into an action plan with affected URLs/templates, evidence, expected benefit, priority and effort. Use current rule severity and evidence eligibility rather than hardcoded numerical category weights. A partial source cannot establish absence or verify an old issue as fixed.
 
-A useful report covers the business context, key findings, technical/content/on-page/schema/performance/image/experience findings that were actually investigated, and the next decisions. Keep unavailable sections brief and explicit. Store evidence pointers and collection scope so a later session can resume. The project's standard Markdown report path and existing presentation workflow supply the artifact contract.
+A useful report covers the business context, key findings, technical/content/on-page/schema/performance/image/experience findings that were actually investigated, and the next decisions. Keep unavailable sections brief and explicit. Store evidence pointers and collection scope so a later session can resume. The project's standard report contract ([reporting](../../../docs/reference/reporting.md)) and existing presentation workflow supply the artifact contract: prefer a self-contained HTML report under `reports/` when findings are table-heavy or need filters/charts ([HTML-first rich reports](../../../docs/reference/rich-reports.md)); Markdown remains valid for prose-only records.
 
 ## Failed or partial collection
 

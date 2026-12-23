@@ -78,16 +78,30 @@ def test_should_use_tui_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
     import importlib.util
 
     monkeypatch.delenv("SEO_WORKBENCH_NO_TUI", raising=False)
+    monkeypatch.delenv("TERM", raising=False)
     monkeypatch.setattr(ui_module.sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(ui_module.sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(importlib.util, "find_spec", lambda name: object() if name == "rich" else None)
+    original_tui_supported = ui_module._tui_console_supported
+    monkeypatch.setattr(ui_module, "_tui_console_supported", lambda: True)
 
     assert ui_module._should_use_tui(plain=False) is True
     assert ui_module._should_use_tui(plain=True) is False
 
+    # Non-console/legacy Windows terminals (no VT alt-screen) fall back to plain logs
+    # instead of opening an empty fullscreen screen.
+    monkeypatch.setattr(ui_module, "_tui_console_supported", lambda: False)
+    assert ui_module._should_use_tui(plain=False) is False
+    monkeypatch.setattr(ui_module, "_tui_console_supported", lambda: True)
+
     monkeypatch.setenv("SEO_WORKBENCH_NO_TUI", "1")
     assert ui_module._should_use_tui(plain=False) is False
     monkeypatch.delenv("SEO_WORKBENCH_NO_TUI", raising=False)
+
+    monkeypatch.setattr(ui_module, "_tui_console_supported", original_tui_supported)
+    monkeypatch.setenv("TERM", "dumb")
+    assert ui_module._tui_console_supported() is False
+    monkeypatch.delenv("TERM", raising=False)
 
     monkeypatch.setattr(ui_module.sys.stdout, "isatty", lambda: False)
     assert ui_module._should_use_tui(plain=False) is False

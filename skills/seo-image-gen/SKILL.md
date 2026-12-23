@@ -55,10 +55,29 @@ parameters and verify the actual output dimensions.
 5. Inspect the result for accurate product details, text, cropping, and placement.
 6. Save or link the returned asset, then record the remaining production steps.
 
+## Where Files Go
+
+Use the project's three-zone directory contract (`docs/reference/project-git-backup.md`):
+
+- **Intermediate media -> `projects/<id>/content/staging/`:** raw AI-generated PNG
+  masters, v1-v8 candidate iterations, pilot renders, HTML review contact sheets,
+  and temporary downloads before CDN/WebP conversion. This folder is always
+  gitignored and human-browsable; never put step-by-step outputs in `content/assets/`,
+  `reports/`, or `.runtime/`.
+- **Accepted final assets -> `projects/<id>/content/assets/`:** chosen, approved
+  assets and their delivery manifests (reserved for binary media; do not mix
+  editorial Markdown specs into this folder).
+- **Editorial guidelines -> `projects/<id>/context/`:** `image-guidelines.md`,
+  art direction, shot lists, and other Markdown specs belong here, not in a
+  binary media folder.
+- Commit/push durable project state through `./seo --project <id> backup push`, never
+  raw `git add .` inside `projects/<id>/`.
+
 ## Asset Handoff
 
 - Supply the actual output path, dimensions, and brief used. State model/settings
-  only when the tool exposes them.
+  only when the tool exposes them. Keep the chosen final asset path distinct from
+  the `content/staging/` iteration it came from.
 - Write descriptive alt text for the image's role. Decorative images may need an
   empty alt attribute; avoid adding keywords that the image does not depict.
 - Suggest a descriptive filename. Choose a web format and compression after

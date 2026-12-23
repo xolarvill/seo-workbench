@@ -29,5 +29,5 @@ Select a starting blueprint from `assets/` (`saas.md`, `local-service.md`, `ecom
 ## 3. Deliverables & Evidence Hygiene
 
 Save outputs inside the project workspace (`reports/` or `strategy/`) rather than root uppercase files:
-- Roadmap & architecture summary (pillars, URL map, phased milestones, owner/effort dependencies)
+- Roadmap & architecture summary (pillars, URL map, phased milestones, owner/effort dependencies) — since it is table-heavy, write it as self-contained HTML under `reports/YYYYMMDD_ops_<topic>.html` per [HTML-first rich reports](../../docs/reference/rich-reports.md) (template: [outcome sheet](../../templates/reports/outcome-sheet.html)) and persist tasks via `plans add`
 - Content backlog & measurable KPI tracking (organic traffic, qualified conversions, indexed coverage, CWV—mark third-party provider estimates as estimates)

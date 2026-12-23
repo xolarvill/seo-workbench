@@ -55,4 +55,4 @@ description: Use when GSC clicks, impressions, CTR or rankings drop or fluctuate
 
 URL Inspection API 描述已索引版本；后台实时测试与当前 raw/rendered HTML 是不同证据。确认缺陷、修复并验证实际输出后，才按授权另行处理索引请求；不因排名下滑就批量 reindex。
 
-诊断交付写清：影响范围与绝对损失、指标变化、最可能原因与主要缺口、可执行下一步、复查日期和负责人。按项目报告规范保存，附原始证据路径。多页面 CTR 优先走 FDR 筛选，小站或低样本项标明“方向性”后照常给出可执行优化建议。
+诊断交付写清：影响范围与绝对损失、指标变化、最可能原因与主要缺口、可执行下一步、复查日期和负责人。按项目报告规范保存（含多表/图表/交互筛选的分析优先自包含 `.html`，见 [HTML-first rich reports](../../docs/reference/rich-reports.md) 与 [reporting](../../docs/reference/reporting.md)），附原始证据路径。多页面 CTR 优先走 FDR 筛选，小站或低样本项标明“方向性”后照常给出可执行优化建议。

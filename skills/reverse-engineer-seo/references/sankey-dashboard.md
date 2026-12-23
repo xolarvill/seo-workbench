@@ -1,11 +1,11 @@
 # Interactive 6-Column Sankey Dashboard
 
-Companion offline HTML generator for [reverse-engineer-seo](../SKILL.md). Produces a self-contained single-file dashboard (inline SVG + vanilla JS, zero external CDN or npm dependencies) alongside the standard 5-section Markdown project report.
+Companion offline HTML generator for [reverse-engineer-seo](../SKILL.md). Produces a self-contained single-file dashboard (inline SVG + vanilla JS, zero external CDN or npm dependencies) alongside the standard 5-section project report (HTML-first per [rich reports](../../../docs/reference/rich-reports.md); Markdown companion optional).
 
 ## When to Generate
 
 - **Generate automatically** on `full`, `seo`, or `gap` teardowns whenever observed keyword-to-page visit data is available.
-- **Skip cleanly** when no keyword export is available (for example, qualitative teardowns or `aeo`-only runs without search traffic data); mark the Sankey flow as `not_observed` in the Markdown report instead of inventing synthetic numbers.
+- **Skip cleanly** when no keyword export is available (for example, qualitative teardowns or `aeo`-only runs without search traffic data); mark the Sankey flow as `not_observed` in the report instead of inventing synthetic numbers.
 
 ## CLI Usage
 

@@ -21,6 +21,7 @@ class GitBackupConfigUpdate(BaseModel):
     extra_excludes: list[str] | None = Field(default=None, max_length=200)
     extra_includes: list[str] | None = Field(default=None, max_length=200)
     max_file_mb: int | None = Field(default=None, ge=1, le=500)
+    max_total_mb: int | None = Field(default=None, ge=1, le=2000)
 
 
 class GitBackupScopeUpdate(BaseModel):
@@ -30,6 +31,7 @@ class GitBackupScopeUpdate(BaseModel):
     extra_excludes: list[str] | None = Field(default=None, max_length=200)
     extra_includes: list[str] | None = Field(default=None, max_length=200)
     max_file_mb: int | None = Field(default=None, ge=1, le=500)
+    max_total_mb: int | None = Field(default=None, ge=1, le=2000)
     prune_ignored: bool = False
 
 
@@ -40,6 +42,7 @@ class GitBackupScopePreview(BaseModel):
     extra_excludes: list[str] | None = Field(default=None, max_length=200)
     extra_includes: list[str] | None = Field(default=None, max_length=200)
     max_file_mb: int | None = Field(default=None, ge=1, le=500)
+    max_total_mb: int | None = Field(default=None, ge=1, le=2000)
 
 
 class GitBackupPushRequest(BaseModel):
@@ -102,6 +105,7 @@ def register(app, projects_root, project_resolver, require_local, hub=None):
                 extra_excludes=payload.extra_excludes,
                 extra_includes=payload.extra_includes,
                 max_file_mb=payload.max_file_mb,
+                max_total_mb=payload.max_total_mb,
             )
             publish_update(project_id)
             return {"ok": True, "integration": result}
@@ -123,6 +127,7 @@ def register(app, projects_root, project_resolver, require_local, hub=None):
                 extra_excludes=payload.extra_excludes,
                 extra_includes=payload.extra_includes,
                 max_file_mb=payload.max_file_mb,
+                max_total_mb=payload.max_total_mb,
                 prune_ignored=payload.prune_ignored,
             )
             publish_update(project_id)
@@ -148,6 +153,7 @@ def register(app, projects_root, project_resolver, require_local, hub=None):
                 extra_excludes=payload.extra_excludes,
                 extra_includes=payload.extra_includes,
                 max_file_mb=payload.max_file_mb,
+                max_total_mb=payload.max_total_mb,
                 base=base_scope,
             )
             result = await asyncio.to_thread(project_backup.preview_scope, target, candidate)

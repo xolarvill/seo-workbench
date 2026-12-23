@@ -26,15 +26,19 @@ from seo_workbench.locks import project_lock
 from seo_workbench.validation import validate_project
 from seo_workbench_tools.files import atomic_write_text
 
-BACKUP_CONFIG_FILE = ".seo-backup.json"
+BACKUP_CONFIG_FILE = state.BACKUP_CONFIG_FILE
 RUNTIME_META_PATH = ".runtime/integrations/git-backup.json"
-MANAGED_BEGIN = "# BEGIN seo-workbench managed backup scope"
-MANAGED_END = "# END seo-workbench managed backup scope"
+MANAGED_BEGIN = state.MANAGED_GITIGNORE_BEGIN
+MANAGED_END = state.MANAGED_GITIGNORE_END
 DEFAULT_BRANCH = "main"
 DEFAULT_REMOTE = "origin"
 DEFAULT_MAX_FILE_MB = 50
 MIN_MAX_FILE_MB = 1
 MAX_MAX_FILE_MB = 500
+DEFAULT_MAX_TOTAL_MB = 25
+MIN_MAX_TOTAL_MB = 1
+MAX_MAX_TOTAL_MB = 2000
+MEDIA_EXTENSIONS: tuple[str, ...] = state.BASELINE_MEDIA_EXTENSIONS
 VALID_OBJECT_FORMATS: tuple[str, ...] = ("auto", "sha1", "sha256")
 MAX_SAMPLE_PATHS = 30
 MAX_OVERSIZED_REPORT = 50
@@ -296,6 +300,7 @@ def normalize_scope(
     extra_excludes: list[str] | None = None,
     extra_includes: list[str] | None = None,
     max_file_mb: int | None = None,
+    max_total_mb: int | None = None,
     base: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     base_scope = base if isinstance(base, dict) else {}
@@ -343,12 +348,21 @@ def normalize_scope(
     if limit < MIN_MAX_FILE_MB or limit > MAX_MAX_FILE_MB:
         raise ValueError(f"max_file_mb must be between {MIN_MAX_FILE_MB} and {MAX_MAX_FILE_MB}.")
 
+    total_raw = max_total_mb if max_total_mb is not None else base_scope.get("max_total_mb", DEFAULT_MAX_TOTAL_MB)
+    try:
+        total_limit = int(total_raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("max_total_mb must be an integer.") from exc
+    if total_limit < MIN_MAX_TOTAL_MB or total_limit > MAX_MAX_TOTAL_MB:
+        raise ValueError(f"max_total_mb must be between {MIN_MAX_TOTAL_MB} and {MAX_MAX_TOTAL_MB}.")
+
     return {
         "profile": final_profile,
         "categories": current_categories,
         "extra_excludes": excludes,
         "extra_includes": includes,
         "max_file_mb": limit,
+        "max_total_mb": total_limit,
     }
 
 
@@ -443,6 +457,12 @@ def render_managed_gitignore(scope: dict[str, Any]) -> str:
 
     lines.append("")
     lines.append("# Category rules")
+    # Step-by-step intermediate media (raw AI image masters, pilots, review
+    # sheets, temporary downloads) is a human-browsable local workspace and is
+    # never swept into Git, even under the full profile. Extra includes placed
+    # later can opt individual paths back in because the parent directory stays
+    # traversable.
+    lines.append("content/staging/*")
     if not reports:
         lines.append("reports/")
     elif not content_media:
@@ -453,18 +473,14 @@ def render_managed_gitignore(scope: dict[str, Any]) -> str:
     elif content_text and not content_media:
         lines.extend(
             [
-                "content/assets/",
+                "content/assets/*",
+                "!content/assets/*.md",
                 "content/uploads/",
+                "content/reviews/",
+                "content/pilots/",
                 "content/drafts/**/assets/",
                 "content/drafts/**/evidence/",
-                "content/drafts/**/*.zip",
-                "content/drafts/**/*.mp4",
-                "content/drafts/**/*.mov",
-                "content/drafts/**/*.psd",
-                "content/drafts/**/*.png",
-                "content/drafts/**/*.jpg",
-                "content/drafts/**/*.jpeg",
-                "content/drafts/**/*.webp",
+                *(f"content/**/*.{ext}" for ext in MEDIA_EXTENSIONS),
             ]
         )
     elif not content_text and content_media:
@@ -534,7 +550,25 @@ def render_managed_gitignore(scope: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _strip_baseline_block(text: str) -> str:
+    start = text.find(state.BASELINE_GITIGNORE_BEGIN)
+    if start == -1:
+        return text
+    end = text.find(state.BASELINE_GITIGNORE_END, start)
+    if end == -1:
+        return text
+    end_after = end + len(state.BASELINE_GITIGNORE_END)
+    if end_after < len(text) and text[end_after] == "\n":
+        end_after += 1
+    before = text[:start].rstrip("\n")
+    after = text[end_after:].lstrip("\n")
+    if before and after:
+        return before + "\n\n" + after
+    return before or after
+
+
 def _extract_user_gitignore_parts(existing: str) -> tuple[str, str]:
+    existing = _strip_baseline_block(existing)
     start = existing.find(MANAGED_BEGIN)
     if start == -1:
         return existing, ""
@@ -793,17 +827,22 @@ def _classify_path(rel_path: str) -> str:
         return "content_media"
     if norm.startswith("reports/"):
         return "reports"
-    if norm.startswith(("content/assets/", "content/uploads/")):
+    if norm.startswith("content/staging/"):
+        return "content_media"
+    if norm.startswith(("content/assets/", "content/uploads/", "content/reviews/", "content/pilots/")):
+        if norm.startswith("content/assets/") and norm.lower().endswith(".md"):
+            return "content_text"
         return "content_media"
     if norm.startswith("content/drafts/"):
         parts = norm.split("/")
         if "assets" in parts or "evidence" in parts:
             return "content_media"
-        lower = norm.lower()
-        if lower.endswith((".zip", ".mp4", ".mov", ".psd", ".png", ".jpg", ".jpeg", ".webp")):
+        if norm.rsplit(".", 1)[-1].lower() in MEDIA_EXTENSIONS:
             return "content_media"
         return "content_text"
     if norm.startswith("content/"):
+        if norm.rsplit(".", 1)[-1].lower() in MEDIA_EXTENSIONS:
+            return "content_media"
         return "content_text"
     if norm.startswith("audits/"):
         if norm.startswith(
@@ -868,6 +907,51 @@ def _find_oversized_files(project_dir: Path, rel_paths: list[str], max_file_mb: 
             )
     oversized.sort(key=lambda item: item["size_bytes"], reverse=True)
     return oversized[:MAX_OVERSIZED_REPORT]
+
+
+def _summarize_payload(project_dir: Path, rel_paths: list[str]) -> dict[str, Any]:
+    """Directory size/count breakdown for the files about to be committed."""
+    total_bytes = 0
+    file_count = 0
+    buckets: dict[str, dict[str, Any]] = {}
+    seen: set[str] = set()
+    for rel in rel_paths:
+        if rel in seen:
+            continue
+        seen.add(rel)
+        try:
+            full = state.safe_project_path(project_dir, rel)
+        except ValueError:
+            continue
+        if not full.is_file() or full.is_symlink():
+            continue
+        try:
+            size = full.stat().st_size
+        except OSError:
+            continue
+        file_count += 1
+        total_bytes += size
+        directory = rel.split("/", 1)[0] if "/" in rel else "(root)"
+        bucket = buckets.setdefault(directory, {"path": directory, "files": 0, "bytes": 0})
+        bucket["files"] += 1
+        bucket["bytes"] += size
+    breakdown = sorted(buckets.values(), key=lambda item: item["bytes"], reverse=True)
+    for bucket in breakdown:
+        bucket["size_mb"] = round(bucket["bytes"] / (1024 * 1024), 2)
+    return {
+        "file_count": file_count,
+        "total_bytes": total_bytes,
+        "total_mb": round(total_bytes / (1024 * 1024), 2),
+        "directories": breakdown,
+    }
+
+
+def _total_payload_error(payload: dict[str, Any], limit_mb: int) -> str:
+    return (
+        f"Backup blocked: total payload {payload['total_mb']} MB across {payload['file_count']} file(s) "
+        f"exceeds the {limit_mb} MB max_total_mb limit. Exclude heavy files in backup scope, "
+        "route intermediate media to content/staging/, or pass --allow-large."
+    )
 
 
 def _eligible_files_with_candidate_scope(project_dir: Path, scope: dict[str, Any]) -> set[str]:
@@ -1090,6 +1174,7 @@ def init_backup(
     extra_excludes: list[str] | None = None,
     extra_includes: list[str] | None = None,
     max_file_mb: int | None = None,
+    max_total_mb: int | None = None,
     object_format: str = "auto",
 ) -> dict[str, Any]:
     _require_non_default_project(project_dir)
@@ -1104,7 +1189,7 @@ def init_backup(
     with project_lock(project_dir):
         existing_cfg = _load_config(project_dir)
         has_scope_input = any(
-            item is not None for item in (profile, categories, extra_excludes, extra_includes, max_file_mb)
+            item is not None for item in (profile, categories, extra_excludes, extra_includes, max_file_mb, max_total_mb)
         )
         scope = normalize_scope(
             profile=profile if profile is not None else (None if (project_dir / BACKUP_CONFIG_FILE).is_file() else "curated"),
@@ -1112,6 +1197,7 @@ def init_backup(
             extra_excludes=extra_excludes,
             extra_includes=extra_includes,
             max_file_mb=max_file_mb,
+            max_total_mb=max_total_mb,
             base=existing_cfg["scope"] if has_scope_input or (project_dir / BACKUP_CONFIG_FILE).is_file() else None,
         )
         if not (project_dir / ".git").exists():
@@ -1149,6 +1235,7 @@ def update_scope(
     extra_excludes: list[str] | None = None,
     extra_includes: list[str] | None = None,
     max_file_mb: int | None = None,
+    max_total_mb: int | None = None,
     prune_ignored: bool = False,
 ) -> dict[str, Any]:
     _require_non_default_project(project_dir)
@@ -1163,6 +1250,7 @@ def update_scope(
             extra_excludes=extra_excludes,
             extra_includes=extra_includes,
             max_file_mb=max_file_mb,
+            max_total_mb=max_total_mb,
             base=config["scope"],
         )
         config["scope"] = scope
@@ -1262,6 +1350,11 @@ def push_backup(
                 f"Backup blocked: {len(oversized)} file(s) exceed the {scope['max_file_mb']} MB limit: {preview}. "
                 "Exclude them in backup scope or pass --allow-large."
             )
+        payload_summary = _summarize_payload(project_dir, non_deleted)
+        max_total_mb = int(scope.get("max_total_mb", DEFAULT_MAX_TOTAL_MB))
+        payload_summary["max_total_mb"] = max_total_mb
+        if payload_summary["total_bytes"] > max_total_mb * 1024 * 1024 and not allow_large:
+            raise ValueError(_total_payload_error(payload_summary, max_total_mb))
 
         if dry_run:
             return {
@@ -1271,6 +1364,7 @@ def push_backup(
                 "changed_files": candidate_paths[:MAX_SAMPLE_PATHS],
                 "changed_count": len(candidate_paths),
                 "oversized_files": oversized,
+                "payload": payload_summary,
                 "would_push": bool(push and remote_url),
                 "backup": backup_status(project_dir),
             }
@@ -1278,6 +1372,7 @@ def push_backup(
         committed = False
         commit_sha: str | None = None
         commit_message = (message or "").strip()
+        staged_payload = payload_summary
         if candidate_paths:
             add_res = _run_git(project_dir, ["add", "-A"], timeout=60)
             if add_res.returncode != 0:
@@ -1296,6 +1391,12 @@ def push_backup(
                         raise ValueError(
                             f"Backup blocked: staged file(s) exceed {scope['max_file_mb']} MB: {preview}."
                         )
+                    staged_payload = _summarize_payload(project_dir, staged_paths)
+                    if staged_payload["total_bytes"] > max_total_mb * 1024 * 1024:
+                        raise ValueError(_total_payload_error({**staged_payload, "max_total_mb": max_total_mb}, max_total_mb))
+                else:
+                    staged_payload = _summarize_payload(project_dir, staged_paths)
+                staged_payload["max_total_mb"] = max_total_mb
             except ValueError:
                 _run_git(project_dir, ["reset", "-q"], timeout=20)
                 raise
@@ -1329,6 +1430,7 @@ def push_backup(
             "commit": commit_sha,
             "message": commit_message if committed else None,
             "changed_count": len(candidate_paths),
+            "payload": staged_payload if candidate_paths else payload_summary,
             "backup": backup_status(project_dir),
         }
 

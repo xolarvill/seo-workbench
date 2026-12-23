@@ -226,7 +226,15 @@ def _npm_install(node: Path, tools_dir: Path, *, refresh: bool = False) -> None:
         "--no-save",
     ]
     command.extend(f"{name}@{version}" for name, version in versions.items())
-    result = subprocess.run(command, cwd=state.ROOT, env=_npm_env(node, cache_dir), capture_output=True, text=True)
+    result = subprocess.run(
+        command,
+        cwd=state.ROOT,
+        env=_npm_env(node, cache_dir),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     if result.returncode != 0:
         raise FrontendBuildError(f"fetching build tools failed:\n{(result.stderr or result.stdout).strip()[-2_000:]}")
     stamp.write_text(lock_hash + "\n", encoding="utf-8")
@@ -315,6 +323,8 @@ def ensure_frontend(
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
         )
         output_lines: list[str] = []

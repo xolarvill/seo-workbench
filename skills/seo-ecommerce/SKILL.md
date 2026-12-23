@@ -36,4 +36,4 @@ Analyze product/category templates, Schema.org `Product` eligibility, and Google
 ## 3. Cross-Skill Routing & Output
 
 - Delegate deep schema syntax to [schema](../schema/SKILL.md), image optimization to [images](../images/SKILL.md), description quality to [seo-content](../seo-content/SKILL.md), CWV/LCP to [technical-audit](../technical-audit/SKILL.md), and organic performance to [seo-google](../seo-google/SKILL.md).
-- Structure reports in `reports/` as **Confirmed Defects / Marketplace & Gap Opportunities / Missing Inputs**, prioritized `Critical > High > Medium > Low`, without synthetic `XX/100` scores when marketplace/field data is partial.
+- Structure reports in `reports/` as **Confirmed Defects / Marketplace & Gap Opportunities / Missing Inputs**, prioritized `Critical > High > Medium > Low`, without synthetic `XX/100` scores when marketplace/field data is partial. Prefer self-contained HTML for multi-table product/marketplace comparisons per [HTML-first rich reports](../../docs/reference/rich-reports.md).

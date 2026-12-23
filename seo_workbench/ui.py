@@ -4291,6 +4291,38 @@ def _clear_session(runtime_dir: Path, pid: int) -> None:
         session_path.unlink(missing_ok=True)
 
 
+def _windows_console_supported() -> bool:
+    """True only for a real Windows console that supports VT alt-screen mode.
+
+    Git Bash/mintty-style pseudo terminals and legacy conhost report ``isatty``
+    but lack a Win32 console input/output handle or VT processing, which made
+    Rich's alternate-screen TUI render an empty screen with no logs.
+    """
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.windll.kernel32
+        stdout_mode = wintypes.DWORD()
+        if not kernel32.GetConsoleMode(kernel32.GetStdHandle(-11), ctypes.byref(stdout_mode)):
+            return False
+        if not stdout_mode.value & 0x0004:  # ENABLE_VIRTUAL_TERMINAL_PROCESSING
+            return False
+        stdin_mode = wintypes.DWORD()
+        return bool(kernel32.GetConsoleMode(kernel32.GetStdHandle(-10), ctypes.byref(stdin_mode)))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _tui_console_supported() -> bool:
+    """Terminal capability gate for the fullscreen TUI (separate from config/env toggles)."""
+    if os.environ.get("TERM", "").lower() in {"dumb", "unknown"}:
+        return False
+    return _windows_console_supported()
+
+
 def _should_use_tui(*, plain: bool = False) -> bool:
     """Return True when foreground UI runs should render in the fullscreen TUI."""
     if plain:
@@ -4299,7 +4331,9 @@ def _should_use_tui(*, plain: bool = False) -> bool:
         return False
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         return False
-    return importlib.util.find_spec("rich") is not None
+    if importlib.util.find_spec("rich") is None:
+        return False
+    return _tui_console_supported()
 
 
 def stop_ui(runtime_dir: Path = DEFAULT_RUNTIME_DIR) -> tuple[bool, str]:
@@ -4403,13 +4437,13 @@ def run_ui(
 
     if build:
         try:
-            result = frontend_build.ensure_frontend(log=print)
+            result = frontend_build.ensure_frontend(log=lambda line: print(line, flush=True))
         except frontend_build.FrontendBuildError as exc:
             if not (DEFAULT_FRONTEND_DIR / "index.html").is_file():
                 raise RuntimeError(f"web UI could not be built: {exc}") from exc
-            print(f"warning: using the existing web UI build because it could not be rebuilt: {exc}")
+            print(f"warning: using the existing web UI build because it could not be rebuilt: {exc}", flush=True)
         else:
-            print(f"web UI bundle: {result['status']} ({result['path']})")
+            print(f"web UI bundle: {result['status']} ({result['path']})", flush=True)
 
     port = frontend_build.free_port(port)
     _secure_runtime_dir(DEFAULT_RUNTIME_DIR)

@@ -46,6 +46,7 @@ def execute(args) -> int:
                 extra_excludes=args.exclude if args.exclude is not None else None,
                 extra_includes=args.include if args.include is not None else None,
                 max_file_mb=args.max_file_mb,
+                max_total_mb=args.max_total_mb,
                 object_format=args.object_format,
             )
         elif action == "scope":
@@ -68,6 +69,7 @@ def execute(args) -> int:
                 extra_excludes=excludes,
                 extra_includes=includes,
                 max_file_mb=args.max_file_mb,
+                max_total_mb=args.max_total_mb,
                 prune_ignored=bool(args.prune_ignored),
             )
             if not args.preview and isinstance(payload.get("backup"), dict):
@@ -112,7 +114,7 @@ def register(sub) -> None:
     descriptions = {
         "status": "Show per-project Git backup status, scope, pending changes, and sync timestamps",
         "init": "Initialize an independent Git repository and managed backup scope inside this project",
-        "scope": "Update backup granularity preset, categories, custom patterns, and file size limit",
+        "scope": "Update backup granularity preset, categories, custom patterns, and file/total size limits",
         "verify": "Verify connectivity to the configured remote Git backup repository",
         "push": "Stage, commit, and push eligible project files to the configured remote repository",
         "pull": "Fetch and fast-forward pull updates from the configured remote repository",
@@ -173,6 +175,12 @@ def register(sub) -> None:
                 help=f"Maximum single-file size in MB before blocking push (default: {project_backup.DEFAULT_MAX_FILE_MB})",
             )
             command.add_argument(
+                "--max-total-mb",
+                type=int,
+                default=project_backup.DEFAULT_MAX_TOTAL_MB,
+                help=f"Maximum total staged payload in MB before blocking push (default: {project_backup.DEFAULT_MAX_TOTAL_MB})",
+            )
+            command.add_argument(
                 "--object-format",
                 choices=project_backup.VALID_OBJECT_FORMATS,
                 default="auto",
@@ -215,6 +223,11 @@ def register(sub) -> None:
                 help="Maximum single-file size in MB before blocking push (1-500)",
             )
             command.add_argument(
+                "--max-total-mb",
+                type=int,
+                help="Maximum total staged payload in MB before blocking push (1-2000)",
+            )
+            command.add_argument(
                 "--prune-ignored",
                 action="store_true",
                 help="Untrack already-tracked files that are now ignored (keeps local files on disk)",
@@ -243,7 +256,7 @@ def register(sub) -> None:
             command.add_argument(
                 "--allow-large",
                 action="store_true",
-                help="Allow committing files that exceed the configured max_file_mb threshold",
+                help="Allow committing files that exceed max_file_mb or total payload exceeding max_total_mb",
             )
         elif name == "clone":
             command.add_argument("remote_url", help="Remote Git backup repository URL to clone")

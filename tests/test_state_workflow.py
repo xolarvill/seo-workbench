@@ -242,3 +242,20 @@ def test_cli_default_project_rejects_symlinked_projects_root(tmp_path: Path, mon
     payload = json.loads(capsys.readouterr().out)
     assert payload["ok"] is False
     assert "projects root" in payload["error"]
+
+
+def test_init_seeds_staging_dir_and_baseline_gitignore(tmp_path: Path) -> None:
+    state.init_state("general", "General", "https://example.com", project_dir=tmp_path)
+    assert (tmp_path / "content/staging").is_dir()
+    gitignore = tmp_path / ".gitignore"
+    assert gitignore.is_file()
+    text = gitignore.read_text(encoding="utf-8")
+    assert state.BASELINE_GITIGNORE_BEGIN in text
+    assert state.BASELINE_GITIGNORE_END in text
+    for rule in (".runtime/", ".env", ".env.*", "content/staging/", "content/reviews/", "audits/raw/"):
+        assert rule in text
+
+    # Existing user .gitignore is never overwritten.
+    gitignore.write_text("# custom\nkeep-me/\n", encoding="utf-8")
+    assert state.seed_baseline_gitignore(tmp_path) is None
+    assert gitignore.read_text(encoding="utf-8") == "# custom\nkeep-me/\n"

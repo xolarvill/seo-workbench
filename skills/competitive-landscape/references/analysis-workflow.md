@@ -116,7 +116,7 @@ A 30/90-day plan is optional. When the user asks for one, hand the findings to [
 
 ## 6. Report and run log
 
-Write `projects/<id>/reports/YYYYMMDD_ops_competitive-landscape.md` with the project's five sections: `结论` → `方法与覆盖` → `证据` → `边界` → `后续`. Put the run log at the end of the report:
+Write the report with the project's five sections: `结论` → `方法与覆盖` → `证据` → `边界` → `后续`. Because this report is table-heavy, default to self-contained HTML at `projects/<id>/reports/YYYYMMDD_ops_competitive-landscape.html` following [HTML-first rich reports](../../../docs/reference/rich-reports.md); use a `.md` companion only when the user asks for prose-only Markdown or the report has no data tables. Put the run log at the end of the report:
 
 | Step | Status | Reason / evidence |
 |---|---|---|

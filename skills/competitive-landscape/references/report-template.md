@@ -1,6 +1,6 @@
 # Competitive landscape report template
 
-Optional starting structure for `projects/<id>/reports/YYYYMMDD_ops_competitive-landscape.md`. Adapt or omit sections to the user's request; the completion contract is in [competitive-landscape](../SKILL.md), not this template.
+Optional starting structure for the competitive landscape report (prefer `projects/<id>/reports/YYYYMMDD_ops_competitive-landscape.html` per [HTML-first rich reports](../../../docs/reference/rich-reports.md); this Markdown structure is valid for a prose-only variant). Adapt or omit sections to the user's request; the completion contract is in [competitive-landscape](../SKILL.md), not this template.
 
 ## 结论
 

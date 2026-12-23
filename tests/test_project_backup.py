@@ -389,3 +389,129 @@ def test_sha256_object_format_explicit_and_auto_detect(tmp_path: Path) -> None:
     )
     assert st_auto["object_format"] == "sha256"
 
+
+
+def test_managed_gitignore_excludes_staging_legacy_reviews_and_content_media(tmp_path: Path) -> None:
+    project_dir = tmp_path / "projects" / "media-brand"
+    _init_project(project_dir)
+
+    curated_rules = project_backup.render_managed_gitignore(project_backup.normalize_scope(profile="curated"))
+    assert "content/staging/" in curated_rules
+    assert "content/reviews/" in curated_rules
+    assert "content/pilots/" in curated_rules
+    assert "content/**/*.png" in curated_rules
+    assert "!content/assets/*.md" in curated_rules
+
+    files = {
+        "content/staging/hero-v3.png": b"\x89PNG\r\n\x1a\n",
+        "content/staging/nested/draft.png": b"\x89PNG\r\n\x1a\n",
+        "content/reviews/review-sheet.png": b"\x89PNG\r\n\x1a\n",
+        "content/pilots/pilot-render.png": b"\x89PNG\r\n\x1a\n",
+        "content/assets/banner.png": b"\x89PNG\r\n\x1a\n",
+        "content/assets/image-guidelines.md": "# Guidelines\n",
+        "content/stray-photo.jpg": b"\xff\xd8\xff\xe0",
+        "content/drafts/post-1/article.md": "# Article\n",
+        "context/image-guidelines.md": "# Guidelines\n",
+    }
+    for rel, content in files.items():
+        target = project_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            target.write_bytes(content)
+        else:
+            target.write_text(content, encoding="utf-8")
+
+    project_backup.init_backup(project_dir, profile="curated")
+    listed = subprocess.run(
+        ["git", "-C", str(project_dir), "ls-files", "--others", "--exclude-standard"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    eligible = set(listed.stdout.splitlines())
+
+    for excluded in (
+        "content/staging/hero-v3.png",
+        "content/staging/nested/draft.png",
+        "content/reviews/review-sheet.png",
+        "content/pilots/pilot-render.png",
+        "content/assets/banner.png",
+        "content/stray-photo.jpg",
+    ):
+        assert excluded not in eligible, f"excluded media leaked into curated scope: {excluded}"
+
+    for included in (
+        "content/assets/image-guidelines.md",
+        "content/drafts/post-1/article.md",
+        "context/image-guidelines.md",
+    ):
+        assert included in eligible, f"expected curated file missing: {included}"
+
+    # Opting into full/content_media later does not inherit baseline ignores,
+    # while content/staging stays excluded in every profile.
+    project_backup.update_scope(project_dir, profile="full")
+    listed_full = subprocess.run(
+        ["git", "-C", str(project_dir), "ls-files", "--others", "--exclude-standard"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    full_eligible = set(listed_full.stdout.splitlines())
+    assert "content/assets/banner.png" in full_eligible
+    assert "content/reviews/review-sheet.png" in full_eligible
+    assert "content/staging/hero-v3.png" not in full_eligible
+    assert "content/staging/nested/draft.png" not in full_eligible
+
+
+def test_push_enforces_max_total_mb_and_reports_payload_summary(tmp_path: Path) -> None:
+    project_dir = tmp_path / "projects" / "payload-brand"
+    _init_project(project_dir)
+    status = project_backup.init_backup(project_dir, max_total_mb=1)
+    assert status["scope"]["max_total_mb"] == 1
+    _configure_git_identity(project_dir)
+
+    chunk = "a" * (600 * 1024)
+    for name in ("reports/part-one.md", "reports/part-two.md"):
+        path = project_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(chunk, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="total payload"):
+        project_backup.push_backup(project_dir, push=False)
+
+    pushed = project_backup.push_backup(project_dir, push=False, allow_large=True)
+    assert pushed["committed"] is True
+    payload = pushed["payload"]
+    assert payload["file_count"] >= 2
+    assert payload["total_bytes"] > 1024 * 1024
+    assert payload["max_total_mb"] == 1
+    assert any(item["path"] == "reports" and item["files"] >= 2 for item in payload["directories"])
+
+    default_scope = project_backup.normalize_scope(profile="curated")
+    assert default_scope["max_total_mb"] == project_backup.DEFAULT_MAX_TOTAL_MB == 25
+
+
+def test_validate_warns_on_unmanaged_git_adhoc_content_and_stray_binaries(tmp_path: Path) -> None:
+    project_dir = tmp_path / "projects" / "hygiene-brand"
+    _init_project(project_dir)
+    (project_dir / ".git").mkdir()
+    (project_dir / "content/reviews").mkdir(parents=True)
+    (project_dir / "content/reviews/candidate.png").write_bytes(b"\x89PNG" + b"0" * (2 * 1024 * 1024))
+    (project_dir / "content/staging").mkdir(parents=True, exist_ok=True)
+    (project_dir / "content/staging/pilot.png").write_bytes(b"\x89PNG" + b"0" * (2 * 1024 * 1024))
+
+    result = project_backup.validate_project(project_dir)
+    assert result["ok"] is True
+    by_code = {issue["code"]: issue for issue in result["issues"]}
+    assert by_code["project.backup_unmanaged"]["severity"] == "warning"
+    assert by_code["content.adhoc_folder"]["path"] == "content/reviews"
+    stray = by_code["content.stray_heavy_binary"]
+    assert stray["severity"] == "warning"
+    assert stray["path"] == "content/reviews/candidate.png"
+    assert "content/staging/pilot.png" not in stray["message"]
+
+    # Initializing the managed backup clears the unmanaged-repository warning.
+    (project_dir / ".git").rmdir()
+    project_backup.init_backup(project_dir)
+    after = project_backup.validate_project(project_dir)
+    assert "project.backup_unmanaged" not in {issue["code"] for issue in after["issues"]}

@@ -21,6 +21,23 @@ Because the main `seo-workbench` repository ignores `projects/<id>/`, local proj
 - Push curated backups regularly—at least at **weekly wrap-up** and after major strategy, report, or content milestones (`./seo --project <id> backup push`).
 - Agents should check `project_git_backup` status in `doctor --json` and remind the operator when backup is unconfigured or unpushed changes accumulate, without silently pushing to a remote.
 
+Never run raw `git init` / `git add .` / `git push` inside `projects/<id>/`; always go through `./seo --project <id> backup --help` (its `init`/`scope`/`push`/`pull` subcommands), which applies the managed scope, security exclusions, and file/total payload ceilings.
+
+## Project Directory Contract (Three Zones)
+
+Every file under `projects/<id>/` belongs to exactly one zone so backups never sweep up intermediate renders:
+
+| Zone | Paths | Contents | Git policy |
+| --- | --- | --- | --- |
+| 1. Durable Git-tracked state | `project.json`, `AGENTS.md`, `context/`, `strategy/`, `reports/`, `content/drafts/`, `content/reports/`, curated `audits/` | Manifest and brand rules; keywords, competitors, and visual/image guidelines (`context/`); plans and ledgers; final Markdown/HTML reports; text drafts and reports; distilled audit data | `curated` profile on |
+| 2. Gitignored media workspace | **`content/staging/`** (canonical, human-browsable) | Raw AI image masters, v1–v8 candidate iterations, pilot renders, HTML review contact sheets, temporary downloads before CDN/WebP conversion | Always ignored by default (not credentials; never under `.runtime/`) |
+| 2b. Accepted media | `content/assets/`, plus legacy `content/reviews/`, `content/pilots/`, `content/uploads/`, draft `assets/`/`evidence/`, `reports/evidence/` | Accepted binary media and asset-library delivery manifests; legacy review/pilot folders kept excluded unless media is opted in | Ignored in `curated`/`reports-only`; opt in via `content_media` |
+| 3. Local runtime & secrets | `.runtime/` | OAuth bindings (`0600`), credentials, session state, backup timestamps, caches | Hard-blocked in every profile; cannot be overridden |
+
+Keep editorial prose such as `image-guidelines.md` and art direction in `context/`, not inside binary media folders. Lightweight Markdown docs already under `content/assets/*.md` stay tracked for backward compatibility.
+
+Project initialization creates `content/staging/` and seeds a baseline `.gitignore` covering `.runtime/`, `.env*`, `content/staging/`, and the curated media/raw-audit defaults. `./seo backup init` replaces that baseline block with the managed scope block, so opting into `full`/`content_media` later is never blocked by stale baseline rules.
+
 ## Files Created Inside Each Project
 
 - `.git/` — independent Git repository pinned to `projects/<id>/` (`GIT_CEILING_DIRECTORIES` prevents commands from ever touching the parent `seo-workbench` repo).
@@ -45,16 +62,17 @@ Categories:
 - **`reports`**: `reports/` (excludes `reports/evidence/` unless `content_media` is enabled).
 - **`content_text`**: `content/blog-pipeline.jsonl`, `content/reports/`, and text/markdown/HTML drafts in `content/drafts/`.
 - **`curated_audits`**: `audits/outcomes/`, `audits/statistics/`, `audits/keywords/`, `audits/pages/`, `audits/backlinks/`, `audits/metadata/`, `audits/publish/`, `audits/content-qc/`, `audits/gtm/`, audit markdown reports, and `latest*.json` snapshots inside `tech-audit`, `crux`, `technology`, `performance`, `diffs`, `ga4`, `business-signals`, `shopify-orders`, and `clarity`.
-- **`content_media`**: `content/assets/`, `content/uploads/`, `content/drafts/**/assets/`, `content/drafts/**/evidence/`, `reports/evidence/`, and binary/archive files under `content/drafts/`.
+- **`content_media`**: `content/assets/`, `content/uploads/`, `content/reviews/`, `content/pilots/`, `content/drafts/**/assets/`, `content/drafts/**/evidence/`, `reports/evidence/`, and binary/archive files (`png`, `jpg`, `jpeg`, `webp`, `gif`, `bmp`, `tif`, `tiff`, `psd`, `mp4`, `mov`, `zip`) anywhere under `content/`. `content/staging/` stays ignored in every profile; `content/assets/*.md` remains tracked when `content_media` is off. Only opt individual staging paths back in with an explicit `extra_includes` rule.
 - **`raw_audits`**: `audits/raw/`, `audits/rendered/`, `audits/browser/`, `audits/runs/`, `audits/content-portfolio/`, `audits/gsc/`, and full timestamped history inside the curated-latest audit directories.
 
-You can also add custom `extra_excludes` / `extra_includes` patterns and configure `max_file_mb` (default `50` MB, range `1..500`).
+You can also add custom `extra_excludes` / `extra_includes` patterns, `max_file_mb` (default `50` MB, range `1..500`), and `max_total_mb` (total staged/push payload ceiling, default `25` MB, range `1..2000`).
 
 ## Security Boundaries
 
 - `.runtime/`, `**/.runtime/`, `.env`, and `.env.*` are unconditionally ignored at both the top and bottom of the managed `.gitignore` block and hard-blocked during staging and commit. Custom include rules cannot override them.
 - Remote URLs containing embedded credentials (`https://user:token@...`) are rejected. Use SSH keys (`git@github.com:org/repo.git`) or your system Git credential helper.
-- Pushes refuse to commit files exceeding `max_file_mb` unless `--allow-large` is explicitly passed.
+- Pushes refuse to commit files exceeding `max_file_mb` or a total staged payload exceeding `max_total_mb` unless `--allow-large` is explicitly passed. Both `backup push --dry-run --json` and a real push report a `payload` summary with file count, total MB, and per-top-directory breakdown before committing/pushing.
+- `./seo validate --json` emits warnings (not errors) for unmanaged `projects/<id>/.git/` repositories missing `.seo-backup.json` or managed `.gitignore` markers, ad-hoc folders under `content/` outside `drafts/`, `reports/`, `assets/`, `staging/`, `uploads/`, and heavy binaries (>= 1 MB media/archive files) stored outside `content/staging/` or `content/assets/`.
 - Local operational timestamps live in `.runtime/` and never enter Git history.
 
 ## CLI Workflow
@@ -76,6 +94,7 @@ Switch preset, toggle a category, or add custom patterns:
 ```bash
 ./seo --project my-brand backup scope --profile reports-only --preview
 ./seo --project my-brand backup scope --category curated_audits=on --exclude "reports/tmp/" --prune-ignored
+./seo --project my-brand backup scope --max-file-mb 25 --max-total-mb 25
 ```
 
 Verify connectivity, dry-run, commit & push, and pull fast-forward updates:

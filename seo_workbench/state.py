@@ -25,6 +25,7 @@ PROJECT_DIRS = [
     "strategy/briefs",
     "content/drafts",
     "content/assets",
+    "content/staging",
     "content/reports",
     "reports",
     "audits/raw",
@@ -44,6 +45,78 @@ PROJECT_DIRS = [
     "audits/publish",
     "audits/runs",
 ]
+
+BACKUP_CONFIG_FILE = ".seo-backup.json"
+MANAGED_GITIGNORE_BEGIN = "# BEGIN seo-workbench managed backup scope"
+MANAGED_GITIGNORE_END = "# END seo-workbench managed backup scope"
+BASELINE_GITIGNORE_BEGIN = "# BEGIN seo-workbench baseline exclusions"
+BASELINE_GITIGNORE_END = "# END seo-workbench baseline exclusions"
+BASELINE_MEDIA_EXTENSIONS = (
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "gif",
+    "bmp",
+    "tif",
+    "tiff",
+    "psd",
+    "mp4",
+    "mov",
+    "zip",
+)
+
+
+def render_baseline_gitignore() -> str:
+    """Safe default exclusions seeded on new projects before any backup is initialized.
+
+    The block is replaced by the managed backup scope on ``./seo backup init``,
+    so it never blocks opting into media or raw audits later.
+    """
+    media = "\n".join(f"content/**/*.{ext}" for ext in BASELINE_MEDIA_EXTENSIONS)
+    return (
+        "\n".join(
+            [
+                BASELINE_GITIGNORE_BEGIN,
+                "# Seeded by project init; replaced by managed backup scope on `./seo backup init`.",
+                "# Local runtime and secrets",
+                ".runtime/",
+                "**/.runtime/",
+                ".env",
+                ".env.*",
+                "# Step-by-step intermediate media (raw AI image masters, pilots, review sheets)",
+                "content/staging/",
+                "# Curated media and raw-audit defaults (opt in via `./seo backup scope`)",
+                "content/assets/*",
+                "!content/assets/*.md",
+                "content/uploads/",
+                "content/reviews/",
+                "content/pilots/",
+                "content/drafts/**/assets/",
+                "content/drafts/**/evidence/",
+                media,
+                "reports/evidence/",
+                "audits/raw/",
+                "audits/rendered/",
+                "audits/browser/",
+                "audits/runs/",
+                "audits/content-portfolio/",
+                "audits/gsc/",
+                "audits/tech-audit/runs/",
+                BASELINE_GITIGNORE_END,
+            ]
+        )
+        + "\n"
+    )
+
+
+def seed_baseline_gitignore(project_dir: Path) -> Path | None:
+    """Write the baseline `.gitignore` for a new project; never overwrite an existing one."""
+    gitignore = safe_project_path(project_dir, ".gitignore")
+    if gitignore.exists():
+        return None
+    atomic_write_text(gitignore, render_baseline_gitignore())
+    return gitignore
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -208,6 +281,7 @@ def init_state(
     _backup_legacy_state(project_dir)
     for project_path in project_paths:
         project_path.mkdir(parents=True, exist_ok=True)
+    seed_baseline_gitignore(project_dir)
     return path
 
 

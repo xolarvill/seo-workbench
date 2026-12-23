@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -37,6 +38,78 @@ _ERROR_RE = re.compile(
 )
 
 FILTER_ORDER: tuple[FilterMode, ...] = ("all", "warn", "error")
+MIN_TERMINAL_WIDTH = 24
+MIN_TERMINAL_HEIGHT = 6
+MAX_TERMINAL_WIDTH = 300
+MAX_TERMINAL_HEIGHT = 100
+
+
+def _windows_console_window_size() -> tuple[int, int] | None:
+    """Visible console window size via Win32; ``os.get_terminal_size`` can report the scrollback buffer."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class COORD(ctypes.Structure):
+            _fields_ = [("X", wintypes.SHORT), ("Y", wintypes.SHORT)]
+
+        class SMALL_RECT(ctypes.Structure):
+            _fields_ = [
+                ("Left", wintypes.SHORT),
+                ("Top", wintypes.SHORT),
+                ("Right", wintypes.SHORT),
+                ("Bottom", wintypes.SHORT),
+            ]
+
+        class CONSOLE_SCREEN_BUFFER_INFO(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", COORD),
+                ("dwCursorPosition", COORD),
+                ("wAttributes", wintypes.WORD),
+                ("srWindow", SMALL_RECT),
+                ("dwMaximumWindowSize", COORD),
+            ]
+
+        kernel32 = ctypes.windll.kernel32
+        info = CONSOLE_SCREEN_BUFFER_INFO()
+        if not kernel32.GetConsoleScreenBufferInfo(kernel32.GetStdHandle(-11), ctypes.byref(info)):
+            return None
+        width = int(info.srWindow.Right - info.srWindow.Left + 1)
+        height = int(info.srWindow.Bottom - info.srWindow.Top + 1)
+        if width > 0 and height > 0:
+            return width, height
+    except Exception:  # noqa: BLE001 - non-console Windows hosts must degrade to plain mode
+        return None
+    return None
+
+
+def terminal_size(default: tuple[int, int] = (100, 30)) -> tuple[int, int]:
+    """Current terminal viewport clamped to sane bounds for the fullscreen layout.
+
+    On Windows the scrollback buffer can be thousands of rows tall; rendering a
+    layout that tall scrolls the actual header/logs out of view (empty TUI).
+    """
+    width: int | None = None
+    height: int | None = None
+    columns = os.environ.get("COLUMNS", "")
+    lines = os.environ.get("LINES", "")
+    if columns.isdigit() and lines.isdigit():
+        width, height = int(columns), int(lines)
+    if os.name == "nt":
+        win_size = _windows_console_window_size()
+        if win_size is not None:
+            width, height = win_size
+    if width is None or height is None:
+        fallback = shutil.get_terminal_size(fallback=default)
+        if width is None:
+            width = fallback.columns
+        if height is None:
+            height = fallback.lines
+    width = max(MIN_TERMINAL_WIDTH, min(int(width), MAX_TERMINAL_WIDTH))
+    height = max(MIN_TERMINAL_HEIGHT, min(int(height), MAX_TERMINAL_HEIGHT))
+    return width, height
 
 
 def strip_ansi(text: str) -> str:
@@ -443,21 +516,24 @@ class _KeyReader:
                 time.sleep(timeout)
                 return None
             deadline = time.monotonic() + timeout
-            while time.monotonic() < deadline:
-                if msvcrt.kbhit():
-                    ch = msvcrt.getwch()
-                    if ch in ("\x00", "\xe0"):
-                        ext = msvcrt.getwch()
-                        return {
-                            "H": "UP",
-                            "P": "DOWN",
-                            "I": "PGUP",
-                            "Q": "PGDN",
-                            "G": "HOME",
-                            "O": "END",
-                        }.get(ext)
-                    return ch
-                time.sleep(0.01)
+            try:
+                while time.monotonic() < deadline:
+                    if msvcrt.kbhit():
+                        ch = msvcrt.getwch()
+                        if ch in ("\x00", "\xe0"):
+                            ext = msvcrt.getwch()
+                            return {
+                                "H": "UP",
+                                "P": "DOWN",
+                                "I": "PGUP",
+                                "Q": "PGDN",
+                                "G": "HOME",
+                                "O": "END",
+                            }.get(ext)
+                        return ch
+                    time.sleep(0.01)
+            except OSError:
+                time.sleep(timeout)
             return None
 
         if self._fd is None:
@@ -602,7 +678,8 @@ def run_tui(
             pass
     stop_event = threading.Event()
     log_lock = threading.Lock()
-    console = Console()
+    start_width, start_height = terminal_size()
+    console = Console(width=start_width, height=start_height)
 
     prev_sigint = signal.getsignal(signal.SIGINT)
     prev_sigterm = signal.getsignal(signal.SIGTERM) if hasattr(signal, "SIGTERM") else None
@@ -623,7 +700,7 @@ def run_tui(
         with (
             log_path.open("a", encoding="utf-8", errors="replace") as log_file,
             Live(
-                render_screen(state, width=console.size.width, height=console.size.height),
+                render_screen(state, width=start_width, height=start_height),
                 console=console,
                 screen=True,
                 auto_refresh=False,
@@ -631,8 +708,12 @@ def run_tui(
             _KeyReader() as keys,
         ):
             def _redraw() -> None:
-                size = console.size
-                live.update(render_screen(state, width=size.width, height=size.height), refresh=True)
+                width, height = terminal_size()
+                try:
+                    console.size = (width, height)
+                except Exception:  # noqa: BLE001
+                    pass
+                live.update(render_screen(state, width=width, height=height), refresh=True)
 
             def _emit_line(line: str) -> None:
                 text = line.rstrip("\r\n")
@@ -682,6 +763,8 @@ def run_tui(
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     bufsize=1,
                 )
                 active_process = server_proc

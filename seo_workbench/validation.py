@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 from typing import Any
 
 from seo_workbench.content_pipeline import validate_queue_item
@@ -8,6 +9,9 @@ from seo_workbench import geo_sheet, plans_board, search_updates, state
 
 
 VALID_PROJECT_TYPES = {"shopify", "shopify-headless", "general", "existing", ""}
+CONTENT_ALLOWED_DIRS = frozenset({"drafts", "reports", "assets", "staging", "uploads"})
+STRAY_HEAVY_BINARY_BYTES = 1024 * 1024
+STRAY_BINARY_SAMPLE_LIMIT = 10
 
 
 def _issue(severity: str, code: str, message: str, path: str = "") -> dict[str, str]:
@@ -59,6 +63,92 @@ def validate_manifest(data: dict[str, Any], project_dir: Path) -> list[dict[str,
     return issues
 
 
+def _validate_workspace_hygiene(project_dir: Path) -> list[dict[str, str]]:
+    """Warn about unmanaged backups, ad-hoc content folders, and stray heavy media."""
+    issues: list[dict[str, str]] = []
+    if project_dir.is_symlink() or not project_dir.is_dir():
+        return issues
+
+    git_path = project_dir / ".git"
+    if git_path.exists() or git_path.is_symlink():
+        config_path = project_dir / state.BACKUP_CONFIG_FILE
+        gitignore_path = project_dir / ".gitignore"
+        try:
+            gitignore_text = gitignore_path.read_text(encoding="utf-8") if gitignore_path.is_file() else ""
+        except OSError:
+            gitignore_text = ""
+        managed_markers = (
+            state.MANAGED_GITIGNORE_BEGIN in gitignore_text and state.MANAGED_GITIGNORE_END in gitignore_text
+        )
+        if not config_path.is_file() or not managed_markers:
+            issues.append(
+                _issue(
+                    "warning",
+                    "project.backup_unmanaged",
+                    "project has an unmanaged .git/ repository (missing .seo-backup.json or managed .gitignore markers); "
+                    f"use ./seo --project {project_dir.name} backup instead of raw git init/add",
+                    ".git",
+                )
+            )
+
+    content_dir = project_dir / "content"
+    if content_dir.is_dir() and not content_dir.is_symlink():
+        try:
+            children = sorted(content_dir.iterdir(), key=lambda item: item.name)
+        except OSError:
+            children = []
+        for child in children:
+            if child.is_dir() and not child.is_symlink() and child.name not in CONTENT_ALLOWED_DIRS:
+                issues.append(
+                    _issue(
+                        "warning",
+                        "content.adhoc_folder",
+                        f"unexpected folder under content/: content/{child.name}/; "
+                        "put intermediate media in content/staging/, accepted assets in content/assets/, "
+                        "and editorial guidelines in context/",
+                        f"content/{child.name}",
+                    )
+                )
+
+    heavy: list[str] = []
+    for current, dirnames, filenames in os.walk(project_dir, followlinks=False):
+        current_path = Path(current)
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in {".git", ".runtime"} and not (current_path / name).is_symlink()
+        ]
+        for name in filenames:
+            full = current_path / name
+            if full.is_symlink():
+                continue
+            rel = full.relative_to(project_dir).as_posix()
+            if rel.startswith(("content/staging/", "content/assets/")):
+                continue
+            if name.rsplit(".", 1)[-1].lower() not in state.BASELINE_MEDIA_EXTENSIONS:
+                continue
+            try:
+                size = full.stat().st_size
+            except OSError:
+                continue
+            if size >= STRAY_HEAVY_BINARY_BYTES:
+                heavy.append(rel)
+    if heavy:
+        heavy.sort()
+        sample = ", ".join(heavy[:STRAY_BINARY_SAMPLE_LIMIT])
+        more = "" if len(heavy) <= STRAY_BINARY_SAMPLE_LIMIT else f" (+{len(heavy) - STRAY_BINARY_SAMPLE_LIMIT} more)"
+        issues.append(
+            _issue(
+                "warning",
+                "content.stray_heavy_binary",
+                f"{len(heavy)} heavy binary file(s) (>= {STRAY_HEAVY_BINARY_BYTES // (1024 * 1024)} MB) outside "
+                f"content/staging/ or content/assets/: {sample}{more}; move intermediate media to content/staging/",
+                heavy[0],
+            )
+        )
+    return issues
+
+
 def validate_project(project_dir: Path) -> dict[str, Any]:
     issues: list[dict[str, str]] = []
     path = state.state_path(project_dir)
@@ -72,6 +162,7 @@ def validate_project(project_dir: Path) -> dict[str, Any]:
         return {"ok": False, "issues": issues}
 
     issues.extend(validate_manifest(data, project_dir))
+    issues.extend(_validate_workspace_hygiene(project_dir))
     geo_path = state.safe_project_path(project_dir, geo_sheet.STORE_PATH)
     if geo_path.exists():
         try:

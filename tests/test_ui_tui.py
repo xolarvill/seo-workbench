@@ -4,7 +4,8 @@ import threading
 
 from rich.console import Console
 
-from seo_workbench.ui_tui import TuiState, _handle_key, render_screen, strip_ansi
+from seo_workbench import ui_tui
+from seo_workbench.ui_tui import TuiState, _handle_key, render_screen, strip_ansi, terminal_size
 
 
 def test_strip_ansi_and_classification_counters() -> None:
@@ -143,3 +144,34 @@ def test_handle_key_actions() -> None:
     _handle_key("\x03", state, stop_ctrl_c, opened.append)
     assert stop_ctrl_c.is_set()
     assert state.status == "stopping"
+
+
+def test_terminal_size_prefers_env_and_clamps_giant_scrollback(monkeypatch) -> None:
+    monkeypatch.setattr(ui_tui, "_windows_console_window_size", lambda: None)
+    monkeypatch.setenv("COLUMNS", "120")
+    monkeypatch.setenv("LINES", "40")
+    assert terminal_size() == (120, 40)
+
+    monkeypatch.setenv("COLUMNS", "9000")
+    monkeypatch.setenv("LINES", "9001")
+    assert terminal_size() == (ui_tui.MAX_TERMINAL_WIDTH, ui_tui.MAX_TERMINAL_HEIGHT)
+
+    monkeypatch.delenv("COLUMNS")
+    monkeypatch.delenv("LINES")
+    monkeypatch.setattr(
+        ui_tui.shutil,
+        "get_terminal_size",
+        lambda fallback=(80, 24): ui_tui.os.terminal_size((90, 25)),
+    )
+    assert terminal_size() == (90, 25)
+
+
+def test_render_screen_uses_small_window_height_not_scrollback_rows() -> None:
+    state = TuiState(url="http://localhost:8765", port=8765, status="running")
+    state.append_line("[seo] Starting SEO Workbench UI at http://localhost:8765")
+    console = Console(width=100, height=24, record=True, color_system=None)
+    console.print(render_screen(state, width=100, height=24))
+    output = console.export_text()
+    assert "localhost:8765" in output
+    assert "Starting SEO Workbench UI" in output
+    assert "quit" in output

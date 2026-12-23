@@ -1,9 +1,24 @@
 # Project Reports, Weekly Archives, and Presentations
 
+## Format selection (decide before writing any report)
+
+Reports under `projects/<id>/reports/` have two first-class formats in the same Reports library and `Source | Split | Preview` viewer. Agents must consider both before writing:
+
+| Choose | Format | Use for | Starting point |
+| --- | --- | --- | --- |
+| **Default for analysis** | `YYYYMMDD_<category>_<topic>.html` | Data tables, comparison matrices, KPI strips, charts, filters, interactive drilldowns, outcome sheets, multi-table audits/teardowns | [`templates/reports/outcome-sheet.html`](../../templates/reports/outcome-sheet.html) or custom self-contained HTML — see [`rich-reports.md`](rich-reports.md) |
+| Prose-first record | `YYYYMMDD_<category>_<topic>.md` | Short decision records, narrative-only findings, weekly archives (`YYYY_week_WW_work_done.md`) | Standard five-section Markdown |
+
+Rules of thumb:
+
+- If the report has **three or more tables/charts**, an outcome/comparison matrix, or benefits from filtering/sorting/search, write self-contained `.html`. Do not deliver a Markdown-only report for data-heavy analysis.
+- `.html` reports must be offline-safe (inline CSS/JS, no external CDN/scripts), carry the same five sections, and keep evidence pointers and caveats visible in the HTML. Markdown companion assets may use fenced `mermaid` or `chart` blocks.
+- Never ask the operator to choose a format they did not ask about: pick HTML for data-heavy work and say which file you wrote.
+
 ## Project reports and decision records
 
 - Store project reports and decision records under `projects/<id>/reports/` as `YYYYMMDD_<category>_<topic>.md` or `YYYYMMDD_<category>_<topic>.html`.
-- For visual, table-heavy, or interactive reports (such as outcome sheets or multi-chart reviews), prefer full-page `.html` reports—starting from [`templates/reports/outcome-sheet.html`](../../templates/reports/outcome-sheet.html) or custom HTML—per [`rich-reports.md`](rich-reports.md); existing `.md` reports continue to render automatically in the same viewer.
+- For visual, table-heavy, or interactive reports (such as outcome sheets or multi-chart reviews), use full-page `.html` reports per [`rich-reports.md`](rich-reports.md); existing `.md` reports continue to render automatically in the same viewer.
 - Allowed `<category>` values: `tech`, `content`, `ops`, `decision`, `outcome`.
 - Record the data time zone, decision rationale, evidence pointers, and follow-up dates in the body. Keep repository-wide diagnostics, architecture decisions, and agent or workflow design under root `docs/`, never inside a store's `reports/` or weekly archive.
 - Use five sections in this exact order:
