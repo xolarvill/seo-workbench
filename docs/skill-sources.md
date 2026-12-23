@@ -240,7 +240,7 @@ check 不写文件。运行引用修复后，可用 `check --strict-active` 检�
 
 | 当前文件 | 固定版本中的上游路径／派生来源 | 内容比对 | 本地首次记录 |
 |---|---|---|---|
-| [skills/aeo-strategy/SKILL.md](../skills/aeo-strategy/SKILL.md) | Workbench 本地方法 | 本地方法 | 本轮新增 |
+| [skills/aeo-strategy/SKILL.md](../skills/aeo-strategy/SKILL.md) | Workbench 本地方法 | 本地方法 | `185c4c3` |
 | [skills/ai-prompt-research/SKILL.md](../skills/ai-prompt-research/SKILL.md) | openseo-core:plugins/openseo/skills/ai-prompt-research/SKILL.md | 本地方法 | `072873b` |
 | [skills/ai-visibility-audit/SKILL.md](../skills/ai-visibility-audit/SKILL.md) | openseo-core:plugins/openseo/skills/ai-visibility-audit/SKILL.md；openseo-experimental:skills/chatgpt-business-setup/SKILL.md；openseo-experimental:skills/rank-on-ai/SKILL.md | 本地方法 | `072873b` |
 | [skills/competitive-landscape/SKILL.md](../skills/competitive-landscape/SKILL.md) | openseo-core:plugins/openseo/skills/competitive-landscape/SKILL.md；openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md | 本地方法 | `4f81976` |

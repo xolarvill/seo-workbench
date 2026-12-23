@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "579b72254c971f1d248349e74214534b81113cd5",
+  "local_snapshot_commit": "e88dc60565159be3b49b603fbf516b8f842a765d",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -161,9 +161,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "61c376f9abac88951d108b93c79ada1c957a82de",
-        "date": "2026-12-15",
-        "subject": "feat(skills): add geo-questions skill for creating and optimizing GEO baseline sets",
+        "commit": "ca11b86d79903e328a6a85784fe4b0e88916c61f",
+        "date": "2026-12-18",
+        "subject": "feat(plans): add strategy plans and task board across CLI, API, and UI (#24)",
         "path": "skills/PLAYBOOKS.md",
         "record_status": "committed"
       },
@@ -172,8 +172,8 @@
       "declared_attribution": [],
       "derived_from": [],
       "workingtree_modified": true,
-      "local_sha256": "333af7f06f2aae759e0a9fd486c492105dfcb9d3703a321fbd54eb21e5938540",
-      "local_git_blob_sha": "bd9cf7c7fab3ae6453e1076939fd394f5c3d8f92",
+      "local_sha256": "e5791d4e98b3c03503ac5302dc0529f28017106e637e15891aa5aab8444556d2",
+      "local_git_blob_sha": "4d512938be7c1e81f21d6c77f1627c5bcd4bd28d",
       "maintenance_status": "active",
       "external_sources": [
         "https://il.ly/blog/seo-skills",
@@ -204,9 +204,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "61c376f9abac88951d108b93c79ada1c957a82de",
-        "date": "2026-12-15",
-        "subject": "feat(skills): add geo-questions skill for creating and optimizing GEO baseline sets",
+        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
+        "date": "2026-12-18",
+        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -220,7 +220,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -367,26 +367,26 @@
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
+        "date": "2026-12-18",
+        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
         "path": "skills/aeo-strategy/SKILL.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
       "last_local_change": {
-        "commit": null,
-        "date": "2026-10-29",
+        "commit": "ca11b86d79903e328a6a85784fe4b0e88916c61f",
+        "date": "2026-12-18",
+        "subject": "feat(plans): add strategy plans and task board across CLI, API, and UI (#24)",
         "path": "skills/aeo-strategy/SKILL.md",
-        "subject": "Workbench method adaptation",
-        "record_status": "introduced_in_current_change"
+        "record_status": "committed"
       },
-      "content_changed_since_first_local_record": null,
+      "content_changed_since_first_local_record": true,
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "ff197ad6543fbe3e061ca5f788dbb167fc78ea4347c5bff612f9001e315cca19",
-      "local_git_blob_sha": "a14b9fc56950e800f4e7c40d158e3056aa7b68b5",
+      "workingtree_modified": false,
+      "local_sha256": "b2a4a7e38f1a28d40b7746123ab0aa9c3fa3255551333f520a31e15e7eca8312",
+      "local_git_blob_sha": "c90844203937cc4d77d640473484efa46629b129",
       "maintenance_status": "active"
     },
     {
@@ -452,9 +452,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
-        "date": "2026-12-09",
-        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
+        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
+        "date": "2026-12-18",
+        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
         "path": "skills/ai-visibility-audit/SKILL.md",
         "record_status": "committed"
       },
@@ -466,7 +466,7 @@
         "openseo-experimental:skills/chatgpt-business-setup/SKILL.md",
         "openseo-experimental:skills/rank-on-ai/SKILL.md"
       ],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "5f05fd45c1ad2bbf8f22ce610641fd95c344c1b6e7d304f40638ee8ed3d78e22",
       "local_git_blob_sha": "11da3e2b4222b05f302db63d3902f5f1c169e4c8",
       "maintenance_status": "active"
@@ -3280,9 +3280,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "61c376f9abac88951d108b93c79ada1c957a82de",
-        "date": "2026-12-15",
-        "subject": "feat(skills): add geo-questions skill for creating and optimizing GEO baseline sets",
+        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
+        "date": "2026-12-18",
+        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
         "path": "skills/geo-questions/SKILL.md",
         "record_status": "committed"
       },
@@ -3290,7 +3290,7 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
+      "workingtree_modified": false,
       "local_sha256": "e4fc2081599ec1e6cf1c8f48bc3310f582c9605f781f37e75860ebfcfc3556ca",
       "local_git_blob_sha": "10f2a736ce466ea6e37365a1bbe0d789b9388331",
       "maintenance_status": "active"
@@ -13162,9 +13162,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "2f69fbadef7dcbd030c15be9f59882bf051ab997",
-        "date": "2026-12-09",
-        "subject": "feat(skills): upgrade reverse-engineer-seo with SEO and AEO/GEO teardown workflow",
+        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
+        "date": "2026-12-18",
+        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
         "path": "skills/seo/SKILL.md",
         "record_status": "committed"
       },
@@ -13175,7 +13175,7 @@
         "claude-seo:skills/seo/SKILL.md"
       ],
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo/references/backlink-quality.md",
