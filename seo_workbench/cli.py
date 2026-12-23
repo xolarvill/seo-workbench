@@ -2093,10 +2093,12 @@ def build_parser() -> argparse.ArgumentParser:
     from seo_workbench.clarity_cli import register as register_clarity
     from seo_workbench.bing_cli import register as register_bing
     from seo_workbench.feishu_cli import register as register_feishu
+    from seo_workbench.project_backup_cli import register as register_project_backup
 
     register_clarity(sub)
     register_bing(sub)
     register_feishu(sub)
+    register_project_backup(sub)
 
     def subcmd(parent_sub, name: str, summary: str, detail: str | None = None):
         return parent_sub.add_parser(name, help=summary, description=detail or summary)

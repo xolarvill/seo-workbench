@@ -2262,6 +2262,8 @@ async def _watch_projects(projects_root: Path, hub: EventHub, stop_event: asynci
                 continue
             if len(relative.parts) < 2:
                 continue
+            if any(part.startswith(".") for part in relative.parts[1:]):
+                continue
             hub.publish(
                 {
                     "type": "file.changed",
@@ -4162,6 +4164,16 @@ def create_app(
 
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
+    from seo_workbench.clarity_ui import register as register_clarity_ui
+    from seo_workbench.bing_ui import register as register_bing_ui
+    from seo_workbench.feishu_ui import register as register_feishu_ui
+    from seo_workbench.project_backup_ui import register as register_project_backup_ui
+
+    register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access, hub=hub)
+    register_bing_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
+    register_feishu_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
+    register_project_backup_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
+
     if frontend_dir and (frontend_dir / "index.html").is_file():
         # "/" itself stays with the negotiating `root` route above; this mount serves
         # bundle assets and is the fallback when that route does not match.
@@ -4173,13 +4185,6 @@ def create_app(
         def missing_frontend() -> str:
             return "<main><h1>SEO Workbench UI</h1><p>Frontend assets are not built yet.</p></main>"
 
-    from seo_workbench.clarity_ui import register as register_clarity_ui
-    from seo_workbench.bing_ui import register as register_bing_ui
-    from seo_workbench.feishu_ui import register as register_feishu_ui
-
-    register_clarity_ui(app, jobs, projects_root, _project, _require_local_credential_access, hub=hub)
-    register_bing_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
-    register_feishu_ui(app, projects_root, _project, _require_local_credential_access, hub=hub)
     return app
 
 

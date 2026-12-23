@@ -380,6 +380,50 @@ def run_doctor(project_dir: Path) -> dict[str, Any]:
         diff_detail = "no audit diff found"
     checks.append(_check("latest_audit_diff", diff_ok, diff_detail, "info"))
 
+    from seo_workbench import project_backup
+
+    backup = project_backup.backup_status(project_dir)
+    if not backup["applicable"]:
+        checks.append(
+            _check(
+                "project_git_backup",
+                True,
+                "default scaffold; create a named project for independent Git backup",
+                "info",
+            )
+        )
+    elif not backup["initialized"]:
+        checks.append(
+            _check(
+                "project_git_backup",
+                False,
+                f"not configured; run ./seo --project {project_dir.name} backup init --remote <url>",
+                "info",
+            )
+        )
+    elif backup["safety"]["forbidden_tracked"]:
+        checks.append(
+            _check(
+                "project_git_backup",
+                False,
+                f"warning: forbidden runtime/env file(s) tracked: {', '.join(backup['safety']['forbidden_tracked'][:3])}",
+                "warning",
+            )
+        )
+    elif not backup["configured"]:
+        checks.append(
+            _check(
+                "project_git_backup",
+                False,
+                f"local git initialized ({backup['branch']}, {backup['scope']['profile']}) with no remote configured",
+                "warning",
+            )
+        )
+    else:
+        pending = int(backup["changes"]["total"])
+        detail = f"{backup['branch']} · {backup['scope']['profile']} · {'clean' if pending == 0 else f'{pending} pending'}"
+        checks.append(_check("project_git_backup", True, detail, "info"))
+
     hard_fail = any((not check["ok"]) and check["severity"] == "error" for check in checks)
     return {
         "ok": not hard_fail and validation["ok"],
