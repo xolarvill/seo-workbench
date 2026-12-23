@@ -2,7 +2,7 @@
   "schema_version": 2,
   "reviewed_on": "2026-11-17",
   "timezone": "Asia/Shanghai",
-  "local_snapshot_commit": "04541b70a0c34bfed37622ffeebb8c046e7b4c15",
+  "local_snapshot_commit": "5ac7d161c6e0016eae39f5adb86e2a31dff1e2d9",
   "scope": "Maintained skill material under skills/ and third_party/skill-history/; project-private skills and untracked system files are excluded.",
   "operation": "method_adaptation_inventory",
   "dependency_scan": "Literal Markdown/inline paths; fenced examples are classified separately. No source text is executed.",
@@ -193,8 +193,8 @@
       "upstream_path": null,
       "baseline_status": "workbench_native",
       "imported_upstream_commit": null,
-      "local_sha256": "6dade6e7d4e651500da36c4fac847759b568a5bd0718cd19cc28ce3f84eb0282",
-      "local_git_blob_sha": "630c816cf8e279ac3ecce239ba9cd91131422689",
+      "local_sha256": "7130ec3ab4205592789ea38907bdad2b606c7b10726e141800703f144b0a2b92",
+      "local_git_blob_sha": "3565a37ee9f43e38901c54e6bb56ffb0ff520600",
       "comparison_upstream_blob_sha": null,
       "comparison_status": "workbench_native",
       "first_local_record": {
@@ -204,9 +204,9 @@
         "path": "skills/README.md"
       },
       "last_local_change": {
-        "commit": "185c4c395d440aed660a9a7b2495d074512873a4",
-        "date": "2026-12-18",
-        "subject": "feat(skills): add aeo-strategy entrypoint and expand AEO/GEO execution playbook",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/README.md",
         "record_status": "committed"
       },
@@ -220,7 +220,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "seomachine:.claude/skills/ab-test-setup/SKILL.md",
@@ -374,9 +374,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "ca11b86d79903e328a6a85784fe4b0e88916c61f",
-        "date": "2026-12-18",
-        "subject": "feat(plans): add strategy plans and task board across CLI, API, and UI (#24)",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/aeo-strategy/SKILL.md",
         "record_status": "committed"
       },
@@ -384,9 +384,9 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "6ad26673d4630c60aacfa51fbaa703b94629f93dc1e8ccc65f2ce0d11c6f8653",
-      "local_git_blob_sha": "7450b4750c0d4d804ad41aba5c1c3270e5a96e8b",
+      "workingtree_modified": false,
+      "local_sha256": "1105c6697bb4a62a7cc923f630b623dfafdb6f3fe9c395269c58e7202e1cde03",
+      "local_git_blob_sha": "cfd195496b8460d413bcf31ec4490d306bc7f920",
       "maintenance_status": "active"
     },
     {
@@ -788,9 +788,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/competitive-landscape/SKILL.md",
         "record_status": "committed"
       },
@@ -801,9 +801,9 @@
         "openseo-core:plugins/openseo/skills/competitive-landscape/SKILL.md",
         "openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "21a705edeaaf9ef7d9e21308bdd1413462d491ca8e0bfb67679b5540f4322464",
-      "local_git_blob_sha": "26aa81268f948c0c6f57c1fda88f272d5acb4b88",
+      "workingtree_modified": false,
+      "local_sha256": "f9fc68fb9d95e565a1943be8a68205b29fc8a62d3f364cc32befa7f2928b4d12",
+      "local_git_blob_sha": "eb062f1ef8df94c0ba994bb08cc9773c44e1898f",
       "maintenance_status": "active"
     },
     {
@@ -829,9 +829,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/competitive-landscape/references/analysis-workflow.md",
         "record_status": "committed"
       },
@@ -841,9 +841,9 @@
       "derived_from": [
         "openseo-core:plugins/openseo/skills/competitor-analysis/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "6b0cd4e759e6fb9823769a0803c17162869c849d0777ef7a6cbcf6d627d57e07",
-      "local_git_blob_sha": "4c41135cdfd375e7159dcbb31a93d03e59454c7e",
+      "workingtree_modified": false,
+      "local_sha256": "91eadf8377636d7e5ba68cafc2de33b4c3fe34b3a3fc34db90df80deb34b726d",
+      "local_git_blob_sha": "24fa20e16021238cf41e2588b34864fd2357e749",
       "maintenance_status": "active"
     },
     {
@@ -869,9 +869,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "4f81976836bb679c824bf81037c85588f690ca15",
-        "date": "2026-11-11",
-        "subject": "feat: add competitive landscape analysis workflow",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/competitive-landscape/references/report-template.md",
         "record_status": "committed"
       },
@@ -879,9 +879,9 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "323556437d10c9802835f2fb54a05f2ebc7f4ce771214a56f2182d873e74ec2d",
-      "local_git_blob_sha": "1d81692b1af99341cf1c769d5f073f76884d42ad",
+      "workingtree_modified": false,
+      "local_sha256": "a53c884c52ec6daaef23b24cad7f25042e98c9bb5108262a42a9bc0fcfaf9106",
+      "local_git_blob_sha": "9f0e246712b65f5cc8972e5fce28ad00441a68e2",
       "maintenance_status": "active"
     },
     {
@@ -3361,9 +3361,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "63cb310a46219263973cb0f06427b6e65d42c9db",
-        "date": "2026-11-27",
-        "subject": "refactor(skills,docs): relax defensive guardrails for decisive practical guidance",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/gsc-traffic-diagnosis/SKILL.md",
         "record_status": "committed"
       },
@@ -3371,9 +3371,9 @@
       "semantic_review": "gsc_scope_diagnosis_and_re2_recipes",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "81fc07a5811b88e39f2e8fbc7060014c9e5254e1752141032c9853b1d6575895",
-      "local_git_blob_sha": "0c4b22ebf75f5faf16d9e633cad8440efff5d106",
+      "workingtree_modified": false,
+      "local_sha256": "acf6d57c0fbba04729a6954c426a147a37f9c01a52fc8d32b7ae899a29f2325d",
+      "local_git_blob_sha": "2e0abb0747b3ec674d9c53bc38054984daf5738a",
       "maintenance_status": "active",
       "external_sources": [
         "https://x.com/CoderJeffLee/status/2122132239286927503",
@@ -7284,9 +7284,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
-        "date": "2026-12-09",
-        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
@@ -7296,9 +7296,9 @@
       "derived_from": [
         "openseo-experimental:skills/reverse-engineer-seo/SKILL.md"
       ],
-      "workingtree_modified": true,
-      "local_sha256": "6483274c7cb7039152f8a534941ea9bf6733c3bdc5c1e5870b59037a0cc69176",
-      "local_git_blob_sha": "9e3f418993f9800041ffca4967f209f20bb7e0d9",
+      "workingtree_modified": false,
+      "local_sha256": "142b32769a360c8f089f20e441caa964c46a8c8f25d766fb426119fc2807bc76",
+      "local_git_blob_sha": "c2de0aa965cb6c88164da97479d27d24df5953a4",
       "maintenance_status": "active"
     },
     {
@@ -7324,9 +7324,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
-        "date": "2026-12-09",
-        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/reverse-engineer-seo/references/sankey-dashboard.md",
         "record_status": "committed"
       },
@@ -7334,9 +7334,9 @@
       "semantic_review": "portable_method_adaptation",
       "declared_attribution": [],
       "derived_from": [],
-      "workingtree_modified": true,
-      "local_sha256": "8f7ecfdfb1d435d0b4919cc6b5f81d362c3da29dbf37ab431a330968002664f4",
-      "local_git_blob_sha": "aa5b5c34e6b111f318cf0329ee825c0cc247d608",
+      "workingtree_modified": false,
+      "local_sha256": "3478d9a4e99109d2da91c8a59bf88dbc7f7b2f5b25a49c77aa0e0d9ce7967ffb",
+      "local_git_blob_sha": "65f3f57f22bdcd33efbc304b30fa99e3fab5634b",
       "maintenance_status": "active"
     },
     {
@@ -8444,8 +8444,8 @@
       "upstream_path": "skills/seo-ecommerce/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "393d0f5d667bb8e23d751c95e457fe81227c660be8d916638d85f9f1401e30e3",
-      "local_git_blob_sha": "e46e9212805553ac3c6cae2c74ebabceba360c17",
+      "local_sha256": "244b45c0c1bf3c2ad87e46ba27a6082c89261ea6bd13a1730e719a0bcb165ca3",
+      "local_git_blob_sha": "7229b9a230945ec84424e0f9c6e26d2b4f976579",
       "comparison_upstream_blob_sha": "6ffd57c239d2346f2ed482f88634136a5136da33",
       "comparison_status": "different",
       "first_local_record": {
@@ -8455,9 +8455,9 @@
         "path": "skills/claude-seo-extra/seo-ecommerce/SKILL.md"
       },
       "last_local_change": {
-        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/seo-ecommerce/SKILL.md",
         "record_status": "committed"
       },
@@ -8471,7 +8471,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-ecommerce/references/marketplace-endpoints.md",
@@ -11914,8 +11914,8 @@
       "upstream_path": "skills/seo-image-gen/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "62836fe3db6e301bbf8a755f152a5d39dc0acda253c967f753ca7fdacf8bfc9f",
-      "local_git_blob_sha": "6f0896397aa567f8b0160907258c33af50621ba3",
+      "local_sha256": "16aa230b31808f37725881fa3023ec3188ca167bcdf0c16fac1d0f64d90c6597",
+      "local_git_blob_sha": "6bc9eed8b06fec09affd80e38a32d8393c8d9c03",
       "comparison_upstream_blob_sha": "23b00e92b234da94c941fa31dceb93ee924c2d62",
       "comparison_status": "different",
       "first_local_record": {
@@ -11925,9 +11925,9 @@
         "path": "skills/claude-seo-extra/seo-image-gen/SKILL.md"
       },
       "last_local_change": {
-        "commit": "823e8d28ce4b1c155916876b5d1945d6d0c86af4",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): compress 57 skill descriptions and tier skills/README.md",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/seo-image-gen/SKILL.md",
         "record_status": "committed"
       },
@@ -11941,7 +11941,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-image-gen/references/cost-tracking.md",
@@ -12551,8 +12551,8 @@
       "upstream_path": "skills/seo-plan/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "59af2bf9e5da61f74374ebff36c8b6de6d9925585eea8cdd36a75f857485bc9a",
-      "local_git_blob_sha": "1e89aec8a4aa7763ca6f383c4f2e47d089f44808",
+      "local_sha256": "d93ee2fc3477eb3d25bd4b615504e894e200f13fee0c51b20572541d37d56316",
+      "local_git_blob_sha": "56ce59c24e1f1df9b581f7082518ae18dc585251",
       "comparison_upstream_blob_sha": "f2a6729652575082b7d603d5beab9e8602cd5e3a",
       "comparison_status": "different",
       "first_local_record": {
@@ -12562,9 +12562,9 @@
         "path": "skills/claude-seo-extra/seo-plan/SKILL.md"
       },
       "last_local_change": {
-        "commit": "7f168226b73f03b1190f8babd94dd4af7041059f",
-        "date": "2026-11-27",
-        "subject": "refactor(skills): split bloated skills into progressive-disclosure routers and strip legacy quotas",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/seo-plan/SKILL.md",
         "record_status": "committed"
       },
@@ -12578,7 +12578,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "claude-seo:skills/seo-plan/assets/agency.md",
@@ -13759,9 +13759,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "072873b25ec54646b7092a475b198d92bb4ee93d",
-        "date": "2026-11-16",
-        "subject": "feat: adapt OpenSEO methods with four independent research skills",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/seo/references/workbench-operations.md",
         "record_status": "committed"
       },
@@ -13772,10 +13772,10 @@
         "openseo-core:plugins/openseo/skills/seo-report/SKILL.md",
         "openseo-experimental:skills/seo-manager-agent/SKILL.md"
       ],
-      "local_sha256": "98bd1965f80100e5313b3a892f3cf9b2937beb7cda078a157d3d0b09b3cbad91",
-      "local_git_blob_sha": "e5f673e1933a3c41eae8a33933f26e296277dd63",
+      "local_sha256": "e517845004f2b4c3f934b68ba458f41e0f393e29e90a9341fc90c3f71032941d",
+      "local_git_blob_sha": "d23127fc13c46b7424664648ae70c1785b808627",
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/site-audit/SKILL.md",
@@ -13875,8 +13875,8 @@
       "upstream_path": "skills/seo-audit/SKILL.md",
       "baseline_status": "baseline_unknown",
       "imported_upstream_commit": null,
-      "local_sha256": "711da928df6db60583ed8c0f5a61968c98b3f0db03c6e9bd5683ed346d013234",
-      "local_git_blob_sha": "f349650a7a440b6a2e3cfb82249d7b00c68347d7",
+      "local_sha256": "aa0d2c1b3933cde6e6b7aa477dbd73551a2536c7b1d83abe2b88d0f6ef495e68",
+      "local_git_blob_sha": "3fb9d18356a91320d49a4f596f443c422e418874",
       "comparison_upstream_blob_sha": "45b957d746731cb50ed7195a3a122a4bbfd3a1b0",
       "comparison_status": "different",
       "first_local_record": {
@@ -13886,9 +13886,9 @@
         "path": "skills/claude-seo-extra/seo-audit/SKILL.md"
       },
       "last_local_change": {
-        "commit": "790ba2b90b3ed31f48ca69a37714a46bcedcc39f",
-        "date": "2026-10-29",
-        "subject": "fix: align skill runtime references with Workbench operations",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/site-audit/references/claude-seo-audit.md",
         "record_status": "committed"
       },
@@ -13902,7 +13902,7 @@
         "on": "2026-10-29"
       },
       "maintenance_status": "active",
-      "workingtree_modified": true
+      "workingtree_modified": false
     },
     {
       "id": "workbench:skills/site-audit/references/opportunity-selection.md",
@@ -18334,9 +18334,9 @@
         "record_status": "committed"
       },
       "last_local_change": {
-        "commit": "8e70b4e33543d13890ff5b447147464bf40709a3",
-        "date": "2026-12-09",
-        "subject": "feat(skills): add teardown Sankey dashboard and refine AEO diagnostics",
+        "commit": "d86bb50509921d30b5b6a6fddb98b562580b8caf",
+        "date": "2026-12-23",
+        "subject": "feat(workbench): standardize backup media zones, HTML report guidance, and Windows TUI fallback (#30, #31, #34)",
         "path": "skills/reverse-engineer-seo/SKILL.md",
         "record_status": "committed"
       },
