@@ -64,6 +64,7 @@ Load the reference before substantive work or contract changes in that area; ski
 | UI surfaces | [`docs/reference/ui-local-surface.md`](docs/reference/ui-local-surface.md) | Reuse shared UI primitives and never mutate external sites from Pages |
 | Skill layout and provenance | [`docs/skill-sources.md`](docs/skill-sources.md), [`docs/history/20261029-skill-layout-migration.md`](docs/history/20261029-skill-layout-migration.md) | Keep one canonical entrypoint per skill and preserve source IDs |
 | CLI, state, or repository contract | [`docs/reference/independent-workbench.md`](docs/reference/independent-workbench.md), [`README.md`](README.md) | Run `validate --json` after contract changes |
+| Per-project Git cloud backup | [`docs/reference/project-git-backup.md`](docs/reference/project-git-backup.md) | Never initialize backup Git inside `projects/default` or track `.runtime/`/`.env*` |
 
 ## Chat replies
 

@@ -40,6 +40,7 @@ The platform guides contain only platform-specific decisions. Use the shared fou
 - [Feishu / Lark integrations](reference/feishu-integrations.md): direct Open API bot notifications, `lark-cli` gateway profiles, report notifications, review push and reply digests.
 - [Statistical SEO operations](reference/统计学SEO操作手册.md): the minimum operator preparation, daily collection entry point, measurement boundaries, and metric catalog.
 - [Standalone workbench architecture](reference/independent-workbench.md): local setup, project isolation, CLI boundaries, and runtime design.
+- [Per-project Git cloud backup](reference/project-git-backup.md): independent Git repos under `projects/<id>/`, selectable backup granularity, security boundaries, CLI, and Web UI sync.
 - [Skill sources and upstream comparison](skill-sources.md): pinned upstream versions, file-level provenance, local change history, and the update-review procedure.
 - [Canonical skill ownership and layout migration](history/20261029-skill-layout-migration.md): shared skill namespace, merged capabilities, old-path mapping, and migration verification.
 - [Specialist methods and runtime adaptation](history/20261029-skill-methods-runtime-adaptation.md): current method owners, preserved originals, local operation references, and verification.
