@@ -3074,7 +3074,17 @@ def _register_ui_flags(ui: argparse.ArgumentParser, *, with_func: bool = False) 
         ui.set_defaults(func=cmd_ui)
 
 
+def _configure_output_encoding() -> None:
+    """Prevent Windows console/file encodings (for example cp936) from crashing on tool output."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_output_encoding()
     args = build_parser().parse_args(argv)
     try:
         if args.project:

@@ -67,6 +67,11 @@ def _orphaned() -> bool:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description="Launch the local SEO Workbench UI")
     parser.add_argument("--project", help="Project id to open first")
     parser.add_argument("--port", type=int, default=8765)
@@ -96,7 +101,8 @@ def main() -> int:
     previous = RUNTIME / "session.json"
     session_before = (previous.stat().st_mtime_ns, previous.stat().st_size) if previous.is_file() else None
     log = (RUNTIME / "server.log").open("ab")
-    kwargs: dict[str, object] = {}
+    child_env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+    kwargs: dict[str, object] = {"env": child_env}
     if os.name == "posix":
         kwargs["start_new_session"] = True
     else:

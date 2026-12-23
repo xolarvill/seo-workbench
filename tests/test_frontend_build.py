@@ -179,3 +179,22 @@ def test_cli_detach_does_not_call_serve_and_parses_plain_and_stop(monkeypatch: p
     assert opened == []
     assert "--no-build" in detach_calls[0]
     assert "http://localhost:8765/?project=default" in capsys.readouterr().out
+
+
+def test_cli_reconfigures_output_streams_for_gbk_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    from seo_workbench import cli
+
+    class FakeStream:
+        def __init__(self) -> None:
+            self.kwargs: dict[str, object] | None = None
+
+        def reconfigure(self, **kwargs: object) -> None:
+            self.kwargs = kwargs
+
+    out = FakeStream()
+    err = FakeStream()
+    monkeypatch.setattr(cli.sys, "stdout", out)
+    monkeypatch.setattr(cli.sys, "stderr", err)
+    cli._configure_output_encoding()
+    assert out.kwargs == {"errors": "replace"}
+    assert err.kwargs == {"errors": "replace"}
